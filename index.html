@@ -222,14 +222,17 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 /* the countdown: one card at a time, each piece hidden (.wait) until its turn. Without .playing this is all off, so the full results show. */
 .count{font:900 clamp(34px,8vw,56px)/1 Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:6px 0 2px}
 .playing{overflow-x:clip;min-height:80vh}
-.playing .st:not(.now),.playing .winner,.playing .again,.playing .credits{display:none}
+.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .credits{display:none}
 .playing .wait{visibility:hidden}
 .playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
 .playing .gr{font-size:64px}
 .playing .in{animation:up .4s ease both}
 .playing .count.in,.playing .gr.in{animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both}
-.playing .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:760px){.playing .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
+.playing .star.in{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.playing .winner h1.in{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
+.playing:not(.finale) .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.playing:not(.finale) .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
 @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -682,7 +685,7 @@ footer a{color:var(--ink)}
   // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
   // The finished page is already built underneath. Ending early or breaking just takes the covers off.
   function playResults(st,celebrate){
-    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer;
+    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,score=$('winner').querySelector('.score');
     function step(ms,fn){steps.push([ms,fn]);}
     function hide(el){el.classList.add('wait');return el;}
     function reveal(el){
@@ -692,10 +695,10 @@ footer a{color:var(--ink)}
     }
     function end(){
       clearTimeout(timer);steps=[];
-      box.classList.remove('playing');$('count').hidden=true;
+      var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;
       box.querySelectorAll('.wait,.in,.now').forEach(function(el){el.classList.remove('wait','in','now');});
       cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);});
-      window.scrollTo({top:0});flair(celebrate);
+      score.textContent=fmt(st[0].points);if(!seen)window.scrollTo({top:0});flair(celebrate);
     }
     function next(){
       var s=steps.shift();if(!s){end();return;}
@@ -718,6 +721,16 @@ footer a{color:var(--ink)}
       c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
       step(quick?900:1900,function(){reveal(grade);reveal(gr);});
     });
+    // Then the winner box: photo, name, score counting up, margin.
+    var stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));
+    stars.forEach(hide);hide(score);
+    step(1000,function(){
+      box.classList.add('finale');$('count').hidden=true;window.scrollTo({top:0});flair(celebrate);
+      cards.forEach(function(c){c.classList.remove('in');});stars.forEach(function(s){s.classList.remove('wait');s.classList.add('in');});
+    });
+    step(700,function(){reveal(name);});
+    for(var k=0;k<=20;k++)(function(k){step(40,function(){if(!k)reveal(score);score.textContent=fmt(st[0].points*k/20);});})(k);
+    step(700,function(){reveal(margin);});
     next();
     }catch(e){console.error(e);end();}
   }
