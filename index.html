@@ -254,6 +254,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .anim-grid button:hover{border-color:var(--turf)}
 .anim-grid img{display:block;width:80px;height:80px;object-fit:contain;margin:0 auto 10px}
 
+/* color tester */
+.tints{position:sticky;top:10px;z-index:30;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tints[hidden]{display:none}
+.tints select{flex:0 1 280px;min-width:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 14px;font:700 16px Inter,sans-serif}
+
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px;z-index:40}
 .modal[hidden]{display:none}
@@ -337,6 +342,13 @@ footer a{color:var(--ink)}
       </div>
     </div>
   </section>
+
+  <!-- COLOR TESTER: only shows at index.html?colors, above a sample draft, and nothing links to it -->
+  <div class="panel tints" id="tints" hidden>
+    <button class="btn" id="tintPrev" type="button">Back</button>
+    <select id="tintTeam" aria-label="Team colors"></select>
+    <button class="btn" id="tintNext" type="button">Next</button>
+  </div>
 
   <!-- DRAFT -->
   <section class="view" id="draft" hidden>
@@ -811,6 +823,25 @@ footer a{color:var(--ink)}
     $('animAll').addEventListener('click',function(){if(!busy){queue=teams.slice();playNext();}});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&busy){queue=[];$('turnBox').click();}});
     show('anims');
+  }
+
+  /* ---------------- color tester (?colors) ---------------- */
+  // A sample draft, nine picks in, that wears whichever team is picked. busy stays on, so nobody can roll or draft in it.
+  if(new URLSearchParams(location.search).has('colors')){
+    var sel=$('tintTeam'),wear=function(){
+      var t=sel.value;currentOptions=G.playersByTeam[t];
+      theme(t);setReel(t,'Rolled',false);renderOptions(currentOptions,null);
+    },step=function(n){sel.selectedIndex=(sel.selectedIndex+n+sel.length)%sel.length;wear();};
+    setup={players:[],mode:'now',years:[],snake:true,pts:true,fast:false};
+    G=new F.GameEngine(['You','Sam','Alex'].map(function(n,i){return F.createParticipant('p'+i,n,false);}),F.loadPlayersByTeam(poolRows()),{snake:true});
+    view='p0';busy=true;
+    for(var i=0;i<9;i++){G.rollTeam();G.makeAiPick();addLog(G.log[i]);}
+    renderBar();renderTabs();renderRoster();$('hint').firstElementChild.textContent='Color test. The arrow keys change the team too.';
+    sel.innerHTML=Object.keys(TEAMS).map(function(t){return '<option value="'+t+'">'+teamName(t)+'</option>';}).join('');
+    sel.addEventListener('change',wear);
+    $('tintPrev').addEventListener('click',function(){step(-1);});$('tintNext').addEventListener('click',function(){step(1);});
+    document.addEventListener('keydown',function(e){if(e.target!==sel&&/^Arrow(Left|Right)$/.test(e.key))step(e.key==='ArrowLeft'?-1:1);});
+    $('tints').hidden=false;show('draft');wear();
   }
 })();
 </script>
