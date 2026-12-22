@@ -179,7 +179,13 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .star-pic img{position:absolute;left:50%;transform:translateX(-50%);display:block;object-fit:contain}
 .star-pic .logo-img{top:0;height:92%;aspect-ratio:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 30px rgba(255,255,255,.45));transition:opacity .4s}
 .star-pic .photo{bottom:0;width:100%;opacity:0;transition:opacity .4s}
+.star-pic .card-bg{position:absolute;left:50%;transform:translateX(-50%);top:0;height:100%;aspect-ratio:3/4;border-radius:18px;border:3px solid var(--ca);background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 30%,var(--cb)),var(--cb) 60%)}
+.star-pic .ini{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:900 clamp(64px,18vw,96px)/1 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.04em;color:var(--ca);text-shadow:0 2px 12px var(--cb)}
+.star-pic .photo{z-index:2}
+.star-pic:not(.def):not(.has) .logo-img{height:66%;top:17%;opacity:.25}
+.star-pic.has .card-bg,.star-pic.has .ini{display:none}
 .star-pic.has .logo-img{opacity:.6}
+.star-pic.framed.has .logo-img{opacity:0}
 .star-pic.has .photo{opacity:1}
 .star-pic.framed .photo{width:auto;height:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:16px;border:2px solid var(--turf)}
 .credits{color:var(--mute);font-size:12px;text-align:center;margin-top:18px;overflow-wrap:anywhere}
@@ -206,7 +212,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .rev .mug{position:relative;float:left;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--bg);margin:2px 10px 4px 0}
 .mug img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px}
 .mug .photo{object-fit:cover;object-position:50% 15%;padding:0;opacity:0}
-.mug.has .photo{opacity:1}.mug.has .logo-img{opacity:0}
+.mug .card-bg{position:absolute;inset:0;border-radius:50%;background:var(--cb);border:2px solid var(--ca)}
+.rev .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 16px Archivo,Inter,system-ui,sans-serif;color:var(--ca)}
+.mug.has .photo{opacity:1}.mug:not(.def) .logo-img{display:none}
 .rev p{clear:left}
 .rev .gr{font:900 34px/1.1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
@@ -606,9 +614,11 @@ footer a{color:var(--ink)}
     turn();});
 
   /* ---------------- results ---------------- */
-  // Team logo with the player's photo over it. The logo is there from the start, so a missing or slow photo never leaves a hole.
+  // A card in the team's colors with the player's initials, and their photo over it once it loads. Defenses get the team logo.
   function picHTML(p,cls,src){
-    return '<div class="'+cls+'"><img class="logo-img" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="photo" src="'+src+'" alt="'+esc(p.name)+'">':'')+'</div>';
+    var c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]),words=p.name.replace(/ (Jr|Sr|II|III|IV|V)\.?$/,'').split(' ');
+    var card=p.position==='DST'?'':'<span class="card-bg"></span><span class="ini" aria-hidden="true">'+esc(words[0][0]+words[words.length-1][0])+'</span>';
+    return '<div class="'+cls+(card?'':' def')+'" style="--cb:'+c['--bg']+';--ca:'+c['--turf']+'">'+card+'<img class="logo-img" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="photo" src="'+src+'" alt="'+esc(p.name)+'">':'')+'</div>';
   }
   // photo is an ESPN id, an NFL.com image path, or a Wikipedia [file, author, license, license link]
   function photoSrc(p,small){
@@ -622,7 +632,7 @@ footer a{color:var(--ink)}
   function creditsHTML(players){
     var seen={};
     var list=players.filter(function(p){return Array.isArray(p.photo)&&!seen[p.photo[0]]&&(seen[p.photo[0]]=true);}).map(function(p){var c=p.photo;
-      return '<a href="https://en.wikipedia.org/wiki/File:'+encodeURIComponent(c[0])+'" target="_blank" rel="noopener">'+esc(p.name)+'</a> by '+esc(c[1])+' ('+(c[3]?'<a href="'+esc(c[3])+'" target="_blank" rel="noopener">'+esc(c[2])+'</a>':esc(c[2]))+')';});
+      return '<a href="https://en.wikipedia.org/wiki/File:'+encodeURIComponent(c[0])+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>: '+esc(c[1])+' ('+(c[3]?'<a href="'+esc(c[3])+'" target="_blank" rel="noopener">'+esc(c[2])+'</a>':esc(c[2]))+')';});
     return list.length?'Photos from Wikipedia, cropped: '+list.join(' · '):'';
   }
   // The winner's top scorer.
