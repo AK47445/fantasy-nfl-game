@@ -133,6 +133,56 @@ test('text is readable in every team\'s colors', () => {
   });
 });
 
+// review on the results screen
+test('review finds the best and worst pick and the costliest pass', () => {
+  const [a, b] = two(), T = { KC: [], SF: [] };
+  Object.entries({ QB: 1, RB: 3, WR: 2, TE: 1, DST: 1, K: 1 }).forEach(([pos, n]) => { for (let i = 0; i < n; i++) T.KC.push(P(pos + i, pos, 'KC', 100 + i)); });
+  const star = P('Star', 'QB', 'KC', 400), rival = P('Rival', 'RB', 'KC', 999), slots = ['RB1', 'QB', 'RB2', 'FLEX', 'WR1', 'WR2', 'TE', 'DST', 'K'];
+  T.KC.push(star, rival);
+  const e = new F.GameEngine([a, b], T, { pickOrder: [b].concat(Array(9).fill(a)) });
+  const take = (p, s) => { e.rolledTeam = 'KC'; e.makePick(p, s); };
+  take(rival, 'RB1'); // gone before A's first roll, so A never passed on him
+  slots.forEach(s => take(T.KC.find(p => !e.draftedIds.has(p.id) && p !== star && a.roster.eligibleSlotsFor(p).includes(s)), s));
+  const r = e.review(a);
+  assert.deepStrictEqual([r.best.points, r.worst.points, r.missed.player.name, r.missed.took.name, r.missed.cost], [102, 100, 'Star', 'RB0', 300]);
+  assert.strictEqual(r.bestTotal, 904 + 300); // everyone they took, with Star in place of QB0
+  assert.strictEqual(r.grade, 'C');
+});
+test('a draft with nothing better on any roll has no miss and gets an A', () => {
+  const [a] = two(), pos = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'WR', 'DST', 'K'];
+  const e = new F.GameEngine([a], { KC: pos.map((x, i) => P('P' + i, x, 'KC', 10)) }, { pickOrder: Array(9).fill(a) });
+  while (!e.isComplete()) e.makeAiPick();
+  const r = e.review(a);
+  assert.deepStrictEqual([r.missed, r.share, r.grade], [null, 1, 'A']);
+});
+test('best possible total matches trying every combination', () => {
+  let seed = 7; const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let game = 0; game < 6; game++) {
+    const T = {};
+    ['KC', 'SF', 'LA', 'GB'].forEach(t => { T[t] = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'DST', 'K'].map((x, i) => P(t + i, x, t, Math.round(rng() * 300))); });
+    const ps = two(), e = new F.GameEngine(ps, T, { rng });
+    while (!e.isComplete()) { const o = e.rollTeam().options, p = o[Math.floor(rng() * o.length)]; e.makePick(p, e.currentParticipant().roster.eligibleSlotsFor(p)[0]); }
+    ps.forEach(who => {
+      const gone = new Set(), rolls = [];
+      e.log.forEach(x => { if (x.participant !== who) gone.add(x.player.id); else rolls.push(T[x.team].filter(p => !gone.has(p.id))); });
+      const memo = {};
+      const go = (i, roster, used) => {
+        if (i === 9) return 0;
+        const key = i + Object.keys(roster.slots).filter(s => roster.slots[s]).join() + [...used].sort();
+        if (key in memo) return memo[key];
+        let top = -Infinity;
+        rolls[i].forEach(p => { if (!used.has(p.id)) roster.eligibleSlotsFor(p).forEach(s => {
+          roster.slots[s] = p; used.add(p.id);
+          top = Math.max(top, p.points + go(i + 1, roster, used));
+          roster.slots[s] = null; used.delete(p.id);
+        }); });
+        return memo[key] = top;
+      };
+      assert.strictEqual(e.review(who).bestTotal, go(0, new F.Roster(), new Set()));
+    });
+  }
+});
+
 // past years (same cases as backend/tests/test_loader.py)
 const from = years => F.loadPlayersByTeam(F.rowsForYears(SEASONS, years));
 const find = (teams, name) => Object.values(teams).flat().filter(p => p.name === name).sort((a, b) => a.season - b.season).map(p => [p.team, p.points, p.season]);

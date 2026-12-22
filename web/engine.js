@@ -156,6 +156,59 @@
     return rows;
   };
 
+  /* ---------- Review: how one participant's draft went, worked out from the log ---------- */
+  var GRADES = [[0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
+  // Needs a full roster. share is the points scored out of the most these rolls allowed, and sets the grade.
+  GameEngine.prototype.review = function (who) {
+    var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null;
+    var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
+    this.log.forEach(function (e) {
+      if (e.participant !== who) { taken.add(e.player.id); return; }
+      var free = self.playersByTeam[e.team].filter(function (p) { return !taken.has(p.id); }).sort(function (a, b) { return b.points - a.points; });
+      var could = free.filter(function (p) { return !mine.has(p.id) && before.eligibleSlotsFor(p).length > 0; })[0];
+      var cost = could ? Math.round((could.points - e.player.points) * 10) / 10 : 0;
+      if (cost > 0 && (!missed || cost > missed.cost)) missed = { player: could, took: e.player, cost: cost };
+      before.assign(e.player, e.slot);
+      rolls.push({ team: e.team, free: free });
+    });
+    var picks = STARTING_SLOTS.map(function (s) { return who.roster.slots[s]; }).sort(function (a, b) { return b.points - a.points; });
+    var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? points / best : 1;
+    var grade = GRADES.filter(function (g) { return share >= g[0]; })[0];
+    return { best: picks[0], worst: picks[picks.length - 1], missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
+  };
+  // The most points these rolls could have made: one player per roll, filling the whole roster.
+  // Rolls of the same team go latest first. Fewer players are left by then, so taking the best one still unused is always right.
+  function bestTotal(rolls) {
+    var states = { '': { n: {}, used: [], sum: 0 } }, team = null;
+    rolls.map(function (r, i) { return { team: r.team, free: r.free, i: i }; }).sort(function (a, b) { return a.team < b.team ? -1 : a.team > b.team ? 1 : b.i - a.i; }).forEach(function (r) {
+      var next = {}, sameTeam = r.team === team;
+      team = r.team;
+      Object.keys(states).forEach(function (k) {
+        var s = states[k], used = sameTeam ? s.used : [];
+        Object.keys(ELIGIBLE_SLOTS).forEach(function (pos) {
+          var n = Object.assign({}, s.n);
+          n[pos] = (n[pos] || 0) + 1;
+          if (!fits(n)) return;
+          var p = r.free.find(function (x) { return x.position === pos && used.indexOf(x.id) < 0; });
+          if (!p) return;
+          var now = used.concat(p.id).sort(), key = Object.keys(ELIGIBLE_SLOTS).map(function (q) { return n[q] || 0; }) + '|' + now, sum = s.sum + p.points;
+          if (!next[key] || sum > next[key].sum) next[key] = { n: n, used: now, sum: sum };
+        });
+      });
+      states = next;
+    });
+    return Math.round(Math.max.apply(null, Object.keys(states).map(function (k) { return states[k].sum; })) * 10) / 10;
+  }
+  // Can one roster hold this many of each position? Only one RB, WR or TE goes past their own spots, into FLEX.
+  function fits(n) {
+    var flex = 0;
+    return Object.keys(n).every(function (pos) {
+      var slots = ELIGIBLE_SLOTS[pos], own = slots.filter(function (s) { return s !== 'FLEX'; }).length, extra = Math.max(0, n[pos] - own);
+      flex += extra;
+      return extra <= slots.length - own;
+    }) && flex <= 1;
+  }
+
   /* ---------- Loader ---------- */
   // Rows are [name, position, team, points, games, photo, season]; photo is the ESPN id.
   function loadPlayersByTeam(rows) {
