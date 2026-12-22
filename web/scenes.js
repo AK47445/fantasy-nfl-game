@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'nugget', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'timber', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1390, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -475,16 +475,24 @@
       });
       [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.box(12, 46, 'background:linear-gradient(#69BE28,#002244);border-radius:50% 50% 45% 55%/70% 70% 30% 30%'), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
     },
-    // a night drive over the Golden Gate Bridge: towers and lane lines rush past, and the logo is at the far end
+    // a runaway mine cart tears down a gold mine, bursts through the last wall, and the logo is the mother lode
     SF: function (k) {
-      var w = innerWidth / k.unit, low = (innerHeight - k.top) / k.unit;
-      k.raw(k.box(2600, 700, 'margin-top:0;background:linear-gradient(#33363c,#15171a);clip-path:polygon(49.6% 0,50.4% 0,100% 100%,0 100%)'), 0, 0.12, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], 1350, 0, { under: true });
-      times(13, function (i) { k.near(k.box(26, 150, 'background:#ffd36b;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)'), 0, [[0, 0.16, 0.03, 0, 0], [0, 0.2, 0.08, 0, 1, 0.3], [0, 0.7, 0.6, 0, 1, 0.75], [0, low + 0.8, 2.2, 0, 1]], 620, i * 62, { ease: 'ease-in', under: true, gone: true }); });
-      // the main cables sweep up from the far end to the tower tops
-      [-1, 1].forEach(function (s) { times(3, function (i) { k.raw(k.box(1400, 10 - i * 2, 'margin-left:0;border-radius:9px;background:linear-gradient(90deg,#8e2411,#ff6a3c);transform-origin:0 50%'), s * 0.05, 0.05, [{ transform: 'rotate(' + (s > 0 ? -34 + i * 14 : 214 - i * 14) + 'deg) scaleX(0)', opacity: 0 }, { transform: 'rotate(' + (s > 0 ? -34 + i * 14 : 214 - i * 14) + 'deg) scaleX(1)', opacity: 0.9, offset: 0.25 }, { transform: 'rotate(' + (s > 0 ? -38 + i * 14 : 218 - i * 14) + 'deg) scaleX(1)', opacity: 0.9, offset: 0.75 }, { transform: 'rotate(' + (s > 0 ? -38 + i * 14 : 218 - i * 14) + 'deg) scaleX(1)', opacity: 0 }], 1300, 60, { under: true }); }); });
-      times(4, function (i) { k.near('tower', 640, [[0, 0.02, 0.05, 0, 0], [0, 0, 0.14, 0, 1, 0.25], [0, -0.1, 0.75, 0, 1, 0.68], [0, -0.4, 2.6 + w * 0.12, 0, 1, 0.95], [0, -0.5, 3 + w * 0.12, 0, 0]], 900, i * 110, { ease: 'ease-in' }); k.shake(780 + i * 110); });
-      times(7, function (i, t, s) { k.near(k.box(900, 260, 'border-radius:50%;background:radial-gradient(closest-side,rgba(225,232,240,.6),transparent)'), 0, [[s * 0.4, 0.5, 0.2, 0, 0], [s * 1.6, 0.5 - i % 3 * 0.4, 1, 0, 0.9, 0.5], [s * 5, 0.7 - i % 3 * 0.8, 2, 0, 0]], 800, i * 120, { ease: 'ease-in' }); });
-      k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.12, 0, 1, 0.35], [0, 0, 1.2, 0, 1, 0.8], [0, 0]], 900, 480, 'ease-in'); k.ring(1200, 12);
+      var low = (innerHeight - k.top) / k.unit, S = Math.max(innerWidth, innerHeight) / k.zoom * 1.5;
+      k.raw(k.box(2600, 900, 'margin-top:0;background:linear-gradient(#120c07,#3a2818);clip-path:polygon(49.4% 0,50.6% 0,100% 100%,0 100%)'), 0, 0.12, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], 1480, 0, { under: true });
+      // the tunnel walls, then rails and sleepers, then timber frames with lanterns, all rushing past
+      times(7, function (i) { k.near(k.paint('cave', 'none'), S, [[0, 0, 0.03, i * 73, 0], [0, 0, 0.1, i * 73, 1, 0.22], [0, 0, 0.42, i * 73 + 4, 1, 0.66], [0, 0, 1.9, i * 73 + 10, 1, 0.99], [0, 0, 1.9, i * 73 + 10, 0]], 1050, i * 85 - 250, { ease: 'ease-in', under: true, gone: true }); });
+      times(15, function (i) { k.near(k.box(560, 46, 'border-radius:5px;background:linear-gradient(#6b4a2b,#2c1c0f)'), 0, [[0, 0.15, 0.03, 0, 0], [0, 0.2, 0.09, 0, 1, 0.3], [0, 0.72, 0.62, 0, 1, 0.75], [0, low + 0.7, 2, 0, 1]], 560, i * 62, { ease: 'ease-in', under: true, gone: true }); });
+      [-1, 1].forEach(function (s) { k.raw(k.box(1900, 26, 'margin-left:0;transform-origin:0 50%;background:linear-gradient(90deg,#4a4e55,#dfe6ee);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%)'), s * 0.03, 0.14, [{ transform: 'rotate(' + (90 - s * 25) + 'deg)', opacity: 0 }, { transform: 'rotate(' + (90 - s * 25) + 'deg)', opacity: 1, offset: 0.15 }, { transform: 'rotate(' + (90 - s * 27) + 'deg)', opacity: 1, offset: 0.8 }, { transform: 'rotate(' + (90 - s * 27) + 'deg)', opacity: 0 }], 1450, 0, { under: true }); });
+      times(5, function (i) { k.near(k.paint('timber'), 760, [[0, 0.02, 0.05, i % 2 ? 2 : -2, 0], [0, 0.02, 0.14, i % 2 ? 2 : -2, 1, 0.25], [0, 0.05, 0.7, i % 2 ? 1 : -1, 1, 0.68], [0, 0.2, 2.9, 0, 1, 0.98], [0, 0.2, 3, 0, 0]], 850, i * 130 - 120, { ease: 'ease-in', gone: true }); });
+      // gold light grows at the far end
+      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fff6cf,#ffc640 28%,rgba(255,160,20,.4) 60%,transparent)'), 0, [[0, 0, 0.03, 0, 0], [0, 0, 0.12, 0, 0.9, 0.45], [0, 0, 0.5, 0, 1, 0.78], [0, 0, 2.2, 0, 0]], 1500, 100, { under: true });
+      // the front of the cart, rattling
+      var jolt = [[0, low + 1.2, 1]]; times(14, function (i) { jolt.push([i % 2 ? 0.03 : -0.03, low - 0.28 - i % 3 * 0.035, 1, i % 2 ? 0.7 : -0.7, 1, 0.12 + i * 0.05]); }); jolt.push([0, low + 1.6, 1, 0]);
+      k.near(k.box(900, 210, 'border-radius:16px 16px 0 0;border:14px solid #7d8590;border-bottom:0;background:radial-gradient(circle at 50% 14px,#c9d0d8 0 5px,transparent 6px) 0 0/75px 30px,linear-gradient(#4b525c,#1d2126);box-shadow:0 0 60px rgba(255,180,60,.35)'), 0, jolt, 1400, 0, { ease: 'linear' });
+      [150, 330, 520, 700, 880, 1060].forEach(k.shake); k.flash(1200);
+      times(12, function (i) { var a = i * 0.5236 + 0.2, r = 2.6 + i % 3; k.near(k.paint('flint', 'sepia(.8) brightness(.5)'), 60 + i % 3 * 25, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.2, 0, 0], [Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0.7, 60, 1, 0.15], [Math.cos(a) * r * 1.3, Math.sin(a) * r, 2.2, 260, 0]], 620, 1190, { ease: 'ease-out' }); });
+      times(34, function (i) { var a = i * 2.4, r = 1.5 + i % 5 * 0.45; k.near(k.sprite('nugget', 4, 56 + i % 3 * 26, 56 + i % 3 * 26, 0, '', i % 4), 0, [[0, 0, 0.2, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.4, 1.1, 180, 1, 0.42], [Math.cos(a) * r * 1.35, 3.6, 1, 520]], 1000, 1200 + i % 6 * 25, { ease: 'ease-out' }); });
+      k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.12, 0, 1, 0.4], [0, 0, 1.4, 0, 1, 0.78], [0, 0]], 850, 720, 'ease-in'); k.shake(1390); k.ring(1370, 14);
     },
     // a treasure chest rattles, its lid flies open, and the logo rises out on a blast of golden light
     TB: function (k) {
@@ -598,7 +606,7 @@
         o = o || {}; el.style.left = x * U + 'px'; el.style.top = y * U + 'px'; (o.under ? under : stage).appendChild(el);
         el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
       },
-      unit: U, zoom: zoom, size: L, ratio: zoom / U * 171, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
+      unit: U, zoom: zoom, size: L, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
       // A band of sea along the bottom that swells up and drains away
       sea: function (color, height, drift, delay, ms) {
         var d = document.createElement('div'), crest = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'%3E%3Cpath fill='" + color.replace('#', '%23') + "' d='M0 24C40 24 50 4 80 4S120 24 160 24 200 10 240 24V41H0Z'/%3E%3C/svg%3E\")";
