@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -14,10 +14,21 @@
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
   var SCENES = {
-    // cardinals land on both sides of the logo and hop
+    // a whirlwind of red feathers with cardinals circling in it winds tight and bursts into the logo
     ARI: function (k) {
-      k.logo([[0, 0, 0.6, 0, 0], [0, 0, 1]], 350, 0);
-      times(4, function (i, t, side) { var x = side * (1.1 + (i > 1 ? 0.95 : 0)); k.near('bird', 105, [[side * 6, -4, 0.7, 0], [x, 0.2, 1, 0, 1, 0.5], [x, -0.15, 1, 0, 1, 0.65], [x, 0.2, 1, 0, 1, 0.8], [x, -0.1, 1, 0, 1, 0.9], [x, 0.2]], 1200, i * 110, { flip: side < 0, ease: OUT }); });
+      var red = 'grayscale(1) sepia(1) hue-rotate(-55deg) saturate(9) brightness(.62) drop-shadow(0 0 6px rgba(255,60,90,.7))';
+      function spiral(prop, size, turns, from, far, ms, delay, o) {
+        var f = [], face = o.bird;
+        times(13, function (i, t) {
+          var a = from + t * turns * 6.283, r = far * (1 - t * t), x = Math.cos(a) * r * 1.35, y = Math.sin(a) * r;
+          f.push([x, y, 1.1 - t * 0.7, face ? a * 57.3 : a * 57.3 + 60, i && i < 12 ? 1 : 0]);
+        });
+        k.near(prop, size, f, ms, delay, { ease: 'linear', flap: face && 110 });
+      }
+      times(40, function (i) { spiral(k.paint('feather', red), 44 + i % 4 * 16, 1.5, i * 2.4, 1.3 + i % 6 * 0.45, 900, i % 9 * 25, {}); });
+      times(7, function (i) { spiral(k.paint('eagle', red), 290, 1.3, i * 0.8976, i % 2 ? 1.75 : 1.35, 920, i * 12, { bird: true }); });
+      k.logo([[0, 0, 0, -540, 0], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 480, 760); k.ring(960, 12); k.shake(1010);
+      times(26, function (i) { var a = i * 0.2417, r = 1.8 + i % 4 * 0.5; k.near(k.paint('feather', red), 46 + i % 3 * 18, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 1, 1, a * 90 + 200, 0]], 900, 960, { ease: OUT }); });
     },
     // falcons streak in from every direction, cross at the logo and fly out the other side
     ATL: function (k) {
