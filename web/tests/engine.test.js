@@ -134,7 +134,7 @@ test('text is readable in every team\'s colors', () => {
 });
 
 // review on the results screen
-test('review finds the best and worst pick and the costliest pass', () => {
+test('review finds the best and worst pick and the one that got away', () => {
   const [a, b] = two(), T = { KC: [], SF: [] };
   Object.entries({ QB: 1, RB: 3, WR: 2, TE: 1, DST: 1, K: 1 }).forEach(([pos, n]) => { for (let i = 0; i < n; i++) T.KC.push(P(pos + i, pos, 'KC', 100 + i)); });
   const star = P('Star', 'QB', 'KC', 400), rival = P('Rival', 'RB', 'KC', 999), slots = ['RB1', 'QB', 'RB2', 'FLEX', 'WR1', 'WR2', 'TE', 'DST', 'K'];
@@ -144,7 +144,7 @@ test('review finds the best and worst pick and the costliest pass', () => {
   take(rival, 'RB1'); // gone before A's first roll, so A never passed on him
   slots.forEach(s => take(T.KC.find(p => !e.draftedIds.has(p.id) && p !== star && a.roster.eligibleSlotsFor(p).includes(s)), s));
   const r = e.review(a);
-  assert.deepStrictEqual([r.best.points, r.worst.points, r.missed.player.name, r.missed.took.name, r.missed.cost], [102, 100, 'Star', 'RB0', 300]);
+  assert.deepStrictEqual([r.best.points, r.worst.points, r.missed.player.name, r.missed.slot, r.missed.got.name, r.missed.cost], [102, 100, 'Star', 'QB', 'QB0', 300]);
   assert.strictEqual(r.bestTotal, 904 + 300); // everyone they took, with Star in place of QB0
   assert.strictEqual(r.grade, 'C');
 });

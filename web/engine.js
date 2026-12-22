@@ -159,15 +159,20 @@
   /* ---------- Review: how one participant's draft went, worked out from the log ---------- */
   var GRADES = [[0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
   // Needs a full roster. share is the points scored out of the most these rolls allowed, and sets the grade.
+  // missed is the player passed up on a roll who beats whoever ended up in that spot by the most.
   GameEngine.prototype.review = function (who) {
     var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null;
     var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
     this.log.forEach(function (e) {
       if (e.participant !== who) { taken.add(e.player.id); return; }
       var free = self.playersByTeam[e.team].filter(function (p) { return !taken.has(p.id); }).sort(function (a, b) { return b.points - a.points; });
-      var could = free.filter(function (p) { return !mine.has(p.id) && before.eligibleSlotsFor(p).length > 0; })[0];
-      var cost = could ? Math.round((could.points - e.player.points) * 10) / 10 : 0;
-      if (cost > 0 && (!missed || cost > missed.cost)) missed = { player: could, took: e.player, cost: cost };
+      free.forEach(function (p) {
+        if (mine.has(p.id)) return;
+        before.eligibleSlotsFor(p).forEach(function (s) {
+          var got = who.roster.slots[s], cost = Math.round((p.points - got.points) * 10) / 10;
+          if (cost > (missed ? missed.cost : 0)) missed = { player: p, slot: s, got: got, cost: cost };
+        });
+      });
       before.assign(e.player, e.slot);
       rolls.push({ team: e.team, free: free });
     });
