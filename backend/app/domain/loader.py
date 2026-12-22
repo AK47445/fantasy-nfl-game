@@ -29,8 +29,8 @@ def load_players_by_team(csv_path: str | Path = DEFAULT_CSV) -> dict[str, list[P
 
 def load_players_for_years(years: set[int]) -> dict[str, list[Player]]:
     """
-    Players for a draft from past years. Each player counts once, with their best
-    season from the chosen years, on the team they played for that season
+    Players for a draft from past years. Every season is its own pick, so
+    1999 Kurt Warner and 2000 Kurt Warner are two different players
 
     Args:
         years: Seasons to draft from, e.g. {1999, 2025}. The data starts in 1999
@@ -38,19 +38,16 @@ def load_players_for_years(years: set[int]) -> dict[str, list[Player]]:
     Returns:
         A dict mapping team abbreviation to that team's players
     """
-    best: dict[str, Player] = {}
+    players_by_team: dict[str, list[Player]] = {}
     with open(SEASONS_CSV, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            points = float(row["fantasy_points_ppr"])
-            current = best.get(row["player_id"])
-            if int(row["season"]) in years and (current is None or points > current.fantasy_points):
-                best[row["player_id"]] = Player.create(
+            if int(row["season"]) in years:
+                player = Player.create(
                     name=row["player_display_name"],
                     position=row["position"],
                     team=row["recent_team"],
-                    fantasy_points=points,
+                    fantasy_points=float(row["fantasy_points_ppr"]),
+                    season=int(row["season"]),
                 )
-    players_by_team: dict[str, list[Player]] = {}
-    for player in best.values():
-        players_by_team.setdefault(player.team, []).append(player)
+                players_by_team.setdefault(player.team, []).append(player)
     return players_by_team

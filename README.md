@@ -35,7 +35,8 @@ cd backend && pytest
 
 The lobby has three choices: this season, any years you pick from 1999 on (with 2000s, 2010s and 2020s shortcuts), or all time.
 
-- With past years, each player counts once, with their best season from the chosen years and the team they played most games for that year.
+- With past years, every season is its own pick (1999 Kurt Warner and 2000 Kurt Warner are two players), on the team they played most games for that year.
+- The season being played is one of the years too, using the same live rosters and points as This season.
 - Everyone who scored can be drafted. A roll shows the best few at each position first, with a button for the rest.
 - `pipeline/build_seasons.py` writes `web/data/seasons.js` and `backend/app/data/seasons.csv`. Run it once a year, after the regular season.
 - nflverse is missing three games from 1999 and 2000. Their stats were added by hand from published box scores; see [pipeline/data](pipeline/data/README.md).

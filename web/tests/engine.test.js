@@ -112,11 +112,19 @@ test('ties share first place', () => {
 const from = years => F.loadPlayersByTeam(F.rowsForYears(SEASONS, years));
 const find = (teams, name) => Object.values(teams).flat().filter(p => p.name === name).map(p => [p.team, p.points, p.season]);
 const ALL = [...new Set(SEASONS.flatMap(p => p[1].map(s => s[0])))].sort();
-test('player counts once, with their best season from the chosen years', () => {
-  assert.deepStrictEqual(find(from([2011]), 'Tom Brady'), [['NE', 366.3, 2011]]);
-  assert.deepStrictEqual(find(from([2011, 2021]), 'Tom Brady'), [['TB', 374.7, 2021]]);
-  assert.deepStrictEqual(find(from(ALL), 'Tom Brady'), [['NE', 390, 2007]]);
+test('every season is its own pick', () => {
+  assert.deepStrictEqual(find(from([2011, 2021]), 'Tom Brady'), [['NE', 366.3, 2011], ['TB', 374.7, 2021]]);
   assert.deepStrictEqual(find(from([1999, 2025]), 'Tom Brady'), []);
+  const ids = Object.values(from(ALL)).flat().map(p => p.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+});
+test('drafting one season leaves the others', () => {
+  const [a] = two();
+  const warner = from([1999, 2000]).LA.filter(p => p.name === 'Kurt Warner');
+  const e = new F.GameEngine([a], { LA: warner }, { pickOrder: [a, a] });
+  e.rollTeam(); e.makePick(warner[0], 'QB');
+  a.roster.slots.QB = null;
+  assert.deepStrictEqual(e.optionsFor('LA'), [warner[1]]);
 });
 test('missing 1999 game is included', () => {
   assert.deepStrictEqual(find(from([1999]), 'Kurt Warner'), [['LA', 319.3, 1999]]);
@@ -132,13 +140,5 @@ test('12-player draft completes in every single year and all time', () => {
     while (!e.isComplete()) e.makeAiPick();
     assert.strictEqual(e.draftedIds.size, 108);
   });
-});
-test('no two players share an id', () => {
-  const owner = {};
-  SEASONS.forEach((p, i) => p[1].forEach(s => {
-    const id = F.buildPlayerId(p[0], s[1], s[2]);
-    assert.ok(owner[id] === undefined || owner[id] === i, id);
-    owner[id] = i;
-  }));
 });
 console.log(`\n${passed} passed`);

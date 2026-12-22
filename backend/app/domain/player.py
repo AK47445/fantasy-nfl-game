@@ -17,20 +17,22 @@ class Position(str, Enum):
     DST = "DST"
     K = "K"
 
-def build_player_id(name: str, position: Position, team: str) -> str:
+def build_player_id(name: str, position: Position, team: str, season: int | None = None) -> str:
     """
-    Build an id from a player's name, position, and team.
+    Build an id from a player's name, position, team and season.
 
     Args:
         name: The player's display name
         position: The player's Position enum value
         team: The player's NFL team
+        season: The year, when drafting from past seasons
 
     Returns:
         A lowercase, underscore-separated id safe for use as a dict key
     """
     slug_name = re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_')
-    return f"{slug_name}_{position.lower()}_{team.lower()}"
+    player_id = f"{slug_name}_{position.lower()}_{team.lower()}"
+    return f"{player_id}_{season}" if season else player_id
 
 @dataclass(frozen=True)
 class Player:
@@ -45,9 +47,10 @@ class Player:
     position: Position
     team: str
     fantasy_points: float
+    season: int | None = None
 
     @classmethod
-    def create(cls, name: str, position: Position, team: str, fantasy_points: float) -> "Player":
+    def create(cls, name: str, position: Position, team: str, fantasy_points: float, season: int | None = None) -> "Player":
         """
         Construct a Player, generating its id automatically
 
@@ -56,6 +59,7 @@ class Player:
             position: The player's Position enum value
             team: The player's NFL team
             fantasy_points: Total season fantasy points (PPR)
+            season: The year, when drafting from past seasons
 
         Returns:
             A new, fully-constructed Player with an id
@@ -65,5 +69,5 @@ class Player:
         """
         if isinstance(position, str):
             position = Position(position)
-        player_id = build_player_id(name, position, team)
-        return cls(id=player_id, name=name, position=position, team=team, fantasy_points=fantasy_points)
+        player_id = build_player_id(name, position, team, season)
+        return cls(id=player_id, name=name, position=position, team=team, fantasy_points=fantasy_points, season=season)

@@ -16,13 +16,13 @@
   };
 
   /* ---------- Player ---------- */
-  function buildPlayerId(name, position, team) {
+  function buildPlayerId(name, position, team, season) {
     var slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-    return slug + '_' + position.toLowerCase() + '_' + team.toLowerCase();
+    return slug + '_' + position.toLowerCase() + '_' + team.toLowerCase() + (season ? '_' + season : '');
   }
   function createPlayer(name, position, team, points, games, season) {
     if (!ELIGIBLE_SLOTS[position]) throw new Error("'" + position + "' is not a valid position");
-    return Object.freeze({ id: buildPlayerId(name, position, team), name: name, position: position, team: team, points: points, games: games || 0, season: season || null });
+    return Object.freeze({ id: buildPlayerId(name, position, team, season), name: name, position: position, team: team, points: points, games: games || 0, season: season || null });
   }
 
   /* ---------- Roster ---------- */
@@ -157,14 +157,11 @@
     return byTeam;
   }
 
-  // Past years: each player counts once, with their best season from the chosen years.
-  // On equal points the earlier season stays.
+  // Past years: every season is its own pick, so 1999 Kurt Warner and 2000 Kurt Warner are two players.
   function rowsForYears(players, years) {
     var rows = [];
     players.forEach(function (p) {
-      var best = null;
-      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0 && (!best || s[3] > best[3])) best = s; });
-      if (best) rows.push([p[0], best[1], best[2], best[3], best[4], best[0]]);
+      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0) rows.push([p[0], s[1], s[2], s[3], s[4], s[0]]); });
     });
     return rows;
   }
