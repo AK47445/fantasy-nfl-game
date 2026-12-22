@@ -269,6 +269,22 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .anim-grid button:hover{border-color:var(--turf)}
 .anim-grid img{display:block;width:80px;height:80px;object-fit:contain;margin:0 auto 10px}
 
+/* pick card: shows after every pick, in the colors of the player's team */
+.pickbox{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+.pickbox .panel{width:100%;max-width:430px;text-align:center;padding:24px 22px 18px;border:2px solid var(--turf);background:linear-gradient(170deg,var(--bg),var(--panel) 60%);box-shadow:0 0 90px color-mix(in srgb,var(--turf) 35%,transparent);animation:pick .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pick{from{opacity:0;transform:translateY(40px) scale(.85)}}
+.pickbox .star-pic{width:min(300px,64vw,42vh);margin:12px auto 0}
+.pickbox .ini{font-size:clamp(48px,12vw,72px)}
+.pickbox h2{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.05;margin:14px 0 10px;overflow-wrap:anywhere}
+.pick-team{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.pick-team img{width:28px;height:28px;object-fit:contain}
+.pick-pts{margin:12px 0 4px;color:var(--mute)}
+.pick-pts b{display:block;font:900 clamp(40px,10vw,56px)/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.pickbox p{color:var(--ink);font-size:14px;margin-top:10px}
+.pickbox .credits{font-size:11px;margin-top:8px}
+.pickbox small{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.pickbox .panel{animation:none}}
+
 /* color tester */
 .tints{position:sticky;top:10px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .tints[hidden]{display:none}
@@ -441,6 +457,8 @@ footer a{color:var(--ink)}
   <p>Click outside this box to look at the board first.</p>
 </div><div class="scene" id="scene"></div></div>
 
+<div class="modal pickbox" id="pickBox" aria-live="polite" hidden><div class="panel"></div></div>
+
 <!-- This file changes every day, so its address changes every hour; otherwise browsers can keep playing with an old saved copy. -->
 <script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
@@ -564,6 +582,32 @@ footer a{color:var(--ink)}
     d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(full(entry.player))+' ('+entry.team+') at '+sl(entry.slot)+(setup.pts?' · '+fmt(entry.player.points):'')+'</div>';
     l.prepend(d);
   }
+  // After any pick: fill in the board, show the card, then go to the next turn.
+  function picked(cur,slot){
+    busy=true;lastSlot={p:cur,s:slot};addLog(G.log[G.log.length-1]);renderRoster();
+    showPick(turn);
+  }
+  // done runs after a few seconds, or sooner on a click, Enter, Space or Esc.
+  function showPick(done){
+    var box=$('pickBox'),timer=setTimeout(end,G.log[G.log.length-1].participant.isAi?2000:3000);
+    flair(function(){
+      var e=G.log[G.log.length-1],p=e.player,c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]);
+      Object.keys(c).forEach(function(k){box.style.setProperty(k,c[k]);});
+      box.firstElementChild.innerHTML=pickHTML(e,p);box.hidden=false;
+      box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
+    });
+    box.addEventListener('click',end);document.addEventListener('keydown',key);
+    function key(e){if(e.repeat||!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();end();}
+    function end(){clearTimeout(timer);box.removeEventListener('click',end);document.removeEventListener('keydown',key);box.hidden=true;done();}
+  }
+  function pickHTML(e,p){
+    var you=/^you$/i.test(e.participant.name);
+    return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
+      '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="web/logos/'+p.team+'.webp" alt="">'+esc(teamName(p.team))+'</div>'+
+      '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
+      '<p>Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+(setup.pts?' · '+(you?'You have ':'Total ')+fmt(e.participant.roster.totalPoints()):'')+'</p>'+
+      '<div class="credits">'+creditsHTML([p])+'</div><small>Tap to continue</small>';
+  }
   function setReel(team,small,spinning){
     var t=TEAMS[team];var r=$('reel');r.classList.toggle('spin',!!spinning);
     r.style.setProperty('--tc',t?t[2]:'#24302A');
@@ -615,11 +659,9 @@ footer a{color:var(--ink)}
       var finishCpu=function(){
         var pick=G.makeAiPick(); // uses the same rolled team
         renderOptions(options,pick);
-        lastSlot={p:cur,s:pick.slot};
-        if(view===cur.id||G.participants.every(function(p){return p.isAi;})){view=cur.id;}
-        addLog(G.log[G.log.length-1]);renderRoster();
+        if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
         $('hint').firstElementChild.innerHTML='<b>'+esc(cur.name)+'</b> took '+esc(full(pick.player))+' at '+sl(pick.slot);
-        setTimeout(function(){busy=false;turn();},setup.fast?250:1100);
+        picked(cur,pick.slot);
       };
       // Fast CPUs leave the colors alone: a full-screen change four times a second would strobe.
       if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}
@@ -693,9 +735,7 @@ footer a{color:var(--ink)}
     var p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];if(!p)return;
     var cur=G.currentParticipant();
     try{G.makePick(p,b.getAttribute('data-slot'));}catch(err){toast(err.message);return;}
-    lastSlot={p:cur,s:b.getAttribute('data-slot')};
-    addLog(G.log[G.log.length-1]);renderRoster();
-    turn();});
+    picked(cur,b.getAttribute('data-slot'));});
 
   /* ---------------- results ---------------- */
   // A card in the team's colors with the player's initials, and their photo over it once it loads. Defenses get the team logo.
