@@ -144,9 +144,17 @@ test('review finds the best and worst pick and the one that got away', () => {
   take(rival, 'RB1'); // gone before A's first roll, so A never passed on him
   slots.forEach(s => take(T.KC.find(p => !e.draftedIds.has(p.id) && p !== star && a.roster.eligibleSlotsFor(p).includes(s)), s));
   const r = e.review(a);
-  assert.deepStrictEqual([r.best.points, r.worst.points, r.missed.player.name, r.missed.slot, r.missed.got.name, r.missed.cost], [102, 100, 'Star', 'QB', 'QB0', 300]);
+  assert.deepStrictEqual([r.best.points, r.worst.player.name, r.missed.player.name, r.missed.slot, r.missed.got.name, r.missed.cost], [102, 'RB0', 'Star', 'QB', 'QB0', 300]);
   assert.strictEqual(r.bestTotal, 904 + 300); // everyone they took, with Star in place of QB0
   assert.strictEqual(r.grade, 'C');
+});
+test('worst pick is judged against its own position, not raw points', () => {
+  const [a] = two(), team = (t, pts) => ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'WR', 'DST', 'K'].map((x, i) => P(t + i, x, t, pts[x]));
+  const mine = team('KC', { QB: 200, RB: 250, WR: 250, TE: 150, DST: 80, K: 100 });
+  const e = new F.GameEngine([a], { KC: mine, SF: team('SF', { QB: 400, RB: 250, WR: 250, TE: 150, DST: 80, K: 100 }) }, { pickOrder: Array(9).fill(a) });
+  mine.forEach(p => { e.rolledTeam = 'KC'; e.makePick(p, a.roster.eligibleSlotsFor(p)[0]); });
+  const w = e.review(a).worst;
+  assert.deepStrictEqual([w.player.position, w.diff], ['QB', -100]); // the defense scored less, but a normal amount for a defense
 });
 test('a draft with nothing better on any roll has no miss and gets an A', () => {
   const [a] = two(), pos = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'WR', 'DST', 'K'];

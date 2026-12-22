@@ -160,6 +160,7 @@
   var GRADES = [[0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
   // Needs a full roster. share is the points scored out of the most these rolls allowed, and sets the grade.
   // missed is the player passed up on a roll who beats whoever ended up in that spot by the most.
+  // worst is the pick furthest below typical: what the average team's best player at that position scored.
   GameEngine.prototype.review = function (who) {
     var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null;
     var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
@@ -177,9 +178,15 @@
       rolls.push({ team: e.team, free: free });
     });
     var picks = STARTING_SLOTS.map(function (s) { return who.roster.slots[s]; }).sort(function (a, b) { return b.points - a.points; });
+    var teams = Object.keys(this.playersByTeam), worst = null;
+    picks.forEach(function (p) {
+      var tops = teams.map(function (t) { return self.playersByTeam[t].filter(function (x) { return x.position === p.position; }).reduce(function (m, x) { return Math.max(m, x.points); }, -Infinity); }).filter(isFinite);
+      var diff = Math.round((p.points - tops.reduce(function (a, b) { return a + b; }, 0) / tops.length) * 10) / 10;
+      if (!worst || diff < worst.diff) worst = { player: p, diff: diff };
+    });
     var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? points / best : 1;
     var grade = GRADES.filter(function (g) { return share >= g[0]; })[0];
-    return { best: picks[0], worst: picks[picks.length - 1], missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
+    return { best: picks[0], worst: worst, missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
   };
   // The most points these rolls could have made: one player per roll, filling the whole roster.
   // Rolls of the same team go latest first. Fewer players are left by then, so taking the best one still unused is always right.

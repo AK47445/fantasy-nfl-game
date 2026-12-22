@@ -356,7 +356,7 @@ footer a{color:var(--ink)}
 <script src="web/data/seasons.js?v=3"></script>
 <script src="web/teams.js?v=2"></script>
 <script src="web/scenes.js?v=3"></script>
-<script src="web/engine.js?v=3"></script>
+<script src="web/engine.js?v=4"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -602,11 +602,11 @@ footer a{color:var(--ink)}
     return '<figure class="star"><div class="star-pic"><img class="star-logo" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="star-photo" src="https://a.espncdn.com/i/headshots/nfl/players/full/'+p.photo+'.png" alt="'+esc(p.name)+'">':'')+'</div><figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
   }
   function reviewHTML(p){
-    var r=G.review(p),m=r.missed;
+    var r=G.review(p),m=r.missed,w=r.worst.player;
     function tile(title,pl,line){return '<div><span>'+title+'</span><b>'+esc(full(pl))+'</b>'+line+'</div>';}
     function pts(pl){return pl.team+' · '+fmt(pl.points)+' points';}
     return '<div class="rev"><div><span>Draft grade</span><b class="gr">'+r.grade+'</b>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed</div>'
-      +tile('Best pick',r.best,pts(r.best))+tile('Worst pick',r.worst,pts(r.worst))
+      +tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
       +(m?tile('One that got away',m.player,pts(m.player)+'. Ended up with '+esc(full(m.got))+' at '+sl(m.slot)+', '+fmt(m.cost)+' fewer.'):'<div><span>One that got away</span><b>Nobody</b>Nobody they passed up beats who they ended up with.</div>')+'</div>';
   }
   function finish(){
