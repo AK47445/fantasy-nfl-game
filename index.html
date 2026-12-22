@@ -319,6 +319,14 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.rolling .turnlogo{display:block}
 .turnbox.rolling .btn,.turnbox.rolling p{display:none}
 .turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
+/* the roll sinks into the black screen each team's animation opens on: scenes.js starts fully black */
+.turnbox.rolling::before{content:'';position:fixed;inset:0;z-index:-1;background:#020405;animation:sink var(--roll,.5s) ease-in both}
+.turnbox.rolling .panel{animation:up .2s ease both,melt calc(var(--roll,.5s)*.9) forwards}
+.turnbox.rolling .turnlogo,.turnbox.rolling .eyebrow{animation:dive var(--roll,.5s) both}
+.turnbox.landed::before{content:none}.turnbox.landed .turnlogo{animation:none}
+@keyframes sink{0%{opacity:0}100%{opacity:1}}
+@keyframes melt{100%{background:transparent;border-color:transparent;box-shadow:0 0 90px transparent}}
+@keyframes dive{0%,72%{transform:none;opacity:1}100%{transform:scale(1.7);opacity:0}}
 .turnbox.landed{--c:var(--turf);background:color-mix(in srgb,var(--bg) 72%,transparent)}
 .turnbox.landed .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible}
 .turnbox.landed h2,.turnbox.landed .eyebrow{position:relative;z-index:1;animation:up .3s var(--name,.15s) ease both} /* scenes.js sets --name, so the logo comes first */
@@ -329,7 +337,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.leaving .turnlogo{visibility:hidden}
 .flylogo{position:fixed;z-index:45;transform-origin:0 0;object-fit:contain;pointer-events:none}
 :root.drift{transition-duration:3s}
-@media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2,.turnbox .eyebrow{animation:none!important}}
+@media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox::before,.turnbox .turnlogo,.turnbox .panel,.turnbox h2,.turnbox .eyebrow{animation:none!important}}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
@@ -471,7 +479,7 @@ footer a{color:var(--ink)}
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=4"></script>
 <script src="web/teams.js?v=2"></script>
-<script src="web/scenes.js?v=5"></script>
+<script src="web/scenes.js?v=6"></script>
 <script src="web/engine.js?v=6"></script>
 <script>
 (function(){
@@ -634,7 +642,7 @@ footer a{color:var(--ink)}
   function spin(ms,frame,done){
     var keys=Object.keys(TEAMS),t0=performance.now(),last=0;
     (function step(now){var el=now-t0;if(el>=ms){done();return;}
-      var gap=40+el/ms*160;if(now-last>gap){last=now;frame(keys[Math.floor(Math.random()*keys.length)]);}
+      var gap=35+el/ms*45;if(now-last>gap){last=now;frame(keys[Math.floor(Math.random()*keys.length)]);}
       requestAnimationFrame(step);})(t0);
   }
   // Best few at each position first; one button shows everyone else, down to players who barely scored.
@@ -663,7 +671,7 @@ footer a{color:var(--ink)}
       if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
       // Fast CPUs skip the animation and leave the colors alone: a full-screen change every second would strobe.
       if(setup.fast){setReel(G.rollTeam().team,'Rolled',false);picked(cur,G.makeAiPick().slot);}
-      else{setReel(null,cur.name,false);roll(500,function(){cpuLooks(cur);});}
+      else{setReel(null,cur.name,false);roll(400,function(){cpuLooks(cur);});}
     } else {
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
@@ -684,7 +692,7 @@ footer a{color:var(--ink)}
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(setup.fast?350:900,function(){busy=false;});
+    $('rollBtn').disabled=true;roll(setup.fast?350:500,function(){busy=false;});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -706,7 +714,7 @@ footer a{color:var(--ink)}
     busy=true;
     var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;box.style.setProperty('--who',color(G.currentParticipant()));
     flair(function(){$('reel').scrollIntoView({block:'nearest'});}); // the logo lands here, so it has to be on screen
-    box.className='modal turnbox rolling';box.hidden=false;
+    box.style.setProperty('--roll',ms+'ms');box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
     spin(ms,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
       reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team,done);});
