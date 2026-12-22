@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -136,28 +136,34 @@
       times(5, function (i, t, s) { k.near('bone', 74, [[0, 1.2, 0.5, 0, 0], [0, 1.1, 1, 0, 1, 0.05], [s * (0.6 + t), -1.3, 1, 360, 1, 0.45], [s * (1.2 + t * 1.6), 3.2, 1, 800]], 950, 560 + i * 130, { ease: 'linear' }); });
       k.logo([[0, 1.3, 0, -200, 0], [0, 1.25, 0.35, -160, 1, 0.08], [0, -1.05, 1.1, 60, 1, 0.5], [0, 0.12, 1, 368, 1, 0.8], [0, -0.1, 1, 354, 1, 0.9], [0, 0, 1, 360]], 950, 890); k.shake(1640);
     },
-    // one lone star bursts into many, then a lasso swings in, ropes the logo and reels it to the middle
+    // a white star runs for it with a lasso right behind; it gets away, and the rope whirls down into the Cowboys star
     DAL: function (k) {
-      k.near(k.silver('star'), 220, [[0, 0, 0, -180], [0, 0, 1.5, 0, 1, 0.7], [0, 0, 3.2, 40, 0]], 720, 0);
-      times(10, function (i) { var a = i * 0.628; k.near(k.silver('star'), 56, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 1.4, 1, 180, 1, 0.55], [Math.cos(a) * 2.2, Math.sin(a) * 1.5, 0, 220]], 850, 480, { ease: OUT }); });
-      var u = k.unit, size = k.box(170, 170, '').style.width.slice(0, -2) / u, far = -3, T = 1650, edge = innerWidth / 2 / u;
-      var hx = edge + 0.4, hy = 0.5, mid = Math.min(1.5, edge - 0.9), rim = [115 / 170 * size, 34 / 170 * size]; // the hand stays off screen
-      // where the loop is at each moment: circling overhead, thrown, caught, then two pulls
-      var path = [], open = function (t) { return Math.min(1, Math.max(0, (t - 0.36) / 0.12)); };
-      times(25, function (i) { var a = i * Math.PI / 4; path.push([mid + Math.cos(a) * 0.4, -0.75 + Math.sin(a) * 0.16, 0.06 + i * 0.3 / 24]); });
-      [[far, 0, 0.5], [far, 0, 0.56], [-1.5, 0, 0.7], [-1.65, 0, 0.76], [0, 0, 0.93], [0, 0, 1]].forEach(function (p) {
-        // filled in between, so the rope stays tied to the loop while it flies
-        var q = path[path.length - 1]; times(8, function (j) { path.push([0, 1, 2].map(function (n) { return q[n] + (p[n] - q[n]) * (j + 1) / 8; })); });
+      var u = k.unit, edge = innerWidth / 2 / u, f = Math.min(edge - 0.45, 2.7), T = 1500, N = 60;
+      var way = [[-edge - 0.8, -0.7], [-f * 0.55, 0.75], [f * 0.3, 0.95], [f, 0.1], [f * 0.35, -1.05], [-f * 0.6, -0.95], [-f, 0.2], [-f * 0.2, 0.85], [f * 0.8, 0.3], [edge + 1, -1.3]];
+      function at(t) { // a smooth line through the points above
+        var s = Math.max(0, Math.min(0.9999, t)) * (way.length - 1), i = Math.floor(s), q = s - i, p = [i - 1, i, i + 1, i + 2].map(function (n) { return way[Math.max(0, Math.min(way.length - 1, n))]; });
+        return [0, 1].map(function (c) { return 0.5 * (2 * p[1][c] + (p[2][c] - p[0][c]) * q + (2 * p[0][c] - 5 * p[1][c] + 4 * p[2][c] - p[3][c]) * q * q + (3 * p[1][c] - p[0][c] - 3 * p[2][c] + p[3][c]) * q * q * q); });
+      }
+      var shape = 'clip-path:polygon(50% 0,61.8% 35.3%,98.8% 35.3%,68.8% 57.4%,79.4% 91.2%,50% 70%,20.6% 91.2%,31.2% 57.4%,1.2% 35.3%,38.2% 35.3%)';
+      times(7, function (g) { // the star, and the streak behind it
+        var run = []; times(N, function (i, t) { var p = at(t); run.push([p[0], p[1] - Math.abs(Math.sin(t * 22)) * 0.14, 1 - g * 0.09, t * 900, g ? 0.4 - g * 0.05 : 1]); });
+        var s = k.box(0, 0, g ? '' : 'filter:drop-shadow(0 0 16px rgba(150,190,255,.95))'); s.appendChild(k.box(130, 130, 'position:absolute;background:' + (g ? '#9dbcf0' : 'linear-gradient(145deg,#fff 40%,#c3d2e8)') + ';' + shape)); k.near(s, 0, run, T, g * 26, { ease: 'linear', gone: true });
       });
-      path.unshift([path[0][0] + 1.5, path[0][1] - 0.5, 0]);
-      function seen(p) { return p[2] > 0.95 ? 0 : 1; }
+      // the loop chases a little behind and always just misses, then drops over the middle
+      var path = [], hx = edge + 0.5, hy = 1.2;
+      times(N, function (i, t) { var p = at(t - 0.075), c = Math.min(1, Math.max(0, (t - 0.72) / 0.2)); c = c * c * (3 - 2 * c); path.push([p[0] * (1 - c), (p[1] - 0.28) * (1 - c), t]); });
       var ring = k.box(0, 0, ''), loop = k.box(230, 150, 'position:absolute;border:9px solid #D9B27C;border-radius:50%;box-shadow:inset 0 0 0 2px #8A6236,0 0 0 2px #8A6236'); ring.appendChild(loop);
-      loop.animate([{ transform: 'scale(1,.45)' }, { transform: 'scale(1,.45)', offset: 0.36 }, { transform: 'scale(1.15,1.3)', offset: 0.5 }, { transform: 'scale(1,1.1)', offset: 0.56 }, { transform: 'scale(1,1.1)' }], { duration: T, delay: 420, fill: 'both' });
-      k.near(ring, 0, path.map(function (p) { return [p[0], p[1], 1, 0, seen(p), p[2]]; }), T, 420, { ease: 'linear' });
-      // the rope runs from off screen to the bottom of the circling loop, then to its near side once it is thrown
+      loop.animate(times2(13, function (i, t) { return { transform: 'rotate(' + (i % 2 ? 14 : -14) + 'deg) scale(' + (i % 2 ? 1.05 : 0.85) + ',' + (i % 2 ? 0.7 : 0.95) + ')' }; }).concat([{ transform: 'scale(1.5,1.9)' }]), { duration: T, fill: 'both' });
+      k.near(ring, 0, path.map(function (p, i) { return [p[0], p[1], 1, 0, i ? 1 : 0, p[2]]; }), T, 60, { ease: 'linear', gone: true });
       var rope = k.box(100, 9, 'margin:-4px 0 0 0;width:100px;background:repeating-linear-gradient(115deg,#D9B27C 0 9px,#8A6236 9px 12px);border-radius:9px;transform-origin:0 50%');
-      k.raw(rope, hx, hy, path.map(function (p) { var o = open(p[2]), x = (p[0] + rim[0] * o - hx) * u, y = (p[1] + rim[1] * (1 - o) - hy) * u; return { transform: 'rotate(' + Math.atan2(y, x) + 'rad) scaleX(' + Math.hypot(x, y) / 100 + ')', opacity: seen(p), offset: p[2] }; }), T, 420);
-      k.logo([[far - 3, 0, 1, 0], [far, 0, 1, 0, 1, 0.42], [far, 0, 1, -6, 1, 0.56], [-1.5, 0, 1, 14, 1, 0.7], [-1.65, 0, 1, 6, 1, 0.76], [0, 0, 1, 10, 1, 0.93], [0, 0]], T, 420, 'linear');
+      k.raw(rope, hx, hy, path.map(function (p, i) { var x = (p[0] + 0.55 - hx) * u, y = (p[1] + 0.1 - hy) * u; return { transform: 'rotate(' + Math.atan2(y, x) + 'rad) scaleX(' + Math.hypot(x, y) / 100 + ')', opacity: i && p[2] < 0.97 ? 1 : 0, offset: p[2] }; }), T, 60);
+      // the swirl
+      times(7, function (i) {
+        var r = k.box(420, 420, 'border:9px solid #D9B27C;border-radius:50%;border-right-color:transparent;border-bottom-color:' + (i % 2 ? 'transparent' : '#8A6236'));
+        k.near(r, 0, [[0, 0, 1.5 - i * 0.12, i * 70, 0], [0, 0, 1.35 - i * 0.12, i * 70 + 260, 1, 0.25], [0, 0, 0.75 - i * 0.06, i * 70 + 800, 1, 0.75], [0, 0, 0.15, i * 70 + 1100, 0]], 720, 1330 + i * 22, { ease: 'ease-in' });
+      });
+      k.logo([[0, 0, 0, -1080, 0], [0, 0, 0.3, -720, 1, 0.3], [0, 0, 1.3, 0, 1, 0.8], [0, 0]], 760, 1420); k.ring(2010, 12); k.shake(2030);
+      times(16, function (i) { var a = i * 0.3927, r = 2 + i % 3 * 0.4; k.near(k.box(34 + i % 3 * 12, 34 + i % 3 * 12, 'background:#fff;' + shape), 0, [[0, 0, 0.2, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, 200, 1, 0.45], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.8 + 0.5, 0, 320, 0]], 780, 1990, { ease: OUT }); });
     },
     // a bronco gallops through, dragging the logo behind it on a rope
     DEN: function (k) {
