@@ -716,7 +716,7 @@ footer a{color:var(--ink)}
   }
   function gradeHTML(p){
     var r=G.review(p);
-    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':'')+'</p></div>';
+    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p></div>';
   }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
