@@ -107,10 +107,10 @@ Justice Hill,RB,127.9,BAL,14
 Ollie Gordon II,RB,127.7,MIA,11
 Quinshon Judkins,RB,127.2,CLE,11
 DeMario Douglas,WR,127.0,NE,14
-Drew Stevens,K,127.0,WAS,14
 Hunter Henry,TE,126.7,NE,14
 Emeka Egbuka,WR,125.9,TB,12
 Chase McLaughlin,K,125.0,TB,14
+Pittsburgh Steelers D/ST,DST,125.0,PIT,14
 Josh Downs,WR,124.5,KC,15
 Andre Szmyt,K,123.0,CLE,14
 Chris Boswell,K,123.0,PIT,13
@@ -121,19 +121,20 @@ Ryan Flournoy,WR,120.5,DAL,13
 Cairo Santos,K,120.0,CHI,14
 Dalton Kincaid,TE,119.5,BUF,13
 Brandon Aubrey,K,119.0,DAL,14
-Pittsburgh Steelers D/ST,DST,119.0,PIT,14
 Ladd McConkey,WR,117.6,LAC,11
 Malik Willis,QB,117.2,MIA,9
 Jason Myers,K,117.0,SEA,14
 Seattle Seahawks D/ST,DST,116.0,SEA,14
 Antonio Williams,WR,115.6,WAS,12
 Makai Lemon,WR,115.3,PHI,14
+Tampa Bay Buccaneers D/ST,DST,115.0,TB,14
 Wil Lutz,K,115.0,DEN,14
 Kyle Pitts,TE,114.8,ATL,14
 Michael Mayer,TE,114.8,LV,14
 Chad Ryland,K,114.0,ARI,14
 Denzel Boston,WR,114.0,CLE,13
 Joey Slye,K,114.0,TEN,14
+San Francisco 49ers D/ST,DST,114.0,SF,14
 Kyle Monangai,RB,113.9,CHI,9
 Ryan Fitzgerald,K,113.0,CAR,14
 J.J. McCarthy,QB,112.6,NYG,10
@@ -146,7 +147,6 @@ Dalton Schultz,TE,109.4,HOU,14
 Woody Marks,RB,108.2,HOU,13
 Cooper Kupp,WR,108.0,SEA,14
 Dominic Zvada,K,108.0,NYG,13
-San Francisco 49ers D/ST,DST,108.0,SF,14
 Trey Smack,K,107.0,GB,14
 Elic Ayomanor,WR,106.8,TEN,14
 Andy Borregales,K,106.0,NE,14
@@ -160,7 +160,6 @@ Jacory Croskey-Merritt,RB,104.0,WAS,10
 Kalif Raymond,WR,104.0,CHI,14
 Cameron Dicker,K,103.0,LAC,14
 Darren Waller,TE,103.0,CAR,12
-Tampa Bay Buccaneers D/ST,DST,103.0,TB,14
 Germie Bernard,WR,102.1,PIT,13
 AJ Barner,TE,99.9,SEA,14
 Brenton Strange,TE,99.9,JAX,13
@@ -175,14 +174,15 @@ Green Bay Packers D/ST,DST,94.0,GB,14
 Jordan Addison,WR,93.6,MIN,10
 Cade Otton,TE,93.4,TB,13
 Quentin Johnston,WR,93.3,LAC,13
+Cincinnati Bengals D/ST,DST,93.0,CIN,14
 Eli Raridon,TE,92.6,NE,12
 Jahan Dotson,WR,92.3,ATL,12
+Washington Commanders D/ST,DST,92.0,WAS,14
 Adonai Mitchell,WR,91.9,NYJ,10
 Mack Hollins,WR,91.3,NE,10
 Samaje Perine,RB,91.3,CIN,14
 Eddy Pineiro,K,91.0,SF,14
 Keon Coleman,WR,91.0,BUF,13
-Daniel Jones,QB,90.8,ATL,11
 Greg Dulcich,TE,90.6,MIA,13
 Jameis Winston,QB,90.6,NYG,13
 Josh Jacobs,RB,90.1,GB,6
@@ -203,19 +203,18 @@ Tyler Higbee,TE,85.2,LA,13
 Josh Cameron,WR,85.1,JAX,14
 Joe Milton III,QB,84.8,PHI,6
 Kenyon Sadiq,TE,84.2,NYJ,14
+New England Patriots D/ST,DST,83.0,NE,14
 New York Giants D/ST,DST,83.0,NYG,14
 Treylon Burks,WR,82.8,WAS,12
 Darius Cooper,WR,82.5,PHI,13
 Gunnar Helm,TE,82.1,TEN,13
 Kaelon Black,RB,81.6,SF,14
 Jerry Jeudy,WR,81.3,CLE,13
-Cincinnati Bengals D/ST,DST,81.0,CIN,14
 Dallas Goedert,TE,80.7,PHI,9
 Tre Harris,WR,80.2,LAC,11
 Buffalo Bills D/ST,DST,80.0,BUF,14
 Daniel Carlson,K,80.0,MIA,12
 New York Jets D/ST,DST,80.0,NYJ,14
-Washington Commanders D/ST,DST,80.0,WAS,14
 J.K. Dobbins,RB,79.8,JAX,12
 Dylan Sampson,RB,79.6,CLE,9
 Darnell Washington,TE,79.1,PIT,13
@@ -224,7 +223,6 @@ Harrison Butker,K,78.0,KC,11
 Jordan Mason,RB,77.3,MIN,10
 Rashod Bateman,WR,77.3,BAL,13
 Romeo Doubs,WR,77.1,NE,9
-New England Patriots D/ST,DST,77.0,NE,14
 Chris Godwin Jr.,WR,76.5,TB,13
 Rico Dowdle,RB,75.4,PIT,11
 Carolina Panthers D/ST,DST,75.0,CAR,14
@@ -234,18 +232,18 @@ Courtland Sutton,WR,74.1,DEN,13
 Kyler Murray,QB,73.6,MIN,6
 Los Angeles Chargers D/ST,DST,72.0,LAC,14
 Tank Dell,WR,71.5,HOU,8
+Indianapolis Colts D/ST,DST,71.0,IND,14
 Colby Parkinson,TE,70.9,LA,12
+New Orleans Saints D/ST,DST,70.0,NO,14
 Omar Cooper Jr.,WR,69.9,NYJ,6
 Baltimore Ravens D/ST,DST,69.0,BAL,14
 Evan Engram,TE,68.1,DEN,14
 Brandon McManus,K,68.0,LA,8
-Indianapolis Colts D/ST,DST,65.0,IND,14
 Las Vegas Raiders D/ST,DST,65.0,LV,14
 Tommy DeVito,QB,65.0,NE,7
 Shedeur Sanders,QB,64.8,CLE,7
 Mitchell Evans,TE,64.6,CAR,14
 Ty Johnson,RB,64.6,BUF,12
-New Orleans Saints D/ST,DST,64.0,NO,14
 Laquon Treadwell,WR,63.9,IND,14
 Noah Gray,TE,63.9,KC,14
 Roman Wilson,WR,63.9,PIT,10
@@ -255,6 +253,7 @@ Kimani Vidal,RB,61.5,LAC,10
 John Metchie III,WR,61.3,CAR,12
 MarShawn Lloyd,RB,61.3,GB,10
 Anthony Richardson,QB,61.2,IND,5
+Atlanta Falcons D/ST,DST,61.0,ATL,14
 Austin Ekeler,RB,60.1,WAS,11
 Philadelphia Eagles D/ST,DST,60.0,PHI,14
 Brian Robinson,RB,59.9,ATL,7
@@ -275,7 +274,7 @@ Josh Cuevas,TE,56.4,BAL,11
 Oronde Gadsden II,TE,56.1,LAC,13
 Keaton Mitchell,RB,55.8,LAC,13
 Isaac TeSlaa,WR,55.3,DET,13
-Atlanta Falcons D/ST,DST,55.0,ATL,14
+Riley Patterson,K,55.0,WAS,9
 Jake Ferguson,TE,54.6,DAL,8
 Marcus Mariota,QB,54.6,WAS,6
 Kyle McCord,QB,54.4,MIA,5
@@ -368,7 +367,6 @@ Khalil Herbert,RB,21.7,ATL,7
 Kaytron Allen,RB,21.5,MIA,11
 Eli Stowers,TE,20.8,PHI,6
 Ben Sinnott,TE,20.7,WAS,6
-Jawhar Jordan,RB,20.6,HOU,3
 Tyler Badie,RB,20.4,DEN,9
 Dylan Laube,RB,20.2,LV,14
 Charlie Woerner,TE,19.8,ATL,11
@@ -447,13 +445,10 @@ Jake Briningstool,TE,7.8,KC,10
 Aidan O'Connell,QB,7.7,LV,1
 Cade Stover,TE,7.2,HOU,10
 Brady Russell,RB,7.0,SEA,10
-Mike Badgley,K,7.0,PIT,1
-Jashaun Corbin,RB,6.8,DAL,3
 Andrew Beck,RB,6.6,NYJ,9
 Mark Redman,TE,6.6,GB,4
 Lew Nichols III,RB,6.4,PIT,11
 Andrew Ogletree,TE,6.1,IND,10
-Deven Thompkins,WR,6.1,LV,3
 James Mitchell,TE,6.0,DAL,2
 Jeshaun Jones,WR,6.0,MIN,4
 Kenny Pickett,QB,5.9,CAR,4
@@ -461,7 +456,6 @@ Thomas Fidone II,TE,5.7,NYG,4
 Britain Covey,WR,5.6,PHI,12
 Dareke Young,WR,5.6,LV,11
 Velus Jones Jr.,RB,5.4,SEA,6
-Lil'Jordan Humphrey,WR,5.3,DEN,4
 Colson Yankoff,TE,5.2,WAS,12
 Adam Prentice,RB,5.1,DEN,13
 Payne Durham,TE,4.6,TB,6
@@ -470,7 +464,6 @@ Robert Tonyan,TE,4.1,PIT,4
 Tay Martin,WR,4.1,DET,11
 Jaden Bradley,WR,4.0,WAS,2
 Tahj Brooks,RB,3.9,CIN,12
-David Moore,WR,3.7,CAR,7
 Gregory Desrosiers,RB,3.7,LAC,4
 Jam Miller,RB,3.6,ATL,2
 Carlos Washington,RB,3.5,MIA,3
@@ -478,7 +471,6 @@ Jackson Hawes,TE,3.5,BUF,8
 Nicholas Singleton,RB,3.4,TEN,5
 Brevin Jordan,TE,3.2,HOU,6
 Jaydn Ott,RB,3.1,KC,6
-Ben Sauls,K,3.0,NYG,1
 Reggie Gilliam,RB,3.0,NE,4
 Camden Brown,WR,2.9,DAL,4
 Carsen Ryan,TE,2.8,CLE,4
@@ -506,7 +498,6 @@ Cedric Tillman,WR,1.2,NO,1
 Nikko Remigio,WR,1.2,HOU,13
 Sam Howell,QB,0.8,DAL,1
 Greg Dortch,WR,0.7,BUF,14
-Zamir White,RB,0.5,NO,2
 Jarrett Stidham,QB,0.4,DEN,1
 Robert Henry Jr.,RB,0.4,WAS,1
 Tyrod Taylor,QB,0.4,GB,3
@@ -516,15 +507,12 @@ Brayden Willis,TE,0.0,SF,10
 Brennan Presley,WR,0.0,LA,2
 Cameron Latu,TE,0.0,NE,7
 Carter Runyon,TE,0.0,LV,1
-Cedrick Wilson Jr.,WR,0.0,DET,1
 David Martin-Robinson,TE,0.0,TEN,2
 Eli Heidenreich,RB,0.0,PIT,2
 Irvin Charles,WR,0.0,SEA,7
 Ja'Tavion Sanders,TE,0.0,CAR,1
-Jabari Small,RB,0.0,DET,2
 Jack Stoll,TE,0.0,LA,1
 Jack Strand,QB,-0.0,ATL,1
-Jalen Cropper,WR,0.0,NO,3
 Jalen Milroe,QB,0.0,SEA,1
 Joshua Karty,K,0.0,LA,7
 Julius Chestnut,RB,0.0,TEN,11
@@ -536,7 +524,6 @@ Ko Kieft,TE,0.0,TB,6
 Kylen Granson,TE,0.0,TEN,2
 Malik McClain,WR,0.0,NYJ,6
 Max Bredeson,RB,0.0,MIN,4
-Phillip Dorsett,WR,0.0,ARI,1
 Qadir Ismail,TE,0.0,CHI,1
 Riley Nowakowski,RB,0.0,PIT,7
 Scott Matlock,RB,0.0,LAC,3

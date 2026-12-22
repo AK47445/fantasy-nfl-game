@@ -20,9 +20,9 @@
     var slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     return slug + '_' + position.toLowerCase() + '_' + team.toLowerCase() + (season ? '_' + season : '');
   }
-  function createPlayer(name, position, team, points, games, season) {
+  function createPlayer(name, position, team, points, games, season, photo) {
     if (!ELIGIBLE_SLOTS[position]) throw new Error("'" + position + "' is not a valid position");
-    return Object.freeze({ id: buildPlayerId(name, position, team, season), name: name, position: position, team: team, points: points, games: games || 0, season: season || null });
+    return Object.freeze({ id: buildPlayerId(name, position, team, season), name: name, position: position, team: team, points: points, games: games || 0, season: season || null, photo: photo || null });
   }
 
   /* ---------- Roster ---------- */
@@ -157,10 +157,11 @@
   };
 
   /* ---------- Loader ---------- */
+  // Rows are [name, position, team, points, games, photo, season]; photo is the ESPN id.
   function loadPlayersByTeam(rows) {
     var byTeam = {};
     rows.forEach(function (r) {
-      var p = createPlayer(r[0], r[1], r[2], r[3], r[4], r[5]);
+      var p = createPlayer(r[0], r[1], r[2], r[3], r[4], r[6], r[5]);
       (byTeam[p.team] = byTeam[p.team] || []).push(p);
     });
     return byTeam;
@@ -170,7 +171,7 @@
   function rowsForYears(players, years) {
     var rows = [];
     players.forEach(function (p) {
-      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0) rows.push([p[0], s[1], s[2], s[3], s[4], s[0]]); });
+      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0) rows.push([p[0], s[1], s[2], s[3], s[4], p[2], s[0]]); });
     });
     return rows;
   }

@@ -143,6 +143,13 @@ test('every season is its own pick', () => {
   const ids = Object.values(from(ALL)).flat().map(p => p.id);
   assert.strictEqual(new Set(ids).size, ids.length);
 });
+test('players carry their season and photo id from both data files', () => {
+  const warner = from([1999]).LA.find(p => p.name === 'Kurt Warner');
+  assert.deepStrictEqual([warner.season, warner.photo], [1999, 1682]);
+  const live = Object.values(F.loadPlayersByTeam(require('../players.js'))).flat();
+  assert.ok(live.every(p => p.season === null && (p.photo === null || Number.isInteger(p.photo))));
+  assert.ok(live.filter(p => p.photo).length > live.length * 0.8);
+});
 test('drafting one season leaves the others', () => {
   const [a] = two();
   const warner = from([1999, 2000]).LA.filter(p => p.name === 'Kurt Warner');
