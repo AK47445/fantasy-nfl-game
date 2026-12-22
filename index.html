@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll &amp; Draft · Fantasy NFL Draft</title>
+<meta name="description" content="A turn-based fantasy football draft. Roll a random NFL team, draft one of its players into your 9-slot roster, highest points wins. By Arjit Nayak and Ayan Khan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0F0D;--panel:#131A16;--panel2:#18211C;--line:#24302A;--ink:#EEF3EF;--mute:#93A39A;--turf:#2BD67B;--turf-soft:rgba(43,214,123,.14);--gold:#F5C451;--red:#FF6B5E;--r:18px}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,rgba(43,214,123,.12),transparent 70%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.025) 119px 120px),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
+header{display:flex;align-items:center;gap:14px;padding:6px 0 18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:var(--turf);display:grid;place-items:center;color:#07130C;font:900 15px Archivo,Inter,system-ui,sans-serif;letter-spacing:-.04em;transform:rotate(-6deg)}
+.logo b{font:900 20px Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.logo small{display:block;font-size:12px;color:var(--mute);margin-top:-3px}
+header nav{margin-left:auto;display:flex;gap:8px}
+.ghost{white-space:nowrap;background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
+.ghost:hover{border-color:var(--mute)}
+.btn{background:var(--turf);color:#06120B;border:0;border-radius:999px;padding:12px 22px;font:800 16px Archivo,Inter,system-ui,sans-serif;letter-spacing:.01em;text-transform:uppercase;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
+.view[hidden]{display:none!important}
+.eyebrow{font:700 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+@media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.hero{padding:34px 32px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:.92;font-weight:900;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--turf)}
+.hero p{color:var(--mute);font-size:17px;max-width:34em;margin-top:14px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+@media(max-width:600px){.rules{grid-template-columns:1fr}}
+.rules div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.rules b{display:block;font:800 26px Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.rules span{font-size:13.5px;color:var(--mute)}
+.slots-demo{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.slots-demo span{font:700 12px Archivo,Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.setup{padding:24px}
+.setup h2{font-size:22px;margin-bottom:4px}
+.setup>p{color:var(--mute);font-size:14px;margin-bottom:16px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.prow .dot{width:12px;height:12px;border-radius:50%;flex:none;margin-left:4px}
+.prow input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:600 15px Inter;padding:6px 4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.seg button{background:transparent;border:0;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--turf-soft);color:var(--turf)}
+.x{background:transparent;border:0;color:var(--mute);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.x:hover{background:var(--line);color:var(--ink)}
+.add{margin-top:8px;width:100%;background:transparent;border:1px dashed var(--line);border-radius:14px;padding:10px;color:var(--mute);font-weight:600}
+.add:hover{border-color:var(--turf);color:var(--turf)}
+.opts{margin:18px 0;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.opt div{flex:1}
+.opt b{display:block;font-size:14.5px}
+.opt small{color:var(--mute);font-size:13px}
+.switch{position:relative;width:44px;height:26px;border-radius:999px;background:var(--line);border:0;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--turf)}
+.switch[aria-checked="true"]::after{transform:translateX(18px)}
+.start{width:100%;padding:16px;font-size:18px}
+
+/* draft */
+.bar{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:16px}
+.clock{display:flex;align-items:center;gap:12px;min-width:0}
+.clock .dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent);flex:none}
+.clock b{font:800 20px Archivo,Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock small{display:block;color:var(--mute);font-size:12.5px}
+.prog{flex:1;min-width:120px}
+.prog-t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.prog-b{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog-b i{display:block;height:100%;background:var(--turf);border-radius:99px;transition:width .4s}
+.next{display:flex;gap:6px;overflow:hidden;flex:none;max-width:40%}
+.next span{font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--mute)}
+.next span i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+@media(max-width:800px){.next{display:none}.bar{flex-wrap:wrap}}
+.board{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media(max-width:960px){.board{grid-template-columns:minmax(0,1fr)}}
+.roll{padding:22px;min-height:460px;display:flex;flex-direction:column}
+.reel{display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
+.reel::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,color-mix(in srgb,var(--tc,#2BD67B) 45%,transparent),transparent 60%);opacity:.55;transition:background .2s}
+.helmet{position:relative;width:74px;height:74px;border-radius:20px;background:var(--tc,#24302A);display:grid;place-items:center;font:900 22px Archivo,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.03em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);flex:none;transition:background .15s}
+.reel-t{position:relative;flex:1;min-width:0}
+.reel-t small{color:var(--mute);font-size:13px}
+.reel-t b{display:block;font:900 30px Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;line-height:1.05}
+.reel.spin .helmet{animation:jig .12s linear infinite}
+@keyframes jig{50%{transform:translateY(-2px) rotate(-2deg)}}
+.reel .btn{position:relative}
+.hint{margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.opts-list{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.pl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);animation:up .25s ease both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pos{flex:none;width:42px;text-align:center;font:800 12px Archivo,Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 0;border-radius:8px;color:#06120B}
+.pos.QB{background:#FF8A7A}.pos.RB{background:#5EE6A0}.pos.WR{background:#7AB8FF}.pos.TE{background:#F5C451}.pos.DST{background:#B9A7FF}.pos.K{background:#C9D1CC}
+.pl .nm{flex:1;min-width:0}
+.pl .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .nm small{color:var(--mute);font-size:12.5px}
+.pts{font:800 18px Archivo,Inter,system-ui,sans-serif;min-width:58px;text-align:right}
+.pts.hid{color:var(--mute)}
+.slotbtns{display:flex;gap:6px;flex:none}
+.slotbtns button{border:1px solid color-mix(in srgb,var(--turf) 45%,var(--line));background:var(--turf-soft);color:var(--turf);border-radius:10px;padding:7px 10px;font:800 12.5px Archivo,Inter,system-ui,sans-serif;letter-spacing:.03em}
+.slotbtns button:hover{background:var(--turf);color:#06120B}
+.pl.taken{outline:2px solid var(--gold);outline-offset:-1px}
+.pl.ghost-row .slotbtns{display:none}
+.cpu-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--turf-soft);color:var(--turf);font-weight:600;font-size:14px}
+.side{display:flex;flex-direction:column;gap:16px}
+.card{padding:18px}
+.card h3{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h3 .tot{margin-left:auto;font:800 18px Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tabs button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tabs button[aria-pressed="true"]{color:var(--ink);border-color:var(--mute)}
+.roster{display:flex;flex-direction:column;gap:5px}
+.rs{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;background:var(--panel2)}
+.rs .sl{width:42px;font:800 12px Archivo,Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:.03em}
+.rs .who{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs .who small{color:var(--mute);font-weight:500}
+.rs.empty .who{color:#55645C;font-weight:500}
+.rs .p{font:700 14px Archivo,Inter,system-ui,sans-serif;color:var(--mute)}
+.rs.new{animation:flash 1.2s ease}
+@keyframes flash{0%{background:var(--turf-soft)}100%{background:var(--panel2)}}
+.log{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.log div{display:flex;gap:8px;align-items:baseline}
+.log span{color:var(--mute);font-size:12px;min-width:44px}
+.log i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;transform:translateY(-1px)}
+
+/* results */
+.results{max-width:900px;margin:0 auto}
+.winner{text-align:center;padding:36px 24px 30px;position:relative;overflow:hidden}
+.winner .trophy{font-size:52px}
+.winner h1{font-size:clamp(36px,6vw,60px);text-transform:uppercase;font-weight:900;line-height:1}
+.winner p{color:var(--mute);margin-top:10px;font-size:16px}
+.stand{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.st{padding:16px 18px}
+.st-top{display:flex;align-items:center;gap:14px;cursor:pointer}
+.place{font:900 26px Archivo,Inter,system-ui,sans-serif;width:40px;color:var(--mute)}
+.st.first .place{color:var(--gold)}
+.st-top b{font:800 19px Archivo,Inter,system-ui,sans-serif;flex:1}
+.st-top .tp{font:900 24px Archivo,Inter,system-ui,sans-serif}
+.st .roster{margin-top:12px;display:none}
+.st.open .roster{display:flex}
+.st .mvp{font-size:13px;color:var(--mute)}
+.again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px;z-index:40}
+.modal[hidden]{display:none}
+.modal .panel{max-width:560px;padding:26px;max-height:85vh;overflow:auto}
+.modal h2{font-size:24px;margin-bottom:10px}
+.modal ol{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+.modal ol b{color:var(--ink)}
+.modal .btn{margin-top:18px}
+@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
+footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
+footer a{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
+    <nav><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://ayank.org/">ayank.org</a></nav>
+  </header>
+
+  <!-- LOBBY -->
+  <section class="view" id="lobby">
+    <div class="lobby">
+      <div class="panel hero">
+        <span class="eyebrow">2024 season · PPR points · 635 real players</span>
+        <h1>Roll a team.<br><em>Draft a star.</em></h1>
+        <p>Every turn rolls a random NFL team. You draft one of its players into an open spot on your roster. Fill all 9 spots, and the highest total fantasy points wins.</p>
+        <div class="rules">
+          <div><b>9</b><span>roster spots, no bench, so every pick counts</span></div>
+          <div><b>32</b><span>NFL teams that can come up on any roll</span></div>
+          <div><b>Snake</b><span>order flips every round, so the ends pick twice</span></div>
+        </div>
+        <div class="slots-demo"><span>QB</span><span>RB1</span><span>RB2</span><span>WR1</span><span>WR2</span><span>TE</span><span>FLEX</span><span>D/ST</span><span>K</span></div>
+      </div>
+      <div class="panel setup">
+        <h2>Set up the draft</h2>
+        <p>2 to 12 players. Pass the device around for more than one human.</p>
+        <div class="plist" id="plist"></div>
+        <button class="add" id="addP" type="button">+ Add a player</button>
+        <div class="opts">
+          <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
+          <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
+          <div class="opt"><div><b>Fast CPUs</b><small>Skip the CPU roll animation.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
+        </div>
+        <button class="btn start" id="startBtn" type="button">Start the draft</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAFT -->
+  <section class="view" id="draft" hidden>
+    <div class="panel bar">
+      <div class="clock" id="clock"></div>
+      <div class="prog"><div class="prog-t"><span id="progRound"></span><span id="progPick"></span></div><div class="prog-b"><i id="progBar"></i></div></div>
+      <div class="next" id="next"></div>
+    </div>
+    <div class="board">
+      <div class="panel roll">
+        <div class="reel" id="reel">
+          <div class="helmet" id="helmet">?</div>
+          <div class="reel-t"><small id="reelSmall">Your turn</small><b id="reelTeam">Roll a team</b></div>
+          <button class="btn" id="rollBtn" type="button">Roll</button>
+        </div>
+        <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div>
+        <div class="opts-list" id="optsList"></div>
+      </div>
+      <div class="side">
+        <div class="panel card">
+          <div class="tabs" id="tabs"></div>
+          <h3 id="rosterTitle"></h3>
+          <div class="roster" id="roster"></div>
+        </div>
+        <div class="panel card"><h3>Draft log</h3><div class="log" id="log"><div><span></span>No picks yet.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="view" id="results" hidden>
+    <div class="results">
+      <div class="panel winner" id="winner"></div>
+      <div class="stand" id="stand"></div>
+      <div class="again"><button class="btn" id="againBtn" type="button">Play again</button><button class="ghost" id="lobbyBtn" type="button">Change players</button></div>
+    </div>
+  </section>
+
+  <footer>A game by <a href="https://github.com/arjitnayak" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a> · Player data: 2024 NFL regular season, PPR scoring</footer>
+</div>
+
+<div class="modal" id="how" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="howT">
+  <h2 id="howT">How to play</h2>
+  <ol>
+    <li>The draft order is random and set once at the start. In <b>snake</b> order it reverses every round, so whoever is at either end picks twice in a row.</li>
+    <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
+    <li><b>Draft one player</b> from that team into an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
+    <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
+    <li>When every roster is full, the <b>highest total</b> 2024 fantasy points wins. Equal totals are a tie.</li>
+  </ol>
+  <button class="btn" type="button" data-close>Got it</button>
+</div></div>
+
+<script src="web/players.js"></script>
+<script src="web/teams.js"></script>
+<script src="web/engine.js"></script>
+<script>
+(function(){
+  var F=window.FNG,TEAMS=window.FNG_TEAMS,BY_TEAM=F.loadPlayersByTeam(window.FNG_PLAYERS);
+  var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
+  var SLOT_LABEL={DST:'D/ST'};
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fmt(n){return (Math.round(n*10)/10).toFixed(1);}
+  function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
+  function sl(s){return SLOT_LABEL[s]||s;}
+  function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+
+  /* ---------------- lobby ---------------- */
+  var KEY='rnd-setup-v1';
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false};
+  try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
+  function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
+  function renderLobby(){
+    $('plist').innerHTML=setup.players.map(function(p,i){
+      return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
+    $('addP').hidden=setup.players.length>=12;
+    [['optSnake','snake'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+  }
+  $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
+  $('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-rm')){setup.players.splice(+b.getAttribute('data-rm'),1);}
+    else if(b.hasAttribute('data-ai')){setup.players[+b.getAttribute('data-i')].ai=b.getAttribute('data-ai')==='1';}
+    saveSetup();renderLobby();});
+  $('addP').addEventListener('click',function(){var n=setup.players.filter(function(p){return p.ai;}).length+1;setup.players.push({name:'CPU '+n,ai:true});saveSetup();renderLobby();});
+  [['optSnake','snake'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
+  $('startBtn').addEventListener('click',startGame);
+
+  /* ---------------- draft ---------------- */
+  var G=null,view='me',busy=false,lastSlot=null;
+  function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
+  function show(id){['lobby','draft','results'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
+  function startGame(){
+    var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,(p.name||'').trim()||(p.ai?'CPU':'Player '+(i+1)),p.ai);});
+    G=new F.GameEngine(ps,BY_TEAM,{snake:setup.snake});
+    var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
+    view=firstHuman?firstHuman.id:ps[0].id;
+    $('log').innerHTML='<div><span></span>No picks yet.</div>';
+    show('draft');turn();
+  }
+  function renderBar(){
+    var cur=G.currentParticipant(),total=G.pickOrder.length;
+    $('clock').style.setProperty('--c',color(cur));
+    $('clock').innerHTML='<span class="dot" style="background:'+color(cur)+'"></span><div><small>On the clock</small><b>'+esc(cur.name)+(cur.isAi?' (CPU)':'')+'</b></div>';
+    $('progRound').textContent='Round '+G.round()+' of 9';
+    $('progPick').textContent='Pick '+(G.pickNumber+1)+' of '+total;
+    $('progBar').style.width=(G.pickNumber/total*100)+'%';
+    var nx=G.pickOrder.slice(G.pickNumber+1,G.pickNumber+6);
+    $('next').innerHTML=nx.length?'<span style="border:0;padding-left:0">Next</span>'+nx.map(function(p){return '<span style="--c:'+color(p)+'"><i></i>'+esc(p.name)+'</span>';}).join(''):'';
+  }
+  function renderTabs(){
+    $('tabs').innerHTML=G.participants.map(function(p){return '<button type="button" data-v="'+p.id+'" aria-pressed="'+(view===p.id)+'" style="--c:'+color(p)+'"><i></i>'+esc(p.name)+'</button>';}).join('');
+  }
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view=b.getAttribute('data-v');renderTabs();renderRoster();});
+  function renderRoster(){
+    var p=G.participants.filter(function(x){return x.id===view;})[0]||G.participants[0];
+    $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(setup.pts?fmt(p.roster.totalPoints()):'?')+'</span>';
+    $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
+      return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(pl.name)+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&setup.pts?fmt(pl.points):'')+'</span></div>';}).join('');
+  }
+  function addLog(entry){
+    var l=$('log');if(G.log.length===1)l.innerHTML='';
+    var d=document.createElement('div');d.style.setProperty('--c',color(entry.participant));
+    d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(entry.player.name)+' ('+entry.team+') at '+sl(entry.slot)+(setup.pts?' · '+fmt(entry.player.points):'')+'</div>';
+    l.prepend(d);
+  }
+  function setReel(team,small,spinning){
+    var t=TEAMS[team];var r=$('reel');r.classList.toggle('spin',!!spinning);
+    r.style.setProperty('--tc',t?t[2]:'#24302A');$('helmet').style.background=t?t[2]:'#24302A';
+    $('helmet').textContent=team||'?';$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
+  }
+  function spin(final,ms,done){
+    var keys=Object.keys(TEAMS),t0=performance.now(),last=0;
+    (function step(now){var el=now-t0;if(el>=ms){setReel(final,'Rolled',false);done();return;}
+      var gap=40+el/ms*160;if(now-last>gap){last=now;setReel(keys[Math.floor(Math.random()*keys.length)],'Rolling…',true);}
+      requestAnimationFrame(step);})(t0);
+  }
+  function renderOptions(options,cpuPick){
+    var cur=G.currentParticipant();
+    var list=options.slice();
+    if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
+    else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name);});}
+    $('optsList').innerHTML=list.map(function(p,i){
+      var slots=cur.roster.eligibleSlotsFor(p);
+      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+(i*25)+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(p.name)+'</b><small>'+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('');
+  }
+  var currentOptions=[];
+  function turn(){
+    if(G.isComplete()){finish();return;}
+    renderBar();renderTabs();renderRoster();
+    var cur=G.currentParticipant();
+    $('optsList').innerHTML='';
+    if(cur.isAi){
+      $('rollBtn').hidden=true;$('hint').firstElementChild.textContent=cur.name+' is rolling…';
+      busy=true;
+      var roll=G.rollTeam();
+      var options=roll.options;
+      var finishCpu=function(){
+        var pick=G.makeAiPick(); // uses the same rolled team
+        renderOptions(options,pick);
+        lastSlot={p:cur,s:pick.slot};
+        if(view===cur.id||G.participants.every(function(p){return p.isAi;})){view=cur.id;}
+        addLog(G.log[G.log.length-1]);renderRoster();
+        $('hint').firstElementChild.innerHTML='<b>'+esc(cur.name)+'</b> took '+esc(pick.player.name)+' at '+sl(pick.slot);
+        setTimeout(function(){busy=false;turn();},setup.fast?250:1100);
+      };
+      if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}else spin(roll.team,700,finishCpu);
+    } else {
+      busy=false;view=cur.id;renderTabs();renderRoster();
+      setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?esc(cur.name)+', your turn':'Your turn'),false);
+      $('rollBtn').hidden=false;$('rollBtn').disabled=false;
+      $('hint').firstElementChild.innerHTML='Press <b>R</b> or hit Roll.';
+      $('hint').lastElementChild.textContent='Open: '+cur.roster.openSlots().map(sl).join(', ');
+    }
+  }
+  function humanRoll(){
+    if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
+    busy=true;$('rollBtn').disabled=true;
+    var roll=G.rollTeam();currentOptions=roll.options;
+    spin(roll.team,setup.fast?350:900,function(){
+      busy=false;$('rollBtn').hidden=true;
+      $('hint').firstElementChild.innerHTML='Pick a player and a spot.';
+      renderOptions(currentOptions,null);
+    });
+  }
+  $('rollBtn').addEventListener('click',humanRoll);
+  document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
+  $('optsList').addEventListener('click',function(e){var b=e.target.closest('button[data-slot]');if(!b||busy)return;
+    var p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];if(!p)return;
+    var cur=G.currentParticipant();
+    try{G.makePick(p,b.getAttribute('data-slot'));}catch(err){toast(err.message);return;}
+    lastSlot={p:cur,s:b.getAttribute('data-slot')};
+    addLog(G.log[G.log.length-1]);renderRoster();
+    turn();});
+
+  /* ---------------- results ---------------- */
+  function finish(){
+    var st=G.standings(),top=st.filter(function(r){return r.place===1;});
+    var humans=G.participants.filter(function(p){return !p.isAi;});
+    var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
+    $('winner').innerHTML='<div class="trophy">'+(st.tie?'🤝':'🏆')+'</div><span class="eyebrow">Draft complete</span><h1>'+(st.tie?'It\'s a tie':esc(top[0].participant.name)+' wins')+'</h1><p>'+(st.tie?top.map(function(r){return esc(r.participant.name);}).join(' and ')+' finished level on '+fmt(top[0].points)+' points.':fmt(top[0].points)+' points'+(st[1]?', '+fmt(top[0].points-st[1].points)+' ahead of '+esc(st[1].participant.name):'')+'.')+'</p>';
+    $('stand').innerHTML=st.map(function(r,i){var p=r.participant,mvp=Object.values(p.roster.slots).reduce(function(a,b){return b.points>a.points?b:a;});
+      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div><div class="mvp">Best pick: '+esc(mvp.name)+' ('+mvp.team+', '+fmt(mvp.points)+')</div><div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(pl.name)+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
+    show('results');
+    if(youWon||humans.length!==1)confetti();
+  }
+  $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');});
+  $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');}});
+  $('againBtn').addEventListener('click',startGame);
+  $('lobbyBtn').addEventListener('click',function(){renderLobby();show('lobby');});
+  function confetti(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);var x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+    var ps=Array.from({length:140},function(){return{x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.3,s:4+Math.random()*5,c:COLORS[Math.floor(Math.random()*COLORS.length)]};});
+    var t0=performance.now();(function f(now){x.clearRect(0,0,c.width,c.height);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(now-t0<3500)requestAnimationFrame(f);else c.remove();})(t0);
+  }
+
+  /* ---------------- how-to modal ---------------- */
+  $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
+  $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')$('how').hidden=true;});
+
+  renderLobby();
+})();
+</script>
+</body>
+</html>
