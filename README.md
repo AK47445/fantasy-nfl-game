@@ -17,7 +17,7 @@ Highest total fantasy points wins.
   - `web/players.js` — 2024 player data, same as `backend/app/data/players_2024.csv`
   - `web/logos/` — one cut-out team logo per team code, made from the drawings in the npm packages [react-native-nfl-logos](https://www.npmjs.com/package/react-native-nfl-logos) and [react-nfl-logos](https://www.npmjs.com/package/react-nfl-logos) (Ravens)
   - `web/scenes.js`, `web/props/` — the roll animation for each team, with pictures from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT)
-  - The results screen loads the winner's top scorer photo from ESPN by player id. Most players before about 2004 have none, so the team logo shows instead.
+  - The results screen loads player photos from ESPN by player id. Most players before about 2004 have none, so the team logo shows instead.
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
 - `backend/app/domain/` — core game logic in Python (players, rosters, turn engine)
 - `backend/app/api/` — FastAPI routes (planned)

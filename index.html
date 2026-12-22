@@ -177,10 +177,10 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .stars.tie .star{width:min(300px,80vw)}
 .star-pic{position:relative;aspect-ratio:600/436}
 .star-pic img{position:absolute;left:50%;transform:translateX(-50%);display:block;object-fit:contain}
-.star-logo{top:0;height:92%;aspect-ratio:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 30px rgba(255,255,255,.45));transition:opacity .4s}
-.star-photo{bottom:0;width:100%;opacity:0;transition:opacity .4s}
-.star-pic.has .star-logo{opacity:.6}
-.star-pic.has .star-photo{opacity:1}
+.star-pic .logo-img{top:0;height:92%;aspect-ratio:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 30px rgba(255,255,255,.45));transition:opacity .4s}
+.star-pic .photo{bottom:0;width:100%;opacity:0;transition:opacity .4s}
+.star-pic.has .logo-img{opacity:.6}
+.star-pic.has .photo{opacity:1}
 .star figcaption{border-top:1px solid var(--line);padding-top:12px}
 .star figcaption b{display:block;font:800 21px Archivo,Inter,system-ui,sans-serif}
 .star figcaption small{color:var(--mute);font-size:14px}
@@ -200,6 +200,11 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .rev>div{background:var(--panel2);border-radius:12px;padding:10px 12px;min-width:0;font-size:13px;color:var(--mute)}
 .rev span{display:block;font-size:12.5px;font-weight:600}
 .rev b{display:block;color:var(--ink);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.rev .mug{position:relative;float:left;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--bg);margin:2px 10px 4px 0}
+.mug img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px}
+.mug .photo{object-fit:cover;padding:0;opacity:0}
+.mug.has .photo{opacity:1}.mug.has .logo-img{opacity:0}
+.rev p{clear:left}
 .rev .gr{font:900 34px/1.1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
@@ -597,13 +602,19 @@ footer a{color:var(--ink)}
     turn();});
 
   /* ---------------- results ---------------- */
-  // The winner's top scorer. The team logo is there from the start, so a missing or slow photo never leaves a hole.
+  // Team logo with the player's photo over it. The logo is there from the start, so a missing or slow photo never leaves a hole.
+  function picHTML(p,cls,src){
+    return '<div class="'+cls+'"><img class="logo-img" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="photo" src="'+src+'" alt="'+esc(p.name)+'">':'')+'</div>';
+  }
+  function photoPath(p){return '/i/headshots/nfl/players/full/'+p.photo+'.png';}
+  function mug(p){return picHTML(p,'mug','https://a.espncdn.com/combiner/i?img='+photoPath(p)+'&amp;w=160&amp;h=116');}
+  // The winner's top scorer.
   function starHTML(who,p,tie){
-    return '<figure class="star"><div class="star-pic"><img class="star-logo" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="star-photo" src="https://a.espncdn.com/i/headshots/nfl/players/full/'+p.photo+'.png" alt="'+esc(p.name)+'">':'')+'</div><figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
+    return '<figure class="star">'+picHTML(p,'star-pic','https://a.espncdn.com'+photoPath(p))+'<figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
   }
   function reviewHTML(p){
     var r=G.review(p),m=r.missed,w=r.worst.player;
-    function tile(title,pl,line){return '<div><span>'+title+'</span><b>'+esc(full(pl))+'</b>'+line+'</div>';}
+    function tile(title,pl,line){return '<div>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
     function pts(pl){return pl.team+' · '+fmt(pl.points)+' points';}
     return '<div class="rev"><div><span>Draft grade</span><b class="gr">'+r.grade+'</b>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed</div>'
       +tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
@@ -616,9 +627,9 @@ footer a{color:var(--ink)}
     var mvps=top.map(function(r){return G.review(r.participant).best;});
     theme(mvps[0].team);
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
-    $('winner').querySelectorAll('.star-photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
+    $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
     if(youWon||humans.length!==1)confetti();
   }
