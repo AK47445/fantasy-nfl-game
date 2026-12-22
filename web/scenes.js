@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'nugget', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'timber', 'trumpet'];
+  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lion', 'note', 'nugget', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'timber', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1390, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1390, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -494,19 +494,28 @@
       times(34, function (i) { var a = i * 2.4, r = 1.5 + i % 5 * 0.45; k.near(k.sprite('nugget', 4, 56 + i % 3 * 26, 56 + i % 3 * 26, 0, '', i % 4), 0, [[0, 0, 0.2, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.4, 1.1, 180, 1, 0.42], [Math.cos(a) * r * 1.35, 3.6, 1, 520]], 1000, 1200 + i % 6 * 25, { ease: 'ease-out' }); });
       k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.12, 0, 1, 0.4], [0, 0, 1.4, 0, 1, 0.78], [0, 0]], 850, 720, 'ease-in'); k.shake(1390); k.ring(1370, 14);
     },
-    // a treasure chest rattles, its lid flies open, and the logo rises out on a blast of golden light
+    // cannon bombs roll in with their fuses burning and go off one by one; the last and biggest blows the logo out of the fire
     TB: function (k) {
-      var y = 1.02, z = 420;
-      k.near(k.box(1500, 1500, 'background:repeating-conic-gradient(from 4deg,rgba(255,200,70,.75) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0, 0.7, 0, 0, 0], [0, 0.6, 1, 14, 1, 0.35], [0, 0.3, 1.1, 30, 1, 0.65], [0, 0, 1.2, 40, 0]], 1000, 720, { under: true });
-      var body = [[0, 4, 1], [0, y - 0.1, 1, 0, 1, 0.16], [0, y, 1, 0, 1, 0.2]]; times(8, function (i) { body.push([i % 2 ? 0.05 : -0.05, y - i % 2 * 0.05, 1, i % 2 ? 4 : -4, 1, 0.24 + i * 0.022]); });
-      body.push([0, y, 1, 0, 1, 0.42], [0, y + 0.08, 1.04, 0, 1, 0.46], [0, y, 1, 0, 1, 0.52], [0, y, 1, 0, 1, 0.72], [0, 4.4, 1]);
-      // the lid rides on the chest, then blows off
-      var lid = body.slice(0, 11).map(function (f) { var g = f.slice(); g[1] = f[1] - 0.68 * k.ratio; return g; });
-      lid.push([0, y - 0.68 * k.ratio, 1, 0, 1, 0.42], [-0.7, -1.7, 1, -70, 1, 0.58], [-2.6, 4, 1, -400, 1]);
-      k.near('chest', z, body, 1700, 0, { ease: 'linear' }); k.near('lid', z, lid, 1700, 0, { ease: 'linear' });
-      [280, 420, 560, 715].forEach(k.shake); k.flash(700);
-      times(34, function (i, t, s) { var x = s * (0.3 + i * 0.37 % 2.7), up = -1 - i % 5 * 0.35; k.near('coin', 44 + i % 3 * 14, [[x * 0.15, 0.7, 0.4, 0, 0], [x * 0.2, 0.5, 1, 40, 1, 0.05], [x * 0.7, up, 1, 260, 1, 0.45], [x * 1.1, 3.4, 1, 620]], 950, 720 + i % 12 * 32, { ease: 'linear' }); });
-      k.logo([[0, 0.8, 0.1, -20, 0], [0, 0.6, 0.3, -20, 1, 0.12], [0, -0.45, 1.15, 6, 1, 0.6], [0, 0.06, 1, -2, 1, 0.85], [0, 0]], 640, 720); k.ring(730, 12);
+      function bomb(size, list, ms, delay) { // the sparks ride on the end of the fuse
+        var b = k.box(0, 0, ''), p = k.paint('bomb'), z = size * k.zoom; p.style.cssText += ';position:absolute;width:' + z + 'px;height:' + z + 'px;margin:' + -z / 2 + 'px'; b.appendChild(p);
+        var s = k.box(size * 0.3, size * 0.3, 'position:absolute;left:' + z * 0.2 + 'px;top:' + -z * 0.36 + 'px;border-radius:50%;background:radial-gradient(closest-side,#fff,#ffd34d 30%,rgba(255,110,20,.6) 55%,transparent)'); b.appendChild(s);
+        s.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.35) rotate(40deg)' }], { duration: 70, iterations: 40, direction: 'alternate' });
+        times(6, function (i) { var q = k.box(5, 15, 'position:absolute;left:' + z * 0.2 + 'px;top:' + -z * 0.36 + 'px;border-radius:9px;background:#ffe9a0'), a = i * 60; q.animate([{ transform: 'rotate(' + a + 'deg) translateY(0)', opacity: 1 }, { transform: 'rotate(' + (a + 20) + 'deg) translateY(' + -size * 0.3 * k.zoom + 'px)', opacity: 0 }], { duration: 230, delay: -i * 38, iterations: 12 }); b.appendChild(q); });
+        k.near(b, 0, list, ms, delay, { ease: 'linear', gone: true });
+      }
+      function blast(x, y, size, at, under) {
+        k.near(k.sprite('fireball', 10, size, size, 620, '', at), 0, [[x, y, 0.8, 0], [x, y - 0.12, 1.15, 14]], 640, at, { under: under }); k.shake(at + 20);
+        times(12, function (i) { var a = i * 0.5236, r = size / 330 * (0.8 + i % 3 * 0.25); k.near(k.box(14 + i % 3 * 7, 12, 'border-radius:35%;background:' + (i % 2 ? '#ff9a2e' : '#2b2d34')), 0, [[x, y, 0.5, 0, 0], [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8 - 0.2, 1, 220, 1, 0.45], [x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r + 1.4, 0.6, 500, 0]], 700, at, { ease: OUT }); });
+      }
+      var e = Math.min(2.1, innerWidth / 2 / k.unit - 0.35), w = innerWidth / 2 / k.unit + 0.6;
+      bomb(150, [[-w, -0.3, 1, -300], [-e - 0.2, 0.95, 1, -130, 1, 0.45], [-e, 0.6, 1, -70, 1, 0.65], [-e + 0.1, 0.95, 1, -15, 1, 0.85], [-e + 0.1, 0.95, 1.12, 0]], 560, 0); blast(-e + 0.1, 0.9, 420, 550);
+      bomb(150, [[w, -0.9, 1, 320], [e + 0.1, 0.6, 1, 120, 1, 0.5], [e, 0.25, 1, 60, 1, 0.68], [e - 0.1, 0.6, 1, 10, 1, 0.86], [e - 0.1, 0.6, 1.12, 0]], 640, 120); blast(e - 0.1, 0.55, 420, 750);
+      bomb(120, [[-0.4, -4, 1, -90], [-e * 0.55, -1, 1, -20, 1, 0.9], [-e * 0.55, -1, 1.15, 0]], 420, 480); blast(-e * 0.55, -1.02, 360, 890);
+      // the big one drops, bounces, swells and shakes
+      var big = [[0, -5.5, 1, -40], [0, 0.18, 1, 0, 1, 0.24], [0, -0.3, 1, 7, 1, 0.34], [0, 0.18, 1, 0, 1, 0.44]]; times(13, function (i) { big.push([i % 2 ? 0.045 : -0.045, 0.18, 1 + i * 0.022, i % 2 ? 3 : -3, 1, 0.48 + i * 0.042]); });
+      big.push([0, 0.1, 1.5, 0]); bomb(400, big, 960, 300); k.shake(540); k.shake(730);
+      blast(0, 0, 1250, 1240, true); blast(-0.75, 0.35, 700, 1290, true); blast(0.8, -0.25, 760, 1330, true); k.flash(1240); [1300, 1400, 1500].forEach(k.shake);
+      k.logo([[0, 0.1, 0.1, -16, 0], [0, 0.05, 0.35, -12, 1, 0.12], [0, 0, 1.45, 4, 1, 0.55], [0, 0]], 560, 1270); k.ring(1280, 16);
     },
     // a meteor shower pounds the ground, and the last and biggest meteor is the logo
     TEN: function (k) {
