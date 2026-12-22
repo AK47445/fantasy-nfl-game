@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -316,16 +316,17 @@
       });
       k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 1, 0.6], [0, 0]], 400, 930);
     },
-    // the sun comes up out of a rising sea and dolphins leap across it
+    // the sun comes up out of a rising sea and a pod of dolphins breaches across it
     MIA: function (k) {
       k.near(k.box(430, 430, 'border-radius:50%;background:radial-gradient(#FFE08A,#FF9A3D 55%,#FC4C02)'), 0, [[0, 4, 0.7, 0, 0.9], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.02, 0, 1, 0.72], [0, 0, 1.6, 0, 0]], 2150, 0, { under: true });
       k.near(k.box(1300, 1300, 'background:repeating-conic-gradient(rgba(255,170,70,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)'), 0, [[0, 4, 0.5, 0, 0], [0, 0, 1, 20, 0.9, 0.42], [0, 0, 1, 34, 0.9, 0.72], [0, 0, 1.2, 46, 0]], 2150, 0, { under: true });
-      k.sea('#0A5F68', 0.3, 240, 60, 2200); k.sea('#008E97', 0.36, -240, 0, 2250); k.sea('#35B8BF', 0.42, 300, 40, 2150);
-      [[-1, 300, 260, 1], [1, 720, 220, 0.85], [-1, 1050, 190, 0.7]].forEach(function (d) {
+      k.sea('#063F4A', 0.3, 240, 60, 2200); k.sea('#00737C', 0.36, -240, 0, 2250); k.sea('#1D9AA3', 0.42, 300, 40, 2150);
+      // which way, when, how big, how high, how far back
+      [[-1, 260, 400, 0.72, 0.15], [1, 470, 620, 1, 0], [1, 640, 440, 0.78, -0.2], [-1, 790, 700, 0.95, 0.05]].forEach(function (d) {
         var s = d[0], f = [];
-        times(11, function (i, t) { f.push([s * (0.85 - t * 1.7), 1.05 - Math.sin(t * 3.14) * 1.75 * d[3], 1, s * (58 - t * 116), i === 0 || i === 10 ? 0 : 1]); });
-        k.go('dolphin', d[2], f, 900, d[1], { flip: s < 0, ease: 'linear' });
-        [[0.7, 40], [-0.7, 800]].forEach(function (w) { times(9, function (i, t) { var a = -2.7 + t * 2.3; k.go('drop', 26 + i % 3 * 9, [[s * w[0], 0.72, 0.3, 0, 0], [s * w[0] + Math.cos(a) * 0.12, 0.72 + Math.sin(a) * 0.42, 1, 0, 1, 0.45], [s * w[0] + Math.cos(a) * 0.2, 0.95, 0.8, 0, 0]], 560, d[1] + w[1], { ease: 'ease-out' }); }); });
+        times(15, function (i, t) { f.push([s * (0.8 - t * 1.6) + d[4] * s, 1.15 - Math.sin(t * 3.14) * 1.75 * d[3], 1, s * (52 - t * 104), i === 0 || i === 14 ? 0 : 1]); });
+        k.go(k.sprite('breach', 5, d[2], d[2] * 0.658, 1000, '', d[1]), 0, f, 1000, d[1], { flip: s < 0, ease: 'linear' });
+        [[0.72, 60], [-0.72, 880]].forEach(function (w) { times(12, function (i, t) { var a = -2.8 + t * 2.5, x = s * w[0] + d[4] * s; k.go('drop', 20 + i % 4 * 9, [[x, 0.72, 0.3, 0, 0], [x + Math.cos(a) * 0.13, 0.72 + Math.sin(a) * (0.35 + i % 3 * 0.12), 1, 0, 1, 0.45], [x + Math.cos(a) * 0.22, 1, 0.8, 0, 0]], 600, d[1] + w[1], { ease: 'ease-out' }); }); });
       });
       k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
