@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'chopper', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'medal', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -387,12 +387,20 @@
       k.near(k.paint('boom', hot), 620, [[0, 0, 0.2, 0, 0], [0, 0, 1.2, 15, 1, 0.3], [0, 0, 1.6, 30, 0]], 460, 1160, { under: true }); k.flash(1170); k.shake(1180); k.shake(1300); k.ring(1180, 16);
       times(22, function (i) { var a = -3.1 + i * 0.142, r = 1.8 + i % 4 * 0.5; k.near(k.box(16 + i % 4 * 8, 14 + i % 3 * 8, 'background:' + (i % 3 ? '#3a2a24' : '#ff7a1f') + ';border-radius:40% 60% 45% 55%'), 0, [[0, 0.5, 0.4, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.9 + 0.3, 1, 200, 1, 0.45], [Math.cos(a) * r * 1.4, 3.2, 1, 500, 0.6]], 850, 1180, { ease: 'ease-out' }); });
     },
-    // helmets march in step, helicopters pass overhead, medals pop
+    // command radar: the sweep finds targets, brackets lock on to the middle one, and it lights up as the logo
     WAS: function (k) {
-      [-1, 1].forEach(function (s) { times(5, function (i) { var g = []; for (var j = 0; j <= 10; j++) g.push([s * (1.25 + i * 0.25 - j * 0.12), 0.72 - (j % 2) * 0.09, 1, j % 2 ? 4 : -4, j > 9 ? 0 : 1]); k.go('helmet', 110, g, 1500, 0, { flip: s < 0, ease: 'linear' }); }); });
-      times(3, function (i) { k.go('chopper', 150, [[1.4 + i * 0.4, -0.6 - i * 0.12, 1, -6], [-2.2 + i * 0.4, -0.7 - i * 0.12, 1, -6]], 1450, 0, { ease: 'linear' }); });
-      k.logo([[0, -4, 1, 0], [0, 0, 1, 0, 1, 0.6], [0, 0.08, 1.05, 0, 1, 0.8], [0, 0]], 700, 150);
-      [-1, 1].forEach(function (s) { k.near('medal', 110, [[s * 1.4, 0, 0, s * 40], [s * 1.4, 0, 1.2, -s * 10, 1, 0.3], [s * 1.4, 0, 1, 0, 1, 0.8], [s * 1.4, 0, 0, 0]], 850, 650); });
+      var R = 760, gold = '#FFB612';
+      k.near(k.box(R, R, 'border-radius:50%;border:4px solid ' + gold + ';background:linear-gradient(' + gold + ',' + gold + ') 50% 0/2px 100% no-repeat,linear-gradient(' + gold + ',' + gold + ') 0 50%/100% 2px no-repeat,repeating-radial-gradient(closest-side,transparent 0 24%,rgba(255,182,18,.65) 24.4% 25%),radial-gradient(closest-side,rgba(90,20,20,.9),rgba(40,6,6,.9));box-shadow:0 0 60px rgba(255,182,18,.35)'), 0, [[0, 0, 0.2, 0, 0], [0, 0, 1, 0, 1, 0.16], [0, 0, 1, 0, 1, 0.78], [0, 0, 1.7, 0, 0]], 1400, 60, { under: true, ease: 'ease-out' });
+      k.near(k.box(R, R, 'border-radius:50%;background:conic-gradient(transparent 0 72%,rgba(255,182,18,.12) 74%,rgba(255,210,90,.85) 99.5%,#fff 100%)'), 0, [[0, 0, 1, -90, 0], [0, 0, 1, -40, 1, 0.08], [0, 0, 1, 590, 1, 0.92], [0, 0, 1.4, 650, 0]], 1050, 160, { under: true, ease: 'linear' });
+      [[-1.3, -0.8, 260], [1.1, -1.1, 360], [1.5, 0.7, 480], [-0.9, 1.2, 600], [-1.7, 0.4, 700]].forEach(function (b) { k.near(k.box(22, 22, 'border-radius:50%;background:#fff3c4;box-shadow:0 0 18px 6px ' + gold), 0, [[b[0], b[1], 0.2, 0, 0], [b[0], b[1], 1.5, 0, 1, 0.15], [b[0], b[1], 1, 0, 0.7, 0.6], [b[0], b[1], 1, 0, 0]], 700, b[2]); });
+      k.near(k.box(34, 34, 'border-radius:50%;background:#fff;box-shadow:0 0 30px 12px ' + gold), 0, [[0, 0, 0, 0], [0, 0, 1.3, 0, 1, 0.25], [0, 0, 0.7, 0, 1, 0.5], [0, 0, 1.4, 0, 1, 0.8], [0, 0, 3, 0, 0]], 560, 480);
+      // the lock: four corners spin in, blink twice
+      times(4, function (i) {
+        var x = i % 2 ? 1 : -1, y = i > 1 ? 1 : -1;
+        k.near(k.box(80, 80, 'border:0 solid #fff;border-' + (y < 0 ? 'top' : 'bottom') + '-width:12px;border-' + (x < 0 ? 'left' : 'right') + '-width:12px;filter:drop-shadow(0 0 8px ' + gold + ')'), 0, [[x * 2.6, y * 1.7, 1.3, x * y * 60, 0], [x * 0.72, y * 0.72, 1, 0, 1, 0.35], [x * 0.78, y * 0.78, 1, 0, 0.2, 0.42], [x * 0.72, y * 0.72, 1, 0, 1, 0.49], [x * 0.78, y * 0.78, 1, 0, 0.2, 0.56], [x * 0.72, y * 0.72, 1, 0, 1, 0.63], [x * 1.05, y * 0.95, 1, 0, 1, 0.8], [x * 1.9, y * 1.5, 1.2, 0, 0]], 1050, 520);
+      });
+      k.flash(1050); k.shake(1080); k.ring(1060, 12);
+      k.logo([[0, 0, 2.4, 0, 0], [0, 0, 0.9, 0, 1, 0.55], [0, 0, 1.05, 0, 1, 0.8], [0, 0]], 460, 980);
     }
   };
 
