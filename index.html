@@ -204,8 +204,8 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .st-top .tp{font:900 24px Archivo,Inter,system-ui,sans-serif}
 .st .roster{margin-top:12px;display:none}
 .st.open .roster{display:flex}
-.rev{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px;margin-top:12px}
-@media(max-width:760px){.rev{grid-template-columns:1fr 1fr}}
+.rev{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}
+@media(max-width:760px){.rev{grid-template-columns:1fr 1fr}.rev>div:last-child{grid-column:1/-1}}
 .rev>div{background:var(--panel2);border-radius:12px;padding:10px 12px;min-width:0;font-size:13px;color:var(--mute)}
 .rev span{display:block;font-size:12.5px;font-weight:600}
 .rev b{display:block;color:var(--ink);font-size:15px;line-height:1.3;overflow-wrap:anywhere}
@@ -216,7 +216,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .rev .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 16px Archivo,Inter,system-ui,sans-serif;color:var(--ca)}
 .mug.has .photo{opacity:1}.mug:not(.def) .logo-img{display:none}
 .rev p{clear:left}
-.rev .gr{font:900 34px/1.1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.grade{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--turf-soft);color:var(--mute);font-size:13px}
+.grade span{display:block;font-weight:600;color:var(--ink)}
+.gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
@@ -643,9 +645,12 @@ footer a{color:var(--ink)}
     var r=G.review(p),m=r.missed,w=r.worst.player;
     function tile(title,pl,line){return '<div>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
     function pts(pl){return pl.team+' · '+fmt(pl.points)+' points';}
-    return '<div class="rev"><div><span>Draft grade</span><b class="gr">'+r.grade+'</b>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed</div>'
-      +tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
+    return '<div class="rev">'+tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
       +(m?tile('One that got away',m.player,pts(m.player)+'. Ended up with '+esc(full(m.got))+' at '+sl(m.slot)+', '+fmt(m.cost)+' fewer.'):'<div><span>One that got away</span><b>Nobody</b>Nobody they passed up beats who they ended up with.</div>')+'</div>';
+  }
+  function gradeHTML(p){
+    var r=G.review(p);
+    return '<div class="grade"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed</p></div>';
   }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
@@ -655,7 +660,7 @@ footer a{color:var(--ink)}
     theme(mvps[0].team);
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
-      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
