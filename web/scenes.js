@@ -49,11 +49,20 @@
       });
       k.shake(200); k.shake(650);
     },
-    // a black panther pounces and leaves claw marks
+    // a black panther tears across twice, leaving two sets of claw marks from left to right
     CAR: function (k) {
-      k.go(k.black('cat'), 230, [[1.5, 0.5, 0.8, 0], [0.7, 0.45, 0.8, 0, 1, 0.3], [0.3, -0.35, 1.1, 20, 1, 0.5], [0, 0, 1.3, -10, 1, 0.62], [-0.6, 0.4, 1, -10, 1, 0.75], [-1.6, 0.45]], 1400, 0);
-      k.logo([[0, 0, 0.8, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1, 0, 1, 0.75], [-0.12, 0.05, 1.05, -7, 1, 0.85], [0, 0]], 1050, 0);
-      times(3, function (i) { k.near(k.box(16, 300, 'background:var(--turf);border-radius:50%'), 0, [[-0.35 + i * 0.35, -0.9, 0.1, 25, 0], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.3], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.6], [-0.35 + i * 0.35, 0.1, 1, 25, 0]], 700, 860 + i * 50); });
+      function slash(y, turn, delay) {
+        times(4, function (i) {
+          var len = 980 - Math.abs(i - 1.5) * 130;
+          k.raw(k.box(len, 30, 'rotate:' + turn + 'deg;background:linear-gradient(#fff,var(--turf) 45%,#0085CA);clip-path:polygon(0 50%,45% 0,100% 45%,55% 100%);filter:drop-shadow(0 0 10px var(--turf))'), (i - 1.5) * 0.1, y + (i - 1.5) * 0.34, [{ transform: 'scaleX(0)', transformOrigin: '0 50%', opacity: 1 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.28 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.72 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 0 }], 800, delay + i * 18, { ease: 'ease-out' });
+        });
+        k.shake(delay + 60);
+      }
+      k.go(k.black('cat'), 240, [[-1.6, 0.1, 1, 0], [-0.4, -0.4, 1.2, -14, 1, 0.45], [0.5, 0, 1.2, 12, 1, 0.7], [1.7, 0.3, 1, 10]], 620, 0, { flip: true, ease: 'linear' });
+      slash(-0.15, 12, 230);
+      k.go(k.black('cat'), 240, [[-1.6, -0.3, 1, 0], [-0.4, -0.1, 1.2, 10, 1, 0.45], [0.5, -0.3, 1.2, -12, 1, 0.7], [1.7, -0.5, 1, -10]], 620, 480, { flip: true, ease: 'linear' });
+      slash(0.05, -12, 710);
+      k.logo([[0, 0, 0.6, 0, 0], [0, 0, 0.6, 0, 0, 0.55], [0, 0, 1.2, 4, 1, 0.8], [0, 0]], 1250, 0);
     },
     // a huge bear rises from below and growls, paw prints walk by
     CHI: function (k) {
