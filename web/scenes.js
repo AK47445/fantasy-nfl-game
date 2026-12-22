@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lion', 'medal', 'note', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'chopper', 'cloud', 'coin', 'comet', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'medal', 'note', 'pick', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -350,14 +350,19 @@
       k.shake(400); k.shake(780);
       times(18, function (i, t, s) { var x = s * (0.4 + (i * 0.31) % 2.4); k.near('coin', 52, [[0.2, -0.2, 0.3, 0], [x * 0.6, -1.3 - (i % 4) * 0.25, 1, 200, 1, 0.4], [x, 3, 1, 520]], 950, (i < 6 ? 400 : 780) + (i % 6) * 15, { ease: 'linear' }); });
     },
-    // cannonballs are fired from both sides under the pirate flag
+    // a treasure chest rattles, its lid flies open, and the logo rises out on a blast of golden light
     TB: function (k) {
-      k.near('pirate', 210, [[0, -5, 1, 0], [0, -1.35, 1, -5, 1, 0.3], [0, -1.35, 1, 5, 1, 0.5], [0, -1.35, 1, -5, 1, 0.7], [0, -5]], 1550, 0);
-      [[-1, 100, -1.6, 0.4], [1, 330, 1.7, -0.2], [-1, 560, -1.9, -0.9], [1, 760, 1.6, 0.8]].forEach(function (b) {
-        k.near('bomb', 85, [[b[0] * 7, 1.5, 0.7, 0], [b[0] * 4, -0.8, 1, b[0] * -200], [b[2], b[3], 1, b[0] * -400]], 450, b[1], { gone: true, ease: 'linear' });
-        k.near('boom', 180, [[b[2], b[3], 0, 0], [b[2], b[3], 1.2, 20, 1, 0.4], [b[2], b[3], 1.5, 30, 0]], 420, b[1] + 430); k.shake(b[1] + 440);
-      });
-      k.logo([[0, 3, 0.8, -15, 0], [0, -0.1, 1, 8], [0, 0, 1, -6], [0, 0]], 900, 100);
+      var y = 1.02, z = 420;
+      k.near(k.box(1500, 1500, 'background:repeating-conic-gradient(from 4deg,rgba(255,200,70,.75) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0, 0.7, 0, 0, 0], [0, 0.6, 1, 14, 1, 0.35], [0, 0.3, 1.1, 30, 1, 0.65], [0, 0, 1.2, 40, 0]], 1000, 720, { under: true });
+      var body = [[0, 4, 1], [0, y - 0.1, 1, 0, 1, 0.16], [0, y, 1, 0, 1, 0.2]]; times(8, function (i) { body.push([i % 2 ? 0.05 : -0.05, y - i % 2 * 0.05, 1, i % 2 ? 4 : -4, 1, 0.24 + i * 0.022]); });
+      body.push([0, y, 1, 0, 1, 0.42], [0, y + 0.08, 1.04, 0, 1, 0.46], [0, y, 1, 0, 1, 0.52], [0, y, 1, 0, 1, 0.72], [0, 4.4, 1]);
+      // the lid rides on the chest, then blows off
+      var lid = body.slice(0, 11).map(function (f) { var g = f.slice(); g[1] = f[1] - 0.68 * k.ratio; return g; });
+      lid.push([0, y - 0.68 * k.ratio, 1, 0, 1, 0.42], [-0.7, -1.7, 1, -70, 1, 0.58], [-2.6, 4, 1, -400, 1]);
+      k.near('chest', z, body, 1700, 0, { ease: 'linear' }); k.near('lid', z, lid, 1700, 0, { ease: 'linear' });
+      [280, 420, 560, 715].forEach(k.shake); k.flash(700);
+      times(34, function (i, t, s) { var x = s * (0.3 + i * 0.37 % 2.7), up = -1 - i % 5 * 0.35; k.near('coin', 44 + i % 3 * 14, [[x * 0.15, 0.7, 0.4, 0, 0], [x * 0.2, 0.5, 1, 40, 1, 0.05], [x * 0.7, up, 1, 260, 1, 0.45], [x * 1.1, 3.4, 1, 620]], 950, 720 + i % 12 * 32, { ease: 'linear' }); });
+      k.logo([[0, 0.8, 0.1, -20, 0], [0, 0.6, 0.3, -20, 1, 0.12], [0, -0.45, 1.15, 6, 1, 0.6], [0, 0.06, 1, -2, 1, 0.85], [0, 0]], 640, 720); k.ring(730, 12);
     },
     // a comet streaks in, circles the logo and sets a ring of fire
     TEN: function (k) {
