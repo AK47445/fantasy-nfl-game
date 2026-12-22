@@ -278,6 +278,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.leaving{opacity:0}
 .turnbox.leaving .turnlogo{visibility:hidden}
 .flylogo{position:fixed;z-index:45;transform-origin:0 0;object-fit:contain;pointer-events:none}
+:root.drift{transition-duration:3s}
 @media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2{animation:none!important}}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
@@ -522,9 +523,14 @@ footer a{color:var(--ink)}
     r.style.setProperty('--tc',t?t[2]:'#24302A');
     $('helmet').replaceChildren(LOGOS[team]||'?');$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
   }
-  // The whole site wears the rolled team's colors until the next roll; null puts the green back.
+  // The whole site wears the rolled team's colors until the next roll. With no team it drifts slowly through all 32,
+  // six seconds on each and three to fade. People who asked for less motion get the plain green instead.
+  var driftTimer,driftOrder=Object.keys(TEAMS).sort(function(){return Math.random()-.5;});
   function theme(team){
-    var root=document.documentElement.style;
+    clearTimeout(driftTimer);
+    var drift=!team&&!calm(),root=document.documentElement.style;
+    document.documentElement.classList.toggle('drift',drift);
+    if(drift){team=driftOrder.shift();driftOrder.push(team);driftTimer=setTimeout(function(){flair(function(){theme(null);});},9000);}
     ['--bg','--panel','--panel2','--line','--turf','--mute'].forEach(function(k){root.removeProperty(k);});
     if(team){var c=F.teamTheme(TEAMS[team][3],TEAMS[team][4]);Object.keys(c).forEach(function(k){root.setProperty(k,c[k]);});}
   }
@@ -768,6 +774,7 @@ footer a{color:var(--ink)}
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();}});
 
+  flair(function(){theme(null);});
   renderLobby();
 })();
 </script>
