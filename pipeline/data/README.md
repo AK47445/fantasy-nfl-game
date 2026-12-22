@@ -21,3 +21,9 @@ Where the sources disagree:
   Pro Football Archives both say 6. We use 6.
 
 Not stated: neither source for Bills at Dolphins mentions blocked kicks, so there are none in the file.
+
+# Players ESPN has no photo of
+
+`photos.csv` lists them, best season first, with where their photo comes from instead: `nfl` (NFL.com),
+`wikipedia` (matched by Pro-Football-Reference id, then checked by eye, with the author and license) or `none`.
+To give someone a photo, change their row and run `build_seasons.py`.

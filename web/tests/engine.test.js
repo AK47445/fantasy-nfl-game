@@ -208,6 +208,12 @@ test('players carry their season and photo id from both data files', () => {
   assert.ok(live.every(p => p.season === null && (p.photo === null || Number.isInteger(p.photo))));
   assert.ok(live.filter(p => p.photo).length > live.length * 0.8);
 });
+test('every photo is one of the three kinds, and Wikipedia photos name an author and license', () => {
+  SEASONS.forEach(([name, , photo]) => {
+    if (Array.isArray(photo)) assert.ok(photo.length === 4 && photo[0] && photo[1] && photo[2] && /^(https:|$)/.test(photo[3]), name);
+    else assert.ok(photo == null || Number.isInteger(photo) || /^(private|upload)\/\w+$/.test(photo), name);
+  });
+});
 test('drafting one season leaves the others', () => {
   const [a] = two();
   const warner = from([1999, 2000]).LA.filter(p => p.name === 'Kurt Warner');
