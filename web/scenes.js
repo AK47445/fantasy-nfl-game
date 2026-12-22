@@ -30,14 +30,14 @@
       k.logo([[0, 0, 0, -540, 0], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 480, 760); k.ring(960, 12); k.shake(1010);
       times(26, function (i) { var a = i * 0.2417, r = 1.8 + i % 4 * 0.5; k.near(k.paint('feather', red), 46 + i % 3 * 18, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 1, 1, a * 90 + 200, 0]], 900, 960, { ease: OUT }); });
     },
-    // falcons streak in from every direction, cross at the logo and fly out the other side
+    // falcons dive in from every direction at once and vanish into the logo as it bursts out
     ATL: function (k) {
-      times(12, function (i) {
-        var a = i * 0.5236 + 0.2, x = Math.cos(a) * 1.75, y = Math.sin(a) * 1.75, d = aim(-x * k.aspect, -y), late = (i * 5 % 12) * 55;
-        k.go(k.paint('eagle', 'grayscale(1) brightness(0.62) contrast(1.25) drop-shadow(0 0 8px rgba(255,255,255,.55))'), 215, [[x, y, 0.75, d.turn], [x * 0.12, y * 0.12, 1.15, d.turn, 1, 0.5], [-x, -y, 0.9, d.turn]], 950, late, { flip: d.flip, flap: 120, ease: 'linear' });
+      times(14, function (i) {
+        var a = i * 0.4488 + 0.2, x = Math.cos(a) * 1.45, y = Math.sin(a) * 1.45, d = aim(-x * k.aspect, -y);
+        k.go(k.paint('eagle', 'grayscale(1) brightness(0.75) contrast(1.2) drop-shadow(0 0 8px rgba(255,255,255,.55))'), 230, [[x, y, 0.8, d.turn], [x * 0.3, y * 0.3, 1.1, d.turn, 1, 0.72], [0, 0, 0.15, d.turn, 0]], 820, i * 5 % 14 * 12, { flip: d.flip, flap: 110, ease: 'cubic-bezier(.3,.1,.8,.7)' });
       });
-      k.logo([[0, 0, 0, 0, 0], [0, 0, 1.25, 0, 1, 0.6], [0, 0]], 420, 560); k.shake(700); k.ring(620, 8);
-      times(12, function (i) { var a = i * 0.5236; k.near(k.black('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.4, Math.sin(a), 1, a * 90, 1, 0.35], [Math.cos(a) * 1.8, Math.sin(a) + 1.6, 1, a * 90 + 160, 0]], 1050, 640, { ease: OUT }); });
+      k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.55], [0, 0]], 420, 760); k.shake(960); k.ring(900, 12);
+      times(16, function (i) { var a = i * 0.3927; k.near(k.silver('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
     },
     // ravens peck around on the ground until the logo drops in and scares them off
     BAL: function (k) {
