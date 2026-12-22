@@ -4,10 +4,10 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
+  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300, IND: 2200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -161,12 +161,17 @@
       times(4, function (i) { k.go('dust', 90, [[0.95, 0.25, 0.3, 0, 0], [1.05, 0.2, 1, 0, 1, 0.3], [1.2, 0.05, 1.5, 0, 0]], 500, 200 + i * 130); });
       k.shake(900);
     },
-    // a horseshoe is pitched in and spins to a stop around the logo
+    // an unseen colt gallops across: horseshoe prints stamp in one by one, and the last stomp is the logo
     IND: function (k) {
-      var shoe = k.box(360, 370, 'border:46px solid #fff;border-top:0;border-radius:0 0 180px 180px');
-      k.near(shoe, 0, [[-6, 1.5, 0.5, -900], [-2.4, -2.2, 0.8, -500, 1, 0.3], [0, 0.05, 1, 25, 1, 0.65], [0, 0.05, 1, -14, 1, 0.75], [0, 0.05, 1, 7, 1, 0.84], [0, 0.05, 1, 0, 1, 0.9], [0, 0.05, 1.3, 0, 0]], 1550, 0);
-      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.7]], 400, 500); k.logo([[0, 0, 0.7], [0, 0]], 250, 1300);
-      k.go('horse', 200, [[1.4, 0.45, 1, 0], [0.72, 0.4, 1, 10, 1, 0.35], [0.72, 0.4, 1, -8, 1, 0.6], [1.5, 0.45]], 1500, 100);
+      function shoe() { var i = k.paint('../logos/IND', 'brightness(0) invert(1)'); i.style.objectFit = 'contain'; return i; }
+      var steps = [[-0.92, 0.75, 70], [-0.74, 0.45, 80], [-0.5, 0.72, 95], [-0.34, 0.3, 110], [0.3, 0.72, 120], [0.44, 0.22, 130], [0.72, 0.4, 140], [0.66, -0.3, 150], [0.3, -0.62, 165], [-0.32, -0.55, 180]];
+      steps.forEach(function (p, i) {
+        var q = steps[i + 1] || [0, 0], turn = Math.atan2((q[1] - p[1]), (q[0] - p[0]) * k.aspect) * 57.3 + 90, at = i * 125;
+        k.go(shoe(), p[2], [[p[0], p[1], 2, turn, 0], [p[0], p[1], 0.92, turn, 0.95, 0.12], [p[0], p[1], 1, turn, 0.9, 0.2], [p[0], p[1], 1, turn, 0.6, 0.6], [p[0], p[1], 1, turn, 0]], 1050, at, { ease: 'ease-out' });
+        k.go('dust', p[2] * 0.8, [[p[0], p[1], 0.2, 0, 0], [p[0] + 0.04, p[1] - 0.03, 1, 0, 0.8, 0.35], [p[0] + 0.08, p[1] - 0.1, 1.5, 0, 0]], 480, at + 90, { flip: i % 2 > 0 });
+      });
+      k.logo([[0, 0, 5, 0, 0], [0, 0, 4, 0, 0.6, 0.25], [0, 0, 0.88, 0, 1, 0.55], [0, 0, 1.06, 0, 1, 0.75], [0, 0]], 620, 1240, 'ease-in'); k.shake(1570); k.shake(1700); k.ring(1570, 10);
+      [-1, 1].forEach(function (s) { times(3, function (i) { k.near('dust', 170, [[s * 0.5, 0.6, 0.3, 0, 0], [s * (1.2 + i * 0.4), 0.55 - i * 0.3, 1, 0, 0.95, 0.35], [s * (2 + i * 0.6), 0.3 - i * 0.4, 1.5, 0, 0]], 620, 1560, { flip: s > 0, ease: OUT }); }); });
     },
     // a jaguar sprints past so fast it leaves copies of itself, and spots
     JAX: function (k) {
