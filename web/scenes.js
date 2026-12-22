@@ -441,21 +441,21 @@
       k.logo([[0, 0.2, 0, 0, 0], [0, 0, 1.4, -4, 1, 0.55], [0, 0]], 460, 1040);
       times(16, function (i) { var a = i * 0.3927, r = 1.7 + i % 3 * 0.5; k.near(k.silver('feather'), 56, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 80, 1, 0.4], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.75 + 1.2, 1, a * 80 + 160, 0]], 950, 1060, { ease: OUT }); });
     },
-    // a huge ball of lava crashes down, a hammer pounds it twice, and it cools into the logo
+    // a ball of lava the size of the logo crashes down, a hammer pounds it twice, and it cools into the logo
     PIT: function (k) {
-      var glow = k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,0,.8),rgba(255,60,0,.25) 55%,transparent)');
+      var glow = k.box(600, 600, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,0,.8),rgba(255,60,0,.25) 55%,transparent)');
       k.near(glow, 0, [[0, -5, 1, 0], [0, 0, 1, 0, 1, 0.25], [0, 0, 1.15, 0, 1, 0.45], [0, 0, 1, 0, 1, 0.6], [0, 0, 1.6, 0, 1, 0.82], [0, 0, 1.4, 0, 0]], 1350, 0, { under: true, ease: 'linear' });
-      k.near(k.paint('lava', 'brightness(1.35)'), 540, [[0, -5, 1, -160], [0, 0, 1, 0, 1, 0.24], [0, -0.12, 1, 5, 1, 0.31], [0, 0, 1, 8, 1, 0.38], [0, 0, 1.02, 14, 1, 0.5], [0, 0.16, 0.9, 14, 1, 0.55], [0, 0, 1, 20, 1, 0.64], [0, 0, 1.03, 24, 1, 0.89], [0, 0.16, 0.8, 24, 1, 0.94], [0, 0, 0.6, 24, 0]], 1300, 0, { ease: 'linear' });
+      k.near(k.paint('lava', 'brightness(1.35)'), k.size / k.zoom, [[0, -5, 1, -160], [0, 0, 1, 0, 1, 0.24], [0, -0.12, 1, 5, 1, 0.31], [0, 0, 1, 8, 1, 0.38], [0, 0, 1.02, 14, 1, 0.5], [0, 0.09, 0.93, 14, 1, 0.55], [0, 0, 1, 20, 1, 0.64], [0, 0, 1.03, 24, 1, 0.89], [0, 0.09, 0.93, 24, 1, 0.94], [0, 0, 1, 24, 0]], 1300, 0, { ease: 'linear' });
       k.shake(300);
-      k.near('hammer', 400, [[3.6, -2, 1, 70, 0], [1.7, -1.35, 1, 65, 1, 0.3], [1, -0.85, 1, -32, 1, 0.42], [1.6, -1.35, 1, 65, 1, 0.68], [0.95, -0.8, 1.1, -36, 1, 0.8], [1.6, -1.2, 1, 40, 1, 0.9], [3.8, -2.4, 1, 70, 0]], 1300, 130, { ease: 'linear' });
+      k.near('hammer', 340, [[3.6, -2, 1, 70, 0], [1.45, -1.1, 1, 65, 1, 0.3], [0.8, -0.5, 1, -32, 1, 0.42], [1.4, -1.1, 1, 65, 1, 0.68], [0.75, -0.46, 1.1, -36, 1, 0.8], [1.4, -1, 1, 40, 1, 0.9], [3.8, -2.4, 1, 70, 0]], 1300, 130, { ease: 'linear' });
       [[670, 18], [1165, 40]].forEach(function (h) {
         k.shake(h[0]); k.shake(h[0] + 110); k.flash(h[0] - 20);
         times(h[1], function (i) {
           var a = i * 6.283 / h[1] + 0.3, r = 1.7 + i % 4 * 0.5, s = 14 + i % 5 * 9;
-          k.near(k.box(s, s, 'background:radial-gradient(#fff3b0,#ff9a1f 45%,#e03a00);border-radius:50% 45% 55% 50%;box-shadow:0 0 16px #ff6a00'), 0, [[Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0.4, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.5, 1, 90, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r * 0.8 + 2.2, 0.5, 200, 0]], 800, h[0], { ease: 'ease-out', gone: true });
+          k.near(k.box(s, s, 'background:radial-gradient(#fff3b0,#ff9a1f 45%,#e03a00);border-radius:50% 45% 55% 50%;box-shadow:0 0 16px #ff6a00'), 0, [[Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.4, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.5, 1, 90, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r * 0.8 + 2.2, 0.5, 200, 0]], 800, h[0], { ease: 'ease-out', gone: true });
         });
       });
-      k.logo([[0, 0.1, 0.9, 0, 0], [0, 0.1, 0.9, 0, 1, 0.12], [0, 0, 1.2, 0, 1, 0.55], [0, 0]], 480, 1150); k.ring(1170, 14);
+      k.logo([[0, 0.09, 0.93, 0, 0], [0, 0.09, 0.93, 0, 1, 0.12], [0, 0, 1.2, 0, 1, 0.55], [0, 0]], 480, 1150); k.ring(1170, 14);
     },
     // the seahawk bursts up out of the sea, spreads huge wings and beats them, blowing feathers everywhere
     SEA: function (k) {
