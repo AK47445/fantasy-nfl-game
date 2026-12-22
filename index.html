@@ -323,12 +323,12 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
 /* the roll sinks into the black screen each team's animation opens on: scenes.js starts fully black */
 .turnbox.rolling::before{content:'';position:fixed;inset:0;z-index:-1;background:#020405;animation:sink var(--roll,.5s) ease-in both}
-.turnbox.rolling .panel{animation:up .2s ease both,melt calc(var(--roll,.5s)*.9) forwards}
+.turnbox.rolling .panel{animation:up .2s ease both,melt var(--roll,.5s) forwards}
 .turnbox.rolling .turnlogo,.turnbox.rolling .eyebrow{animation:dive var(--roll,.5s) both}
 .turnbox.landed::before{content:none}.turnbox.landed .turnlogo{animation:none}
-@keyframes sink{0%{opacity:0}100%{opacity:1}}
-@keyframes melt{100%{background:transparent;border-color:transparent;box-shadow:0 0 90px transparent}}
-@keyframes dive{0%,72%{transform:none;opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes sink{0%,50%{opacity:0}100%{opacity:1}}
+@keyframes melt{0%,45%{}100%{background:transparent;border-color:transparent;box-shadow:0 0 90px transparent}}
+@keyframes dive{0%,86%{transform:none;opacity:1}100%{transform:scale(1.7);opacity:0}}
 .turnbox.landed{--c:var(--turf);background:color-mix(in srgb,var(--bg) 72%,transparent)}
 .turnbox.landed .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible}
 .turnbox.landed h2,.turnbox.landed .eyebrow{position:relative;z-index:1;animation:up .3s var(--name,.15s) ease both} /* scenes.js sets --name, so the logo comes first */
@@ -645,10 +645,13 @@ footer a{color:var(--ink)}
     ['--bg','--panel','--panel2','--line','--turf','--mute'].forEach(function(k){root.removeProperty(k);});
     if(team){var c=F.teamTheme(TEAMS[team][3],TEAMS[team][4]);Object.keys(c).forEach(function(k){root.setProperty(k,c[k]);});}
   }
-  function spin(ms,frame,done){
-    var keys=Object.keys(TEAMS),t0=performance.now(),last=0;
-    (function step(now){var el=now-t0;if(el>=ms){done();return;}
-      var gap=35+el/ms*45;if(now-last>gap){last=now;frame(keys[Math.floor(Math.random()*keys.length)]);}
+  // Flips quickly, then slower. A click on skip ends it early.
+  function spin(ms,skip,frame,done){
+    var keys=Object.keys(TEAMS),t0=performance.now(),last=0,key;
+    function stop(){ms=0;}
+    setTimeout(function(){skip.addEventListener('click',stop);}); // not yet, or the click that started the roll would end it
+    (function step(now){var el=now-t0;if(el>=ms){skip.removeEventListener('click',stop);done();return;}
+      if(now-last>45+Math.pow(el/ms,2)*150){last=now;keys=keys.filter(function(k){return k!==key;}).concat(key||[]);frame(key=keys[Math.floor(Math.random()*(keys.length-1))]);}
       requestAnimationFrame(step);})(t0);
   }
   // Best few at each position first; one button shows everyone else, down to players who barely scored.
@@ -677,7 +680,7 @@ footer a{color:var(--ink)}
       if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
       // Fast CPUs skip the animation and leave the colors alone: a full-screen change every second would strobe.
       if(setup.fast){setReel(G.rollTeam().team,'Rolled',false);picked(cur,G.makeAiPick().slot);}
-      else{setReel(null,cur.name,false);roll(400,function(){cpuLooks(cur);});}
+      else{setReel(null,cur.name,false);roll(function(){cpuLooks(cur);});}
     } else {
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
@@ -698,7 +701,7 @@ footer a{color:var(--ink)}
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(setup.fast?350:500,function(){busy=false;});
+    $('rollBtn').disabled=true;roll(function(){busy=false;});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -716,13 +719,14 @@ footer a{color:var(--ink)}
     })();
   }
   // Spins to a random team, reveals it and lands it on the board. done runs once the board is showing.
-  function roll(ms,done){
+  var SPIN=2500;
+  function roll(done){
     busy=true;
     var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;box.style.setProperty('--who',color(G.currentParticipant()));
     flair(function(){$('reel').scrollIntoView({block:'nearest'});}); // the logo lands here, so it has to be on screen
-    box.style.setProperty('--roll',ms+'ms');box.className='modal turnbox rolling';box.hidden=false;
+    box.style.setProperty('--roll',SPIN+'ms');box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
-    spin(ms,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
+    spin(SPIN,box,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
       reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team,done);});
     });
   }
