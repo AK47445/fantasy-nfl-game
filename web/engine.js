@@ -157,16 +157,24 @@
   };
 
   /* ---------- Review: how one participant's draft went, worked out from the log ---------- */
-  // S is a perfect draft. A lower cutoff would hand it out several times more often.
-  var GRADES = [[1, 'S'], [0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
+  var GRADES = [[0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
   // Needs a full roster. share is the points scored out of the most these rolls allowed, and sets the grade.
   // missed is the player passed up on a roll who beats whoever ended up in that spot by the most.
   // worst is the pick furthest below typical: what the average team's best player at that position scored.
+  // weak is the pick that beat the fewest teams: beat counts teams whose best player left at that position, when it was made, scored less.
+  // S needs a share of 97% and even the weak pick beating S_BEAT of the teams. A share alone can't be rare enough: careful drafts are often perfect.
+  var S_BEAT = 2 / 3;
   GameEngine.prototype.review = function (who) {
-    var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null;
+    var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null, weak = null, gone = new Set(), teams = Object.keys(this.playersByTeam);
+    function tops(position) { // each team's best at a position, leaving out anyone in gone
+      return teams.map(function (t) { return self.playersByTeam[t].reduce(function (m, x) { return x.position === position && !gone.has(x.id) ? Math.max(m, x.points) : m; }, -Infinity); });
+    }
     var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
     this.log.forEach(function (e) {
-      if (e.participant !== who) { taken.add(e.player.id); return; }
+      if (e.participant !== who) { taken.add(e.player.id); gone.add(e.player.id); return; }
+      var beat = tops(e.player.position).filter(function (x) { return x < e.player.points; }).length;
+      if (!weak || beat < weak.beat) weak = { player: e.player, beat: beat, need: Math.ceil(teams.length * S_BEAT), of: teams.length };
+      gone.add(e.player.id);
       var free = self.playersByTeam[e.team].filter(function (p) { return !taken.has(p.id); }).sort(function (a, b) { return b.points - a.points; });
       free.forEach(function (p) {
         if (mine.has(p.id)) return;
@@ -179,15 +187,16 @@
       rolls.push({ team: e.team, free: free });
     });
     var picks = STARTING_SLOTS.map(function (s) { return who.roster.slots[s]; }).sort(function (a, b) { return b.points - a.points; });
-    var teams = Object.keys(this.playersByTeam), worst = null;
+    var worst = null;
+    gone.clear(); // from here on, compare with every player in the game
     picks.forEach(function (p) {
-      var tops = teams.map(function (t) { return self.playersByTeam[t].filter(function (x) { return x.position === p.position; }).reduce(function (m, x) { return Math.max(m, x.points); }, -Infinity); }).filter(isFinite);
-      var diff = Math.round((p.points - tops.reduce(function (a, b) { return a + b; }, 0) / tops.length) * 10) / 10;
+      var all = tops(p.position).filter(isFinite);
+      var diff = Math.round((p.points - all.reduce(function (a, b) { return a + b; }, 0) / all.length) * 10) / 10;
       if (!worst || diff < worst.diff) worst = { player: p, diff: diff };
     });
     var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? points / best : 1;
-    var grade = GRADES.filter(function (g) { return share >= g[0]; })[0];
-    return { best: picks[0], worst: worst, missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
+    var grade = share >= 0.97 && weak.beat >= weak.need ? [0, 'S'] : GRADES.filter(function (g) { return share >= g[0]; })[0];
+    return { best: picks[0], worst: worst, weak: weak, missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
   };
   // The most points these rolls could have made: one player per roll, filling the whole roster.
   // Rolls of the same team go latest first. Fewer players are left by then, so taking the best one still unused is always right.

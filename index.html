@@ -433,7 +433,7 @@ footer a{color:var(--ink)}
 <script src="web/data/seasons.js?v=4"></script>
 <script src="web/teams.js?v=2"></script>
 <script src="web/scenes.js?v=4"></script>
-<script src="web/engine.js?v=5"></script>
+<script src="web/engine.js?v=6"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -716,7 +716,7 @@ footer a{color:var(--ink)}
   }
   function gradeHTML(p){
     var r=G.review(p);
-    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+(r.grade==='S'?'Perfect draft: all '+fmt(r.bestTotal)+' points their rolls allowed':Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed')+'</p></div>';
+    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':'')+'</p></div>';
   }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
@@ -776,8 +776,8 @@ footer a{color:var(--ink)}
       });
       c.querySelectorAll('.rev>div').forEach(function(d){hide(d);step(quick?100:800,function(){reveal(d);});});
       c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
-      var perfect=grade.classList.contains('s'); // an S is rare, so it gets confetti and a longer look, even in a quick card
-      step(perfect?3000:quick?900:1900,function(){reveal(grade);reveal(gr);if(perfect)flair(confetti);});
+      var top=grade.classList.contains('s'); // an S is rare, so it gets confetti and a longer look, even in a quick card
+      step(top?3000:quick?900:1900,function(){reveal(grade);reveal(gr);if(top)flair(confetti);});
     });
     // Then the winner box: photo, name, score counting up, margin.
     var stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));

@@ -161,7 +161,24 @@ test('a draft with nothing better on any roll has no miss and gets an A', () => 
   const e = new F.GameEngine([a], { KC: pos.map((x, i) => P('P' + i, x, 'KC', 10)) }, { pickOrder: Array(9).fill(a) });
   while (!e.isComplete()) e.makeAiPick();
   const r = e.review(a);
-  assert.deepStrictEqual([r.missed, r.share, r.grade], [null, 1, 'S']);
+  assert.deepStrictEqual([r.missed, r.share, r.grade], [null, 1, 'A']); // perfect, but no pick beats another team, so not an S
+});
+test('an S needs nearly every point and no weak pick', () => {
+  const pos = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'WR', 'DST', 'K'], team = (t, pts) => pos.map((x, i) => P(t + i, x, t, x === 'QB' && pts === 100 ? qb : pts));
+  let qb = 100;
+  const grade = extra => {
+    const [a] = two(), T = { KC: team('KC', 100), SF: team('SF', 50), LA: team('LA', 50), GB: team('GB', 90) };
+    if (extra) T.KC.push(P('Passed', 'QB', 'KC', qb + extra));
+    const e = new F.GameEngine([a], T, { pickOrder: Array(9).fill(a) });
+    T.KC.slice(0, 9).forEach(p => { e.rolledTeam = 'KC'; e.makePick(p, a.roster.eligibleSlotsFor(p)[0]); });
+    const r = e.review(a);
+    return [r.grade, r.weak.player.position, r.weak.beat, r.weak.of];
+  };
+  assert.deepStrictEqual(grade(0), ['S', 'QB', 3, 4]);
+  assert.deepStrictEqual(grade(20), ['S', 'QB', 3, 4]); // 900 of 920 is still over 97%
+  assert.strictEqual(grade(30)[0], 'A'); // 900 of 930 is not
+  qb = 80;
+  assert.deepStrictEqual(grade(0), ['A', 'QB', 2, 4]); // every point, but the QB beats only half the teams
 });
 test('best possible total matches trying every combination', () => {
   let seed = 7; const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
