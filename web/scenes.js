@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -62,20 +62,17 @@
       });
       k.shake(200); k.shake(650);
     },
-    // a black panther tears across twice, leaving two sets of claw marks from left to right
+    // claws tear across the dark twice, left to right, and the logo comes through
     CAR: function (k) {
       function slash(y, turn, delay) {
         times(4, function (i) {
-          var len = 980 - Math.abs(i - 1.5) * 130;
-          k.raw(k.box(len, 30, 'rotate:' + turn + 'deg;background:linear-gradient(#fff,var(--turf) 45%,#0085CA);clip-path:polygon(0 50%,45% 0,100% 45%,55% 100%);filter:drop-shadow(0 0 10px var(--turf))'), (i - 1.5) * 0.1, y + (i - 1.5) * 0.34, [{ transform: 'scaleX(0)', transformOrigin: '0 50%', opacity: 1 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.28 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.72 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 0 }], 800, delay + i * 18, { ease: 'ease-out' });
+          var len = 1150 - Math.abs(i - 1.5) * 130;
+          k.raw(k.box(len, 40, 'rotate:' + turn + 'deg;background:linear-gradient(#fff,#5cc4ff 40%,#0085CA);clip-path:polygon(0 50%,45% 0,100% 45%,55% 100%);filter:drop-shadow(0 0 14px #0085CA)'), (i - 1.5) * 0.1, y + (i - 1.5) * 0.38, [{ transform: 'scaleX(0)', transformOrigin: '0 50%', opacity: 1 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.22 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.7 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 0 }], 850, delay + i * 22, { ease: 'ease-out' });
         });
-        k.shake(delay + 60);
+        k.shake(delay + 80);
       }
-      k.go(k.black('cat'), 240, [[-1.6, 0.1, 1, 0], [-0.4, -0.4, 1.2, -14, 1, 0.45], [0.5, 0, 1.2, 12, 1, 0.7], [1.7, 0.3, 1, 10]], 620, 0, { flip: true, ease: 'linear' });
-      slash(-0.15, 12, 230);
-      k.go(k.black('cat'), 240, [[-1.6, -0.3, 1, 0], [-0.4, -0.1, 1.2, 10, 1, 0.45], [0.5, -0.3, 1.2, -12, 1, 0.7], [1.7, -0.5, 1, -10]], 620, 480, { flip: true, ease: 'linear' });
-      slash(0.05, -12, 710);
-      k.logo([[0, 0, 0.6, 0, 0], [0, 0, 0.6, 0, 0, 0.55], [0, 0, 1.2, 4, 1, 0.8], [0, 0]], 1250, 0);
+      slash(-0.1, 14, 200); slash(0.05, -14, 600);
+      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.25, 4, 1, 0.55], [0, 0]], 420, 800);
     },
     // a huge bear rises from below and growls, paw prints walk by
     CHI: function (k) {
