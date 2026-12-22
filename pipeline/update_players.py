@@ -90,10 +90,15 @@ def allowed_points(pa: pl.Expr) -> pl.Expr:
     )
 
 
-def defense_rows(season: int) -> list[list]:
+def defense_rows(season: int, team_stats: pl.DataFrame, player_stats: pl.DataFrame) -> list[list]:
     """Team D/ST: sack 1, INT 2, fumble recovery 2, safety 2, blocked kick 2,
     defensive or return TD 6, plus points-allowed tiers per game."""
-    t = nfl.load_team_stats([season]).filter(pl.col("season_type") == "REG")
+    # def_tds leaves out fumble returns; the team's own fumble_recovery_tds also counts its offense's
+    fumble_tds = player_stats.filter(
+        (pl.col("fumble_recovery_tds") > 0)
+        & ((pl.col("fumble_recovery_opp") > 0) | (pl.col("fumble_recovery_own") == 0))
+    ).group_by("team", "week").agg(pl.col("fumble_recovery_tds").sum().alias("fumble_return_tds"))
+    t = team_stats.join(fumble_tds, on=["team", "week"], how="left")
     sched = nfl.load_schedules([season]).filter(
         (pl.col("game_type") == "REG") & pl.col("home_score").is_not_null()
     )
@@ -108,7 +113,7 @@ def defense_rows(season: int) -> list[list]:
             + col(t, "fumble_recovery_opp") * 2
             + col(t, "def_safeties") * 2
             + (col(t, "def_punt_blocks") + col(t, "def_fg_blocks") + col(t, "def_pat_blocks")) * 2
-            + (col(t, "def_tds") + col(t, "special_teams_tds")) * 6
+            + (col(t, "def_tds") + col(t, "fumble_return_tds") + col(t, "special_teams_tds")) * 6
             + allowed_points(pl.col("pa"))
         ).alias("pts")
     )
@@ -141,6 +146,10 @@ def stats_for(season: int) -> pl.DataFrame:
     except Exception:
         return pl.DataFrame()
     return s.filter(pl.col("season_type") == "REG") if s.height else s
+
+
+def team_stats_for(season: int) -> pl.DataFrame:
+    return nfl.load_team_stats([season]).filter(pl.col("season_type") == "REG")
 
 
 def build(today: dt.date) -> tuple[list[list], dict]:
@@ -176,7 +185,7 @@ def build(today: dt.date) -> tuple[list[list], dict]:
         [r["display"] or r["name"], r["position"], r["team"], round(float(r["pts"]), 1), int(r["games"])]
         for r in players.iter_rows(named=True)
     ]
-    rows += defense_rows(stats_season)
+    rows += defense_rows(stats_season, team_stats_for(stats_season), stats)
 
     # every team needs at least one player per position or the roll can't fill a roster
     for team in TEAMS:
