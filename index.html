@@ -284,7 +284,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
 .turnbox.landed{--c:var(--turf);background:color-mix(in srgb,var(--bg) 72%,transparent)}
 .turnbox.landed .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible}
-.turnbox.landed h2{animation:up .4s .15s ease both}
+.turnbox.landed h2,.turnbox.landed .eyebrow{position:relative;z-index:1;animation:up .3s var(--name,.15s) ease both} /* scenes.js sets --name, so the logo comes first */
 .scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .stage{position:absolute;width:0;height:0}
 .stage>*{position:absolute}
@@ -292,7 +292,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.leaving .turnlogo{visibility:hidden}
 .flylogo{position:fixed;z-index:45;transform-origin:0 0;object-fit:contain;pointer-events:none}
 :root.drift{transition-duration:3s}
-@media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2{animation:none!important}}
+@media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2,.turnbox .eyebrow{animation:none!important}}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
@@ -638,6 +638,7 @@ footer a{color:var(--ink)}
       reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team);});
     });
   }
+  function lasts(team){var s=window.FNG_SCENES||{};return (s.LAND||{})[team]+s.AFTER||1750;} // scenes.js can fail to load
   // The team's logo, name, colors and animation on the turn screen. done runs when it ends or someone clicks to skip.
   function reveal(team,small,done){
     var box=$('turnBox'),logo=LOGOS[team],timer=setTimeout(end,calm()?900:lasts(team));

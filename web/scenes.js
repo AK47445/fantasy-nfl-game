@@ -7,8 +7,8 @@
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
-  // the logo, and the scene ends AFTER later.
-  var AFTER = 800;
+  // the logo, the name follows NAME later, and the scene ends AFTER later.
+  var NAME = 150, AFTER = 800;
   var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 950, CAR: 1000, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
@@ -339,7 +339,7 @@
     var land = LAND[team], far = 2.2 * Math.hypot(innerWidth, innerHeight), dark = document.createElement('div'), iris = document.createElement('div');
     dark.style.cssText = iris.style.cssText = 'width:' + far + 'px;height:' + far + 'px;margin:' + -far / 2 + 'px';
     dark.style.background = '#020405'; iris.style.background = 'var(--bg)'; iris.style.borderRadius = '50%'; iris.style.boxShadow = 'inset 0 0 0 40px var(--turf)';
-    under.append(dark, iris); 
+    under.append(dark, iris); panel.style.setProperty('--name', land + NAME + 'ms');
     dark.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], { duration: land + 456, fill: 'both' });
     iris.animate([{ transform: 'scale(0)', opacity: 1, easing: 'ease-out' }, { transform: 'scale(1)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 0 }], { duration: 760, delay: land, fill: 'both' });
     function move(ux, uy) {
