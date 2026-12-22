@@ -248,6 +248,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .playing:not(.finale) .solo .rev>div>span{font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 .playing:not(.finale) .solo .rev b{font:900 clamp(28px,7vw,40px)/1.05 Archivo,Inter,system-ui,sans-serif;margin:6px 0 10px}
 .playing:not(.finale) .solo .rev p{max-width:30em}
+.playing .gr.tick{animation:tick .12s ease-out both}
+@keyframes tick{from{opacity:.2;transform:translateY(-45%)}to{opacity:1;transform:none}}
+.playing .gr{min-width:1.1em;text-align:center}
 @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 .grade.s{color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 38%,var(--panel)),color-mix(in srgb,var(--gold) 12%,var(--panel)));box-shadow:inset 0 0 0 2px var(--gold)}
 .s .gr,.grade.s span{color:var(--gold)}
@@ -748,7 +751,7 @@ footer a{color:var(--ink)}
   // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
   // The finished page is already built underneath. Ending early or breaking just takes the covers off.
   function playResults(st,celebrate){
-    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,score=$('winner').querySelector('.score');
+    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,score=$('winner').querySelector('.score'),grades=[];
     // stop marks where Next lands. ms is how long to stay; Infinity waits for Next.
     function step(ms,fn,stop){steps.push({ms:ms,fn:fn,stop:stop});}
     function hide(el){el.classList.add('wait');return el;}
@@ -757,13 +760,15 @@ footer a{color:var(--ink)}
       var r=el.getBoundingClientRect(),over=r.bottom+76-innerHeight; // keep up with a card taller than the phone
       if(over>0)window.scrollBy({top:over,behavior:'smooth'});
     }
+    function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);} // reading the width restarts the animation
     function end(){
       clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
       var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;
-      box.querySelectorAll('.wait,.in,.now,.on,.solo,.team').forEach(function(el){el.classList.remove('wait','in','now','on','solo','team');});
-      cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);});
+      box.querySelectorAll('.wait,.in,.now,.on,.solo,.team,.tick').forEach(function(el){el.classList.remove('wait','tick','in','now','on','solo','team');});
+      cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);if(grades[i])land(i);});
       score.textContent=fmt(st[0].points);if(!seen)window.scrollTo({top:0});flair(celebrate);
     }
+    function land(i){var g=cards[i].querySelector('.grade');g.querySelector('.gr').textContent=grades[i];g.classList.toggle('s',grades[i]==='S');}
     function next(){
       clearTimeout(timer);
       var s=steps.shift();if(!s){end();return true;}
@@ -789,13 +794,19 @@ footer a{color:var(--ink)}
       step(quick?0:900,function(){
         cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
         $('count').textContent=(tied?'Tied for ':'')+(['1st','2nd','3rd'][r.place-1]||r.place+'th')+(tied?'':' place');
-        $('count').classList.remove('in');void $('count').offsetWidth;$('count').classList.add('in'); // reading the width restarts the animation
+        restart($('count'),'in');
         c.classList.add('in');
       });
       c.querySelectorAll('.rev>div').forEach(function(d,n,all){hide(d);step(quick?100:Infinity,function(){all.forEach(function(x){x.classList.toggle('on',x===d);});reveal(d);},!quick);});
       c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){if(!n){c.classList.add('team');window.scrollTo({top:0});tp.classList.remove('wait');}reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
-      var top=grade.classList.contains('s'); // an S is rare, so it gets confetti and a longer look, even in a quick card
-      step(!quick?Infinity:top?3000:900,function(){reveal(grade);reveal(gr);if(top)flair(confetti);},true);
+      var note=hide(grade.querySelector('p')),top=(grades[i]=gr.textContent)==='S'; // an S is rare, so it gets confetti and a longer look, even in a quick card
+      // The letters flip past like a team roll, slowing down, up to the letter just before the real one.
+      var spins=quick?6:16,LETTERS='SABCDF';grade.classList.remove('s');
+      for(var k=0;k<spins;k++)(function(k){step(quick?50:50+k*k*1.1,function(){
+        if(!k){grade.classList.remove('wait');gr.classList.remove('wait');reveal(grade);}
+        gr.textContent=LETTERS[(LETTERS.indexOf(grades[i])+k-spins+18)%6];restart(gr,'tick');
+      });})(k);
+      step(!quick?Infinity:top?3000:900,function(){gr.classList.remove('tick');land(i);restart(grade,'in');restart(gr,'in');reveal(note);if(top)flair(confetti);},true);
     });
     // Then the winner box: photo, name, score counting up, margin.
     var stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));
