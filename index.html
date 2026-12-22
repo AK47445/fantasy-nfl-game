@@ -170,7 +170,20 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 /* results */
 .results{max-width:900px;margin:0 auto}
 .winner{text-align:center;padding:36px 24px 30px;position:relative;overflow:hidden}
-.winner .trophy{font-size:52px}
+.winner .score{font:900 clamp(30px,5vw,46px)/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf);margin-top:14px}
+.winner .score+p{margin-top:6px}
+.stars{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-bottom:22px}
+.star{width:min(380px,80vw)}
+.stars.tie .star{width:min(300px,80vw)}
+.star-pic{position:relative;aspect-ratio:600/436;overflow:hidden}
+.star-pic img{position:absolute;left:50%;transform:translateX(-50%);display:block;object-fit:contain}
+.star-logo{top:0;height:92%;aspect-ratio:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 30px rgba(255,255,255,.45));transition:opacity .4s}
+.star-photo{bottom:0;width:100%;opacity:0;transition:opacity .4s}
+.star-pic.has .star-logo{opacity:.45}
+.star-pic.has .star-photo{opacity:1}
+.star figcaption{border-top:1px solid var(--line);padding-top:12px}
+.star figcaption b{display:block;font:800 21px Archivo,Inter,system-ui,sans-serif}
+.star figcaption small{color:var(--mute);font-size:14px}
 .winner h1{font-size:clamp(36px,6vw,60px);text-transform:uppercase;font-weight:900;line-height:1}
 .winner p{color:var(--mute);margin-top:10px;font-size:16px}
 .stand{display:flex;flex-direction:column;gap:10px;margin-top:16px}
@@ -352,7 +365,7 @@ footer a{color:var(--ink)}
   var LOGOS={};Object.keys(TEAMS).forEach(function(t){var i=new Image();i.alt=t;i.src='web/logos/'+t+'.webp';LOGOS[t]=i;});
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function fmt(n){return (Math.round(n*10)/10).toFixed(1);}
+  function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
   function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
   function sl(s){return SLOT_LABEL[s]||s;}
   function full(p){return (p.season?p.season+' ':'')+p.name;} // 1999 Kurt Warner
@@ -578,11 +591,18 @@ footer a{color:var(--ink)}
     turn();});
 
   /* ---------------- results ---------------- */
+  // The winner's top scorer. The team logo is there from the start, so a missing or slow photo never leaves a hole.
+  function starHTML(who,p,tie){
+    return '<figure class="star"><div class="star-pic"><img class="star-logo" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="star-photo" src="https://a.espncdn.com/i/headshots/nfl/players/full/'+p.photo+'.png" alt="'+esc(p.name)+'">':'')+'</div><figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
+  }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
     var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
-    $('winner').innerHTML='<div class="trophy">'+(st.tie?'🤝':'🏆')+'</div><span class="eyebrow">Draft complete</span><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><p>'+(st.tie?top.map(function(r){return esc(r.participant.name);}).join(' and ')+' finished level on '+fmt(top[0].points)+' points.':fmt(top[0].points)+' points'+(st[1]?', '+fmt(top[0].points-st[1].points)+' ahead of '+esc(st[1].participant.name):'')+'.')+'</p>';
+    var mvps=top.map(function(r){return G.review(r.participant).best;});
+    theme(mvps[0].team);
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(st.tie?'points each for '+top.map(function(r){return esc(r.participant.name);}).join(' and '):'points, won by '+fmt(top[0].points-st[1].points)+' over '+esc(st[1].participant.name))+'</p>';
+    $('winner').querySelectorAll('.star-photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant,mvp=Object.values(p.roster.slots).reduce(function(a,b){return b.points>a.points?b:a;});
       return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div><div class="mvp">Best pick: '+esc(full(mvp))+' ('+mvp.team+', '+fmt(mvp.points)+')</div><div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
     show('results');
