@@ -69,14 +69,22 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .switch[aria-checked="true"]::after{transform:translateX(18px)}
 .start{width:100%;padding:16px;font-size:18px}
 
-.era{margin-top:18px}
-.era>b{font-size:14.5px}
-.era>small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
-.eras{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.eras button{flex:1 0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;color:var(--ink)}
-.eras button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
-.eras button:hover{border-color:var(--mute)}
-.eras button[aria-pressed="true"]{background:var(--turf-soft);border-color:var(--turf);color:var(--turf)}
+.pool{margin-top:18px}
+.pool>b{font-size:14.5px}
+.pool .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pool button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;font-weight:700;font-size:14px;color:var(--ink)}
+.pool button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.pool button:hover{border-color:var(--mute)}
+.pool button[aria-pressed="true"]{background:var(--turf-soft);border-color:var(--turf);color:var(--turf)}
+.pool>small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+.yearbox{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick button{border-radius:999px;padding:5px 12px;font-size:13px}
+.quick .clear{margin-left:auto;background:transparent;color:var(--mute)}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.years button{border-radius:9px;padding:6px 0;font-size:13px}
+.more{margin-top:2px;background:transparent;border:1px dashed var(--line);border-radius:14px;padding:10px;color:var(--mute);font-weight:600}
+.more:hover{border-color:var(--turf);color:var(--turf)}
 
 /* draft */
 .bar{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:16px}
@@ -204,10 +212,14 @@ footer a{color:var(--ink)}
         <p>2 to 12 players. Pass the device around for more than one human.</p>
         <div class="plist" id="plist"></div>
         <button class="add" id="addP" type="button">+ Add a player</button>
-        <div class="era" role="group" aria-labelledby="eraT">
-          <b id="eraT">Choose your era</b>
-          <div class="eras" id="eras"></div>
-          <small id="eraHelp"></small>
+        <div class="pool" role="group" aria-labelledby="poolT">
+          <b id="poolT">Choose your players</b>
+          <div class="modes" id="modes"></div>
+          <div class="yearbox" id="yearbox" hidden>
+            <div class="quick" id="quick"></div>
+            <div class="years" id="years"></div>
+          </div>
+          <small id="poolHelp" aria-live="polite"></small>
         </div>
         <div class="opts">
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
@@ -267,7 +279,7 @@ footer a{color:var(--ink)}
     <li><b>Draft one player</b> from that team into an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
     <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
-    <li>Draft from <b>this season</b>, or pick one or more <b>eras</b> going back to 1999. In an era draft each player counts once, with their best season from the eras you chose and the team they played for that year. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
+    <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, each player counts once, with their best season from the years you chose and the team they played for that year. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
@@ -275,12 +287,13 @@ footer a{color:var(--ink)}
 
 <script src="web/players.js"></script>
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
-<script src="web/data/eras.js"></script>
+<script src="web/data/seasons.js"></script>
 <script src="web/teams.js"></script>
 <script src="web/engine.js"></script>
 <script>
 (function(){
-  var F=window.FNG,TEAMS=window.FNG_TEAMS,ERAS=window.FNG_ERAS.eras,ALL=ERAS.map(function(e){return e.id;});
+  var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[];
+  SEASONS.forEach(function(p){p[1].forEach(function(s){if(ALL.indexOf(s[0])<0)ALL.push(s[0]);});});ALL.sort();
   var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
   var SLOT_LABEL={DST:'D/ST'};
   var $=function(id){return document.getElementById(id);};
@@ -293,27 +306,44 @@ footer a{color:var(--ink)}
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false,eras:[]}; // no eras = this season
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false,mode:'now',years:[]}; // mode: now, years or all
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
-  setup.eras=ALL.filter(function(id){return (setup.eras||[]).indexOf(id)>=0;});
+  setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
+  if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
-  function renderEras(){
-    var n=setup.eras.length,all=n===ALL.length,last=ERAS[ERAS.length-1].to;
-    function chip(id,label,sub,on){return '<button type="button" data-era="'+id+'" aria-pressed="'+on+'">'+label+'<small>'+sub+'</small></button>';}
-    $('eras').innerHTML=chip('now','This season','Live rosters',!n)+ERAS.map(function(e){return chip(e.id,e.id,e.from+'–'+e.to,!all&&setup.eras.indexOf(e.id)>=0);}).join('')+chip('all','All time',ERAS[0].from+'–'+last,all);
-    $('eraHelp').textContent=n?'Each player counts once, with their best season from '+(all?'any year':n>1?'these eras':'this era')+'.'+(all?'':' Tap another era to mix them.'):'Tap an era to draft from the past. Tap more than one to mix them.';
-    $('dataLine').textContent=n?(all?'All time':setup.eras.join(' + '))+' · best seasons · PPR points':(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points';
+  function poolRows(){return setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years);}
+  function decade(y){return Math.floor(y/10)*10;}
+  // [1999,2005,2006,2007] -> "1999, 2005–2007"
+  function yearText(ys){
+    var runs=[];
+    ys.forEach(function(y){var r=runs[runs.length-1];if(r&&r[1]===y-1)r[1]=y;else runs.push([y,y]);});
+    return runs.map(function(r){return r[0]===r[1]?r[0]:r[0]+'–'+r[1];}).join(', ');
   }
-  $('eras').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-    var id=b.getAttribute('data-era'),cur=setup.eras;
-    if(id==='now')cur=[];
-    else if(id==='all')cur=ALL;
-    else if(cur.length===ALL.length)cur=[id];
-    else cur=ALL.filter(function(x){return (cur.indexOf(x)>=0)!==(x===id);});
-    setup.eras=cur.slice();saveSetup();renderEras();
-    $('eras').querySelector('[data-era="'+id+'"]').focus();});
+  function renderPool(){
+    var m=setup.mode,ys=setup.years,span=ALL[0]+'–'+ALL[ALL.length-1];
+    function btn(attr,v,label,sub,on){return '<button type="button" data-'+attr+'="'+v+'" aria-pressed="'+on+'">'+label+(sub?'<small>'+sub+'</small>':'')+'</button>';}
+    $('modes').innerHTML=btn('mode','now','This season','Live rosters',m==='now')+btn('mode','years','Pick years',ys.length?ys.length+' picked':'Any you like',m==='years')+btn('mode','all','All time',span,m==='all');
+    $('yearbox').hidden=m!=='years';
+    var decades=ALL.map(decade).filter(function(d,i,a){return d>=2000&&a.indexOf(d)===i;});
+    $('quick').innerHTML=decades.map(function(d){return btn('decade',d,d+'s','',inDecade(d).every(function(y){return ys.indexOf(y)>=0;}));}).join('')+'<button type="button" class="clear" data-clear>Clear</button>';
+    $('years').innerHTML=ALL.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('');
+    var n=poolRows().length,none=m==='years'&&!ys.length;
+    $('startBtn').disabled=none;
+    $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' players and defenses to draft from, '+(m==='all'?'each with their best season.':ys.length===1?'with their '+ys[0]+' points.':'each with their best season from those years.');
+    $('dataLine').textContent=m==='now'?(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points':(m==='all'?'All time':none?'Pick your years':yearText(ys))+' · PPR points';
+  }
+  function inDecade(d){return ALL.filter(function(y){return decade(y)===d;});}
+  function pickYears(e){var b=e.target.closest('button');if(!b)return;
+    var ys=setup.years,attr=['mode','decade','year','clear'].filter(function(a){return b.hasAttribute('data-'+a);})[0],v=b.getAttribute('data-'+attr);
+    if(attr==='mode')setup.mode=v;
+    else if(attr==='clear')ys=[];
+    else{var set=attr==='year'?[+v]:inDecade(+v),on=b.getAttribute('aria-pressed')==='true';
+      ys=ALL.filter(function(y){return set.indexOf(y)>=0?!on:ys.indexOf(y)>=0;});}
+    setup.years=ys;saveSetup();renderPool();
+    document.querySelector('.pool [data-'+attr+'="'+v+'"]').focus();}
+  $('modes').addEventListener('click',pickYears);$('yearbox').addEventListener('click',pickYears);
   function renderLobby(){
-    renderEras();
+    renderPool();
     $('plist').innerHTML=setup.players.map(function(p,i){
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
@@ -334,7 +364,7 @@ footer a{color:var(--ink)}
   function show(id){['lobby','draft','results'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,(p.name||'').trim()||(p.ai?'CPU':'Player '+(i+1)),p.ai);});
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(setup.eras.length?F.eraRows(window.FNG_ERAS,setup.eras):window.FNG_PLAYERS),{snake:setup.snake});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
@@ -377,14 +407,20 @@ footer a{color:var(--ink)}
       var gap=40+el/ms*160;if(now-last>gap){last=now;setReel(keys[Math.floor(Math.random()*keys.length)],'Rolling…',true);}
       requestAnimationFrame(step);})(t0);
   }
-  function renderOptions(options,cpuPick){
+  // Best few at each position first; one button shows everyone else, down to players who barely scored.
+  var DEPTH={QB:5,RB:8,WR:8,TE:5,K:4,DST:1};
+  function relevant(options){
+    var n={};
+    return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
+  }
+  function renderOptions(options,cpuPick,showAll){
     var cur=G.currentParticipant();
-    var list=options.slice();
+    var list=showAll?options.slice():relevant(options);
     if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name);});}
     $('optsList').innerHTML=list.map(function(p,i){
       var slots=cur.roster.eligibleSlotsFor(p);
-      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+(i*25)+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(p.name)+'</b><small>'+(p.season?p.season+' · ':'')+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('');
+      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(p.name)+'</b><small>'+(p.season?p.season+' · ':'')+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('')+(!cpuPick&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' players ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
   function turn(){
@@ -427,7 +463,8 @@ footer a{color:var(--ink)}
   }
   $('rollBtn').addEventListener('click',humanRoll);
   document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
-  $('optsList').addEventListener('click',function(e){var b=e.target.closest('button[data-slot]');if(!b||busy)return;
+  $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('button').focus({preventScroll:true});return;}
+    var b=e.target.closest('button[data-slot]');if(!b||busy)return;
     var p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];if(!p)return;
     var cur=G.currentParticipant();
     try{G.makePick(p,b.getAttribute('data-slot'));}catch(err){toast(err.message);return;}

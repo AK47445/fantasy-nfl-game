@@ -31,12 +31,13 @@ node web/tests/engine.test.js
 cd backend && pytest
 ```
 
-## Eras
+## Past years
 
-The lobby lets you draft from this season, from one or more eras (2000s, 2010s, 2020s), or from all time. The data starts in 1999, so the 2000s era runs 1999 to 2009.
+The lobby has three choices: this season, any years you pick from 1999 on (with 2000s, 2010s and 2020s shortcuts), or all time.
 
-- In an era draft each player counts once, with their best season from the chosen eras and the team they played most games for that year. A roll shows the best few players at each position.
-- `pipeline/build_eras.py` writes `web/data/eras.js` and `backend/app/data/eras.csv`. The era list is at the top of that script. Run it once a year, after the regular season.
+- With past years, each player counts once, with their best season from the chosen years and the team they played most games for that year.
+- Everyone who scored can be drafted. A roll shows the best few at each position first, with a button for the rest.
+- `pipeline/build_seasons.py` writes `web/data/seasons.js` and `backend/app/data/seasons.csv`. Run it once a year, after the regular season.
 - nflverse is missing three games from 1999 and 2000. Their stats were added by hand from published box scores; see [pipeline/data](pipeline/data/README.md).
 
 ## Live player data

@@ -3,10 +3,7 @@ from pathlib import Path
 from app.domain.player import Player
 
 DEFAULT_CSV = Path(__file__).resolve().parent.parent / "data" / "players_2024.csv"
-ERAS_CSV = DEFAULT_CSV.parent / "eras.csv"
-
-# Lists stop at the best few per team and position, or a roll would show over 100 names
-ERA_DEPTH = {"QB": 5, "RB": 8, "WR": 8, "TE": 5, "K": 4, "DST": 1}
+SEASONS_CSV = DEFAULT_CSV.parent / "seasons.csv"
 
 def load_players_by_team(csv_path: str | Path = DEFAULT_CSV) -> dict[str, list[Player]]:
     """
@@ -30,34 +27,30 @@ def load_players_by_team(csv_path: str | Path = DEFAULT_CSV) -> dict[str, list[P
             players_by_team.setdefault(player.team, []).append(player)
     return players_by_team
 
-def load_era_players(spans: list[tuple[int, int]]) -> dict[str, list[Player]]:
+def load_players_for_years(years: set[int]) -> dict[str, list[Player]]:
     """
-    Players for an era draft. Each player counts once, with their best season
-    in the chosen eras, on the team they played for that season
+    Players for a draft from past years. Each player counts once, with their best
+    season from the chosen years, on the team they played for that season
 
     Args:
-        spans: First and last season of each era as listed in web/data/eras.js, e.g. [(1999, 2009), (2020, 2025)]
+        years: Seasons to draft from, e.g. {1999, 2025}. The data starts in 1999
 
     Returns:
         A dict mapping team abbreviation to that team's players
     """
-    best: dict[str, dict] = {}
-    with open(ERAS_CSV, newline="", encoding="utf-8") as f:
+    best: dict[str, Player] = {}
+    with open(SEASONS_CSV, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             points = float(row["fantasy_points_ppr"])
-            if any(first <= int(row["season"]) <= last for first, last in spans):
-                current = best.get(row["player_id"])
-                if current is None or points > float(current["fantasy_points_ppr"]):
-                    best[row["player_id"]] = row
-
+            current = best.get(row["player_id"])
+            if int(row["season"]) in years and (current is None or points > current.fantasy_points):
+                best[row["player_id"]] = Player.create(
+                    name=row["player_display_name"],
+                    position=row["position"],
+                    team=row["recent_team"],
+                    fantasy_points=points,
+                )
     players_by_team: dict[str, list[Player]] = {}
-    for row in sorted(best.values(), key=lambda r: -float(r["fantasy_points_ppr"])):
-        team = players_by_team.setdefault(row["recent_team"], [])
-        if sum(p.position == row["position"] for p in team) < ERA_DEPTH[row["position"]]:
-            team.append(Player.create(
-                name=row["player_display_name"],
-                position=row["position"],
-                team=row["recent_team"],
-                fantasy_points=float(row["fantasy_points_ppr"]),
-            ))
+    for player in best.values():
+        players_by_team.setdefault(player.team, []).append(player)
     return players_by_team

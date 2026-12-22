@@ -2,7 +2,7 @@
 const assert = require('assert');
 const F = require('../engine.js');
 const ROWS = require('../data/players_2024.js');
-const ERAS = require('../data/eras.js');
+const SEASONS = require('../data/seasons.js');
 const load = () => F.loadPlayersByTeam(ROWS);
 const P = (name, pos, team, pts) => F.createPlayer(name, pos, team, pts);
 const two = () => [F.createParticipant('a', 'A', false), F.createParticipant('b', 'B', true)];
@@ -108,28 +108,37 @@ test('ties share first place', () => {
   assert.strictEqual(s[0].place, 1); assert.strictEqual(s[1].place, 1);
 });
 
-// eras (same cases as backend/tests/test_loader.py)
-const era = ids => F.loadPlayersByTeam(F.eraRows(ERAS, ids));
+// past years (same cases as backend/tests/test_loader.py)
+const from = years => F.loadPlayersByTeam(F.rowsForYears(SEASONS, years));
 const find = (teams, name) => Object.values(teams).flat().filter(p => p.name === name).map(p => [p.team, p.points, p.season]);
-const ALL = ERAS.eras.map(e => e.id);
-test('era player counts once, with their best season in the chosen eras', () => {
-  assert.deepStrictEqual(find(era(['2010s']), 'Tom Brady'), [['NE', 366.3, 2011]]);
-  assert.deepStrictEqual(find(era(['2020s']), 'Tom Brady'), [['TB', 374.7, 2021]]);
-  assert.deepStrictEqual(find(era(['2010s', '2020s']), 'Tom Brady'), [['TB', 374.7, 2021]]);
-  assert.deepStrictEqual(find(era(ALL), 'Tom Brady'), [['NE', 390, 2007]]);
+const ALL = [...new Set(SEASONS.flatMap(p => p[1].map(s => s[0])))].sort();
+test('player counts once, with their best season from the chosen years', () => {
+  assert.deepStrictEqual(find(from([2011]), 'Tom Brady'), [['NE', 366.3, 2011]]);
+  assert.deepStrictEqual(find(from([2011, 2021]), 'Tom Brady'), [['TB', 374.7, 2021]]);
+  assert.deepStrictEqual(find(from(ALL), 'Tom Brady'), [['NE', 390, 2007]]);
+  assert.deepStrictEqual(find(from([1999, 2025]), 'Tom Brady'), []);
 });
 test('missing 1999 game is included', () => {
-  assert.deepStrictEqual(find(era(['2000s']), 'Kurt Warner'), [['LA', 319.3, 1999]]);
+  assert.deepStrictEqual(find(from([1999]), 'Kurt Warner'), [['LA', 319.3, 1999]]);
 });
-test('12-player draft completes in every era and all time', () => {
-  ALL.map(id => [id]).concat([ALL]).forEach(ids => {
-    const teams = era(ids);
-    assert.strictEqual(Object.keys(teams).length, 32);
-    assert.ok(Object.values(teams).every(t => t.length <= 31));
+test('every player who scored is in a season', () => {
+  assert.strictEqual(F.rowsForYears(SEASONS, [1999]).length, 572);
+  assert.strictEqual(Object.keys(from(ALL)).length, 32);
+});
+test('12-player draft completes in every single year and all time', () => {
+  ALL.map(y => [y]).concat([ALL]).forEach(years => {
     const ps = Array.from({ length: 12 }, (_, i) => F.createParticipant('p' + i, 'P' + i, true));
-    const e = new F.GameEngine(ps, teams);
+    const e = new F.GameEngine(ps, from(years));
     while (!e.isComplete()) e.makeAiPick();
     assert.strictEqual(e.draftedIds.size, 108);
   });
+});
+test('no two players share an id', () => {
+  const owner = {};
+  SEASONS.forEach((p, i) => p[1].forEach(s => {
+    const id = F.buildPlayerId(p[0], s[1], s[2]);
+    assert.ok(owner[id] === undefined || owner[id] === i, id);
+    owner[id] = i;
+  }));
 });
 console.log(`\n${passed} passed`);

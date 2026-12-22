@@ -1,7 +1,7 @@
 # Games nflverse is missing
 
 nflverse has no stats for three regular-season games since 1999. Their numbers were
-typed in from published box scores, and `build_eras.py` adds them to the season totals.
+typed in from published box scores, and `build_seasons.py` adds them to the season totals.
 
 | Game | Score | Sources |
 |---|---|---|
