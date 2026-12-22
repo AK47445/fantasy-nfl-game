@@ -5,7 +5,7 @@ team is "rolled" and the active player drafts one player from that team's
 roster into an open fantasy slot (QB, RB1, RB2, WR1, WR2, TE, FLEX, D/ST, K).
 Highest total fantasy points wins.
 
-**Play it:** [ayank.org/fantasy](https://ayank.org/fantasy) · By [Arjit Nayak](https://github.com/arjitnayak) and [Ayan Khan](https://github.com/AK47445)
+**Play it:** [ayank.org/roll-and-draft](https://ayank.org/roll-and-draft) · By [Arjit Nayak](https://github.com/arjitnayak) and [Ayan Khan](https://github.com/AK47445)
 
 ## Project structure
 - `index.html`, `web/` — the browser game (lobby, roll, draft board, results). No build step.

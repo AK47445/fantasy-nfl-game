@@ -1,6 +1,6 @@
 # Roll & Draft: plan to finish
 
-The game rules work: Arjit's Python engine (`backend/app/domain`) passes its tests, and there is now a playable web version (`index.html` + `web/`) that ports the same engine to JavaScript. It will live at **ayank.org/fantasy**.
+The game rules work: Arjit's Python engine (`backend/app/domain`) passes its tests, and there is now a playable web version (`index.html` + `web/`) that ports the same engine to JavaScript. It will live at **ayank.org/roll-and-draft**.
 
 This plan splits what's left so we can work at the same time without stepping on each other.
 
@@ -44,7 +44,7 @@ You own where the data comes from and how the game gets to people.
    - Export `players_current.json` in the same shape as `web/players.js`: `[name, position, team, points, games]`.
    - GitHub Actions runs it nightly during the season.
 3. **Web game uses live data**: load `players_current.json` when it exists, fall back to 2024. Add a season picker in the lobby (2024 / current).
-4. **Website**: hosting at ayank.org/fantasy, add it to the portfolio as a team project, add analytics, write the README.
+4. **Website**: hosting at ayank.org/roll-and-draft, add it to the portfolio as a team project, add analytics, write the README.
 5. **CI**: a GitHub Action that runs `pytest` and `node web/tests/engine.test.js` on every pull request.
 
 ### Together
@@ -76,7 +76,7 @@ Every rule lives in two places, so we test both with the same cases:
 
 | When | Goal | Owner |
 |---|---|---|
-| Week 1 | Repo set up, CI running, web game live at ayank.org/fantasy | Ayan |
+| Week 1 | Repo set up, CI running, web game live at ayank.org/roll-and-draft | Ayan |
 | Week 1 | Python rules match the web version (snake toggle, ties, roll lock) | Arjit |
 | Week 2 | Traded-player fix, K and D/ST formulas written down and tested | Ayan |
 | Week 2 | CPU difficulty levels in Python and web | Arjit |
