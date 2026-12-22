@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 18px}
 .logo-mark{width:38px;height:38px;border-radius:11px;background:var(--turf);display:grid;place-items:center;color:#07130C;font:900 15px Archivo,Inter,system-ui,sans-serif;letter-spacing:-.04em;transform:rotate(-6deg)}
 .logo b{font:900 20px Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .logo small{display:block;font-size:12px;color:var(--mute);margin-top:-3px}
-header nav{margin-left:auto;display:flex;gap:8px}
+header nav{margin-left:auto;display:flex;gap:8px}header nav .ns{display:none}
 .ghost{white-space:nowrap;background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
 .ghost:hover{border-color:var(--mute)}
 .btn{background:var(--turf);color:#06120B;border:0;border-radius:999px;padding:12px 22px;font:800 16px Archivo,Inter,system-ui,sans-serif;letter-spacing:.01em;text-transform:uppercase;transition:transform .12s,filter .12s}
@@ -161,7 +161,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal ol{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .modal ol b{color:var(--ink)}
 .modal .btn{margin-top:18px}
-@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
+@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
@@ -172,7 +172,7 @@ footer a{color:var(--ink)}
 <div class="wrap">
   <header>
     <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
-    <nav><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://ayank.org/">ayank.org</a></nav>
+    <nav><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website"><span class="nl">arjitnayak.com</span><span class="ns">Arjit</span></a><a class="ghost" href="https://ayank.org/" title="Ayan Khan's website"><span class="nl">ayank.org</span><span class="ns">Ayan</span></a></nav>
   </header>
 
   <!-- LOBBY -->
