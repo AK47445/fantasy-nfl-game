@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'buffalo', 'charge', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -282,11 +282,27 @@
       k.near('boom', 320, [[0, 0, 0, 0], [0, 0, 1.4, 20, 1, 0.4], [0, 0, 2, 30, 0]], 450, 780); k.ring(800, 10); k.shake(800);
       k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.5], [0, 0]], 450, 850);
     },
-    // storm clouds roll in and lightning strikes the logo
+    // a black storm closes in, lightning walks across it, and the biggest strike of all burns the bolt into the sky
     LAC: function (k) {
-      [1, -1].forEach(function (s) { k.go('cloud', 280, [[s * 1.6, -0.8, 1], [s * 0.35, -0.75, 1, 0, 1, 0.35], [s * 0.4, -0.75, 1.05, 0, 1, 0.8], [s * 1.7, -0.8]], 1550, 0); });
-      [[0, 500, 330], [-1.7, 760, 200], [1.8, 900, 230]].forEach(function (b) { k.near('bolt', b[2], [[b[0] + 0.3, -3, 0.6, 0, 0], [b[0], -0.3, 1.2, 0, 1, 0.3], [b[0], -0.3, 1.2, 0, 0.4, 0.5], [b[0], -0.3, 1.25, 0, 1, 0.65], [b[0], -0.2, 1.2, 0, 0]], 420, b[1]); });
-      k.flash(580); k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 600); k.shake(600);
+      var top = -k.top / k.unit, H = innerHeight / k.unit, W = innerWidth / k.unit, wide = Math.max(innerWidth * 1.15, 900) / k.zoom;
+      // lit from inside
+      [[-0.28, 330], [0.3, 620], [0, 930]].forEach(function (g) { k.near(k.box(1000, 560, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,195,255,.85),rgba(60,110,230,.35) 50%,transparent)'), 0, [[g[0] * W, top + 0.7, 0.8, 0, 0], [g[0] * W, top + 0.7, 1, 0, 1, 0.12], [g[0] * W, top + 0.7, 1, 0, 0.25, 0.3], [g[0] * W, top + 0.7, 1.1, 0, 0.8, 0.42], [g[0] * W, top + 0.7, 1, 0, 0]], 460, g[1] - 30, { under: true }); });
+      [[-1, 0.62, 1.15, 0.5, 0, true], [1, 0.5, 1, 0.75, 60, true], [-1, 0.12, 1.05, 1, 140, false], [1, -0.02, 1.2, 1, 90, false]].forEach(function (c) {
+        var d = k.paint('storm', c[3] < 1 ? 'brightness(' + c[3] + ')' : 'none'), h = wide * 0.4; d.style.cssText += ';width:' + wide * k.zoom + 'px;height:' + h * k.zoom + 'px;margin:' + -h * k.zoom / 2 + 'px ' + -wide * k.zoom / 2 + 'px';
+        k.near(d, 0, [[c[0] * W * 1.15, top + c[1], c[2], 0], [c[0] * W * 0.24, top + c[1] + 0.12, c[2], 0, 1, 0.4], [c[0] * W * 0.12, top + c[1] + 0.12, c[2] * 1.05, 0, 1, 0.78], [c[0] * W * 1.2, top + c[1] - 0.4, c[2] * 1.1, 0, 0]], 1720, c[4], { under: c[5], ease: 'ease-out' });
+      });
+      times(40, function (i) { var x = -1.2 + (i * 0.618) % 2.5; k.go(k.box(3, 90 + i % 3 * 40, 'border-radius:9px;background:linear-gradient(transparent,rgba(170,205,255,.6))'), 0, [[x, -1.4, 1, 14], [x - 0.22, 1.4, 1, 14]], 380 + i % 4 * 50, 250 + (i * 53) % 900, { ease: 'linear', under: i % 3 > 0, gone: true }); });
+      function bolt(n, x, size, delay, flip) {
+        var d = k.paint('strike' + n), h = size * 1.406; d.style.cssText += ';width:' + size * k.zoom + 'px;height:' + h * k.zoom + 'px;margin:0 ' + -size * k.zoom / 2 + 'px;transform-origin:50% 0';
+        var m = 'scaleX(' + (flip ? -1 : 1) + ')';
+        k.raw(d, x, top + 0.5, [{ clipPath: 'inset(0 0 100% 0)', opacity: 1, transform: m }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: m, offset: 0.16 }, { clipPath: 'inset(0 0 0 0)', opacity: 0.25, transform: m, offset: 0.32 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: m, offset: 0.42 }, { clipPath: 'inset(0 0 0 0)', opacity: 0, transform: m }], 430, delay); k.shake(delay + 70);
+      }
+      var tall = innerHeight * 0.95 / k.zoom / 1.406, reach = (k.top - 0.5 * k.unit) / k.zoom / 1.406;
+      bolt(1, -0.3 * W, tall, 330); bolt(2, 0.31 * W, tall * 0.95, 620); bolt(1, -0.06, reach, 930, true); bolt(2, 0.03, reach * 1.05, 1000);
+      k.flash(970); k.shake(1080);
+      k.near(k.box(640, 640, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(120,190,255,.75) 35%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1.7, 0, 0]], 520, 990, { under: true });
+      k.near(k.paint('../logos/LAC', 'brightness(0) invert(1) drop-shadow(0 0 22px #8fd0ff)'), k.size / k.zoom, [[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.2], [0, 0, 1.2, 0, 1, 0.5], [0, 0, 1, 0, 0]], 520, 1000);
+      k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 1010); k.ring(1060, 12);
     },
     // two swords swing in, clash twice in a shower of sparks, then drop away and leave the logo
     LV: function (k) {
