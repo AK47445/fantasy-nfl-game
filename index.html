@@ -219,6 +219,18 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .grade{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--turf-soft);color:var(--mute);font-size:13px}
 .grade span{display:block;font-weight:600;color:var(--ink)}
 .gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+/* the countdown: one card at a time, each piece hidden (.wait) until its turn. Without .playing this is all off, so the full results show. */
+.count{font:900 clamp(34px,8vw,56px)/1 Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:6px 0 2px}
+.playing{overflow-x:clip;min-height:80vh}
+.playing .st:not(.now),.playing .winner,.playing .again,.playing .credits{display:none}
+.playing .wait{visibility:hidden}
+.playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
+.playing .gr{font-size:64px}
+.playing .in{animation:up .4s ease both}
+.playing .count.in,.playing .gr.in{animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both}
+.playing .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.playing .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
@@ -336,6 +348,7 @@ footer a{color:var(--ink)}
   <!-- RESULTS -->
   <section class="view" id="results" hidden>
     <div class="results">
+      <h2 class="count" id="count" aria-live="polite" hidden></h2>
       <div class="panel winner" id="winner"></div>
       <div class="stand" id="stand"></div>
       <div class="again"><button class="btn" id="againBtn" type="button">Play again</button><button class="ghost" id="lobbyBtn" type="button">Change players</button></div>
@@ -657,17 +670,59 @@ footer a{color:var(--ink)}
     var humans=G.participants.filter(function(p){return !p.isAi;});
     var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
     var mvps=top.map(function(r){return G.review(r.participant).best;});
-    theme(mvps[0].team);
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
-    if(youWon||humans.length!==1)confetti();
+    var party=youWon||humans.length!==1;
+    playResults(st,function(){theme(mvps[0].team);if(party)confetti();party=false;});
   }
-  $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');});
-  $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');}});
+  // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
+  // The finished page is already built underneath. Ending early or breaking just takes the covers off.
+  function playResults(st,celebrate){
+    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer;
+    function step(ms,fn){steps.push([ms,fn]);}
+    function hide(el){el.classList.add('wait');return el;}
+    function reveal(el){
+      el.classList.remove('wait');el.classList.add('in');
+      var r=el.getBoundingClientRect(),over=r.bottom+16-innerHeight; // keep up with a card taller than the phone
+      if(over>0)window.scrollBy({top:over,behavior:'smooth'});
+    }
+    function end(){
+      clearTimeout(timer);steps=[];
+      box.classList.remove('playing');$('count').hidden=true;
+      box.querySelectorAll('.wait,.in,.now').forEach(function(el){el.classList.remove('wait','in','now');});
+      cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);});
+      window.scrollTo({top:0});flair(celebrate);
+    }
+    function next(){
+      var s=steps.shift();if(!s){end();return;}
+      try{s[1]();timer=setTimeout(next,s[0]);}catch(e){console.error(e);end();}
+    }
+    if(calm()){end();return;}
+    try{
+    theme(null); // the winner's colors would give it away
+    box.classList.add('playing');$('count').hidden=false;
+    st.map(function(r,i){return i;}).reverse().forEach(function(i){
+      var c=cards[i],r=st[i],quick=i>2,sum=0,tp=c.querySelector('.tp'),tied=st.filter(function(x){return x.place===r.place;}).length>1; // only the top three get the slow version, so 12 people don't take minutes
+      var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
+      step(quick?0:900,function(){
+        cards.forEach(function(x){x.classList.toggle('now',x===c);});tp.textContent=fmt(0);window.scrollTo({top:0});
+        $('count').textContent=(tied?'Tied for ':'')+(['1st','2nd','3rd'][r.place-1]||r.place+'th')+(tied?'':' place');
+        $('count').classList.remove('in');void $('count').offsetWidth;$('count').classList.add('in'); // reading the width restarts the animation
+        c.classList.add('in');
+      });
+      c.querySelectorAll('.rev>div').forEach(function(d){hide(d);step(quick?100:800,function(){reveal(d);});});
+      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
+      step(quick?900:1900,function(){reveal(grade);reveal(gr);});
+    });
+    next();
+    }catch(e){console.error(e);end();}
+  }
+  $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');});
+  $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');}});
   $('againBtn').addEventListener('click',startGame);
   $('lobbyBtn').addEventListener('click',function(){theme(null);renderLobby();show('lobby');});
   function confetti(){
