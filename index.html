@@ -422,7 +422,7 @@ footer a{color:var(--ink)}
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
-    window.FNG_SCENES.preload();theme(null);show('draft');turn();
+    flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
   }
   function renderBar(){
     var cur=G.currentParticipant(),total=G.pickOrder.length;
@@ -504,7 +504,7 @@ footer a{color:var(--ink)}
       };
       // Fast CPUs leave the colors alone: a full-screen change four times a second would strobe.
       if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}
-      else spin(700,function(t){setReel(t,'Rolling…',true);},function(){setReel(roll.team,'Rolled',false);theme(roll.team);finishCpu();});
+      else spin(700,function(t){setReel(t,'Rolling…',true);},function(){setReel(roll.team,'Rolled',false);flair(function(){theme(roll.team);});finishCpu();});
     } else {
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
@@ -533,9 +533,10 @@ footer a{color:var(--ink)}
     spin(setup.fast?350:900,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
       $('turnLogo').replaceChildren(LOGOS[roll.team]);
       $('turnSub').textContent=(/^you$/i.test(who)?'You':who)+' rolled';$('turnT').textContent=teamName(roll.team);
-      box.classList.add('landed');theme(roll.team);
+      box.classList.add('landed');
       var logo=$('turnLogo').firstChild,timer=setTimeout(land,calm()?900:1750);
-      if(!calm())window.FNG_SCENES.play(roll.team,$('scene'),logo,box.firstElementChild);
+      flair(function(){theme(roll.team);});
+      if(!calm())flair(function(){window.FNG_SCENES.play(roll.team,$('scene'),logo,box.firstElementChild);});
       box.addEventListener('click',land); // a click skips the rest of the animation
       function land(){
         clearTimeout(timer);box.removeEventListener('click',land);
@@ -543,20 +544,23 @@ footer a{color:var(--ink)}
       }
     });
   }
+  // Runs something that is only for looks. If it breaks, the draft carries on.
+  function flair(fn){try{fn();}catch(e){console.error(e);}}
   function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
   // The logo flies from the turn screen to its spot on the board while the blur clears.
   function landRoll(team){
-    var from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
-    fly.className='flylogo';fly.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
-    document.body.appendChild(fly);
-    setReel(team,'Rolled',false);$('helmet').style.visibility='hidden';
-    $('rollBtn').hidden=true;$('hint').firstElementChild.innerHTML='Pick a player and a spot.';
+    var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
+    setReel(team,'Rolled',false);$('rollBtn').hidden=true;
+    $('hint').firstElementChild.innerHTML='Pick a player and a spot.';
     renderOptions(currentOptions,null);
-    $('turnBox').classList.add('leaving');
-    fly.animate([{transform:'none'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+to.width/from.width+')'}],
-      {duration:calm()?0:550,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).onfinish=function(){
-      fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;busy=false;
-    };
+    $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
+    // a plain timer, not the animation's own finish event, so the picks always unlock
+    setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;busy=false;},ms);
+    flair(function(){
+      fly.className='flylogo';fly.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
+      document.body.appendChild(fly);
+      fly.animate([{transform:'none'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+to.width/from.width+')'}],{duration:ms,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+    });
   }
   $('rollBtn').addEventListener('click',humanRoll);$('turnRoll').addEventListener('click',humanRoll);
   $('turnBox').addEventListener('click',function(e){if(e.target===$('turnBox'))closeTurn();});
