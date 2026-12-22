@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'buffalo', 'charge', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -211,12 +211,22 @@
       k.logo([[0, 0, 1.4, -90, 0], [0, 0, 1.4, -60, 1, 0.1], [0, 0, 0.92, 8, 1, 0.7], [0, 0]], 460, 1070, OUT);
       times(22, function (i) { var a = i * 0.2856, r = 2 + i % 4 * 0.4; k.near(k.box(12, 22, 'background:' + (i % 2 ? '#FFB612' : '#2f7d5c') + ';border-radius:3px'), 0, [[0, 0, 0.4, 0, 0], [Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.6 - 0.3, 1, 300, 1, 0.4], [Math.cos(a) * r, Math.sin(a) * r * 0.6 + 1.3, 1, 800, 0]], 850, 1080, { ease: OUT }); });
     },
-    // a bull paws the ground, charges and slams the logo
+    // red eyes open in the dark, then the bull comes straight at you, faster and faster, and smashes into the screen
     HOU: function (k) {
-      k.logo([[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.25], [0, 0, 1, 0, 1, 0.62], [-0.9, -0.1, 1, -28, 1, 0.75], [0.15, 0, 1, 8, 1, 0.9], [0, 0]], 1350, 0);
-      k.go('bull', 280, [[1.4, 0.05, 0.8, 0], [0.75, 0.05, 0.8, 0, 1, 0.2], [0.8, 0.05, 0.8, -8, 1, 0.3], [0.75, 0.05, 0.8, -4, 1, 0.4], [0.83, 0.05, 0.8, -10, 1, 0.5], [0.22, 0, 1.2, -10, 1, 0.62], [0.5, 0, 1, 0, 1, 0.78], [1.5, 0.05]], 1500, 0);
-      times(4, function (i) { k.go('dust', 90, [[0.95, 0.25, 0.3, 0, 0], [1.05, 0.2, 1, 0, 1, 0.3], [1.2, 0.05, 1.5, 0, 0]], 500, 200 + i * 130); });
-      k.shake(900);
+      k.near(k.box(1100, 1100, 'border-radius:50%;background:radial-gradient(closest-side,rgba(190,12,30,.7),transparent)'), 0, [[0, 0, 0.2, 0, 0], [0, 0, 0.5, 0, 0.8, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1450, 0, { under: true });
+      [-1, 1].forEach(function (s) { k.near(k.box(46, 17, 'border-radius:50%;background:#ff3a12;box-shadow:0 0 26px 9px rgba(255,30,0,.85)'), 0, [[s * 0.19, -0.02, 0.1, s * -24, 0], [s * 0.19, -0.02, 1, s * -24, 1, 0.3], [s * 0.19, -0.02, 1, s * -24, 1, 0.8], [s * 0.19, -0.02, 1.1, s * -24, 0]], 420, 30); times(2, function (i) { k.near('puff', 170, [[s * 0.15, 0.3, 0.2, 0, 0], [s * 0.6, 0.42, 1, 0, 0.75, 0.4], [s * 1.1, 0.4, 1.5, 0, 0]], 480, 130 + i * 150, { flip: s > 0, ease: OUT }); }); });
+      var run = [], T = 960, hits = 5;
+      times(21, function (i, t) { run.push([Math.sin(i * 1.57) * 0.05 * (1 + t * 2), 0.12 + t * t * 0.5 - Math.abs(Math.sin(t * hits * 3.14)) * 0.12 * (0.5 + t), 0.34 + Math.pow(t, 2.6) * 2.7, Math.sin(i * 1.57) * 2.5, i ? 1 : 0]); });
+      run.push([0, 0.7, 3.4, 0, 0]);
+      k.near(k.sprite('charge', 8, 560, 616, 384), 0, run, T, 380, { ease: 'linear', gone: true });
+      times(hits, function (i) {
+        var at = 380 + T * (i + 0.9) / hits, z = 0.5 + i * i * 0.14; k.shake(at); if (i > 2) k.shake(at + 60);
+        [-1, 1].forEach(function (s) { times(3, function (j) { k.near(k.paint('puff', 'sepia(.5) brightness(.8)'), 260, [[s * 0.4 * z, 0.75 * z, 0.3 * z, 0, 0], [s * (0.9 + j * 0.45) * z, (0.7 - j * 0.2) * z, z, 0, 0.9, 0.35], [s * (1.5 + j * 0.7) * z, (0.5 - j * 0.35) * z, 1.5 * z, 0, 0]], 520, at - 40, { flip: s > 0, ease: OUT }); }); });
+      });
+      // the screen cracks
+      times(15, function (i) { var a = i * 24 + i * 37 % 17, l = 620 + i * 97 % 420; k.raw(k.box(l, 9 + i % 3 * 5, 'margin:0;background:linear-gradient(90deg,#fff,rgba(255,220,220,.55));transform-origin:0 0;clip-path:polygon(0 0,22% 55%,30% 20%,61% 80%,66% 42%,100% 60%,64% 66%,60% 100%,30% 45%,21% 80%)'), 0, 0, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 1, offset: 0.15 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0.9, offset: 0.55 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0 }], 700, 1300); });
+      k.flash(1290); [1310, 1400, 1480].forEach(k.shake);
+      k.logo([[0, 0, 3, 0, 0], [0, 0, 2.4, 0, 1, 0.2], [0, 0, 0.88, 0, 1, 0.6], [0, 0]], 420, 1270, 'ease-in'); k.ring(1430, 14);
     },
     // an unseen colt gallops across: horseshoe prints stamp in one by one, and the last stomp is the logo
     IND: function (k) {
