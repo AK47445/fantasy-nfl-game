@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 950, CAR: 1000, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1000, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -57,16 +57,20 @@
       });
       times(12, function (i, t, s) { k.near(k.paint('feather', 'grayscale(1) brightness(.5) drop-shadow(0 0 4px rgba(190,170,255,.9))'), 48, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.6, 1, 220, 0]], 850, 860 + i * 15); });
     },
-    // a buffalo stampede kicks up dust and shakes the ground
+    // a herd thunders through a blizzard, then one giant bull buffalo charges right across the screen with the logo in its wake
     BUF: function (k) {
-      k.logo([[0, 0, 0.4, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 420, 700); k.shake(950);
-      times(9, function (i) {
-        var y = 0.35 + (i % 3) * 0.17, f = [];
-        for (var j = 0; j <= 10; j++) f.push([1.5 - j * 0.32, y - (j % 2) * 0.06, 1, j % 2 ? 5 : -5]);
-        k.go('bison', 150, f, 950, i * 85, { ease: 'linear' });
-        k.go('dust', 80, [[1.6, y + 0.08, 0.6, 0, 0.9], [-1.5, y + 0.03, 1.2, 0, 0.5]], 950, i * 85 + 90, { ease: 'linear', flip: true });
-      });
-      k.shake(200); k.shake(650);
+      function run(size, y, delay, ms, dim, o) {
+        var b = k.sprite('buffalo', 8, size, size * 0.733, 420, dim < 1 ? 'filter:brightness(' + dim + ')' : ''), far = 1 + size / innerWidth;
+        k.go(b, 0, [[-far, y, 1], [far, y, 1]], ms, delay, { ease: 'linear', flip: true, under: o });
+        times(3, function (i) { k.go(k.paint('puff', 'none'), size * 0.6, [[-far - 0.05 - i * 0.12, y + size / innerHeight * 0.5, 0.5, i * 80, 0.9], [far - 0.05 - i * 0.12, y + size / innerHeight * 0.38, 1.4, i * 80 + 60, 0]], ms, delay + 30, { ease: 'linear', under: o }); });
+      }
+      times(26, function (i) { var y = -1.1 + (i * 0.37) % 2.1; k.go(k.box(60 + i % 4 * 40, 3, 'border-radius:9px;background:linear-gradient(90deg,transparent,rgba(225,238,255,.75))'), 0, [[-1.3, y - 0.12, 1, 10], [1.3, y + 0.2, 1, 10]], 420 + i % 5 * 90, (i * 67) % 1200, { ease: 'linear', under: i % 2 > 0 }); });
+      times(6, function (i) { run(190, -0.2 + i % 3 * 0.12, i * 70, 1250, 0.45, true); });
+      times(5, function (i) { run(330, 0.16 + i % 2 * 0.16, 120 + i * 130, 1000, 0.8, true); });
+      run(980, 0.02, 880, 620, 1);
+      [150, 420, 680, 960, 1090, 1210].forEach(k.shake);
+      k.logo([[-0.5, 0, 0.9, 0, 0], [-0.5, 0, 0.9, 0, 1, 0.02], [0.12, 0, 1.12, 4, 1, 0.55], [0, 0]], 420, 1150, OUT);
+      times(14, function (i) { var a = -3 + i * 0.22; k.near('puff', 150 + i % 3 * 60, [[0, 0.4, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 0.8 + 0.7, 1, 120, 0.8, 0.4], [Math.cos(a) * 2.6, 0.9, 1.5, 200, 0]], 850, 1210, { ease: OUT }); });
     },
     // claws tear across the dark twice, left to right, and the logo comes through
     CAR: function (k) {
