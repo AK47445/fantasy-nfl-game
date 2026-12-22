@@ -112,6 +112,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .reel{display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
 .reel::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,color-mix(in srgb,var(--tc,#2BD67B) 45%,transparent),transparent 60%);opacity:.55;transition:background .2s}
 .helmet{position:relative;width:74px;height:74px;border-radius:20px;background:var(--tc,#24302A);display:grid;place-items:center;font:900 22px Archivo,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.03em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);flex:none;transition:background .15s}
+.helmet img{display:block;width:100%;height:100%;border-radius:inherit}
 .reel-t{position:relative;flex:1;min-width:0}
 .reel-t small{color:var(--mute);font-size:13px}
 .reel-t b{display:block;font:900 30px Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;line-height:1.05}
@@ -303,6 +304,8 @@ footer a{color:var(--ink)}
   ALL.sort();
   var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
   var SLOT_LABEL={DST:'D/ST'};
+  // loaded up front so the roll can flip through them without flicker
+  var LOGOS={};Object.keys(TEAMS).forEach(function(t){var i=new Image();i.alt=t;i.src='web/logos/'+t+'.png';LOGOS[t]=i;});
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function fmt(n){return (Math.round(n*10)/10).toFixed(1);}
@@ -407,7 +410,7 @@ footer a{color:var(--ink)}
   function setReel(team,small,spinning){
     var t=TEAMS[team];var r=$('reel');r.classList.toggle('spin',!!spinning);
     r.style.setProperty('--tc',t?t[2]:'#24302A');$('helmet').style.background=t?t[2]:'#24302A';
-    $('helmet').textContent=team||'?';$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
+    $('helmet').replaceChildren(LOGOS[team]||'?');$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
   }
   function spin(final,ms,done){
     var keys=Object.keys(TEAMS),t0=performance.now(),last=0;
