@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1000, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -72,17 +72,32 @@
       k.logo([[-0.5, 0, 0.9, 0, 0], [-0.5, 0, 0.9, 0, 1, 0.02], [0.12, 0, 1.12, 4, 1, 0.55], [0, 0]], 420, 1150, OUT);
       times(14, function (i) { var a = -3 + i * 0.22; k.near('puff', 150 + i % 3 * 60, [[0, 0.4, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 0.8 + 0.7, 1, 120, 0.8, 0.4], [Math.cos(a) * 2.6, 0.9, 1.5, 200, 0]], 850, 1210, { ease: OUT }); });
     },
-    // claws tear across the dark twice, left to right, and the logo comes through
+    // claws rip the black screen open and the logo is there behind it; the third swipe tears the rest away
     CAR: function (k) {
-      function slash(y, turn, delay) {
-        times(4, function (i) {
-          var len = 1150 - Math.abs(i - 1.5) * 130;
-          k.raw(k.box(len, 40, 'rotate:' + turn + 'deg;background:linear-gradient(#fff,#5cc4ff 40%,#0085CA);clip-path:polygon(0 50%,45% 0,100% 45%,55% 100%);filter:drop-shadow(0 0 14px #0085CA)'), (i - 1.5) * 0.1, y + (i - 1.5) * 0.38, [{ transform: 'scaleX(0)', transformOrigin: '0 50%', opacity: 1 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.22 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1, offset: 0.7 }, { transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 0 }], 850, delay + i * 22, { ease: 'ease-out' });
-        });
-        k.shake(delay + 80);
+      var B = 1500, edge = '#bfe9ff';
+      // one claw mark, drawn as far as "to" along its length, w wide in percent of the box
+      function mark(i, dir, to, w) {
+        var a = [], b = [], n = 12, x0 = 50 + dir * 22, x1 = 50 - dir * 22, gap = (i - 1.5) * 8.5;
+        for (var j = 0; j <= n; j++) {
+          var t = Math.min(j / n, to), y = 30 + t * 40 + Math.abs(i - 1.5) * (t - 0.5) * 3, x = x0 + (x1 - x0) * t + gap + Math.sin(t * 3.14) * dir * 3, s = w * Math.pow(Math.sin(Math.min(t + 0.02, 1) * 3.1), 0.7) * (j % 2 ? 1 : 0.86);
+          a.push((x - s).toFixed(2) + '% ' + (y - s * 0.3).toFixed(2) + '%'); b.unshift((x + s).toFixed(2) + '% ' + (y + s * 0.3).toFixed(2) + '%');
+        }
+        return 'polygon(' + a.concat(b).join(',') + ')';
       }
-      slash(-0.1, 14, 200); slash(0.05, -14, 600);
-      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.25, 4, 1, 0.55], [0, 0]], 420, 800);
+      // bright torn edges first, then the views through the tears, so crossing marks open into one bigger hole
+      [1, 0].forEach(function (glow) {
+        [[1, 180], [-1, 560]].forEach(function (rip) {
+          times(4, function (i) {
+            var d = k.box(B, B, 'background:' + (glow ? edge : 'radial-gradient(closest-side,#0a94d6,#00456b 55%,#001a2b)')), w = glow ? 2.9 : 2.4, dir = rip[0], ms = 1180 - rip[1];
+            if (!glow) { var l = k.paint('../logos/CAR'); l.style.cssText += ';position:absolute;left:50%;top:50%;width:' + k.size * 1.4 + 'px;height:' + k.size * 1.4 + 'px;margin:' + -k.size * 0.7 + 'px'; d.appendChild(l); }
+            k.raw(d, 0, 0, [{ clipPath: mark(i, dir, 0, w), opacity: 1 }, { clipPath: mark(i, dir, 1, w), opacity: 1, offset: 120 / ms }, { clipPath: mark(i, dir, 1, w * 1.2), opacity: 1, offset: 0.9 }, { clipPath: mark(i, dir, 1, 6.5), opacity: 1, offset: 0.995 }, { clipPath: mark(i, dir, 1, 6.5), opacity: 0 }], ms, rip[1] + i * 18, { ease: 'linear' });
+          });
+        });
+      });
+      k.shake(240); k.shake(620);
+      k.shake(1090); k.flash(1080);
+      k.logo([[0, 0, 1.4, 0, 0], [0, 0, 1.4, 0, 1, 0.1], [0, 0, 1.55, -3, 1, 0.4], [0, 0]], 460, 1120); k.ring(1150, 12);
+      times(20, function (i) { var a = i * 0.314, r = 1.6 + i % 4 * 0.5; k.near(k.box(18 + i % 3 * 16, 26 + i % 4 * 10, 'background:' + (i % 2 ? '#0b1116' : '#0085CA') + ';clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%)'), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 1, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 200, 1, 0.4], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 1.6, 0.6, 520, 0]], 800, 1110, { ease: OUT }); });
     },
     // a grizzly looms up out of the dark, roars, and its jaws snap shut over the whole screen; they open on the logo
     CHI: function (k) {
