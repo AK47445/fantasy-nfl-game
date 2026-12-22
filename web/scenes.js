@@ -4,10 +4,10 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
+  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300, IND: 2200 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300, IND: 2200, MIA: 2400 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -204,14 +204,18 @@
       times(8, function (i) { var a = i * 0.785; k.near('sparkles', 46, [[0, -0.2, 0.2, 0, 0], [0, -0.2, 0.3, 0, 1, 0.05], [Math.cos(a) * 1.9, Math.sin(a) * 1.4, 1, 90, 0]], 550, 600, { ease: OUT }); });
       [1, -1].forEach(function (s) { k.near(k.silver('skull'), 100, [[s * 2.2, 4, 1, 0], [s * 2.2, 0, 1, -s * 10, 1, 0.5], [s * 2.2, 0.05, 1, s * 10, 1, 0.8], [s * 2.2, 4]], 1300, 250); });
     },
-    // dolphins leap over the logo in arcs and splash down
+    // the sun comes up out of a rising sea and dolphins leap across it
     MIA: function (k) {
-      times(4, function (i) {
-        var f = []; for (var j = 0; j <= 8; j++) { var u = j / 8; f.push([1.05 - u * 1.5 - i * 0.12, 1.4 - Math.sin(u * 3.14) * (2 - i * 0.2), 1, 45 - u * 115]); }
-        k.go('dolphin', 170 - i * 14, f, 950, i * 170, { ease: 'linear' });
-        k.go('drops', 100, [[-0.45 - i * 0.12, 0.95, 0.3, 0, 0], [-0.45 - i * 0.12, 0.6, 1.2, 0, 1, 0.4], [-0.45 - i * 0.12, 1, 0.8, 0, 0]], 500, 850 + i * 170);
+      k.near(k.box(430, 430, 'border-radius:50%;background:radial-gradient(#FFE08A,#FF9A3D 55%,#FC4C02)'), 0, [[0, 4, 0.7, 0, 0.9], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.02, 0, 1, 0.72], [0, 0, 1.6, 0, 0]], 2150, 0, { under: true });
+      k.near(k.box(1300, 1300, 'background:repeating-conic-gradient(rgba(255,170,70,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)'), 0, [[0, 4, 0.5, 0, 0], [0, 0, 1, 20, 0.9, 0.42], [0, 0, 1, 34, 0.9, 0.72], [0, 0, 1.2, 46, 0]], 2150, 0, { under: true });
+      k.sea('#0A5F68', 0.3, 240, 60, 2200); k.sea('#008E97', 0.36, -240, 0, 2250); k.sea('#35B8BF', 0.42, 300, 40, 2150);
+      [[-1, 300, 260, 1], [1, 720, 220, 0.85], [-1, 1050, 190, 0.7]].forEach(function (d) {
+        var s = d[0], f = [];
+        times(11, function (i, t) { f.push([s * (0.85 - t * 1.7), 1.05 - Math.sin(t * 3.14) * 1.75 * d[3], 1, s * (58 - t * 116), i === 0 || i === 10 ? 0 : 1]); });
+        k.go('dolphin', d[2], f, 900, d[1], { flip: s < 0, ease: 'linear' });
+        [[0.7, 40], [-0.7, 800]].forEach(function (w) { times(9, function (i, t) { var a = -2.7 + t * 2.3; k.go('drop', 26 + i % 3 * 9, [[s * w[0], 0.72, 0.3, 0, 0], [s * w[0] + Math.cos(a) * 0.12, 0.72 + Math.sin(a) * 0.42, 1, 0, 1, 0.45], [s * w[0] + Math.cos(a) * 0.2, 0.95, 0.8, 0, 0]], 560, d[1] + w[1], { ease: 'ease-out' }); }); });
       });
-      k.logo([[0, 4, 1, 40], [0, -0.7, 1, -10, 1, 0.55], [0, 0.12, 1, 4, 1, 0.8], [0, 0]], 900, 150);
+      k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
     // axes are thrown end over end through falling snow and stick by the logo
     MIN: function (k) {
