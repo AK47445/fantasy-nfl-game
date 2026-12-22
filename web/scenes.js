@@ -4,10 +4,10 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
+  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -139,10 +139,20 @@
       times(5, function (i) { k.ring(1080 + i * 120, 7); }); [1080, 1300, 1520].forEach(k.shake);
       k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 380, 1780);
     },
-    // cheese drops and bounces
+    // the frozen tundra: the logo is frozen in a block of ice, which cracks and shatters
     GB: function (k) {
-      times(13, function (i) { var x = -0.92 + (i * 0.43) % 1.85, y = 0.55 + (i % 3) * 0.1; k.go('cheese', 110, [[x, -1.7, 1, -40], [x, y, 1, 10, 1, 0.45], [x, y - 0.35, 1, 40, 1, 0.6], [x, y, 1, 0, 1, 0.75], [x, y, 1, 0, 1, 0.88], [x, y + 1.2]], 1250, i * 28); });
-      k.logo([[0, -4, 1, -20], [0, 0, 1.15, 0, 1, 0.45], [0, -0.5, 1, 6, 1, 0.65], [0, 0, 1.05, 0, 1, 0.85], [0, 0]], 1000, 150);
+      var S = 330, pts = [[0, 0], [38, 0], [70, 0], [100, 0], [100, 40], [100, 75], [100, 100], [60, 100], [25, 100], [0, 100], [0, 62], [0, 30]];
+      function ice(clip) { return k.box(S, S, 'background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(150,215,255,.72) 30%,rgba(225,245,255,.85) 52%,rgba(110,190,245,.75));border:3px solid rgba(255,255,255,.9);border-radius:26px;' + clip); }
+      k.logo([[0, 0, 0.8, 0, 0], [0, 0, 0.8, 0, 1, 0.15], [0, 0, 0.8, 0, 1, 0.6], [0, 0, 1.2, 0, 1, 0.75], [0, 0]], 2150, 0);
+      k.raw(ice('box-shadow:0 0 50px rgba(170,225,255,.7)'), 0, 0, [{ opacity: 0, clipPath: 'circle(0% at 50% 110%)' }, { opacity: 0.94, clipPath: 'circle(150% at 50% 110%)', offset: 0.5 }, { opacity: 0.94, clipPath: 'circle(150% at 50% 110%)', offset: 0.995 }, { opacity: 0, clipPath: 'circle(150% at 50% 110%)' }], 1300, 60);
+      // three hits, each adding cracks
+      [[720, 25, -0.3, -0.2], [920, 100, 0.25, 0.1], [1110, 160, 0, 0.05], [1110, 62, 0.15, -0.2], [920, -20, -0.2, 0.3]].forEach(function (c) { k.raw(k.box(300, 9, 'rotate:' + c[1] + 'deg;background:#1f5f8f;clip-path:polygon(0 45%,18% 10%,30% 60%,46% 25%,60% 80%,76% 30%,100% 50%,76% 55%,60% 100%,46% 50%,30% 85%,18% 40%)'), c[2], c[3], [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.25 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.98 }, { opacity: 0 }], 1360 - c[0], c[0]); });
+      [720, 920, 1110, 1360].forEach(k.shake); k.flash(1340);
+      pts.forEach(function (p, i) {
+        var q = pts[(i + 1) % pts.length], cx = (p[0] + q[0] + 50) / 3 - 50, cy = (p[1] + q[1] + 50) / 3 - 50, d = 0.045 + (i % 3) * 0.012;
+        k.near(ice('clip-path:polygon(50% 50%,' + p[0] + '% ' + p[1] + '%,' + q[0] + '% ' + q[1] + '%)'), 0, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.02], [cx * d, cy * d - 0.4, 1, cx * 3, 1, 0.45], [cx * d * 1.7, cy * d + 3, 0.9, cx * 8, 0]], 850, 1350, { ease: 'linear' });
+      });
+      times(18, function (i) { var a = i * 0.349; k.near(k.box(10 + i % 4 * 5, 10 + i % 3 * 6, 'background:#e6f6ff;clip-path:polygon(50% 0,100% 100%,0 70%)'), 0, [[0, 0, 0.4, 0, 0], [Math.cos(a) * 1.6, Math.sin(a) * 1.3, 1, 220, 1, 0.5], [Math.cos(a) * 2.3, Math.sin(a) * 1.4 + 1.4, 0.8, 500, 0]], 820, 1350, { ease: OUT }); });
     },
     // a bull paws the ground, charges and slams the logo
     HOU: function (k) {
