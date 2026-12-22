@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'leopard', 'lion', 'medal', 'note', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'leopard', 'lion', 'medal', 'note', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -213,12 +213,17 @@
       [[0, 500, 330], [-1.7, 760, 200], [1.8, 900, 230]].forEach(function (b) { k.near('bolt', b[2], [[b[0] + 0.3, -3, 0.6, 0, 0], [b[0], -0.3, 1.2, 0, 1, 0.3], [b[0], -0.3, 1.2, 0, 0.4, 0.5], [b[0], -0.3, 1.25, 0, 1, 0.65], [b[0], -0.2, 1.2, 0, 0]], 420, b[1]); });
       k.flash(580); k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 600); k.shake(600);
     },
-    // crossed swords clash in front of the logo, skulls on either side
+    // two swords swing in, clash twice in a shower of sparks, then drop away and leave the logo
     LV: function (k) {
-      k.near(k.silver('swords'), 270, [[0, 4, 1.4, 0, 0], [0, 0, 1.15, 0, 1, 0.4], [0, 0, 1, -6, 1, 0.5], [0, 0, 1, 6, 1, 0.6], [0, 0, 1, 0, 1, 0.8], [0, 0, 1.4, 0, 0]], 1450, 0);
-      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1]], 350, 650, POP); k.shake(600);
-      times(8, function (i) { var a = i * 0.785; k.near('sparkles', 46, [[0, -0.2, 0.2, 0, 0], [0, -0.2, 0.3, 0, 1, 0.05], [Math.cos(a) * 1.9, Math.sin(a) * 1.4, 1, 90, 0]], 550, 600, { ease: OUT }); });
-      [1, -1].forEach(function (s) { k.near(k.silver('skull'), 100, [[s * 2.2, 4, 1, 0], [s * 2.2, 0, 1, -s * 10, 1, 0.5], [s * 2.2, 0.05, 1, s * 10, 1, 0.8], [s * 2.2, 4]], 1300, 250); });
+      [1, -1].forEach(function (s) {
+        k.near('sword', 390, [[s * 4, 0.9, 1, s * 10], [s * 0.95, 0.35, 1, s * 95, 1, 0.2], [s * 0.42, 0.12, 1, s * 42, 1, 0.31], [s * 0.85, 0.3, 1, s * 88, 1, 0.46], [s * 0.4, 0.1, 1.06, s * 40, 1, 0.58], [s * 0.43, 0.1, 1.06, s * 43, 1, 0.63], [s * 0.4, 0.1, 1.06, s * 40, 1, 0.68], [s * 0.6, -0.1, 1, s * 60, 1, 0.75], [s * 1, 4.6, 1, s * 190]], 1250, 0, { flip: s < 0, ease: 'linear' });
+        k.near(k.silver('skull'), 100, [[s * 2.2, 4, 1, 0], [s * 2.2, 0, 1, -s * 10, 1, 0.45], [s * 2.2, 0.05, 1, s * 10, 1, 0.75], [s * 2.2, 4]], 1100, 900);
+      });
+      [[390, 14], [720, 26]].forEach(function (c) {
+        k.shake(c[0]); k.near(k.box(260, 260, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,220,130,.8) 35%,transparent)'), 0, [[0, -0.35, 0.2, 0, 0], [0, -0.35, 1, 0, 1, 0.2], [0, -0.35, 1.3, 0, 0]], 260, c[0] - 30);
+        times(c[1], function (i, t) { var a = i * 6.283 / c[1], r = 1.1 + i % 3 * 0.5; k.near(k.box(5, 26, 'background:#ffe2a0;box-shadow:0 0 10px #ff9a2e;border-radius:9px'), 0, [[0, -0.35, 1, a * 57.3 + 90], [Math.cos(a) * r, -0.35 + Math.sin(a) * r, 0.9, a * 57.3 + 90, 1, 0.55], [Math.cos(a) * r * 1.25, -0.1 + Math.sin(a) * r * 1.2, 0.3, a * 57.3 + 90, 0]], 420, c[0], { ease: OUT, gone: true }); });
+      });
+      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 1, 0.6], [0, 0]], 400, 930);
     },
     // the sun comes up out of a rising sea and dolphins leap across it
     MIA: function (k) {
