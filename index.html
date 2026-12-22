@@ -285,6 +285,8 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pickbox p{color:var(--ink);font-size:14px;margin-top:10px}
 .pickbox .credits{font-size:11px;margin-top:8px}
 .pickbox small{color:var(--mute)}
+.pickbox.stay{cursor:auto}
+.pickbox .btn{margin-top:14px;padding:13px 40px}
 /* Fast CPUs: only the team and the player, with no blur, so a run of them doesn't flash */
 .pickbox.fast{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .pickbox.fast .panel{max-width:360px;animation-duration:.2s}
@@ -601,18 +603,22 @@ footer a{color:var(--ink)}
     busy=true;lastSlot={p:cur,s:slot};addLog(G.log[G.log.length-1]);renderRoster();
     showPick(turn);
   }
-  // done runs after a few seconds, or sooner on a click, Enter, Space or Esc.
+  // A CPU's card waits for Continue. Your own closes by itself, or sooner on a click. Enter, Space and Esc close either.
   function showPick(done){
-    var ai=G.log[G.log.length-1].participant.isAi,fast=ai&&setup.fast,box=$('pickBox'),timer=setTimeout(end,fast?1000:ai?2000:3000);
+    var ai=G.log[G.log.length-1].participant.isAi,fast=ai&&setup.fast,box=$('pickBox'),timer,stay=ai,hands=G.participants.some(function(p){return !p.isAi;});
     flair(function(){
       var e=G.log[G.log.length-1],p=e.player,c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]);
       Object.keys(c).forEach(function(k){box.style.setProperty(k,c[k]);});
-      box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);box.hidden=false;
+      box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);if(stay)box.firstElementChild.insertAdjacentHTML('beforeend','<button class="btn" type="button">Continue</button>');box.classList.toggle('stay',stay);box.hidden=false;
       box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
+      if(stay)box.querySelector('.btn').focus({preventScroll:true});
     });
-    box.addEventListener('click',end);document.addEventListener('keydown',key);
-    function key(e){if(e.repeat||!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();end();}
-    function end(){clearTimeout(timer);box.removeEventListener('click',end);document.removeEventListener('keydown',key);box.hidden=true;done();}
+    // With no people in the draft nobody has to click along, and a card that failed to show can't be clicked.
+    if(!stay||!hands||box.hidden)timer=setTimeout(end,fast?1000:ai?2000:3000);
+    box.addEventListener('click',tap);document.addEventListener('keydown',key);
+    function key(e){if(!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();if(!e.repeat)end();}
+    function tap(e){if(!stay||e.target.closest('.btn'))end();}
+    function end(){clearTimeout(timer);box.removeEventListener('click',tap);document.removeEventListener('keydown',key);box.hidden=true;done();}
   }
   function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="web/logos/'+p.team+'.webp" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>';}
   function pickHTML(e,p){
@@ -621,7 +627,7 @@ footer a{color:var(--ink)}
       '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="web/logos/'+p.team+'.webp" alt="">'+esc(teamName(p.team))+'</div>'+
       '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
       '<p>Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+(setup.pts?' · '+(you?'You have ':'Total ')+fmt(e.participant.roster.totalPoints()):'')+'</p>'+
-      '<div class="credits">'+creditsHTML([p])+'</div><small>Tap to continue</small>';
+      '<div class="credits">'+creditsHTML([p])+'</div>'+(e.participant.isAi?'':'<small>Tap to continue</small>');
   }
   function setReel(team,small,spinning){
     var t=TEAMS[team];var r=$('reel');r.classList.toggle('spin',!!spinning);
