@@ -604,18 +604,21 @@ footer a{color:var(--ink)}
     box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
     spin(setup.fast?350:900,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
-      $('turnLogo').replaceChildren(LOGOS[roll.team]);
-      $('turnSub').textContent=(/^you$/i.test(who)?'You':who)+' rolled';$('turnT').textContent=teamName(roll.team);
-      box.classList.add('landed');
-      var logo=$('turnLogo').firstChild,timer=setTimeout(land,calm()?900:1750);
-      flair(function(){theme(roll.team);});
-      if(!calm())flair(function(){window.FNG_SCENES.play(roll.team,$('scene'),logo,box.firstElementChild);});
-      box.addEventListener('click',land); // a click skips the rest of the animation
-      function land(){
-        clearTimeout(timer);box.removeEventListener('click',land);
-        logo.getAnimations().forEach(function(a){a.cancel();});$('scene').replaceChildren();landRoll(roll.team);
-      }
+      reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team);});
     });
+  }
+  // The team's logo, name, colors and animation on the turn screen. done runs when it ends or someone clicks to skip.
+  function reveal(team,small,done){
+    var box=$('turnBox'),logo=LOGOS[team],timer=setTimeout(end,calm()?900:1750);
+    box.className='modal turnbox rolling landed';box.hidden=false;
+    $('turnLogo').replaceChildren(logo);$('turnSub').textContent=small;$('turnT').textContent=teamName(team);
+    box.addEventListener('click',end);
+    flair(function(){theme(team);});
+    if(!calm())flair(function(){window.FNG_SCENES.play(team,$('scene'),logo,box.firstElementChild);});
+    function end(){
+      clearTimeout(timer);box.removeEventListener('click',end);
+      logo.getAnimations().forEach(function(a){a.cancel();});$('scene').replaceChildren();done();
+    }
   }
   // Runs something that is only for looks. If it breaks, the draft carries on.
   function flair(fn){try{fn();}catch(e){console.error(e);}}
