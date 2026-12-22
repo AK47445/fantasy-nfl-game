@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'chopper', 'cloud', 'coin', 'comet', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'medal', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'chopper', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'flag', 'fleur', 'football', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'medal', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -368,12 +368,24 @@
       times(34, function (i, t, s) { var x = s * (0.3 + i * 0.37 % 2.7), up = -1 - i % 5 * 0.35; k.near('coin', 44 + i % 3 * 14, [[x * 0.15, 0.7, 0.4, 0, 0], [x * 0.2, 0.5, 1, 40, 1, 0.05], [x * 0.7, up, 1, 260, 1, 0.45], [x * 1.1, 3.4, 1, 620]], 950, 720 + i % 12 * 32, { ease: 'linear' }); });
       k.logo([[0, 0.8, 0.1, -20, 0], [0, 0.6, 0.3, -20, 1, 0.12], [0, -0.45, 1.15, 6, 1, 0.6], [0, 0.06, 1, -2, 1, 0.85], [0, 0]], 640, 720); k.ring(730, 12);
     },
-    // a comet streaks in, circles the logo and sets a ring of fire
+    // a meteor shower pounds the ground, and the last and biggest meteor is the logo
     TEN: function (k) {
-      var f = [[6, -4, 0.6, 0]]; for (var j = 0; j <= 10; j++) { var a = -0.6 - j * 0.63; f.push([Math.cos(a) * 1.5, Math.sin(a) * 1.2, 1, a * 57 + 215, j > 9 ? 0 : 1]); }
-      k.near('comet', 170, f, 1150, 0, { ease: 'linear' });
-      times(10, function (i) { var a = -0.6 - i * 0.628; k.near('fire', 80, [[Math.cos(a) * 1.35, Math.sin(a) * 1.1, 0, 0], [Math.cos(a) * 1.35, Math.sin(a) * 1.1 - 0.05, 1.1, -6, 1, 0.3], [Math.cos(a) * 1.35, Math.sin(a) * 1.1, 0.95, 6, 1, 0.6], [Math.cos(a) * 1.35, Math.sin(a) * 1.1 - 0.4, 0, 0]], 900, 180 + i * 85); });
-      k.logo([[0, 0, 0, 180, 0], [0, 0, 1.15, 0, 1, 0.7], [0, 0]], 900, 200);
+      function trail(size) { return k.box(size * 4.2, size * 0.9, 'margin-left:0;transform-origin:0 50%;border-radius:50% 20% 20% 50%/50%;background:linear-gradient(90deg,rgba(255,250,200,.95),#ff9a2a 18%,rgba(240,70,10,.7) 45%,rgba(200,30,0,0));filter:blur(3px);clip-path:polygon(0 0,18% 0,100% 50%,18% 100%,0 100%)'); }
+      var hot = 'hue-rotate(16deg) brightness(1.25)';
+      var fit = Math.min(1, innerWidth / 2 / k.unit / 3); // keeps the hits on a phone's screen
+      // from upper right to lower left, x and y are where it hits
+      function meteor(x, y, size, delay, ms) {
+        var from = [x + 3.4, y - 4.6], tail = trail(size);
+        k.near(tail, 0, [[from[0], from[1], 1, -53.5], [x, y, 1, -53.5, 1, 0.97], [x, y, 1, -53.5, 0]], ms, delay, { ease: 'linear', gone: true });
+        k.near(k.paint('lava', 'brightness(1.5)'), size, [[from[0], from[1], 1, 0], [x, y, 1, -260, 1, 0.97], [x, y, 1, -260, 0]], ms, delay, { ease: 'linear', gone: true });
+        k.near(k.paint('boom', hot), size * 2.2, [[x, y, 0.2, 0, 0], [x, y, 1.1, 20, 1, 0.3], [x, y, 1.4, 30, 0]], 420, delay + ms * 0.93); k.shake(delay + ms * 0.95);
+      }
+      [[-2.2, 0.9, 90, 60], [1.5, 1.2, 80, 190], [-1, -0.6, 70, 300], [2.4, 0.2, 100, 400], [-2.6, -0.2, 80, 520], [2, 1.3, 70, 760], [-1.6, 1.3, 95, 830]].forEach(function (m) { meteor(m[0] * fit, m[1], m[2], m[3], 430); });
+      var tail = trail(270);
+      k.near(tail, 0, [[4.4, -5.95, 1.1, -53.5], [0, 0, 1.1, -53.5, 1, 0.85], [0, 0, 1.6, -53.5, 0]], 620, 660, { ease: 'linear', under: true });
+      k.logo([[4.4, -5.95, 1.1, 50], [0, 0, 1.1, 0, 1, 0.55], [0, -0.22, 1, 5, 1, 0.75], [0, 0]], 960, 660, 'linear');
+      k.near(k.paint('boom', hot), 620, [[0, 0, 0.2, 0, 0], [0, 0, 1.2, 15, 1, 0.3], [0, 0, 1.6, 30, 0]], 460, 1160, { under: true }); k.flash(1170); k.shake(1180); k.shake(1300); k.ring(1180, 16);
+      times(22, function (i) { var a = -3.1 + i * 0.142, r = 1.8 + i % 4 * 0.5; k.near(k.box(16 + i % 4 * 8, 14 + i % 3 * 8, 'background:' + (i % 3 ? '#3a2a24' : '#ff7a1f') + ';border-radius:40% 60% 45% 55%'), 0, [[0, 0.5, 0.4, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.9 + 0.3, 1, 200, 1, 0.45], [Math.cos(a) * r * 1.4, 3.2, 1, 500, 0.6]], 850, 1180, { ease: 'ease-out' }); });
     },
     // helmets march in step, helicopters pass overhead, medals pop
     WAS: function (k) {
