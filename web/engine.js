@@ -59,6 +59,15 @@
     return { id: id, name: name, isAi: !!isAi, roster: new Roster() };
   }
 
+  // Lobby seats {name, ai}. A name nobody typed follows the seat, so CPU 1 switched to Human stops being called CPU 1.
+  function fillDefaultNames(seats) {
+    var cpus = 0, humans = seats.filter(function (s) { return !s.ai; }).length;
+    seats.forEach(function (s, i) {
+      if (s.ai) cpus++;
+      if (/^(you|cpu( \d+)?|player \d+)?$/i.test((s.name || '').trim())) s.name = s.ai ? 'CPU ' + cpus : humans === 1 ? 'You' : 'Player ' + (i + 1);
+    });
+  }
+
   /* ---------- Turn order ---------- */
   function shuffle(list, rng) {
     var a = list.slice();
@@ -169,7 +178,7 @@
   var api = {
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
-    createParticipant: createParticipant, buildTurnOrder: buildTurnOrder,
+    createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
     GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

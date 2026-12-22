@@ -107,6 +107,15 @@ test('ties share first place', () => {
   assert.strictEqual(s.tie, true);
   assert.strictEqual(s[0].place, 1); assert.strictEqual(s[1].place, 1);
 });
+test('default names follow the Human/CPU switch, typed names stay', () => {
+  const seats = [{ name: 'You', ai: false }, { name: 'CPU 1', ai: true }, { name: 'Maya', ai: true }, { name: '', ai: true }];
+  const names = () => { F.fillDefaultNames(seats); return seats.map(s => s.name); };
+  assert.deepStrictEqual(names(), ['You', 'CPU 1', 'Maya', 'CPU 3']);
+  seats[1].ai = seats[2].ai = false;
+  assert.deepStrictEqual(names(), ['Player 1', 'Player 2', 'Maya', 'CPU 1']);
+  seats[1].ai = seats[2].ai = true;
+  assert.deepStrictEqual(names(), ['You', 'CPU 1', 'Maya', 'CPU 3']);
+});
 
 // past years (same cases as backend/tests/test_loader.py)
 const from = years => F.loadPlayersByTeam(F.rowsForYears(SEASONS, years));
