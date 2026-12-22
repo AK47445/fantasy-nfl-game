@@ -7,7 +7,7 @@
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dog', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'tiger', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = {};
+  var LONG = { BAL: 2100 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -26,10 +26,17 @@
       k.logo([[0, 0, 0, 0, 0], [0, 0, 1.25, 0, 1, 0.6], [0, 0]], 420, 560); k.shake(700); k.ring(620, 8);
       times(12, function (i) { var a = i * 0.5236; k.near(k.black('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.4, Math.sin(a), 1, a * 90, 1, 0.35], [Math.cos(a) * 1.8, Math.sin(a) + 1.6, 1, a * 90 + 160, 0]], 1050, 640, { ease: OUT }); });
     },
-    // a flock of ravens circles, then scatters
+    // ravens peck around on the ground until the logo drops in and scares them off
     BAL: function (k) {
-      k.logo([[0, 0, 0, 0, 0], [0, 0, 1]], 900, 200, OUT);
-      times(8, function (i) { var f = []; for (var j = 0; j <= 10; j++) { var a = i * 0.785 + j * 0.45, r = j < 7 ? 1.6 : 1.6 + (j - 6) * 1.3; f.push([Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, 0, j === 0 || j === 10 ? 0 : 1]); } k.near('raven', 80, f, 1500, 0, { flip: i > 3, ease: 'linear' }); });
+      k.raw(k.box(1500, 5, 'background:linear-gradient(90deg,transparent,var(--turf),transparent)'), 0, 0.52, [{ opacity: 0 }, { opacity: 0.8, offset: 0.15 }, { opacity: 0.8, offset: 0.6 }, { opacity: 0 }], 1500, 0);
+      k.logo([[0, -5, 1], [0, 0.05, 1, 0, 1, 0.62], [0, -0.22, 1, -4, 1, 0.78], [0, 0]], 620, 520, 'linear'); k.shake(890);
+      times(9, function (i) {
+        var x = [-2.9, -2.2, -1.5, -0.8, -0.1, 0.65, 1.35, 2.05, 2.8][i], s = i % 2 ? 1 : -1, y = 0.26, go = 915 + Math.abs(x) * 45, size = 96;
+        k.near('raven', size, [[x, y, 1, 0, 0], [x, y, 1, 0, 1, 0.1], [x, y, 1, 0, 1, 0.3], [x, y + 0.05, 1, -s * 22, 1, 0.38], [x, y, 1, 0, 1, 0.46], [x, y + 0.05, 1, -s * 22, 1, 0.56], [x, y, 1, 0, 1, 0.68], [x, y - 0.08, 1, s * 8, 1, 0.99], [x, y - 0.08, 1, 0, 0]], go, 0, { flip: s < 0 });
+        var out = x < 0 ? -1 : 1, d = aim(out, -0.8);
+        k.near(k.paint('eagle', 'grayscale(1) brightness(0.6) sepia(1) hue-rotate(215deg) saturate(2.6) drop-shadow(0 0 7px rgba(255,255,255,.6))'), 185, [[x, y - 0.1, 0.6, d.turn, 0], [x, y - 0.1, 0.6, d.turn, 1, 0.01], [x + out * 0.3, y - 0.6, 1, d.turn, 1, 0.14], [x + out * (2.2 + (i % 3) * 0.7), -3.3 - (i % 3) * 0.5, 0.8, d.turn]], 950, go - 10, { flip: d.flip, flap: 90, ease: 'ease-in' });
+      });
+      times(10, function (i, t, s) { k.near(k.black('feather'), 44, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.5, 1, 220, 0]], 1050, 900 + i * 15); });
     },
     // a buffalo stampede kicks up dust and shakes the ground
     BUF: function (k) {
