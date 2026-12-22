@@ -1,5 +1,5 @@
-bear, bell, buffalo, chest, falcon, jaw, lava, lid, lion, puff, sword and tower were drawn for this game. The other
-pictures in this folder are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji).
+bear, bell, buffalo, chest, dig, falcon, hound, jaw, lava, lid, lion, puff, sword and tower were drawn for this game.
+The other pictures in this folder are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji).
 
     MIT License
 

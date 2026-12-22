@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -120,18 +120,21 @@
       times(9, function (i, t, s) { k.go(k.box(84, 1000, 'background:#FB4F14;clip-path:polygon(50% 0,100% 45%,55% 100%,0 50%)'), 0, [[-0.98 + t * 1.96, s * 2.8, 1, 6], [-0.98 + t * 1.96, 0, 1, 6, 1, 0.35], [-0.98 + t * 1.96, 0, 1.12, 6, 1, 0.58], [-0.98 + t * 1.96, -s * 2.8, 1, 6]], 1300, i * 28); });
       k.logo([[0, 0, 2.2, -8, 0], [0, 0, 0.92, 2, 1, 0.6], [0, 0]], 520, 620, OUT); k.shake(420); k.shake(900);
     },
-    // a dog digs like mad, dirt and bones fly, and the helmet pops up out of the hole
+    // a snarling guard dog tears up the ground, dirt and bones fly, and the helmet is ripped up out of the hole
     CLE: function (k) {
-      k.near('hole', 270, [[0, 1.3, 0, 0], [0, 1.3, 1, 0, 1, 0.12], [0, 1.3, 1, 0, 1, 0.75], [0, 1.3, 0, 0]], 1950, 200);
-      var dig = [[4.5, 0.8, 1, 0]]; times(13, function (i) { dig.push([0.95 + (i % 2) * 0.06, 0.8, 1, i % 2 ? -4 : -20, 1, 0.16 + i * 0.033]); });
-      dig.push([1.7, 0.48, 1.05, 14, 1, 0.64], [1.7, 0.8, 1, 0, 1, 0.72], [1.7, 0.53, 1, -8, 1, 0.79], [1.7, 0.8, 1, 0, 1, 0.86], [5, 0.8, 1, 0]);
-      k.near('dogrun', 250, dig, 2200, 0);
-      times(26, function (i) {
-        var s = i % 3 ? -1 : 1, far = 0.7 + (i * 0.37) % 1.9, size = 14 + (i * 7) % 20;
-        k.near(k.box(size, size * 0.8, 'background:' + ['#6B4423', '#8A5A2E', '#4A2E15'][i % 3] + ';border-radius:45% 55% 60% 40%'), 0, [[0.1, 1.25, 0.5, 0, 0], [0.1, 1.2, 1, 0, 1, 0.05], [s * far * 0.6, -0.5 - (i % 4) * 0.25, 1, 200, 1, 0.45], [s * far, 1.7, 1, 420, 0]], 720, 360 + i * 32, { ease: 'linear' });
+      k.near(k.paint('hole', 'sepia(1) hue-rotate(-15deg) brightness(.6)'), 300, [[0, 1.3, 0, 0], [0, 1.3, 1, 0, 1, 0.12], [0, 1.3, 1, 0, 1, 0.75], [0, 1.3, 0, 0]], 1950, 200);
+      k.near(k.sprite('hound', 8, 480, 336, 360), 0, [[5, 0.55, 1], [0.95, 0.55, 1, 0, 1, 0.96], [0.95, 0.55, 1, 0, 0]], 400, 0, { ease: 'linear', gone: true });
+      var dig = []; times(16, function (i) { dig.push([0.9 + (i % 2) * 0.05, 0.62 - (i % 2) * 0.05, 1, i % 2 ? -3 : -9]); });
+      k.near(k.sprite('dig', 4, 480, 336, 190), 0, dig, 860, 390, { ease: 'linear', gone: true });
+      // it looks up, then turns and charges off
+      k.near(k.sprite('hound', 8, 480, 336, 360), 0, [[0.95, 0.55, 1, 0, 0], [0.95, 0.55, 1, 0, 1, 0.01], [1.05, 0.45, 1.05, -10, 1, 0.25], [6.5, 0.8, 1.7, 0]], 850, 1240, { ease: 'cubic-bezier(.5,0,.8,.6)', flip: true });
+      times(34, function (i) {
+        var s = i % 4 ? -1 : 1, far = 0.7 + (i * 0.37) % 2.3, size = 14 + (i * 7) % 24;
+        k.near(k.box(size, size * 0.8, 'background:' + ['#6B4423', '#8A5A2E', '#4A2E15'][i % 3] + ';border-radius:45% 55% 60% 40%'), 0, [[0.1, 1.25, 0.5, 0, 0], [0.1, 1.2, 1, 0, 1, 0.05], [s * far * 0.6, -0.5 - (i % 4) * 0.35, 1, 200, 1, 0.45], [s * far, 1.7, 1, 420, 0]], 720, 400 + i * 24, { ease: 'linear' });
       });
+      [440, 640, 840, 1040].forEach(k.shake);
       times(5, function (i, t, s) { k.near('bone', 74, [[0, 1.2, 0.5, 0, 0], [0, 1.1, 1, 0, 1, 0.05], [s * (0.6 + t), -1.3, 1, 360, 1, 0.45], [s * (1.2 + t * 1.6), 3.2, 1, 800]], 950, 560 + i * 130, { ease: 'linear' }); });
-      k.logo([[0, 1.3, 0, -200, 0], [0, 1.25, 0.35, -160, 1, 0.08], [0, -1.05, 1.1, 60, 1, 0.5], [0, 0.12, 1, 368, 1, 0.8], [0, -0.1, 1, 354, 1, 0.9], [0, 0, 1, 360]], 950, 890); k.shake(910); k.shake(1640);
+      k.logo([[0, 1.3, 0, -200, 0], [0, 1.25, 0.35, -160, 1, 0.08], [0, -1.05, 1.1, 60, 1, 0.5], [0, 0.12, 1, 368, 1, 0.8], [0, -0.1, 1, 354, 1, 0.9], [0, 0, 1, 360]], 950, 890); k.shake(1640);
     },
     // one lone star bursts into many, then a lasso swings in, ropes the logo and reels it to the middle
     DAL: function (k) {
