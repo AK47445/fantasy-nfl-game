@@ -121,7 +121,7 @@ test('default names follow the Human/CPU switch, typed names stay', () => {
 });
 test('every team has its own roll animation, logo and props', () => {
   assert.deepStrictEqual(Object.keys(SCENES.SCENES).sort(), Object.keys(TEAMS).sort());
-  Object.keys(TEAMS).forEach(t => assert.ok(fs.existsSync(`${__dirname}/../logos/${t}.png`), t));
+  Object.keys(TEAMS).forEach(t => assert.ok(fs.existsSync(`${__dirname}/../logos/${t}.webp`), t));
   SCENES.PROPS.forEach(p => assert.ok(fs.existsSync(`${__dirname}/../props/${p}.webp`), p));
 });
 test('text is readable in every team\'s colors', () => {

@@ -15,7 +15,7 @@ Highest total fantasy points wins.
 - `index.html`, `web/` — the browser game (lobby, roll, draft board, results). No build step.
   - `web/engine.js` — the game engine, ported from `backend/app/domain`
   - `web/players.js` — 2024 player data, same as `backend/app/data/players_2024.csv`
-  - `web/logos/` — one team logo per team code, from [nflverse](https://github.com/nflverse/nflverse-pbp/tree/master/squared_logos)
+  - `web/logos/` — one cut-out team logo per team code, made from the drawings in the npm packages [react-native-nfl-logos](https://www.npmjs.com/package/react-native-nfl-logos) and [react-nfl-logos](https://www.npmjs.com/package/react-nfl-logos) (Ravens)
   - `web/scenes.js`, `web/props/` — the roll animation for each team, with pictures from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT)
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
 - `backend/app/domain/` — core game logic in Python (players, rosters, turn engine)
