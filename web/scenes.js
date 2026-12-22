@@ -6,6 +6,10 @@
   'use strict';
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dog', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'tiger', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
+  // Teams whose scene needs longer than the usual 1.75 seconds.
+  var LONG = {};
+  // Turn and mirror a left-facing prop so it points along a direction.
+  function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
   var SCENES = {
     // cardinals land on both sides of the logo and hop
@@ -243,12 +247,18 @@
         return out;
       });
     }
+    // Same as stage but under the logo
+    var under = document.createElement('div'); under.className = 'stage'; under.style.left = under.style.top = '50%'; logo.parentNode.insertBefore(under, logo);
     function move(ux, uy) {
       return function (prop, size, list, ms, delay, o) {
         o = o || {};
         var el = typeof prop === 'string' ? picture(prop) : prop;
         if (size) { el.style.width = el.style.height = size * zoom + 'px'; el.style.margin = -size * zoom / 2 + 'px'; }
-        stage.appendChild(el);
+        if (o.flap) { // wings beat inside the moving wrapper
+          var bird = el; el = k.box(0, 0, ''); bird.style.position = 'absolute'; el.appendChild(bird);
+          bird.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.55)' }], { duration: o.flap, iterations: 40, direction: 'alternate', easing: 'ease-in-out' });
+        }
+        (o.under ? under : stage).appendChild(el);
         // 'backwards' parks a prop on its first frame, which is off screen or invisible, until its turn
         el.animate(frames(list, ux, uy, o), { duration: ms, delay: delay, easing: o.ease || 'ease-in-out', fill: o.gone ? 'none' : 'both' });
         if (o.gone) el.style.opacity = 0;
@@ -261,6 +271,21 @@
       silver: function (n) { return picture(n, 'grayscale(1) brightness(1.35)'); },
       black: function (n) { return picture(n, 'grayscale(1) brightness(0.4) drop-shadow(0 0 12px var(--turf))'); },
       tint: function (n) { return picture(n, 'grayscale(1) brightness(5)'); }, // black props would vanish on dark colors
+      paint: function (n, filter) { return picture(n, filter); },
+      // For what frames can't say: any element with plain browser keyframes. x and y are in near() units.
+      raw: function (el, x, y, list, ms, delay, o) {
+        o = o || {}; el.style.left = x * U + 'px'; el.style.top = y * U + 'px'; (o.under ? under : stage).appendChild(el);
+        el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
+      },
+      unit: U,
+      // A band of sea along the bottom that swells up and drains away
+      sea: function (color, height, drift, delay, ms) {
+        var d = document.createElement('div'), crest = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'%3E%3Cpath fill='" + color.replace('#', '%23') + "' d='M0 24C40 24 50 4 80 4S120 24 160 24 200 10 240 24V41H0Z'/%3E%3C/svg%3E\")";
+        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + height * 100 + 'vh;opacity:.88;background:' + crest + ' 0 0/240px 40px repeat-x,linear-gradient(' + color + ',' + color + ') 0 39px/100% 100% no-repeat';
+        layer.insertBefore(d, layer.firstChild);
+        d.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)', offset: 0.28 }, { transform: 'translateY(6%)', offset: 0.7 }, { transform: 'translateY(105%)' }], { duration: ms, delay: delay, easing: 'ease-in-out', fill: 'both' });
+        d.animate([{ backgroundPositionX: '0,0' }, { backgroundPositionX: drift + 'px,0' }], { duration: ms, delay: delay, fill: 'both' });
+      },
       logo: function (list, ms, delay, ease) { logo.animate(frames(list, U, U, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
       ring: function (delay, thick) { k.near(k.box(L / zoom, L / zoom, 'border:' + thick + 'px solid var(--turf);border-radius:50%'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1.2, 0, 1, 0.2], [0, 0, 5, 0, 0]], 750, delay, { ease: OUT }); },
       shake: function (delay) { panel.animate([0, -9, 8, -5, 4, 0].map(function (y) { return { transform: 'translateY(' + y + 'px)' }; }), { duration: 260, delay: delay }); },
@@ -268,6 +293,6 @@
     };
     SCENES[team](k);
   }
-  return { SCENES: SCENES, PROPS: PROPS, preload: preload, play: play };
+  return { LONG: LONG, SCENES: SCENES, PROPS: PROPS, preload: preload, play: play };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.FNG_SCENES;
