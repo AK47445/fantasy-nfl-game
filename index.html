@@ -432,7 +432,7 @@ footer a{color:var(--ink)}
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=4"></script>
 <script src="web/teams.js?v=2"></script>
-<script src="web/scenes.js?v=4"></script>
+<script src="web/scenes.js?v=5"></script>
 <script src="web/engine.js?v=6"></script>
 <script>
 (function(){
@@ -640,7 +640,7 @@ footer a{color:var(--ink)}
   }
   // The team's logo, name, colors and animation on the turn screen. done runs when it ends or someone clicks to skip.
   function reveal(team,small,done){
-    var box=$('turnBox'),logo=LOGOS[team],timer=setTimeout(end,calm()?900:((window.FNG_SCENES||{}).LONG||{})[team]||1750);
+    var box=$('turnBox'),logo=LOGOS[team],timer=setTimeout(end,calm()?900:lasts(team));
     box.className='modal turnbox rolling landed';box.hidden=false;
     $('turnLogo').replaceChildren(logo);$('turnSub').textContent=small;$('turnT').textContent=teamName(team);
     box.addEventListener('click',end);
