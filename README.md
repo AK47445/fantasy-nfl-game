@@ -5,7 +5,11 @@ team is "rolled" and the active player drafts one player from that team's
 roster into an open fantasy slot (QB, RB1, RB2, WR1, WR2, TE, FLEX, D/ST, K).
 Highest total fantasy points wins.
 
-**Play it:** [ayank.org/roll-and-draft](https://ayank.org/roll-and-draft) · By [Arjit Nayak](https://github.com/arjitnayak) and [Ayan Khan](https://github.com/AK47445)
+**Play it:** [ayank.org/roll-and-draft](https://ayank.org/roll-and-draft)
+
+## Made by
+- **[Arjit Nayak](https://github.com/arjitnayak)** — came up with the game, wrote the rules, explored the 2024 data and built the original Python engine and tests ([original repo](https://github.com/arjitnayak/fantasy-nfl-game))
+- **[Ayan Khan](https://github.com/AK47445)** — web version, hosting, and the data pipeline
 
 ## Project structure
 - `index.html`, `web/` — the browser game (lobby, roll, draft board, results). No build step.

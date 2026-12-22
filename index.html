@@ -162,6 +162,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal ol b{color:var(--ink)}
 .modal .btn{margin-top:18px}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
+.byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
@@ -179,6 +180,7 @@ footer a{color:var(--ink)}
     <div class="lobby">
       <div class="panel hero">
         <span class="eyebrow">2024 season · PPR points · 635 real players</span>
+        <div class="byline"><span class="av">AN</span><span class="av av2">AK</span><span>Made by <a href="https://github.com/arjitnayak" target="_blank" rel="noopener">Arjit Nayak</a> &amp; <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a></span></div>
         <h1>Roll a team.<br><em>Draft a star.</em></h1>
         <p>Every turn rolls a random NFL team. You draft one of its players into an open spot on your roster. Fill all 9 spots, and the highest total fantasy points wins.</p>
         <div class="rules">
@@ -240,7 +242,7 @@ footer a{color:var(--ink)}
     </div>
   </section>
 
-  <footer>A game by <a href="https://github.com/arjitnayak" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a> · Player data: 2024 NFL regular season, PPR scoring</footer>
+  <footer>Made by <a href="https://github.com/arjitnayak" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a>. Arjit designed the game and built the original engine. · Player data: 2024 NFL regular season, PPR scoring · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
 </div>
 
 <div class="modal" id="how" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="howT">
@@ -252,6 +254,7 @@ footer a{color:var(--ink)}
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
     <li>When every roster is full, the <b>highest total</b> 2024 fantasy points wins. Equal totals are a tie.</li>
   </ol>
+  <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <b style="color:var(--ink)">Arjit Nayak</b> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
