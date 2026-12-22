@@ -369,7 +369,7 @@
       times(6, function (i, t) { k.go('fleur', 60, [[-0.85 + t * 1.7, -1.5, 1, -40], [-0.85 + t * 1.7, 1.6, 1, 40]], 1300, i * 70, { ease: 'linear' }); });
       k.logo([[0, 0, 0.4, 0, 0], [0, 0, 1, -10], [0, -0.15, 1, 10], [0, 0, 1, -8], [0, -0.1, 1, 6], [0, 0]], 900, 700);
     },
-    // a giant walks through: only the legs fit on screen, every step shakes it, and the logo drops in behind
+    // a giant walks through from left to right: only the legs fit on screen, every step shakes it, and the logo drops in behind
     NYG: function (k) {
       var h = innerHeight, L = h * 1.12, hipY = h * 0.95 - k.top - L, N = 3, T = 1500, sw = 24 / 57.3, step = 2 * L * Math.sin(sw), F = 36, u = k.unit;
       function hipX(t) { return (1.5 - t * N) * step; }
@@ -378,20 +378,20 @@
         function part(css) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;' + css; return d; }
         var thigh = part('left:' + -w / 2 + 'px;top:0;width:' + w + 'px;height:' + L / 2 + 'px;transform-origin:50% 0;background:linear-gradient(#c5162e,#c5162e) 62% 0/' + w * 0.1 + 'px 100% no-repeat,' + cloth + ';border-radius:0 0 ' + w / 2 + 'px ' + w / 2 + 'px');
         var shin = part('left:4%;top:' + (L / 2 - w * 0.4) + 'px;width:92%;height:' + (L / 2 + w * 0.15) + 'px;transform-origin:50% ' + w * 0.4 + 'px;background:linear-gradient(#c5162e,#c5162e) 62% 0/' + w * 0.1 + 'px 100% no-repeat,' + cloth + ';border-radius:' + w / 2 + 'px ' + w / 2 + 'px 12px 12px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)');
-        var foot = k.paint('boot'); foot.style.cssText += ';position:absolute;left:' + -w * 0.62 + 'px;top:' + (L - w * 1.42) + 'px;width:' + w * 1.85 + 'px;height:' + w * 1.85 + 'px;transform-origin:55% 20%';
+        var foot = k.paint('boot'); foot.style.cssText += ';position:absolute;left:' + -w * 0.15 + 'px;top:' + (L - w * 1.42) + 'px;width:' + w * 1.85 + 'px;height:' + w * 1.85 + 'px;transform-origin:35% 20%';
         var knee = part('left:0;top:0;width:' + w + 'px;height:0;transform-origin:50% ' + L / 2 + 'px'); knee.appendChild(foot); knee.appendChild(shin); thigh.appendChild(knee); hip.appendChild(thigh);
         var a = [], b = [], c = [], d = [];
         times(F + 1, function (i, t) {
           var p = Math.PI * (N * t + leg[0]), th = sw * 57.3 * Math.cos(p), bend = Math.max(0, -Math.sin(p)) * 48, lean = sw * Math.abs(Math.cos(p));
-          a.push({ transform: 'translate(' + hipX(t) + 'px,' + (hipY + L * (1 - Math.cos(lean))) + 'px)' }); b.push({ transform: 'rotate(' + th + 'deg)' }); c.push({ transform: 'rotate(' + -bend + 'deg)' }); d.push({ transform: 'rotate(' + (bend - th) * 0.8 + 'deg)' });
+          a.push({ transform: 'translate(' + -hipX(t) + 'px,' + (hipY + L * (1 - Math.cos(lean))) + 'px) scaleX(-1)' }); b.push({ transform: 'rotate(' + th + 'deg)' }); c.push({ transform: 'rotate(' + -bend + 'deg)' }); d.push({ transform: 'rotate(' + (bend - th) * 0.8 + 'deg) scaleX(-1)' });
         });
         k.raw(hip, 0, 0, a, T, 80); [[thigh, b], [knee, c], [foot, d]].forEach(function (x) { x[0].animate(x[1], { duration: T, delay: 80, fill: 'both' }); });
       });
       times(N + 1, function (i, t) {
-        var x = (hipX(t) - L * Math.sin(sw)) / u, y = (h * 0.9 - k.top) / u, at = 80 + T * t; k.shake(at); k.shake(at + 90);
+        var x = (L * Math.sin(sw) - hipX(t)) / u, y = (h * 0.9 - k.top) / u, at = 80 + T * t; k.shake(at); k.shake(at + 90);
         [-1, 1].forEach(function (s) { times(2, function (j) { k.near('dust', 190, [[x + s * 0.3, y, 0.3, 0, 0], [x + s * (0.9 + j * 0.4), y - 0.15 - j * 0.3, 1, 0, 1, 0.4], [x + s * (1.6 + j * 0.5), y - 0.4 - j * 0.3, 1.4, 0, 0]], 520, at - 20, { flip: s > 0, ease: OUT }); }); });
       });
-      k.logo([[0, -6, 1, -12], [0, 0.05, 1, 0, 1, 0.55], [0, -0.35, 1, 5, 1, 0.75], [0, 0]], 620, 980, 'linear'); k.shake(1320);
+      k.logo([[0, -6, 1, 12], [0, 0.05, 1, 0, 1, 0.55], [0, -0.35, 1, -5, 1, 0.75], [0, 0]], 620, 980, 'linear'); k.shake(1320);
     },
     // five jets fly over in formation, trailing smoke
     NYJ: function (k) {
