@@ -119,7 +119,7 @@ test('default names follow the Human/CPU switch, typed names stay', () => {
 
 // past years (same cases as backend/tests/test_loader.py)
 const from = years => F.loadPlayersByTeam(F.rowsForYears(SEASONS, years));
-const find = (teams, name) => Object.values(teams).flat().filter(p => p.name === name).map(p => [p.team, p.points, p.season]);
+const find = (teams, name) => Object.values(teams).flat().filter(p => p.name === name).sort((a, b) => a.season - b.season).map(p => [p.team, p.points, p.season]);
 const ALL = [...new Set(SEASONS.flatMap(p => p[1].map(s => s[0])))].sort();
 test('every season is its own pick', () => {
   assert.deepStrictEqual(find(from([2011, 2021]), 'Tom Brady'), [['NE', 366.3, 2011], ['TB', 374.7, 2021]]);
