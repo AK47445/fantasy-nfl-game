@@ -185,6 +185,11 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal ol{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .modal ol b{color:var(--ink)}
 .modal .btn{margin-top:18px}
+.turnbox{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.turnbox .panel{width:100%;text-align:center;padding:40px 26px 30px;border-color:var(--c);box-shadow:0 0 90px color-mix(in srgb,var(--c) 30%,transparent);animation:up .2s ease both}
+.turnbox h2{font-size:clamp(36px,7vw,60px);font-weight:900;line-height:1;text-transform:uppercase;color:var(--c);overflow-wrap:anywhere;margin:12px 0 6px}
+.turnbox .btn{padding:16px 44px;font-size:18px}
+.turnbox p{color:var(--mute);font-size:13.5px;margin-top:14px}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
@@ -287,6 +292,13 @@ footer a{color:var(--ink)}
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
+</div></div>
+
+<div class="modal turnbox" id="turnBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="turnT">
+  <span class="eyebrow" id="turnSub"></span>
+  <h2 id="turnT"></h2>
+  <button class="btn" id="turnRoll" type="button">Roll a team</button>
+  <p>Click outside this box to look at the board first.</p>
 </div></div>
 
 <script src="web/players.js"></script>
@@ -460,11 +472,21 @@ footer a{color:var(--ink)}
       $('rollBtn').hidden=false;$('rollBtn').disabled=false;
       $('hint').firstElementChild.innerHTML='Press <b>R</b> or hit Roll.';
       $('hint').lastElementChild.textContent='Open: '+cur.roster.openSlots().map(sl).join(', ');
+      showTurn(cur);
     }
   }
+  // Stays up until they roll, so nobody misses their turn; rolling from here costs no extra click.
+  function showTurn(cur){
+    var again=G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
+    $('turnBox').style.setProperty('--c',color(cur));
+    $('turnSub').textContent='Round '+G.round()+' of 9'+(again?' · second pick in a row':'');
+    $('turnT').textContent=/^you$/i.test(cur.name)?'It\'s your turn':'It\'s '+cur.name+'\'s turn';
+    $('turnBox').hidden=false;$('turnRoll').focus();
+  }
+  function closeTurn(){if($('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    busy=true;$('rollBtn').disabled=true;
+    $('turnBox').hidden=true;busy=true;$('rollBtn').disabled=true;
     var roll=G.rollTeam();currentOptions=roll.options;
     spin(roll.team,setup.fast?350:900,function(){
       busy=false;$('rollBtn').hidden=true;
@@ -472,7 +494,8 @@ footer a{color:var(--ink)}
       renderOptions(currentOptions,null);
     });
   }
-  $('rollBtn').addEventListener('click',humanRoll);
+  $('rollBtn').addEventListener('click',humanRoll);$('turnRoll').addEventListener('click',humanRoll);
+  $('turnBox').addEventListener('click',function(e){if(e.target===$('turnBox'))closeTurn();});
   document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('button').focus({preventScroll:true});return;}
     var b=e.target.closest('button[data-slot]');if(!b||busy)return;
@@ -508,7 +531,7 @@ footer a{color:var(--ink)}
   /* ---------------- how-to modal ---------------- */
   $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')$('how').hidden=true;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();}});
 
   renderLobby();
 })();
