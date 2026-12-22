@@ -17,11 +17,14 @@
       k.logo([[0, 0, 0.6, 0, 0], [0, 0, 1]], 350, 0);
       times(4, function (i, t, side) { var x = side * (1.1 + (i > 1 ? 0.95 : 0)); k.near('bird', 105, [[side * 6, -4, 0.7, 0], [x, 0.2, 1, 0, 1, 0.5], [x, -0.15, 1, 0, 1, 0.65], [x, 0.2, 1, 0, 1, 0.8], [x, -0.1, 1, 0, 1, 0.9], [x, 0.2]], 1200, i * 110, { flip: side < 0, ease: OUT }); });
     },
-    // a falcon dives straight down and knocks the logo into place
+    // falcons streak in from every direction, cross at the logo and fly out the other side
     ATL: function (k) {
-      k.go('eagle', 260, [[0.25, -1.6, 0.6, -65], [0, 0, 1.1, -65, 1, 0.45], [-0.5, 0.35, 1, 0, 1, 0.65], [-1.5, -0.5, 1.2, 15]], 1300, 0);
-      k.logo([[0, -5, 1], [0, 0.25, 1, 0, 1, 0.7], [0, 0]], 750, 0, IN); k.shake(560);
-      times(7, function (i, t, s) { k.near('feather', 60, [[0, 0, 0.3, 0, 0], [s * (0.6 + t * 2), -0.7, 1, s * 60, 1, 0.3], [s * (0.9 + t * 2), 1.8, 1, s * 200, 0]], 1000, 580 + i * 20); });
+      times(12, function (i) {
+        var a = i * 0.5236 + 0.2, x = Math.cos(a) * 1.75, y = Math.sin(a) * 1.75, d = aim(-x * k.aspect, -y), late = (i * 5 % 12) * 55;
+        k.go(k.paint('eagle', 'grayscale(1) brightness(0.62) contrast(1.25) drop-shadow(0 0 8px rgba(255,255,255,.55))'), 215, [[x, y, 0.75, d.turn], [x * 0.12, y * 0.12, 1.15, d.turn, 1, 0.5], [-x, -y, 0.9, d.turn]], 950, late, { flip: d.flip, flap: 120, ease: 'linear' });
+      });
+      k.logo([[0, 0, 0, 0, 0], [0, 0, 1.25, 0, 1, 0.6], [0, 0]], 420, 560); k.shake(700); k.ring(620, 8);
+      times(12, function (i) { var a = i * 0.5236; k.near(k.black('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.4, Math.sin(a), 1, a * 90, 1, 0.35], [Math.cos(a) * 1.8, Math.sin(a) + 1.6, 1, a * 90 + 160, 0]], 1050, 640, { ease: OUT }); });
     },
     // a flock of ravens circles, then scatters
     BAL: function (k) {
