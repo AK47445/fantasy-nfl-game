@@ -54,6 +54,8 @@ DST_NAMES = {
     "SEA": "Seattle Seahawks", "SF": "San Francisco 49ers", "TB": "Tampa Bay Buccaneers",
     "TEN": "Tennessee Titans", "WAS": "Washington Commanders",
 }
+# schedules keep the old city for teams that moved; the stats use today's
+MOVED = {"STL": "LA", "SD": "LAC", "OAK": "LV"}
 
 
 def current_season(today: dt.date) -> int:
@@ -105,7 +107,7 @@ def defense_rows(season: int, team_stats: pl.DataFrame, player_stats: pl.DataFra
     allowed = pl.concat([
         sched.select(pl.col("home_team").alias("team"), pl.col("week"), pl.col("away_score").alias("pa")),
         sched.select(pl.col("away_team").alias("team"), pl.col("week"), pl.col("home_score").alias("pa")),
-    ])
+    ]).with_columns(pl.col("team").replace(MOVED))
     per_game = t.join(allowed, on=["team", "week"], how="inner").with_columns(
         (
             col(t, "def_sacks")
