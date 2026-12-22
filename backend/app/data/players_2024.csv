@@ -42,7 +42,7 @@ Bucky Irving,RB,244.4,TB,17
 Trey McBride,TE,243.8,ARI,16
 Chuba Hubbard,RB,241.6,CAR,15
 Aaron Jones,RB,241.6,MIN,17
-Davante Adams,WR,241.3,LV,14
+Davante Adams,WR,241.3,NYJ,14
 Jerry Jeudy,WR,240.9,CLE,17
 Breece Hall,RB,240.9,NYJ,16
 Ladd McConkey,WR,240.9,LAC,16
@@ -175,7 +175,7 @@ Isaiah Likely,TE,123.7,BAL,15
 Demarcus Robinson,WR,123.5,LA,17
 Detroit Lions D/ST,DST,123.0,DET,17
 Juwan Johnson,TE,122.8,NO,15
-Amari Cooper,WR,122.7,CLE,13
+Amari Cooper,WR,122.7,BUF,13
 Stefon Diggs,WR,121.9,HOU,8
 Tyler Conklin,TE,121.9,NYJ,16
 Kayshon Boutte,WR,121.9,NE,15
@@ -247,7 +247,7 @@ New York Jets D/ST,DST,95.0,NYJ,17
 Evan McPherson,K,94.0,CIN,12
 Ricky Pearsall,WR,93.5,SF,10
 Aidan O'Connell,QB,93.5,LV,9
-Cam Akers,RB,93.2,HOU,15
+Cam Akers,RB,93.2,MIN,15
 Jalen Coker,WR,92.6,CAR,11
 Tim Patrick,WR,92.4,DET,15
 Ty Johnson,RB,91.7,BUF,17
@@ -258,12 +258,12 @@ Jordan Akins,TE,91.0,CLE,16
 Greg Dortch,WR,90.3,ARI,17
 Washington Commanders D/ST,DST,90.0,WAS,17
 Evan Engram,TE,89.5,JAX,9
-Diontae Johnson,WR,89.1,BAL,11
+Diontae Johnson,WR,89.1,CAR,11
 T.J. Hockenson,TE,86.5,MIN,10
 Noah Brown,WR,86.3,WAS,11
 Braelon Allen,RB,85.2,NYJ,17
 David Moore,WR,85.1,CAR,14
-Marquez Valdes-Scantling,WR,84.5,BUF,13
+Marquez Valdes-Scantling,WR,84.5,NO,13
 Dustin Hopkins,K,84.0,CLE,16
 Miami Dolphins D/ST,DST,84.0,MIA,17
 San Francisco 49ers D/ST,DST,84.0,SF,17
@@ -292,7 +292,7 @@ Theo Johnson,TE,68.1,NYG,10
 Dyami Brown,WR,67.4,WAS,15
 Spencer Rattler,QB,67.3,NO,7
 Troy Franklin,WR,67.1,DEN,16
-Greg Joseph,K,66.0,NYJ,8
+Greg Joseph,K,66.0,NYG,8
 Josh Oliver,TE,65.8,MIN,11
 Colby Parkinson,TE,65.4,LA,15
 Kendrick Bourne,WR,65.1,NE,12
@@ -313,7 +313,7 @@ Josh Whyle,TE,60.8,TEN,14
 Tyler Huntley,QB,60.7,MIA,5
 Grant Calcaterra,TE,59.8,PHI,13
 Dawson Knox,TE,59.1,BUF,14
-Brayden Narveson,K,59.0,TEN,7
+Brayden Narveson,K,59.0,GB,7
 Andy Dalton,QB,59.0,CAR,6
 Ezekiel Elliott,RB,57.5,DAL,15
 Luke Schoonmaker,TE,57.1,DAL,10
@@ -468,7 +468,7 @@ John Bates,TE,14.4,WAS,10
 Durham Smythe,TE,14.3,MIA,13
 Jalin Hyatt,WR,14.2,NYG,10
 Brandon Powell,WR,14.1,MIN,7
-Tim Boyle,QB,13.9,NYG,3
+Tim Boyle,QB,13.9,MIA,3
 Tyrell Shavers,WR,13.9,BUF,1
 Ben Sinnott,TE,13.8,WAS,4
 Devin Culp,TE,13.8,TB,2
@@ -561,7 +561,7 @@ Taylor Heinicke,QB,3.1,LAC,4
 Grant DuBose,WR,3.1,MIA,2
 Rasheen Ali,RB,3.1,BAL,4
 Jack Stoll,TE,3.0,PHI,2
-Velus Jones,RB,2.9,CHI,2
+Velus Jones,RB,2.9,CAR,2
 Eric Tomlinson,TE,2.9,LAC,4
 MarShawn Lloyd,RB,2.8,GB,1
 Chris Blair,WR,2.7,ATL,2
