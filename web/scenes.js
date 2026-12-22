@@ -4,10 +4,10 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
+  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300, IND: 2200, MIA: 2400 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300, GB: 2300, IND: 2200, MIA: 2400, SEA: 2400 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -266,11 +266,23 @@
       k.logo([[0, 0, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.15], [0, 0, 1, 0, 1, 0.22], [0, 0.1, 0.9, -3, 1, 0.26], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 0, 1, 0.5], [0, 0.1, 0.9, 3, 1, 0.54], [0, 0, 1, 0, 1, 0.68], [0, 0, 1, 0, 1, 0.78], [0, 0.1, 0.9, -3, 1, 0.82], [0, 0]], 1500, 0);
       [330, 750, 1170].forEach(function (d) { k.shake(d); times(10, function (i, t, s) { var a = -2.9 + t * 2.6; k.near(k.box(6, 22, 'background:#FFD36B;box-shadow:0 0 12px #FF7A00;border-radius:9px'), 0, [[0.3, -0.4, 1, a * 57 + 90], [0.3 + Math.cos(a) * 1.6, -0.4 + Math.sin(a) * 1.3, 0.8, a * 57 + 90, 1, 0.6], [0.3 + Math.cos(a) * 1.9, Math.sin(a) * 1.2, 0.3, a * 57 + 90, 0]], 420, d, { ease: OUT }); }); });
     },
-    // a wave rolls over the screen and leaves the logo behind
+    // the seahawk bursts up out of the sea, spreads huge wings and beats them, blowing feathers everywhere
     SEA: function (k) {
-      times(6, function (i) { k.go('wave', 420, [[1.7 + i * 0.42, 0.75, 1, 0], [-3.9 + i * 0.42, 0.65, 1, 0]], 1450, 0, { ease: 'linear' }); });
-      times(10, function (i) { var x = -0.9 + (i * 0.47) % 1.8; k.go('drop', 44, [[x, 0.6, 0.4, 0, 0], [x, -0.5 - (i % 3) * 0.15, 1, 0, 1, 0.4], [x, 1.3, 1, 0, 0.6]], 850, 250 + i * 70); });
-      k.logo([[5, 1.4, 1, 60], [2, 0.2, 1, -25], [0.4, -0.5, 1, 15], [0, 0.15, 1, -6], [0, 0]], 1100, 100);
+      k.sea('#0B3A6B', 0.34, 240, 40, 1500); k.sea('#2B6FA8', 0.4, -240, 0, 1500);
+      k.logo([[0, 3.6, 0.7, -14], [0, 3.4, 0.75, -10, 1, 0.24], [0, -0.7, 1.15, 5, 1, 0.52], [0, 0.1, 1, -2, 1, 0.68], [0, -0.14, 1, 0, 1, 0.8], [0, 0.05, 1, 0, 1, 0.9], [0, 0]], 1850, 100);
+      times(22, function (i, t) { var a = -2.75 + t * 2.4; k.near('drop', 30 + i % 4 * 12, [[Math.cos(a) * 0.4, 1.7, 0.3, a * 57 + 90, 0], [Math.cos(a) * 1.7, 1.5 + Math.sin(a) * (2.2 + i % 3 * 0.5), 1, a * 57 + 90, 1, 0.42], [Math.cos(a) * 2.8, 3, 0.8, a * 57 + 200, 0]], 1000, 600 + i % 4 * 30, { ease: 'ease-out' }); }); k.shake(640);
+      [-1, 1].forEach(function (s) {
+        var wing = k.box(0, 0, '');
+        times(10, function (i, t) {
+          var len = 440 - t * 230, f = k.box(len, 58, 'position:absolute;left:0;top:0;margin:-29px 0;background:linear-gradient(90deg,#002244,' + (i % 3 === 1 ? '#69BE28' : i % 3 ? '#A5ACAF' : '#1D4F86') + ' 75%,#fff);border-radius:10% 90% 80% 20%/50% 100% 40% 60%;border:2px solid rgba(255,255,255,.55);transform-origin:0 50%');
+          wing.appendChild(f);
+          var open = -48 + t * 78;
+          f.animate([{ transform: 'rotate(80deg) scaleX(.1)', opacity: 0 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.24 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.42 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.58 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.76 }, { transform: 'rotate(' + (open - 6) + 'deg) scaleX(1.1)', opacity: 0 }], { duration: 1250, delay: 980 + i * 12, easing: 'ease-in-out', fill: 'both' });
+        });
+        wing.style.scale = s + ' 1';
+        k.raw(wing, s * 0.25, 0, [{ opacity: 1 }, { opacity: 1 }], 2300, 0, { under: true });
+      });
+      [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.box(12, 46, 'background:linear-gradient(#69BE28,#002244);border-radius:50% 50% 45% 55%/70% 70% 30% 30%'), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
     },
     // a pick strikes twice and gold pours out
     SF: function (k) {
