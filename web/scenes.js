@@ -520,20 +520,19 @@
     // a meteor shower pounds the ground, and the last and biggest meteor is the logo
     TEN: function (k) {
       function trail(size) { return k.box(size * 4.2, size * 0.9, 'margin-left:0;transform-origin:0 50%;border-radius:50% 20% 20% 50%/50%;background:linear-gradient(90deg,rgba(255,250,200,.95),#ff9a2a 18%,rgba(240,70,10,.7) 45%,rgba(200,30,0,0));filter:blur(3px);clip-path:polygon(0 0,18% 0,100% 50%,18% 100%,0 100%)'); }
-      var hot = 'hue-rotate(16deg) brightness(1.25)';
       var fit = Math.min(1, innerWidth / 2 / k.unit / 3); // keeps the hits on a phone's screen
-      // from upper right to lower left, x and y are where it hits
+      // from upper left to lower right, x and y are where it hits
       function meteor(x, y, size, delay, ms) {
-        var from = [x + 3.4, y - 4.6], tail = trail(size);
-        k.near(tail, 0, [[from[0], from[1], 1, -53.5], [x, y, 1, -53.5, 1, 0.97], [x, y, 1, -53.5, 0]], ms, delay, { ease: 'linear', gone: true });
-        k.near(k.paint('lava', 'brightness(1.5)'), size, [[from[0], from[1], 1, 0], [x, y, 1, -260, 1, 0.97], [x, y, 1, -260, 0]], ms, delay, { ease: 'linear', gone: true });
-        k.near(k.paint('boom', hot), size * 2.2, [[x, y, 0.2, 0, 0], [x, y, 1.1, 20, 1, 0.3], [x, y, 1.4, 30, 0]], 420, delay + ms * 0.93); k.shake(delay + ms * 0.95);
+        var from = [x - 3.4, y - 4.6], tail = trail(size);
+        k.near(tail, 0, [[from[0], from[1], 1, -126.5], [x, y, 1, -126.5, 1, 0.97], [x, y, 1, -126.5, 0]], ms, delay, { ease: 'linear', gone: true });
+        k.near(k.paint('lava', 'brightness(1.5)'), size, [[from[0], from[1], 1, 0], [x, y, 1, 260, 1, 0.97], [x, y, 1, 260, 0]], ms, delay, { ease: 'linear', gone: true });
+        k.near(k.sprite('fireball', 10, size * 3, size * 3, 520, '', delay + ms * 0.93), 0, [[x, y, 0.9, x * 60], [x, y, 1.1, x * 60 + 10]], 520, delay + ms * 0.93); k.shake(delay + ms * 0.95);
       }
       [[-2.2, 0.9, 90, 60], [1.5, 1.2, 80, 190], [-1, -0.6, 70, 300], [2.4, 0.2, 100, 400], [-2.6, -0.2, 80, 520], [2, 1.3, 70, 760], [-1.6, 1.3, 95, 830]].forEach(function (m) { meteor(m[0] * fit, m[1], m[2], m[3], 430); });
       var tail = trail(270);
-      k.near(tail, 0, [[4.4, -5.95, 1.1, -53.5], [0, 0, 1.1, -53.5, 1, 0.85], [0, 0, 1.6, -53.5, 0]], 620, 660, { ease: 'linear', under: true });
-      k.logo([[4.4, -5.95, 1.1, 50], [0, 0, 1.1, 0, 1, 0.55], [0, -0.22, 1, 5, 1, 0.75], [0, 0]], 960, 660, 'linear');
-      k.near(k.paint('boom', hot), 620, [[0, 0, 0.2, 0, 0], [0, 0, 1.2, 15, 1, 0.3], [0, 0, 1.6, 30, 0]], 460, 1160, { under: true }); k.flash(1170); k.shake(1180); k.shake(1300); k.ring(1180, 16);
+      k.near(tail, 0, [[-4.4, -5.95, 1.1, -126.5], [0, 0, 1.1, -126.5, 1, 0.85], [0, 0, 1.6, -126.5, 0]], 620, 660, { ease: 'linear', under: true });
+      k.logo([[-4.4, -5.95, 1.1, -50], [0, 0, 1.1, 0, 1, 0.55], [0, -0.22, 1, -5, 1, 0.75], [0, 0]], 960, 660, 'linear');
+      k.near(k.sprite('fireball', 10, 900, 900, 640, '', 1150), 0, [[0, 0, 1], [0, 0, 1.15]], 640, 1150, { under: true }); k.flash(1170); k.shake(1180); k.shake(1300); k.ring(1180, 16);
       times(22, function (i) { var a = -3.1 + i * 0.142, r = 1.8 + i % 4 * 0.5; k.near(k.box(16 + i % 4 * 8, 14 + i % 3 * 8, 'background:' + (i % 3 ? '#3a2a24' : '#ff7a1f') + ';border-radius:40% 60% 45% 55%'), 0, [[0, 0.5, 0.4, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.9 + 0.3, 1, 200, 1, 0.45], [Math.cos(a) * r * 1.4, 3.2, 1, 500, 0.6]], 850, 1180, { ease: 'ease-out' }); });
     },
     // command radar: the sweep finds targets, brackets lock on to the middle one, and it lights up as the logo
