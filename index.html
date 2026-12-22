@@ -346,6 +346,15 @@ footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
+<script src="web/teams.js?v=2"></script>
+<script src="web/engine.js?v=6"></script>
+<script>
+/* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
+try{
+  var DRIFT=Object.keys(FNG_TEAMS).sort(function(){return Math.random()-.5;});
+  (function(c){for(var k in c)document.documentElement.style.setProperty(k,c[k]);})(FNG.teamTheme(FNG_TEAMS[DRIFT[0]][3],FNG_TEAMS[DRIFT[0]][4]));
+}catch(e){console.error(e);}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -480,9 +489,7 @@ footer a{color:var(--ink)}
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=4"></script>
-<script src="web/teams.js?v=2"></script>
 <script src="web/scenes.js?v=6"></script>
-<script src="web/engine.js?v=6"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -635,13 +642,13 @@ footer a{color:var(--ink)}
     $('helmet').replaceChildren(LOGOS[team]||'?');$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
   }
   // The whole site wears the rolled team's colors until the next roll. With no team it drifts slowly through all 32,
-  // six seconds on each and three to fade. People who asked for less motion get the plain green instead.
-  var driftTimer,driftOrder=Object.keys(TEAMS).sort(function(){return Math.random()-.5;});
+  // six seconds on each and three to fade. For people who asked for less motion it stays on one.
+  var driftTimer,driftOrder=window.DRIFT;
   function theme(team){
     clearTimeout(driftTimer);
-    var drift=!team&&!calm(),root=document.documentElement.style;
-    document.documentElement.classList.toggle('drift',drift);
-    if(drift){team=driftOrder.shift();driftOrder.push(team);driftTimer=setTimeout(function(){flair(function(){theme(null);});},9000);}
+    var drift=!team,root=document.documentElement.style;
+    document.documentElement.classList.toggle('drift',drift&&!calm());
+    if(drift){team=driftOrder.shift();driftOrder.push(team);if(!calm())driftTimer=setTimeout(function(){flair(function(){theme(null);});},9000);}
     ['--bg','--panel','--panel2','--line','--turf','--mute'].forEach(function(k){root.removeProperty(k);});
     if(team){var c=F.teamTheme(TEAMS[team][3],TEAMS[team][4]);Object.keys(c).forEach(function(k){root.setProperty(k,c[k]);});}
   }
