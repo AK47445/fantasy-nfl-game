@@ -7,7 +7,7 @@
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -113,12 +113,18 @@
       k.raw(rope, hand, 0.1, path.map(function (p) { var o = open(p[2]), x = (p[0] + rim[0] * o - hand) * u, y = (p[1] + rim[1] * (1 - o) - 0.1) * u; return { transform: 'rotate(' + Math.atan2(y, x) + 'rad) scaleX(' + Math.hypot(x, y) / 100 + ')', opacity: seen(p), offset: p[2] }; }), T, 420);
       k.logo([[far - 3, 0, 1, 0], [far, 0, 1, 0, 1, 0.44], [far, 0, 1, -6, 1, 0.56], [-1.5, 0, 1, 14, 1, 0.7], [-1.65, 0, 1, 6, 1, 0.76], [0, 0, 1, 10, 1, 0.93], [0, 0]], T, 420, 'linear');
     },
-    // a bronco bucks its way across
+    // a bronco gallops through, dragging the logo behind it on a rope
     DEN: function (k) {
-      var f = []; for (var j = 0; j <= 8; j++) f.push([1.4 - j * 0.35, 0.35 - (j % 2) * 0.5, 1, j % 2 ? 28 : -24]);
-      k.go('bronco', 270, f, 1550, 0, { ease: 'linear' });
-      times(5, function (i) { k.go('dust', 90, [[1 - i * 0.5, 0.65, 0.3, 0, 0], [1.05 - i * 0.5, 0.6, 1, 0, 0.9, 0.3], [1.15 - i * 0.5, 0.5, 1.4, 0, 0]], 600, 150 + i * 290); });
-      k.logo([[1.5, 0, 0.8, 30, 0], [0.4, -0.6, 1, -25], [0, 0, 1, 12], [0, -0.25, 1, -8], [0, 0]], 1000, 200);
+      var N = 14, horse = [], drag = [], rope = k.box(300, 8, 'background:repeating-linear-gradient(115deg,#D9B27C 0 9px,#8A6236 9px 12px);border-radius:9px');
+      times(N + 1, function (i, t) { horse.push([4.8 - t * 11.5, -0.05 - (i % 2) * 0.28, 1, i % 2 ? 9 : -9]); });
+      k.near('bronco', 300, horse, 1650, 0, { ease: 'linear' });
+      k.near(rope, 0, horse.map(function (h, i) { return [h[0] + 1.45, 0.05, 1, i % 2 ? 3 : -3, i / N > 0.68 ? 0 : 1]; }), 1650, 0, { ease: 'linear' });
+      // the logo keeps a rope's length behind until the rope lets go in the middle
+      times(10, function (i) { var t = i / 14, x = 4.8 - t * 11.5 + 2.75; drag.push([Math.max(0, x), 0.1 - (i % 2) * 0.12, 1, i % 2 ? 14 : -4, 1, t * 0.9]); });
+      drag.push([-0.35, 0, 1, -16, 1, 0.72], [0.1, 0, 1, 7, 1, 0.84], [0, 0]);
+      k.logo(drag, 1650 / 0.9, 0, 'linear');
+      times(12, function (i) { var x = 3.4 - i * 0.45; k.near('dust', 110, [[x, 0.75, 0.3, 0, 0], [x + 0.15, 0.6, 1, 0, 0.95, 0.3], [x + 0.5, 0.35, 1.6, 0, 0]], 620, 380 + i * 62, { flip: true }); });
+      k.shake(300); k.shake(700); k.shake(1100);
     },
     // a lion roars: rings of sound shake the screen
     DET: function (k) {
