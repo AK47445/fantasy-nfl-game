@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bison', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chest', 'cloud', 'coin', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'ram', 'raven', 'sax', 'skull', 'snow', 'star', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -12,6 +12,7 @@
   var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 950, CAR: 1000, CHI: 1500, CIN: 930, CLE: 1650, DAL: 1920, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
+  function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
   var SCENES = {
     // a whirlwind of red feathers with cardinals circling in it winds tight and bursts into the logo
@@ -30,13 +31,18 @@
       k.logo([[0, 0, 0, -540, 0], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 480, 760); k.ring(960, 12); k.shake(1010);
       times(26, function (i) { var a = i * 0.2417, r = 1.8 + i % 4 * 0.5; k.near(k.paint('feather', red), 46 + i % 3 * 18, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 1, 1, a * 90 + 200, 0]], 900, 960, { ease: OUT }); });
     },
-    // falcons dive in from every direction at once and vanish into the logo as it bursts out
+    // falcons dive in from every direction and vanish into the middle; the logo bursts out and they scatter off the screen
     ATL: function (k) {
-      times(14, function (i) {
-        var a = i * 0.4488 + 0.2, x = Math.cos(a) * 1.45, y = Math.sin(a) * 1.45, d = aim(-x * k.aspect, -y);
-        k.go(k.paint('eagle', 'grayscale(1) brightness(0.75) contrast(1.2) drop-shadow(0 0 8px rgba(255,255,255,.55))'), 230, [[x, y, 0.8, d.turn], [x * 0.3, y * 0.3, 1.1, d.turn, 1, 0.72], [0, 0, 0.15, d.turn, 0]], 820, i * 5 % 14 * 12, { flip: d.flip, flap: 110, ease: 'cubic-bezier(.3,.1,.8,.7)' });
+      times(12, function (i) {
+        var a = i * 0.5236 + 0.2, x = Math.cos(a) * 1.5, y = Math.sin(a) * 1.5, d = aim(-x * k.aspect, -y);
+        k.go(k.sprite('falcon', 6, 250, 267, 300), 0, [[x, y, 1.1, d.turn], [x * 0.3, y * 0.3, 0.9, d.turn, 1, 0.7], [0, 0, 0.12, d.turn, 0]], 840, i * 5 % 12 * 11, { flip: d.flip, ease: 'cubic-bezier(.3,.1,.8,.7)' });
       });
+      k.near(k.box(420, 420, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,60,80,.7) 35%,transparent)'), 0, [[0, 0, 0, 0, 0], [0, 0, 0.6, 0, 0.9, 0.6], [0, 0, 1.8, 0, 0]], 620, 620, { under: true });
       k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.55], [0, 0]], 420, 760); k.shake(960); k.ring(900, 12);
+      times(14, function (i) {
+        var a = i * 0.4488 + 0.1, x = Math.cos(a), y = Math.sin(a), d = aim(x * k.aspect, y), big = i % 3 ? 1.1 : 1.8;
+        k.go(k.sprite('falcon', 6, 250, 267, 260), 0, [[x * 0.12, y * 0.12, 0.2, d.turn, 0], [x * 0.3, y * 0.35, 0.6, d.turn, 1, 0.18], [x * 1.75, y * 1.85, big, d.turn]], 780 + i % 4 * 70, 930 + i % 3 * 35, { flip: d.flip, ease: 'cubic-bezier(.3,.3,.7,1)' });
+      });
       times(16, function (i) { var a = i * 0.3927; k.near(k.silver('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
     },
     // ravens stand in the moonlight until the logo slams down between them and the whole flock takes off
@@ -452,12 +458,21 @@
       black: function (n) { return picture(n, 'grayscale(1) brightness(0.4) drop-shadow(0 0 12px var(--turf))'); },
       tint: function (n) { return picture(n, 'grayscale(1) brightness(5)'); }, // black props would vanish on dark colors
       paint: function (n, filter) { return picture(n, filter); },
+      // A moving picture: n frames side by side in one file, w by h. ms is one loop, or one single play if it starts at a time.
+      // With ms 0 it holds still on frame number start.
+      sprite: function (name, n, w, h, ms, css, start) {
+        var out = k.box(0, 0, ''), win = k.box(w, h, 'position:absolute;overflow:hidden;' + (css || '')), i = picture(name);
+        i.style.cssText = 'filter:none;display:block;width:' + n * 100 + '%;height:100%;max-width:none;transform:translateX(' + (ms ? 0 : -100 * start / n) + '%)'; win.appendChild(i); out.appendChild(win);
+        if (ms) i.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: ms, delay: start || 0, easing: 'steps(' + n + ')', iterations: start === undefined ? 40 : 1, fill: start === undefined ? 'none' : 'backwards' });
+        if (start !== undefined && ms) { win.style.opacity = 0; win.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms, delay: start }); }
+        return out;
+      },
       // For what frames can't say: any element with plain browser keyframes. x and y are in near() units.
       raw: function (el, x, y, list, ms, delay, o) {
         o = o || {}; el.style.left = x * U + 'px'; el.style.top = y * U + 'px'; (o.under ? under : stage).appendChild(el);
         el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
       },
-      unit: U, ratio: zoom / U * 171, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
+      unit: U, zoom: zoom, size: L, ratio: zoom / U * 171, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
       // A band of sea along the bottom that swells up and drains away
       sea: function (color, height, drift, delay, ms) {
         var d = document.createElement('div'), crest = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'%3E%3Cpath fill='" + color.replace('#', '%23') + "' d='M0 24C40 24 50 4 80 4S120 24 160 24 200 10 240 24V41H0Z'/%3E%3C/svg%3E\")";
