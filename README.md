@@ -8,7 +8,7 @@ Highest total fantasy points wins.
 **Play it:** [ayank.org/roll-and-draft](https://ayank.org/roll-and-draft)
 
 ## Made by
-- **[Arjit Nayak](https://github.com/arjitnayak)** — came up with the game, wrote the rules, explored the 2024 data and built the original Python engine and tests ([original repo](https://github.com/arjitnayak/fantasy-nfl-game))
+- **[Arjit Nayak](https://arjitnayak.com/)** ([GitHub](https://github.com/arjitnayak)) — came up with the game, wrote the rules, explored the 2024 data and built the original Python engine and tests ([original repo](https://github.com/arjitnayak/fantasy-nfl-game))
 - **[Ayan Khan](https://github.com/AK47445)** — web version, hosting, and the data pipeline
 
 ## Project structure
