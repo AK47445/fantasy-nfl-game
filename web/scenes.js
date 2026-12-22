@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'bronco', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'flag', 'fleur', 'football', 'hammer', 'hole', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bolt', 'bone', 'boom', 'boot', 'bow', 'buffalo', 'bull', 'chest', 'cloud', 'coin', 'dig', 'dolphin', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'flag', 'fleur', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1330, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1000, IND: 1580, JAX: 850, KC: 1120, LA: 1050, LAC: 750, LV: 1140, MIA: 1550, MIN: 1050, NE: 1050, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -165,18 +165,25 @@
       k.logo([[0, 0, 0, -1080, 0], [0, 0, 0.3, -720, 1, 0.3], [0, 0, 1.3, 0, 1, 0.8], [0, 0]], 760, 1420); k.ring(2010, 12); k.shake(2030);
       times(16, function (i) { var a = i * 0.3927, r = 2 + i % 3 * 0.4; k.near(k.box(34 + i % 3 * 12, 34 + i % 3 * 12, 'background:#fff;' + shape), 0, [[0, 0, 0.2, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, 200, 1, 0.45], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.8 + 0.5, 0, 320, 0]], 780, 1990, { ease: OUT }); });
     },
-    // a bronco gallops through, dragging the logo behind it on a rope
+    // a wild horse with a burning mane gallops along a mountain ridge, setting it alight, and leaps into the logo
     DEN: function (k) {
-      var N = 14, horse = [], drag = [], rope = k.box(300, 8, 'background:repeating-linear-gradient(115deg,#D9B27C 0 9px,#8A6236 9px 12px);border-radius:9px');
-      times(N + 1, function (i, t) { horse.push([4.8 - t * 11.5, -0.05 - (i % 2) * 0.28, 1, i % 2 ? 9 : -9]); });
-      k.near('bronco', 300, horse, 1650, 0, { ease: 'linear' });
-      k.near(rope, 0, horse.map(function (h, i) { return [h[0] + 1.45, 0.05, 1, i % 2 ? 3 : -3, i / N > 0.68 ? 0 : 1]; }), 1650, 0, { ease: 'linear' });
-      // the logo keeps a rope's length behind until the rope lets go in the middle
-      times(10, function (i) { var t = i / 14, x = 4.8 - t * 11.5 + 2.75; drag.push([Math.max(0, x), 0.1 - (i % 2) * 0.12, 1, i % 2 ? 14 : -4, 1, t * 0.9]); });
-      drag.push([-0.35, 0, 1, -16, 1, 0.72], [0.1, 0, 1, 7, 1, 0.84], [0, 0]);
-      k.logo(drag, 1650 / 0.9, 0, 'linear');
-      times(12, function (i) { var x = 3.4 - i * 0.45; k.near('dust', 110, [[x, 0.75, 0.3, 0, 0], [x + 0.15, 0.6, 1, 0, 0.95, 0.3], [x + 0.5, 0.35, 1.6, 0, 0]], 620, 380 + i * 62, { flip: true }); });
-      k.shake(300); k.shake(700); k.shake(1100);
+      var w = innerWidth / k.unit, low = (innerHeight - k.top) / k.unit, T = 1450;
+      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(251,79,20,.6),rgba(120,30,10,.28) 55%,transparent)'), 0, [[0, 0.9, 0.5, 0, 0], [0, 0.7, 1, 0, 1, 0.3], [0, 0.4, 1.15, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 1700, 0, { under: true });
+      [['#0d1830', 0.42, '0 62%,9% 38%,16% 55%,27% 12%,36% 44%,45% 26%,55% 50%,66% 6%,76% 42%,86% 24%,100% 58%'], ['#050b18', 0.3, '0 40%,14% 58%,30% 34%,44% 56%,58% 42%,74% 60%,88% 38%,100% 52%']].forEach(function (m, i) {
+        var h = innerHeight * m[1], d = k.box(0, 0, 'width:' + innerWidth * 1.2 + 'px;height:' + h + 'px;margin:' + -h + 'px 0 0 ' + -innerWidth * 0.6 + 'px;background:linear-gradient(#c9d6ea -30%,' + m[0] + ' 45%);clip-path:polygon(' + m[2] + ',100% 100%,0 100%)');
+        k.raw(d, 0, low, [{ transform: 'translate(' + (i ? 9 : 4) + '%,60%)', opacity: 0 }, { transform: 'translate(' + (i ? 6 : 3) + '%,0)', opacity: 1, offset: 0.15 }, { transform: 'translate(' + (i ? -7 : -3) + '%,0)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + (i ? -8 : -4) + '%,70%)', opacity: 0 }], 1650, 0, { under: true });
+      });
+      function x(t) { return -w / 2 - 1.2 + t * (w / 2 + 1.2); }
+      times(4, function (i) { k.near(k.sprite('horse', 8, 230, 180, 400, 'filter:brightness(.55)'), 0, [[-w / 2 - 1 - i * 0.7, 0.55 + i % 2 * 0.14, 1], [w / 2 + 3.6 - i * 0.7, 0.55 + i % 2 * 0.14, 1]], 1350, 60, { ease: 'linear', flip: true, under: true }); });
+      k.near(k.sprite('horse', 8, 640, 500, 400), 0, [[x(0), 0.42, 0.85], [x(0.62), 0.42, 0.95, 0, 1, 0.62], [x(0.78), 0.05, 1.05, -16, 1, 0.8], [0, 0, 1.25, -4, 1, 0.97], [0, 0, 1.4, 0, 0]], T, 0, { ease: 'linear', flip: true, gone: true });
+      times(16, function (i, t) { // fire left behind it
+        var s = 230 + i % 4 * 70, at = 60 + t * T * 0.93, px = x(t * 0.95) - 0.9 + i % 3 * 0.2, py = 1 - (t > 0.65 ? (t - 0.65) * 2.6 : 0) - i % 3 * 0.18;
+        k.near(k.sprite('fireball', 10, s, s, 560, '', at), 0, [[px, py, 0.9, i * 50], [px - 0.2, py - 0.5, 1.1, i * 50 + 20]], 560, at);
+      });
+      [230, 430, 630, 830].forEach(k.shake);
+      k.near(k.sprite('fireball', 10, 900, 900, 640, '', 1330), 0, [[0, 0, 1], [0, 0, 1.1]], 700, 1330, { under: true });
+      k.logo([[0, 0, 0.5, -10, 0], [0, 0, 1.3, 2, 1, 0.5], [0, 0]], 460, 1340); k.shake(1500); k.ring(1480, 12);
+      times(22, function (i) { var a = i * 0.2856, r = 1.7 + i % 4 * 0.5; k.near(k.box(12, 12, 'border-radius:50%;background:#ffd27a;box-shadow:0 0 14px 4px #fb4f14'), 0, [[0, 0, 0.5, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.8 - 1.1, 0.2, 0, 0]], 850, 1470, { ease: OUT }); });
     },
     // the lights go out, two eyes open in the dark, and a snarling lion lunges out
     DET: function (k) {
