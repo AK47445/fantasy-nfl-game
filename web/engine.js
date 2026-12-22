@@ -20,9 +20,9 @@
     var slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     return slug + '_' + position.toLowerCase() + '_' + team.toLowerCase();
   }
-  function createPlayer(name, position, team, points, games) {
+  function createPlayer(name, position, team, points, games, season) {
     if (!ELIGIBLE_SLOTS[position]) throw new Error("'" + position + "' is not a valid position");
-    return Object.freeze({ id: buildPlayerId(name, position, team), name: name, position: position, team: team, points: points, games: games || 0 });
+    return Object.freeze({ id: buildPlayerId(name, position, team), name: name, position: position, team: team, points: points, games: games || 0, season: season || null });
   }
 
   /* ---------- Roster ---------- */
@@ -151,17 +151,33 @@
   function loadPlayersByTeam(rows) {
     var byTeam = {};
     rows.forEach(function (r) {
-      var p = createPlayer(r[0], r[1], r[2], r[3], r[4]);
+      var p = createPlayer(r[0], r[1], r[2], r[3], r[4], r[5]);
       (byTeam[p.team] = byTeam[p.team] || []).push(p);
     });
     return byTeam;
+  }
+
+  // Era drafts: each player counts once, with their best season from the chosen eras.
+  // Lists stop at the best few per team and position, or a roll would show over 100 names.
+  var ERA_DEPTH = { QB: 5, RB: 8, WR: 8, TE: 5, K: 4, DST: 1 };
+  function eraRows(data, eraIds) {
+    var spans = data.eras.filter(function (e) { return eraIds.indexOf(e.id) >= 0; });
+    var best = {}, count = {};
+    data.rows.forEach(function (r) {
+      var season = r[6], inEra = spans.some(function (e) { return season >= e.from && season <= e.to; });
+      if (inEra && (!best[r[0]] || r[4] > best[r[0]][4])) best[r[0]] = r;
+    });
+    return Object.keys(best).map(function (id) { return best[id]; })
+      .sort(function (a, b) { return b[4] - a[4]; })
+      .filter(function (r) { var k = r[3] + r[2]; count[k] = (count[k] || 0) + 1; return count[k] <= ERA_DEPTH[r[2]]; })
+      .map(function (r) { return r.slice(1); });
   }
 
   var api = {
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, eraRows: eraRows
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

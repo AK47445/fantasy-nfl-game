@@ -69,6 +69,15 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .switch[aria-checked="true"]::after{transform:translateX(18px)}
 .start{width:100%;padding:16px;font-size:18px}
 
+.era{margin-top:18px}
+.era>b{font-size:14.5px}
+.era>small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+.eras{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.eras button{flex:1 0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.eras button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.eras button:hover{border-color:var(--mute)}
+.eras button[aria-pressed="true"]{background:var(--turf-soft);border-color:var(--turf);color:var(--turf)}
+
 /* draft */
 .bar{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:16px}
 .clock{display:flex;align-items:center;gap:12px;min-width:0}
@@ -195,6 +204,11 @@ footer a{color:var(--ink)}
         <p>2 to 12 players. Pass the device around for more than one human.</p>
         <div class="plist" id="plist"></div>
         <button class="add" id="addP" type="button">+ Add a player</button>
+        <div class="era" role="group" aria-labelledby="eraT">
+          <b id="eraT">Choose your era</b>
+          <div class="eras" id="eras"></div>
+          <small id="eraHelp"></small>
+        </div>
         <div class="opts">
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
           <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
@@ -252,19 +266,21 @@ footer a{color:var(--ink)}
     <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
     <li><b>Draft one player</b> from that team into an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
-    <li>When every roster is full, the <b>highest total</b> fantasy points this season wins. Equal totals are a tie.</li>
+    <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
+    <li>Draft from <b>this season</b>, or pick one or more <b>eras</b> going back to 1999. In an era draft each player counts once, with their best season from the eras you chose and the team they played for that year. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
 <script src="web/players.js"></script>
-<script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});var a=document.getElementById("dataLine");if(a)a.textContent=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
+<script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
+<script src="web/data/eras.js"></script>
 <script src="web/teams.js"></script>
 <script src="web/engine.js"></script>
 <script>
 (function(){
-  var F=window.FNG,TEAMS=window.FNG_TEAMS,BY_TEAM=F.loadPlayersByTeam(window.FNG_PLAYERS);
+  var F=window.FNG,TEAMS=window.FNG_TEAMS,ERAS=window.FNG_ERAS.eras,ALL=ERAS.map(function(e){return e.id;});
   var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
   var SLOT_LABEL={DST:'D/ST'};
   var $=function(id){return document.getElementById(id);};
@@ -272,14 +288,32 @@ footer a{color:var(--ink)}
   function fmt(n){return (Math.round(n*10)/10).toFixed(1);}
   function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
   function sl(s){return SLOT_LABEL[s]||s;}
+  function tag(p){return p.team+(p.season?' '+p.season:'');}
   function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false};
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false,eras:[]}; // no eras = this season
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
+  setup.eras=ALL.filter(function(id){return (setup.eras||[]).indexOf(id)>=0;});
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
+  function renderEras(){
+    var n=setup.eras.length,all=n===ALL.length,last=ERAS[ERAS.length-1].to;
+    function chip(id,label,sub,on){return '<button type="button" data-era="'+id+'" aria-pressed="'+on+'">'+label+'<small>'+sub+'</small></button>';}
+    $('eras').innerHTML=chip('now','This season','Live rosters',!n)+ERAS.map(function(e){return chip(e.id,e.id,e.from+'–'+e.to,!all&&setup.eras.indexOf(e.id)>=0);}).join('')+chip('all','All time',ERAS[0].from+'–'+last,all);
+    $('eraHelp').textContent=n?'Each player counts once, with their best season from '+(all?'any year':n>1?'these eras':'this era')+'.'+(all?'':' Tap another era to mix them.'):'Tap an era to draft from the past. Tap more than one to mix them.';
+    $('dataLine').textContent=n?(all?'All time':setup.eras.join(' + '))+' · best seasons · PPR points':(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points';
+  }
+  $('eras').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    var id=b.getAttribute('data-era'),cur=setup.eras;
+    if(id==='now')cur=[];
+    else if(id==='all')cur=ALL;
+    else if(cur.length===ALL.length)cur=[id];
+    else cur=ALL.filter(function(x){return (cur.indexOf(x)>=0)!==(x===id);});
+    setup.eras=cur.slice();saveSetup();renderEras();
+    $('eras').querySelector('[data-era="'+id+'"]').focus();});
   function renderLobby(){
+    renderEras();
     $('plist').innerHTML=setup.players.map(function(p,i){
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
@@ -300,7 +334,7 @@ footer a{color:var(--ink)}
   function show(id){['lobby','draft','results'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,(p.name||'').trim()||(p.ai?'CPU':'Player '+(i+1)),p.ai);});
-    G=new F.GameEngine(ps,BY_TEAM,{snake:setup.snake});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(setup.eras.length?F.eraRows(window.FNG_ERAS,setup.eras):window.FNG_PLAYERS),{snake:setup.snake});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
@@ -324,12 +358,12 @@ footer a{color:var(--ink)}
     var p=G.participants.filter(function(x){return x.id===view;})[0]||G.participants[0];
     $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(setup.pts?fmt(p.roster.totalPoints()):'?')+'</span>';
     $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
-      return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(pl.name)+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&setup.pts?fmt(pl.points):'')+'</span></div>';}).join('');
+      return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(pl.name)+' <small>'+tag(pl)+'</small>':'Open')+'</span><span class="p">'+(pl&&setup.pts?fmt(pl.points):'')+'</span></div>';}).join('');
   }
   function addLog(entry){
     var l=$('log');if(G.log.length===1)l.innerHTML='';
     var d=document.createElement('div');d.style.setProperty('--c',color(entry.participant));
-    d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(entry.player.name)+' ('+entry.team+') at '+sl(entry.slot)+(setup.pts?' · '+fmt(entry.player.points):'')+'</div>';
+    d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(entry.player.name)+' ('+tag(entry.player)+') at '+sl(entry.slot)+(setup.pts?' · '+fmt(entry.player.points):'')+'</div>';
     l.prepend(d);
   }
   function setReel(team,small,spinning){
@@ -350,7 +384,7 @@ footer a{color:var(--ink)}
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name);});}
     $('optsList').innerHTML=list.map(function(p,i){
       var slots=cur.roster.eligibleSlotsFor(p);
-      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+(i*25)+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(p.name)+'</b><small>'+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('');
+      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+(i*25)+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(p.name)+'</b><small>'+(p.season?p.season+' · ':'')+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('');
   }
   var currentOptions=[];
   function turn(){
@@ -408,7 +442,7 @@ footer a{color:var(--ink)}
     var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
     $('winner').innerHTML='<div class="trophy">'+(st.tie?'🤝':'🏆')+'</div><span class="eyebrow">Draft complete</span><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><p>'+(st.tie?top.map(function(r){return esc(r.participant.name);}).join(' and ')+' finished level on '+fmt(top[0].points)+' points.':fmt(top[0].points)+' points'+(st[1]?', '+fmt(top[0].points-st[1].points)+' ahead of '+esc(st[1].participant.name):'')+'.')+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant,mvp=Object.values(p.roster.slots).reduce(function(a,b){return b.points>a.points?b:a;});
-      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div><div class="mvp">Best pick: '+esc(mvp.name)+' ('+mvp.team+', '+fmt(mvp.points)+')</div><div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(pl.name)+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div><div class="mvp">Best pick: '+esc(mvp.name)+' ('+tag(mvp)+', '+fmt(mvp.points)+')</div><div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(pl.name)+' <small>'+tag(pl)+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div></div>';}).join('');
     show('results');
     if(youWon||humans.length!==1)confetti();
   }
