@@ -238,6 +238,16 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
 .playing:not(.finale) .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.playing:not(.finale) .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
+/* .solo is a top-three card: one pick fills it at a time (.on), then the roster takes that spot (.team) */
+.playing:not(.finale) .solo .rev{display:grid;grid-template-columns:minmax(0,1fr);min-height:min(56vh,440px)}
+.playing:not(.finale) .solo .rev>div:not(.on),.playing:not(.finale) .solo.team .rev,.playing:not(.finale) .solo:not(.team) .roster,.playing:not(.finale) .solo:not(.team) .grade{display:none}
+.playing:not(.finale) .solo .rev>div{grid-column:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 18px;font-size:16px}
+.playing:not(.finale) .solo .mug{float:none;width:150px;height:150px;margin:0 0 16px}
+.playing:not(.finale) .solo .mug .ini{font-size:54px}
+.playing:not(.finale) .solo .mug.def .logo-img{padding:22px}
+.playing:not(.finale) .solo .rev>div>span{font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.playing:not(.finale) .solo .rev b{font:900 clamp(28px,7vw,40px)/1.05 Archivo,Inter,system-ui,sans-serif;margin:6px 0 10px}
+.playing:not(.finale) .solo .rev p{max-width:30em}
 @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 .grade.s{color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 38%,var(--panel)),color-mix(in srgb,var(--gold) 12%,var(--panel)));box-shadow:inset 0 0 0 2px var(--gold)}
 .s .gr,.grade.s span{color:var(--gold)}
@@ -694,9 +704,9 @@ footer a{color:var(--ink)}
   // photo is an ESPN id, an NFL.com image path, or a Wikipedia [file, author, license, license link]
   function photoSrc(p,small){
     if(Array.isArray(p.photo))return 'https://en.wikipedia.org/wiki/Special:FilePath/'+encodeURIComponent(p.photo[0])+'?width='+(small?250:500);
-    if(typeof p.photo==='string')return 'https://static.www.nfl.com/image/'+p.photo.replace('/','/f_auto,q_auto,w_'+(small?200:600)+'/league/');
+    if(typeof p.photo==='string')return 'https://static.www.nfl.com/image/'+p.photo.replace('/','/f_auto,q_auto,w_'+(small?400:600)+'/league/');
     var path='/i/headshots/nfl/players/full/'+p.photo+'.png';
-    return 'https://a.espncdn.com'+(small?'/combiner/i?img='+path+'&amp;w=160&amp;h=116':path);
+    return 'https://a.espncdn.com'+(small?'/combiner/i?img='+path+'&amp;w=350&amp;h=254':path);
   }
   function mug(p){return picHTML(p,'mug',photoSrc(p,true));}
   // Wikipedia photos are free to use as long as the photographer and license are named.
@@ -750,7 +760,7 @@ footer a{color:var(--ink)}
     function end(){
       clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
       var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;
-      box.querySelectorAll('.wait,.in,.now').forEach(function(el){el.classList.remove('wait','in','now');});
+      box.querySelectorAll('.wait,.in,.now,.on,.solo,.team').forEach(function(el){el.classList.remove('wait','in','now','on','solo','team');});
       cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);});
       score.textContent=fmt(st[0].points);if(!seen)window.scrollTo({top:0});flair(celebrate);
     }
@@ -775,15 +785,15 @@ footer a{color:var(--ink)}
     };
     st.map(function(r,i){return i;}).reverse().forEach(function(i){
       var c=cards[i],r=st[i],quick=i>2,sum=0,tp=c.querySelector('.tp'),tied=st.filter(function(x){return x.place===r.place;}).length>1; // only the top three stop for Next, so 12 people don't take 48 taps
-      var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
+      hide(tp);var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
       step(quick?0:900,function(){
-        cards.forEach(function(x){x.classList.toggle('now',x===c);});tp.textContent=fmt(0);window.scrollTo({top:0});
+        cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
         $('count').textContent=(tied?'Tied for ':'')+(['1st','2nd','3rd'][r.place-1]||r.place+'th')+(tied?'':' place');
         $('count').classList.remove('in');void $('count').offsetWidth;$('count').classList.add('in'); // reading the width restarts the animation
         c.classList.add('in');
       });
-      c.querySelectorAll('.rev>div').forEach(function(d){hide(d);step(quick?100:Infinity,function(){reveal(d);},!quick);});
-      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
+      c.querySelectorAll('.rev>div').forEach(function(d,n,all){hide(d);step(quick?100:Infinity,function(){all.forEach(function(x){x.classList.toggle('on',x===d);});reveal(d);},!quick);});
+      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){if(!n){c.classList.add('team');window.scrollTo({top:0});tp.classList.remove('wait');}reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
       var top=grade.classList.contains('s'); // an S is rare, so it gets confetti and a longer look, even in a quick card
       step(!quick?Infinity:top?3000:900,function(){reveal(grade);reveal(gr);if(top)flair(confetti);},true);
     });
