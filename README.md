@@ -30,6 +30,7 @@ The rules are done and the web game is playable. See [PLAN.md](PLAN.md) for what
 ## Run it locally
 ```bash
 python3 -m http.server 8000     # open http://localhost:8000
+open http://localhost:8000/?animations   # play any team's roll animation
 node web/tests/engine.test.js
 cd backend && pytest
 ```

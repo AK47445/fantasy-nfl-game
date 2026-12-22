@@ -246,6 +246,14 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
+/* animation tester */
+.anims{padding:24px}
+.anims p{color:var(--mute);margin:6px 0 16px}
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.anim-grid button{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 10px;font-weight:600;font-size:14px}
+.anim-grid button:hover{border-color:var(--turf)}
+.anim-grid img{display:block;width:80px;height:80px;object-fit:contain;margin:0 auto 10px}
+
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px;z-index:40}
 .modal[hidden]{display:none}
@@ -355,6 +363,16 @@ footer a{color:var(--ink)}
         </div>
         <div class="panel card"><h3>Draft log</h3><div class="log" id="log"><div><span></span>No picks yet.</div></div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ANIMATION TESTER: only shows at index.html?animations, and nothing links to it -->
+  <section class="view" id="anims" hidden>
+    <div class="panel anims">
+      <h1>Team animations</h1>
+      <p id="animNote">Click a team to play its roll animation. While one plays, click to skip it. Esc stops Play all.</p>
+      <button class="btn" id="animAll" type="button">Play all 32</button>
+      <div class="anim-grid" id="animGrid"></div>
     </div>
   </section>
 
@@ -482,7 +500,7 @@ footer a{color:var(--ink)}
   /* ---------------- draft ---------------- */
   var G=null,view='me',busy=false,lastSlot=null;
   function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
-  function show(id){['lobby','draft','results'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
+  function show(id){['lobby','draft','results','anims'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
@@ -779,6 +797,21 @@ footer a{color:var(--ink)}
 
   flair(function(){theme(null);});
   renderLobby();
+
+  /* ---------------- animation tester (?animations) ---------------- */
+  if(new URLSearchParams(location.search).has('animations')){
+    var queue=[],teams=Object.keys(TEAMS),playNext=function(){
+      var t=queue.shift();if(!t){$('turnBox').hidden=true;return;}
+      busy=true;reveal(t,'Animation test',function(){busy=false;playNext();});
+    };
+    window.FNG_SCENES.preload();
+    if(calm())$('animNote').textContent='Your device is set to reduce motion, so the game skips these animations. Turn that setting off to see them.';
+    $('animGrid').innerHTML=teams.map(function(t){return '<button type="button" data-t="'+t+'"><img src="web/logos/'+t+'.webp" alt="">'+teamName(t)+'</button>';}).join('');
+    $('animGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!busy){queue=[b.getAttribute('data-t')];playNext();}});
+    $('animAll').addEventListener('click',function(){if(!busy){queue=teams.slice();playNext();}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&busy){queue=[];$('turnBox').click();}});
+    show('anims');
+  }
 })();
 </script>
 </body>
