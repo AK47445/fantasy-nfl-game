@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -419,7 +419,7 @@
         k.go(b, 0, [[-s * 2.2, p[1] + 0.12, 1, -s * -4], [s * 2.6, p[1] - 0.12, 1, -s * -4]], 700, 1080 + i * 110, { ease: 'linear', flip: s > 0 });
       });
     },
-    // the Liberty Bell swings, rings and cracks wide open, and the eagle bursts out of it
+    // the Liberty Bell swings, rings and cracks wide open; eagles pour out of it with the logo
     PHI: function (k) {
       function swing(a) { return { transform: 'rotate(' + a + 'deg)', transformOrigin: '50% 6%' }; }
       var S = 470, z = parseFloat(k.box(S, S, '').style.width), f = [[0, 0], [30, 0.2], [-28, 0.42], [24, 0.64], [-14, 0.82], [0, 0.995]], bell = k.paint('bell', 'drop-shadow(0 0 26px rgba(255,205,120,.45))');
@@ -433,6 +433,10 @@
       pts.forEach(function (p, i) {
         var q = pts[(i + 1) % pts.length], x = (p[0] + q[0] - 100) / 40, y = (p[1] + q[1] - 100) / 50, piece = k.paint('bell'); piece.style.clipPath = 'polygon(50% 55%,' + p[0] + '% ' + p[1] + '%,' + q[0] + '% ' + q[1] + '%)';
         k.near(piece, S, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.02], [x * 0.8, y - 0.3, 1, x * 40, 1, 0.4], [x * 1.8, y + 3.4, 0.9, x * 120, 0]], 850, 1040, { ease: 'linear' });
+      });
+      times(13, function (i) {
+        var a = i * 0.4833 - 1.2, x = Math.cos(a), y = Math.sin(a), d = aim(x * k.aspect, y), big = i % 3 ? 1.1 : 1.9;
+        k.go(k.sprite('baldeagle', 6, 300, 320, 330), 0, [[x * 0.06, y * 0.06 + 0.04, 0.15, d.turn, 0], [x * 0.3, y * 0.36, 0.6, d.turn, 1, 0.2], [x * 1.75, y * 1.9, big, d.turn]], 820 + i % 4 * 60, 1030 + i % 5 * 45, { flip: d.flip, ease: 'cubic-bezier(.3,.3,.7,1)' });
       });
       k.logo([[0, 0.2, 0, 0, 0], [0, 0, 1.4, -4, 1, 0.55], [0, 0]], 460, 1040);
       times(16, function (i) { var a = i * 0.3927, r = 1.7 + i % 3 * 0.5; k.near(k.silver('feather'), 56, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 80, 1, 0.4], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.75 + 1.2, 1, a * 80 + 160, 0]], 950, 1060, { ease: OUT }); });
