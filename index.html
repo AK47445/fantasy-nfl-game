@@ -77,12 +77,18 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .pool button:hover{border-color:var(--mute)}
 .pool button[aria-pressed="true"]{background:var(--turf-soft);border-color:var(--turf);color:var(--turf)}
 .pool>small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
-.yearbox{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px}
-.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.quick button{border-radius:999px;padding:5px 12px;font-size:13px}
-.quick .clear{margin-left:auto;background:transparent;color:var(--mute)}
-.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-.years button{border-radius:9px;padding:6px 0;font-size:13px}
+.yearbox{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.yearhead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--panel2);font-size:13px;font-weight:600}
+.decade{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;padding:8px 10px 8px 14px;border-top:1px solid var(--line)}
+.decade b{display:block;font:800 15px Archivo,Inter,system-ui,sans-serif}
+.pool .link{background:none;border:0;border-radius:4px;padding:2px 0;font-weight:600;font-size:12.5px;color:var(--turf)}
+.pool .link:hover{text-decoration:underline}
+.pool .link:disabled{color:var(--mute);opacity:.5;cursor:default;text-decoration:none}
+.years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+@media(max-width:560px){.decade{grid-template-columns:minmax(0,1fr);padding:8px 10px}.decade>div:first-child{display:flex;justify-content:space-between;align-items:center;padding:0 4px}}
+.pool .years button{background:transparent;border-color:transparent;border-radius:8px;padding:5px 0;font-weight:600;font-size:13.5px;color:var(--mute)}
+.pool .years button:hover{background:var(--panel2);color:var(--ink)}
+.pool .years button[aria-pressed="true"]{background:var(--turf);color:#06120B}
 .more{margin-top:2px;background:transparent;border:1px dashed var(--line);border-radius:14px;padding:10px;color:var(--mute);font-weight:600}
 .more:hover{border-color:var(--turf);color:var(--turf)}
 
@@ -215,10 +221,7 @@ footer a{color:var(--ink)}
         <div class="pool" role="group" aria-labelledby="poolT">
           <b id="poolT">Choose your players</b>
           <div class="modes" id="modes"></div>
-          <div class="yearbox" id="yearbox" hidden>
-            <div class="quick" id="quick"></div>
-            <div class="years" id="years"></div>
-          </div>
+          <div class="yearbox" id="yearbox" hidden></div>
           <small id="poolHelp" aria-live="polite"></small>
         </div>
         <div class="opts">
@@ -328,9 +331,10 @@ footer a{color:var(--ink)}
     function btn(attr,v,label,sub,on){return '<button type="button" data-'+attr+'="'+v+'" aria-pressed="'+on+'">'+label+(sub?'<small>'+sub+'</small>':'')+'</button>';}
     $('modes').innerHTML=btn('mode','now','This season','Live rosters',m==='now')+btn('mode','years','Pick years',ys.length?ys.length+' picked':'Any you like',m==='years')+btn('mode','all','All time',span,m==='all');
     $('yearbox').hidden=m!=='years';
-    var decades=ALL.map(decade).filter(function(d,i,a){return d>=2000&&a.indexOf(d)===i;});
-    $('quick').innerHTML=decades.map(function(d){return btn('decade',d,d+'s','',inDecade(d).every(function(y){return ys.indexOf(y)>=0;}));}).join('')+'<button type="button" class="clear" data-clear>Clear</button>';
-    $('years').innerHTML=ALL.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('');
+    var decades=ALL.map(decade).filter(function(d,i,a){return a.indexOf(d)===i;});
+    $('yearbox').innerHTML='<div class="yearhead"><span>'+(ys.length?ys.length+(ys.length===1?' year':' years')+' picked':'No years picked')+'</span><button type="button" class="link" data-clear'+(ys.length?'':' disabled')+'>Clear all</button></div>'+decades.map(function(d){
+      var list=inDecade(d),full=list.every(function(y){return ys.indexOf(y)>=0;});
+      return '<div class="decade"><div><b>'+d+'s</b>'+(list.length>1?'<button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button>':'')+'</div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
     var n=poolRows().length,none=m==='years'&&!ys.length;
     $('startBtn').disabled=none;
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
@@ -341,7 +345,7 @@ footer a{color:var(--ink)}
     var ys=setup.years,attr=['mode','decade','year','clear'].filter(function(a){return b.hasAttribute('data-'+a);})[0],v=b.getAttribute('data-'+attr);
     if(attr==='mode')setup.mode=v;
     else if(attr==='clear')ys=[];
-    else{var set=attr==='year'?[+v]:inDecade(+v),on=b.getAttribute('aria-pressed')==='true';
+    else{var set=attr==='year'?[+v]:inDecade(+v),on=(b.getAttribute('data-on')||b.getAttribute('aria-pressed'))==='true';
       ys=ALL.filter(function(y){return set.indexOf(y)>=0?!on:ys.indexOf(y)>=0;});}
     setup.years=ys;saveSetup();renderPool();
     document.querySelector('.pool [data-'+attr+'="'+v+'"]').focus();}
