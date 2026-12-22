@@ -1,7 +1,7 @@
 /* One animation per NFL team, played on the turn screen when that team is rolled.
    A scene moves props (pictures in web/props) and the team's logo. Every frame is
    [x, y, size, turn in degrees, opacity, time from 0 to 1]; the last four can be left out.
-   go() measures x and y in half-screens from the logo, near() in logo widths. All props are drawn facing left. */
+   go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dog', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'tiger', 'trumpet', 'wave'];
@@ -39,12 +39,12 @@
     CAR: function (k) {
       k.go(k.black('cat'), 230, [[1.5, 0.5, 0.8, 0], [0.7, 0.45, 0.8, 0, 1, 0.3], [0.3, -0.35, 1.1, 20, 1, 0.5], [0, 0, 1.3, -10, 1, 0.62], [-0.6, 0.4, 1, -10, 1, 0.75], [-1.6, 0.45]], 1400, 0);
       k.logo([[0, 0, 0.8, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1, 0, 1, 0.75], [-0.12, 0.05, 1.05, -7, 1, 0.85], [0, 0]], 1050, 0);
-      times(3, function (i) { k.near(k.box(12, 190, 'background:var(--turf);border-radius:50%'), 0, [[-0.35 + i * 0.35, -0.9, 0.1, 25, 0], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.3], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.6], [-0.35 + i * 0.35, 0.1, 1, 25, 0]], 700, 860 + i * 50); });
+      times(3, function (i) { k.near(k.box(16, 300, 'background:var(--turf);border-radius:50%'), 0, [[-0.35 + i * 0.35, -0.9, 0.1, 25, 0], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.3], [-0.35 + i * 0.35, 0, 1, 25, 1, 0.6], [-0.35 + i * 0.35, 0.1, 1, 25, 0]], 700, 860 + i * 50); });
     },
     // a huge bear rises from below and growls, paw prints walk by
     CHI: function (k) {
       k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1]], 400, 500, POP);
-      k.go('bear', 340, [[0, 2.2, 1], [0, 0.8, 1, 0, 1, 0.4], [0, 0.8, 1.08, -4, 1, 0.5], [0, 0.8, 1.08, 4, 1, 0.6], [0, 0.8, 1.08, -4, 1, 0.7], [0, 0.8, 1, 0, 1, 0.8], [0, 2.4]], 1550, 0);
+      k.go('bear', 340, [[0, 2.2, 1], [0, 0.86, 1, 0, 1, 0.4], [0, 0.86, 1.08, -4, 1, 0.5], [0, 0.86, 1.08, 4, 1, 0.6], [0, 0.86, 1.08, -4, 1, 0.7], [0, 0.86, 1, 0, 1, 0.8], [0, 2.4]], 1550, 0);
       times(6, function (i, t, s) { k.go(k.tint('paws'), 80, [[-0.95 + t * 1.9, s * 0.09 - 0.55, 0.6, 90, 0], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0.9, 0.2], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0]], 1000, i * 120); });
       k.shake(700);
     },
@@ -76,7 +76,7 @@
     },
     // a lion roars: rings of sound shake the screen
     DET: function (k) {
-      k.near('lion', 330, [[0, 0, 0.2, 0, 0], [0, 0, 0.8, 0, 1, 0.2], [0, 0, 1.25, -3, 1, 0.35], [0, 0, 1.3, 3, 1, 0.5], [0, 0, 1.25, -3, 1, 0.6], [0, 0, 2.2, 0, 0, 0.8], [0, 0, 2.2, 0, 0]], 1350, 0);
+      k.near('lion', 420, [[0, 0, 0.2, 0, 0], [0, 0, 0.8, 0, 1, 0.2], [0, 0, 1.25, -3, 1, 0.35], [0, 0, 1.3, 3, 1, 0.5], [0, 0, 1.25, -3, 1, 0.6], [0, 0, 2.2, 0, 0, 0.8], [0, 0, 2.2, 0, 0]], 1350, 0);
       k.logo([[0, 0, 0.7, 0, 0], [0, 0, 1]], 400, 850, POP);
       times(5, function (i) { k.ring(300 + i * 150, 6); }); k.shake(350); k.shake(650);
     },
@@ -94,9 +94,9 @@
     },
     // a horseshoe is pitched in and spins to a stop around the logo
     IND: function (k) {
-      var shoe = k.box(230, 250, 'border:34px solid #fff;border-top:0;border-radius:0 0 120px 120px');
+      var shoe = k.box(360, 370, 'border:46px solid #fff;border-top:0;border-radius:0 0 180px 180px');
       k.near(shoe, 0, [[-6, 1.5, 0.5, -900], [-2.4, -2.2, 0.8, -500, 1, 0.3], [0, 0.05, 1, 25, 1, 0.65], [0, 0.05, 1, -14, 1, 0.75], [0, 0.05, 1, 7, 1, 0.84], [0, 0.05, 1, 0, 1, 0.9], [0, 0.05, 1.3, 0, 0]], 1550, 0);
-      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.8]], 400, 500); k.logo([[0, 0, 0.8], [0, 0]], 250, 1300);
+      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.7]], 400, 500); k.logo([[0, 0, 0.7], [0, 0]], 250, 1300);
       k.go('horse', 200, [[1.4, 0.45, 1, 0], [0.72, 0.4, 1, 10, 1, 0.35], [0.72, 0.4, 1, -8, 1, 0.6], [1.5, 0.45]], 1500, 100);
     },
     // a jaguar sprints past so fast it leaves copies of itself, and spots
@@ -114,7 +114,7 @@
     // two rams charge from both sides and butt heads
     LA: function (k) {
       [1, -1].forEach(function (s) { k.go('ram', 250, [[s * 1.5, 0.1, 0.9, 0], [s * 0.75, 0.1, 0.9, -s * 6, 1, 0.3], [s * 0.85, 0.1, 0.9, s * 8, 1, 0.42], [s * 0.17, 0, 1.1, -s * 12, 1, 0.55], [s * 0.5, -0.1, 1, s * 15, 1, 0.7], [s * 1.6, 0.1, 0.9]], 1450, 0, { flip: s < 0 }); });
-      k.near('boom', 220, [[0, 0, 0, 0], [0, 0, 1.4, 20, 1, 0.4], [0, 0, 2, 30, 0]], 450, 780); k.ring(800, 10); k.shake(800);
+      k.near('boom', 320, [[0, 0, 0, 0], [0, 0, 1.4, 20, 1, 0.4], [0, 0, 2, 30, 0]], 450, 780); k.ring(800, 10); k.shake(800);
       k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.5], [0, 0]], 450, 850);
     },
     // storm clouds roll in and lightning strikes the logo
@@ -125,7 +125,7 @@
     },
     // crossed swords clash in front of the logo, skulls on either side
     LV: function (k) {
-      k.near(k.silver('swords'), 400, [[0, 4, 1.5, 0, 0], [0, 0, 1.2, 0, 1, 0.4], [0, 0, 1, -6, 1, 0.5], [0, 0, 1, 6, 1, 0.6], [0, 0, 1, 0, 1, 0.85], [0, 0, 1.5, 0, 0]], 1500, 0);
+      k.near(k.silver('swords'), 520, [[0, 4, 1.5, 0, 0], [0, 0, 1.2, 0, 1, 0.4], [0, 0, 1, -6, 1, 0.5], [0, 0, 1, 6, 1, 0.6], [0, 0, 1, 0, 1, 0.85], [0, 0, 1.5, 0, 0]], 1500, 0);
       k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1]], 350, 650, POP); k.shake(600);
       times(8, function (i) { var a = i * 0.785; k.near('sparkles', 46, [[0, -0.2, 0.2], [Math.cos(a) * 1.9, Math.sin(a) * 1.4, 1, 90, 0]], 550, 600, { ease: OUT }); });
       [1, -1].forEach(function (s) { k.near(k.silver('skull'), 100, [[s * 2.2, 4, 1, 0], [s * 2.2, 0, 1, -s * 10, 1, 0.5], [s * 2.2, 0.05, 1, s * 10, 1, 0.8], [s * 2.2, 4]], 1300, 250); });
@@ -231,7 +231,7 @@
 
   // Plays a team's scene around its logo. Everything it adds sits in layer, so emptying layer cleans up.
   function play(team, layer, logo, panel) {
-    var box = logo.getBoundingClientRect(), W = innerWidth / 2, H = innerHeight / 2, L = box.width;
+    var box = logo.getBoundingClientRect(), W = innerWidth / 2, H = innerHeight / 2, L = box.width, U = L * 0.68;
     var zoom = Math.max(0.5, Math.min(1, innerWidth / 900));
     var stage = document.createElement('div'); stage.className = 'stage';
     stage.style.left = box.left + L / 2 + 'px'; stage.style.top = box.top + L / 2 + 'px'; layer.replaceChildren(stage);
@@ -256,12 +256,12 @@
     }
     function picture(name, filter) { var i = document.createElement('img'); i.src = 'web/props/' + name + '.webp'; i.alt = ''; i.style.filter = filter || ''; return i; }
     var k = {
-      aspect: W / H, go: move(W, H), near: move(L, L),
+      aspect: W / H, go: move(W, H), near: move(U, U),
       box: function (w, h, css) { var d = document.createElement('div'); d.style.cssText = 'box-sizing:border-box;width:' + w * zoom + 'px;height:' + h * zoom + 'px;margin:' + -h * zoom / 2 + 'px ' + -w * zoom / 2 + 'px;' + css; return d; },
       silver: function (n) { return picture(n, 'grayscale(1) brightness(1.35)'); },
       black: function (n) { return picture(n, 'grayscale(1) brightness(0.4) drop-shadow(0 0 12px var(--turf))'); },
       tint: function (n) { return picture(n, 'grayscale(1) brightness(5)'); }, // black props would vanish on dark colors
-      logo: function (list, ms, delay, ease) { logo.animate(frames(list, L, L, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
+      logo: function (list, ms, delay, ease) { logo.animate(frames(list, U, U, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
       ring: function (delay, thick) { k.near(k.box(L / zoom, L / zoom, 'border:' + thick + 'px solid var(--turf);border-radius:50%'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1.2, 0, 1, 0.2], [0, 0, 5, 0, 0]], 750, delay, { ease: OUT }); },
       shake: function (delay) { panel.animate([0, -9, 8, -5, 4, 0].map(function (y) { return { transform: 'translateY(' + y + 'px)' }; }), { duration: 260, delay: delay }); },
       flash: function (delay) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0'; layer.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 0.45 }, { opacity: 0 }], { duration: 350, delay: delay }); }

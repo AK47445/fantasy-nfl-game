@@ -119,7 +119,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .roll{padding:22px;min-height:460px;display:flex;flex-direction:column}
 .reel{display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
 .reel::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,color-mix(in srgb,var(--tc,#2BD67B) 45%,transparent),transparent 60%);opacity:.55;transition:background .2s}
-.helmet{position:relative;width:74px;height:74px;border-radius:20px;background:var(--tc,#24302A);display:grid;place-items:center;font:900 22px Archivo,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.03em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);flex:none;transition:background .15s}
+.helmet{position:relative;width:120px;height:120px;border-radius:20px;background:var(--tc,#24302A);display:grid;place-items:center;font:900 22px Archivo,Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.03em;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);flex:none;transition:background .15s}
 .helmet img{display:block;width:100%;height:100%;object-fit:contain}
 .helmet:has(img){background:none;box-shadow:none}
 .reel-t{position:relative;flex:1;min-width:0}
@@ -199,8 +199,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox h2{font-size:clamp(36px,7vw,60px);font-weight:900;line-height:1;text-transform:uppercase;color:var(--c);overflow-wrap:anywhere;margin:12px 0 6px}
 .turnbox .btn{padding:16px 44px;font-size:18px}
 .turnbox p{color:var(--mute);font-size:13.5px;margin-top:14px}
-.turnlogo{display:none;position:relative;width:150px;height:150px;margin:16px auto 0}
-@media(max-width:560px){.turnlogo{width:96px;height:96px}}
+.turnlogo{display:none;position:relative;--size:min(280px,36vh,48vw);width:var(--size);height:var(--size);margin:12px auto 0}
 .turnlogo img{display:block;width:100%;height:100%;object-fit:contain}
 /* rolling: logos flip past. landed: the team's colors take over. leaving: the blur clears while the logo flies to the board */
 .turnlogo img,.flylogo,.helmet img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 var(--glow,30px) rgba(255,255,255,.6))} /* a light edge, so a blue logo still shows on its own blue */
@@ -220,7 +219,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox.leaving .turnlogo{visibility:hidden}
 .flylogo{position:fixed;z-index:45;transform-origin:0 0;object-fit:contain;pointer-events:none}
 @media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2{animation:none!important}}
-@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
+@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
@@ -337,7 +336,7 @@ footer a{color:var(--ink)}
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=2"></script>
 <script src="web/teams.js?v=2"></script>
-<script src="web/scenes.js?v=2"></script>
+<script src="web/scenes.js?v=3"></script>
 <script src="web/engine.js?v=2"></script>
 <script>
 (function(){
