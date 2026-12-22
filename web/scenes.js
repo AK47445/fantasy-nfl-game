@@ -199,9 +199,9 @@
     },
     // crossed swords clash in front of the logo, skulls on either side
     LV: function (k) {
-      k.near(k.silver('swords'), 520, [[0, 4, 1.5, 0, 0], [0, 0, 1.2, 0, 1, 0.4], [0, 0, 1, -6, 1, 0.5], [0, 0, 1, 6, 1, 0.6], [0, 0, 1, 0, 1, 0.85], [0, 0, 1.5, 0, 0]], 1500, 0);
+      k.near(k.silver('swords'), 270, [[0, 4, 1.4, 0, 0], [0, 0, 1.15, 0, 1, 0.4], [0, 0, 1, -6, 1, 0.5], [0, 0, 1, 6, 1, 0.6], [0, 0, 1, 0, 1, 0.8], [0, 0, 1.4, 0, 0]], 1450, 0);
       k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1]], 350, 650, POP); k.shake(600);
-      times(8, function (i) { var a = i * 0.785; k.near('sparkles', 46, [[0, -0.2, 0.2], [Math.cos(a) * 1.9, Math.sin(a) * 1.4, 1, 90, 0]], 550, 600, { ease: OUT }); });
+      times(8, function (i) { var a = i * 0.785; k.near('sparkles', 46, [[0, -0.2, 0.2, 0, 0], [0, -0.2, 0.3, 0, 1, 0.05], [Math.cos(a) * 1.9, Math.sin(a) * 1.4, 1, 90, 0]], 550, 600, { ease: OUT }); });
       [1, -1].forEach(function (s) { k.near(k.silver('skull'), 100, [[s * 2.2, 4, 1, 0], [s * 2.2, 0, 1, -s * 10, 1, 0.5], [s * 2.2, 0.05, 1, s * 10, 1, 0.8], [s * 2.2, 4]], 1300, 250); });
     },
     // dolphins leap over the logo in arcs and splash down
