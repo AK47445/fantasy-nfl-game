@@ -39,17 +39,17 @@
       k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.55], [0, 0]], 420, 760); k.shake(960); k.ring(900, 12);
       times(16, function (i) { var a = i * 0.3927; k.near(k.silver('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
     },
-    // ravens peck around on the ground until the logo drops in and scares them off
+    // ravens stand in the moonlight until the logo slams down between them and the whole flock takes off
     BAL: function (k) {
-      k.raw(k.box(1500, 5, 'background:linear-gradient(90deg,transparent,var(--turf),transparent)'), 0, 0.52, [{ opacity: 0 }, { opacity: 0.8, offset: 0.15 }, { opacity: 0.8, offset: 0.6 }, { opacity: 0 }], 1500, 0);
-      k.logo([[0, -5, 1], [0, 0.05, 1, 0, 1, 0.62], [0, -0.22, 1, -4, 1, 0.78], [0, 0]], 620, 520, 'linear'); k.shake(890);
-      times(9, function (i) {
-        var x = [-2.9, -2.2, -1.5, -0.8, -0.1, 0.65, 1.35, 2.05, 2.8][i], s = i % 2 ? 1 : -1, y = 0.26, go = 915 + Math.abs(x) * 45, size = 96;
-        k.near('raven', size, [[x, y, 1, 0, 0], [x, y, 1, 0, 1, 0.1], [x, y, 1, 0, 1, 0.3], [x, y + 0.05, 1, -s * 22, 1, 0.38], [x, y, 1, 0, 1, 0.46], [x, y + 0.05, 1, -s * 22, 1, 0.56], [x, y, 1, 0, 1, 0.68], [x, y - 0.08, 1, s * 8, 1, 0.99], [x, y - 0.08, 1, 0, 0]], go, 0, { flip: s < 0 });
-        var out = x < 0 ? -1 : 1, d = aim(out, -0.8);
-        k.near(k.paint('eagle', 'grayscale(1) brightness(0.6) sepia(1) hue-rotate(215deg) saturate(2.6) drop-shadow(0 0 7px rgba(255,255,255,.6))'), 185, [[x, y - 0.1, 0.6, d.turn, 0], [x, y - 0.1, 0.6, d.turn, 1, 0.01], [x + out * 0.3, y - 0.6, 1, d.turn, 1, 0.14], [x + out * (2.2 + (i % 3) * 0.7), -3.3 - (i % 3) * 0.5, 0.8, d.turn]], 950, go - 10, { flip: d.flip, flap: 90, ease: 'ease-in' });
+      k.near(k.box(620, 620, 'border-radius:50%;background:radial-gradient(circle at 30% 34%,rgba(110,100,170,.35) 0 7%,transparent 8%),radial-gradient(circle at 66% 28%,rgba(110,100,170,.3) 0 5%,transparent 6%),radial-gradient(circle at 60% 70%,rgba(110,100,170,.3) 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#f4f1ff,#b9aee6 70%,#8576c4);box-shadow:0 0 120px 20px rgba(170,150,255,.55)'), 0, [[0, 0.6, 0.9, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 0, 1, 0.75], [0, 0, 1.15, 0, 0]], 1350, 0, { under: true });
+      k.near(k.box(3000, 900, 'border-radius:50%/40%;background:#0a0618'), 0, [[0, 3.2, 1, 0, 1], [0, 3.2, 1, 0, 1, 0.8], [0, 3.6, 1, 0, 0]], 1300, 0, { under: true });
+      k.logo([[0, -5, 1.2], [0, 0.05, 1, 0, 1, 0.62], [0, -0.2, 1, -4, 1, 0.78], [0, 0]], 560, 500, 'linear'); k.shake(850); k.shake(960); k.ring(850, 10);
+      times(11, function (i) {
+        var big = i % 3 === 1, x = [-2.9, -2.35, -1.8, -1.35, -0.95, -0.35, 0.4, 0.95, 1.45, 2, 2.7][i], s = i % 2 ? 1 : -1, y = big ? 0.66 : 0.5, size = big ? 170 : 115, go = 850 + Math.abs(x) * 40, out = x < 0 ? -1 : 1, d = aim(out, -0.7);
+        k.near(k.paint('raven', 'grayscale(1) brightness(.42) drop-shadow(0 0 5px rgba(190,170,255,.9))'), size, [[x, y, 1, 0, 0], [x, y, 1, 0, 1, 0.12], [x, y, 1, 0, 1, 0.3], [x, y + 0.05, 1, -s * 20, 1, 0.4], [x, y, 1, 0, 1, 0.5], [x, y + 0.04, 1, -s * 20, 1, 0.6], [x, y, 1, 0, 1, 0.7], [x, y - 0.05, 1, s * 8, 1, 0.99], [x, y - 0.05, 1, 0, 0]], go, 0, { flip: s < 0 });
+        k.near(k.paint('eagle', 'grayscale(1) brightness(.45) drop-shadow(0 0 6px rgba(190,170,255,.95))'), size * 1.75, [[x, y - 0.1, 0.7, d.turn, 0], [x, y - 0.1, 0.7, d.turn, 1, 0.01], [x + out * 0.35, y - 0.7, 1, d.turn, 1, 0.2], [x + out * (2.4 + i % 3 * 0.7), -3.4 - i % 3 * 0.5, big ? 1.5 : 0.8, d.turn]], 780, go - 8, { flip: d.flip, flap: 80, ease: 'ease-in' });
       });
-      times(10, function (i, t, s) { k.near(k.black('feather'), 44, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.5, 1, 220, 0]], 1050, 900 + i * 15); });
+      times(12, function (i, t, s) { k.near(k.paint('feather', 'grayscale(1) brightness(.5) drop-shadow(0 0 4px rgba(190,170,255,.9))'), 48, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.6, 1, 220, 0]], 850, 860 + i * 15); });
     },
     // a buffalo stampede kicks up dust and shakes the ground
     BUF: function (k) {
