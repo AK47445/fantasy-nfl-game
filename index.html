@@ -142,7 +142,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .slotbtns{display:flex;gap:6px;flex:none}
 .slotbtns button{border:1px solid color-mix(in srgb,var(--turf) 45%,var(--line));background:var(--turf-soft);color:var(--turf);border-radius:10px;padding:7px 10px;font:800 12.5px Archivo,Inter,system-ui,sans-serif;letter-spacing:.03em}
 .slotbtns button:hover{background:var(--turf);color:#06120B}
-.pl.taken{outline:2px solid var(--gold);outline-offset:-1px}
+.pl{transition:background .15s,border-color .15s}
+.pl.look{border-color:var(--turf);background:var(--turf-soft)}
+.pl.taken{outline:3px solid var(--turf);outline-offset:-1px;background:var(--turf-soft)}
 .pl.ghost-row .slotbtns{display:none}
 .cpu-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--turf-soft);color:var(--turf);font-weight:600;font-size:14px}
 .side{display:flex;flex-direction:column;gap:16px}
@@ -636,14 +638,14 @@ footer a{color:var(--ink)}
     var n={};
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
-  function renderOptions(options,cpuPick,showAll){
+  function renderOptions(options,cpu,showAll){
     var cur=G.currentParticipant();
     var list=showAll?options.slice():relevant(options);
     if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
     $('optsList').innerHTML=list.map(function(p,i){
       var slots=cur.roster.eligibleSlotsFor(p);
-      return '<div class="pl'+(cpuPick?' ghost-row':'')+(cpuPick&&cpuPick.player.id===p.id?' taken':'')+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(full(p))+'</b><small>'+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('')+(!cpuPick&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
+      return '<div class="pl'+(cpu?' ghost-row':'')+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(full(p))+'</b><small>'+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
   function turn(){
@@ -652,20 +654,11 @@ footer a{color:var(--ink)}
     var cur=G.currentParticipant();
     $('optsList').innerHTML='';
     if(cur.isAi){
-      $('rollBtn').hidden=true;$('hint').firstElementChild.textContent=cur.name+' is rolling…';
-      busy=true;
-      var roll=G.rollTeam();
-      var options=roll.options;
-      var finishCpu=function(){
-        var pick=G.makeAiPick(); // uses the same rolled team
-        renderOptions(options,pick);
-        if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
-        $('hint').firstElementChild.innerHTML='<b>'+esc(cur.name)+'</b> took '+esc(full(pick.player))+' at '+sl(pick.slot);
-        picked(cur,pick.slot);
-      };
-      // Fast CPUs leave the colors alone: a full-screen change four times a second would strobe.
-      if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}
-      else spin(700,function(t){setReel(t,'Rolling…',true);},function(){setReel(roll.team,'Rolled',false);flair(function(){theme(roll.team);});finishCpu();});
+      busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent=setup.fast?'':cur.name+' is rolling…';$('hint').lastElementChild.textContent='';
+      if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
+      // Fast CPUs skip the animation and leave the colors alone: a full-screen change every second would strobe.
+      if(setup.fast){setReel(G.rollTeam().team,'Rolled',false);picked(cur,G.makeAiPick().slot);}
+      else{setReel(null,cur.name,false);roll(500,function(){cpuLooks(cur);});}
     } else {
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
@@ -686,13 +679,32 @@ footer a{color:var(--ink)}
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    busy=true;$('rollBtn').disabled=true;
-    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;
-    $('reel').scrollIntoView({block:'nearest'}); // the logo lands here, so it has to be on screen
+    $('rollBtn').disabled=true;roll(setup.fast?350:900,function(){busy=false;});
+  }
+  // A CPU's eye moves over a few players and stops on its pick.
+  function cpuLooks(cur){
+    var rows=[].slice.call($('optsList').querySelectorAll('.pl')),eyes=rows.slice(0,6).sort(function(){return Math.random()-.5;}).slice(0,3);
+    (function look(){
+      rows.forEach(function(r){r.classList.remove('look');});
+      var row=eyes.pop();if(row){row.classList.add('look');setTimeout(look,260);return;}
+      var pick=G.makeAiPick(); // from the team it just rolled
+      flair(function(){
+        new Image().src=photoSrc(pick.player);
+        row=rows.filter(function(r){return r.getAttribute('data-id')===pick.player.id;})[0];
+        row.classList.add('taken');row.scrollIntoView({block:'nearest',behavior:'smooth'});
+      });
+      setTimeout(function(){picked(cur,pick.slot);},500);
+    })();
+  }
+  // Spins to a random team, reveals it and lands it on the board. done runs once the board is showing.
+  function roll(ms,done){
+    busy=true;
+    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;box.style.setProperty('--who',color(G.currentParticipant()));
+    flair(function(){$('reel').scrollIntoView({block:'nearest'});}); // the logo lands here, so it has to be on screen
     box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
-    spin(setup.fast?350:900,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
-      reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team);});
+    spin(ms,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
+      reveal(roll.team,(/^you$/i.test(who)?'You':who)+' rolled',function(){landRoll(roll.team,done);});
     });
   }
   function lasts(team){var s=window.FNG_SCENES||{};return (s.LAND||{})[team]+s.AFTER||1750;} // scenes.js can fail to load
@@ -713,14 +725,15 @@ footer a{color:var(--ink)}
   function flair(fn){try{fn();}catch(e){console.error(e);}}
   function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
   // The logo flies from the turn screen to its spot on the board while the blur clears.
-  function landRoll(team){
+  function landRoll(team,done){
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Rolled',false);$('rollBtn').hidden=true;
-    $('hint').firstElementChild.innerHTML='Pick a player and a spot.';
-    renderOptions(currentOptions,null);
+    var cur=G.currentParticipant();
+    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':'Pick a player and a spot.';
+    renderOptions(currentOptions,cur.isAi);
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
     // a plain timer, not the animation's own finish event, so the picks always unlock
-    setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;busy=false;},ms);
+    setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;done();},ms);
     flair(function(){
       fly.className='flylogo';fly.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
       document.body.appendChild(fly);
