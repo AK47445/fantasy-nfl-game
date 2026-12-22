@@ -31,7 +31,7 @@ The rules are done and the web game is playable. See [PLAN.md](PLAN.md) for what
 ```bash
 python3 -m http.server 8000     # open http://localhost:8000
 open http://localhost:8000/?animations   # play any team's roll animation
-open http://localhost:8000/?colors       # see the draft in any team's colors
+open http://localhost:8000/?colors       # see the lobby and draft in any team's colors
 node web/tests/engine.test.js
 cd backend && pytest
 ```
