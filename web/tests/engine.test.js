@@ -1,7 +1,7 @@
 // Same 9 tests as backend/tests in the original repo, ported to Node. Run: node fantasy/tests/engine.test.js
 const assert = require('assert');
 const F = require('../engine.js');
-const ROWS = require('../players.js');
+const ROWS = require('../data/players_2024.js');
 const load = () => F.loadPlayersByTeam(ROWS);
 const P = (name, pos, team, pts) => F.createPlayer(name, pos, team, pts);
 const two = () => [F.createParticipant('a', 'A', false), F.createParticipant('b', 'B', true)];

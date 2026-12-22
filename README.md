@@ -30,3 +30,14 @@ python3 -m http.server 8000     # open http://localhost:8000
 node web/tests/engine.test.js
 cd backend && pytest
 ```
+
+## Live player data
+
+The game drafts from current NFL rosters, refreshed every day.
+
+- `.github/workflows/update-players.yml` runs every morning (about 6 AM Eastern) and can be run by hand from the Actions tab.
+- It calls `pipeline/update_players.py`, which pulls rosters and stats from [nflverse](https://github.com/nflverse) with `nflreadpy`, then writes `web/players.js` (for the site) and `backend/app/data/players_current.csv` (for the Python engine).
+- A player's team is his team on the latest weekly roster, so trades, signings and cuts show up the next day. Only players on an active roster can be drafted (injured reserve, practice squad, cut and free agents drop out).
+- Points are season-to-date PPR, counting every team he played for. Kickers: FG under 40 yds = 3, 40–49 = 4, 50+ = 5, PAT = 1, misses −1. D/ST: sack 1, INT 2, fumble recovery 2, safety 2, blocked kick 2, TD 6, plus points-allowed tiers (0 = 10 down to 35+ = −4).
+- In the offseason it keeps last season's points but uses the newest rosters, so free-agent moves still count.
+- If something looks wrong it keeps yesterday's file instead of publishing it. The 2024 file lives in `web/data/players_2024.js` for the tests.

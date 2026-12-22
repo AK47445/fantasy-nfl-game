@@ -1,0 +1,232 @@
+"""Daily player update for Roll & Draft.
+
+Pulls the latest NFL rosters and stats from nflverse (via nflreadpy) and writes
+the player list the game drafts from:
+
+  web/players.js                        what the website loads
+  backend/app/data/players_current.csv  same rows, for the Python engine
+
+Rules
+- Team = the team a player is on in the latest weekly roster, so trades,
+  signings and cuts show up the next time this runs.
+- Only players on an active roster (status ACT or INA) are draftable.
+  Injured reserve, practice squad, cut, retired and free agents drop out.
+- Points = PPR fantasy points for the whole regular season so far,
+  no matter which team they were scored for.
+- Kickers and team defenses use the formulas below.
+- In the offseason (no games yet), points come from last season and
+  teams come from the newest roster, so free agency moves still count.
+
+Run it:  python pipeline/update_players.py
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import nflreadpy as nfl
+import polars as pl
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_JS = ROOT / "web" / "players.js"
+OUT_CSV = ROOT / "backend" / "app" / "data" / "players_current.csv"
+
+ACTIVE = {"ACT", "INA"}
+SKILL = {"QB", "RB", "WR", "TE", "K"}
+TEAMS = {
+    "ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN", "DET", "GB",
+    "HOU", "IND", "JAX", "KC", "LA", "LAC", "LV", "MIA", "MIN", "NE", "NO", "NYG",
+    "NYJ", "PHI", "PIT", "SEA", "SF", "TB", "TEN", "WAS",
+}
+DST_NAMES = {
+    "ARI": "Arizona Cardinals", "ATL": "Atlanta Falcons", "BAL": "Baltimore Ravens",
+    "BUF": "Buffalo Bills", "CAR": "Carolina Panthers", "CHI": "Chicago Bears",
+    "CIN": "Cincinnati Bengals", "CLE": "Cleveland Browns", "DAL": "Dallas Cowboys",
+    "DEN": "Denver Broncos", "DET": "Detroit Lions", "GB": "Green Bay Packers",
+    "HOU": "Houston Texans", "IND": "Indianapolis Colts", "JAX": "Jacksonville Jaguars",
+    "KC": "Kansas City Chiefs", "LA": "Los Angeles Rams", "LAC": "Los Angeles Chargers",
+    "LV": "Las Vegas Raiders", "MIA": "Miami Dolphins", "MIN": "Minnesota Vikings",
+    "NE": "New England Patriots", "NO": "New Orleans Saints", "NYG": "New York Giants",
+    "NYJ": "New York Jets", "PHI": "Philadelphia Eagles", "PIT": "Pittsburgh Steelers",
+    "SEA": "Seattle Seahawks", "SF": "San Francisco 49ers", "TB": "Tampa Bay Buccaneers",
+    "TEN": "Tennessee Titans", "WAS": "Washington Commanders",
+}
+
+
+def current_season(today: dt.date) -> int:
+    """NFL seasons start in September; January and February belong to last year's."""
+    return today.year if today.month >= 3 else today.year - 1
+
+
+def col(df: pl.DataFrame, name: str) -> pl.Expr:
+    return pl.col(name).fill_null(0) if name in df.columns else pl.lit(0)
+
+
+def kicker_points(s: pl.DataFrame) -> pl.Expr:
+    """FG 0-39 = 3, 40-49 = 4, 50+ = 5, PAT = 1, missed FG or PAT = -1."""
+    short = col(s, "fg_made_0_19") + col(s, "fg_made_20_29") + col(s, "fg_made_30_39")
+    return (
+        short * 3
+        + col(s, "fg_made_40_49") * 4
+        + (col(s, "fg_made_50_59") + col(s, "fg_made_60_")) * 5
+        + col(s, "pat_made")
+        - col(s, "fg_missed")
+        - col(s, "pat_missed")
+    )
+
+
+def allowed_points(pa: pl.Expr) -> pl.Expr:
+    return (
+        pl.when(pa == 0).then(10)
+        .when(pa <= 6).then(7)
+        .when(pa <= 13).then(4)
+        .when(pa <= 20).then(1)
+        .when(pa <= 27).then(0)
+        .when(pa <= 34).then(-1)
+        .otherwise(-4)
+    )
+
+
+def defense_rows(season: int) -> list[list]:
+    """Team D/ST: sack 1, INT 2, fumble recovery 2, safety 2, blocked kick 2,
+    defensive or return TD 6, plus points-allowed tiers per game."""
+    t = nfl.load_team_stats([season]).filter(pl.col("season_type") == "REG")
+    sched = nfl.load_schedules([season]).filter(
+        (pl.col("game_type") == "REG") & pl.col("home_score").is_not_null()
+    )
+    allowed = pl.concat([
+        sched.select(pl.col("home_team").alias("team"), pl.col("week"), pl.col("away_score").alias("pa")),
+        sched.select(pl.col("away_team").alias("team"), pl.col("week"), pl.col("home_score").alias("pa")),
+    ])
+    per_game = t.join(allowed, on=["team", "week"], how="inner").with_columns(
+        (
+            col(t, "def_sacks")
+            + col(t, "def_interceptions") * 2
+            + col(t, "fumble_recovery_opp") * 2
+            + col(t, "def_safeties") * 2
+            + (col(t, "def_punt_blocks") + col(t, "def_fg_blocks") + col(t, "def_pat_blocks")) * 2
+            + (col(t, "def_tds") + col(t, "special_teams_tds")) * 6
+            + allowed_points(pl.col("pa"))
+        ).alias("pts")
+    )
+    agg = per_game.group_by("team").agg(pl.col("pts").sum(), pl.len().alias("games"))
+    return [
+        [f"{DST_NAMES[r['team']]} D/ST", "DST", r["team"], round(float(r["pts"]), 1), int(r["games"])]
+        for r in agg.iter_rows(named=True) if r["team"] in TEAMS
+    ]
+
+
+def latest_roster(season: int) -> tuple[pl.DataFrame, str]:
+    """Each player's newest row: weekly rosters in season, the season roster in the offseason."""
+    for loader, label in ((nfl.load_rosters_weekly, "weekly"), (nfl.load_rosters, "season")):
+        try:
+            r = loader([season])
+        except Exception:
+            continue
+        if r.height == 0:
+            continue
+        if "week" in r.columns:
+            r = r.sort("week").group_by("gsis_id").agg(pl.all().last())
+            label = f"week {int(r['week'].max())}"
+        return r, label
+    raise RuntimeError(f"No roster data for {season}")
+
+
+def stats_for(season: int) -> pl.DataFrame:
+    try:
+        s = nfl.load_player_stats([season])
+    except Exception:
+        return pl.DataFrame()
+    return s.filter(pl.col("season_type") == "REG") if s.height else s
+
+
+def build(today: dt.date) -> tuple[list[list], dict]:
+    season = current_season(today)
+    roster, roster_label = latest_roster(season)
+
+    stats_season, stats = season, stats_for(season)
+    if stats.height == 0:  # offseason: last season's points, this season's teams
+        stats_season, stats = season - 1, stats_for(season - 1)
+
+    roster = roster.filter(
+        pl.col("status").is_in(list(ACTIVE))
+        & pl.col("position").is_in(list(SKILL))
+        & pl.col("team").is_in(list(TEAMS))
+        & pl.col("gsis_id").is_not_null()
+    ).select(
+        pl.col("gsis_id").alias("player_id"),
+        pl.col("full_name").alias("name"),
+        "position", "team",
+    )
+
+    points = stats.with_columns(
+        pl.when(pl.col("position") == "K").then(kicker_points(stats))
+        .otherwise(col(stats, "fantasy_points_ppr")).alias("pts")
+    ).group_by("player_id").agg(
+        pl.col("pts").sum(),
+        pl.col("game_id").n_unique().alias("games"),
+        pl.col("player_display_name").last().alias("display"),
+    )
+
+    players = roster.join(points, on="player_id", how="inner").filter(pl.col("games") > 0)
+    rows = [
+        [r["display"] or r["name"], r["position"], r["team"], round(float(r["pts"]), 1), int(r["games"])]
+        for r in players.iter_rows(named=True)
+    ]
+    rows += defense_rows(stats_season)
+
+    # every team needs at least one player per position or the roll can't fill a roster
+    for team in TEAMS:
+        have = {r[1] for r in rows if r[2] == team}
+        missing = {"QB", "RB", "WR", "TE", "K", "DST"} - have
+        if missing:
+            print(f"warning: {team} has no {sorted(missing)}", file=sys.stderr)
+
+    rows.sort(key=lambda r: (-r[3], r[0]))
+    weeks = int(stats["week"].max()) if stats.height else 0
+    meta = {
+        "season": stats_season,
+        "rosterSeason": season,
+        "throughWeek": weeks,
+        "roster": roster_label,
+        "updated": today.isoformat(),
+        "count": len(rows),
+        "source": "nflverse via nflreadpy",
+    }
+    return rows, meta
+
+
+def write(rows: list[list], meta: dict) -> None:
+    label = (
+        f"{meta['season']} season through week {meta['throughWeek']}"
+        if meta["season"] == meta["rosterSeason"]
+        else f"{meta['season']} points, {meta['rosterSeason']} rosters"
+    )
+    body = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    OUT_JS.write_text(
+        f"/* Generated by pipeline/update_players.py. {label}, PPR points, rosters as of {meta['roster']}. "
+        f"[name, position, team, points, games] */\n"
+        '(typeof window!=="undefined"?window:globalThis).FNG_DATA='
+        + json.dumps({**meta, "label": label}, separators=(",", ":")) + ";\n"
+        '(typeof window!=="undefined"?window:globalThis).FNG_PLAYERS=' + body + ";\n"
+        'if(typeof module!=="undefined")module.exports=globalThis.FNG_PLAYERS;\n',
+        encoding="utf-8",
+    )
+    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["player_display_name", "position", "fantasy_points_ppr", "recent_team", "games_played"])
+        for name, pos, team, pts, games in rows:
+            w.writerow([name, pos, pts, team, games])
+
+
+if __name__ == "__main__":
+    day = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.date.today()
+    rows, meta = build(day)
+    if len(rows) < 300:
+        sys.exit(f"Only {len(rows)} players came back; keeping the old file.")
+    write(rows, meta)
+    print(f"Wrote {len(rows)} players ({meta['season']} season, rosters {meta['roster']}).")

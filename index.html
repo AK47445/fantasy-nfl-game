@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roll &amp; Draft · Fantasy NFL Draft</title>
-<meta name="description" content="A turn-based fantasy football draft. Roll a random NFL team, draft one of its players into your 9-slot roster, highest points wins. By Arjit Nayak and Ayan Khan.">
+<meta name="description" content="A turn-based fantasy football draft with live NFL rosters. Roll a random NFL team, draft one of its players into your 9-slot roster, highest points wins. By Arjit Nayak and Ayan Khan.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -179,7 +179,7 @@ footer a{color:var(--ink)}
   <section class="view" id="lobby">
     <div class="lobby">
       <div class="panel hero">
-        <span class="eyebrow">2024 season · PPR points · 635 real players</span>
+        <span class="eyebrow" id="dataLine">Live NFL rosters · PPR points</span>
         <div class="byline"><span class="av">AN</span><span class="av av2">AK</span><span>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> &amp; <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a></span></div>
         <h1>Roll a team.<br><em>Draft a star.</em></h1>
         <p>Every turn rolls a random NFL team. You draft one of its players into an open spot on your roster. Fill all 9 spots, and the highest total fantasy points wins.</p>
@@ -242,7 +242,7 @@ footer a{color:var(--ink)}
     </div>
   </section>
 
-  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a>. Arjit designed the game and built the original engine. · Player data: 2024 NFL regular season, PPR scoring · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
+  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a>. Arjit designed the game and built the original engine. · <span id="dataFoot">Player data: current NFL rosters, PPR scoring</span>, updated daily from nflverse · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
 </div>
 
 <div class="modal" id="how" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="howT">
@@ -252,13 +252,14 @@ footer a{color:var(--ink)}
     <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
     <li><b>Draft one player</b> from that team into an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
-    <li>When every roster is full, the <b>highest total</b> 2024 fantasy points wins. Equal totals are a tie.</li>
+    <li>When every roster is full, the <b>highest total</b> fantasy points this season wins. Equal totals are a tie.</li>
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
 <script src="web/players.js"></script>
+<script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});var a=document.getElementById("dataLine");if(a)a.textContent=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <script src="web/teams.js"></script>
 <script src="web/engine.js"></script>
 <script>

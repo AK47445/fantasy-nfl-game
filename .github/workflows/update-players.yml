@@ -1,0 +1,33 @@
+name: update players
+on:
+  schedule:
+    - cron: "17 11 * * *"   # every day around 6 AM Eastern, after nflverse's overnight refresh
+  workflow_dispatch: {}     # "Run workflow" button for a manual update
+permissions:
+  contents: write
+concurrency: update-players
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r pipeline/requirements.txt
+      - name: Pull the latest rosters and stats
+        run: python pipeline/update_players.py
+      - name: Check the game still works with the new players
+        run: node -e 'require("./web/players.js");const p=globalThis.FNG_PLAYERS;const t={};p.forEach(r=>{(t[r[2]]=t[r[2]]||new Set()).add(r[1])});for(const k in t)for(const pos of ["QB","RB","WR","TE","K","DST"])if(!t[k].has(pos))throw new Error(k+" has no "+pos);console.log(p.length+" players ok")'
+      - name: Save if anything changed
+        run: |
+          if git diff --quiet -- web/players.js backend/app/data/players_current.csv; then
+            echo "No roster or points changes today."
+            exit 0
+          fi
+          git config user.name "AK47445"
+          git config user.email "108087540+AK47445@users.noreply.github.com"
+          git add web/players.js backend/app/data/players_current.csv
+          git commit -m "Daily player update: $(node -e 'require("./web/players.js");const d=globalThis.FNG_DATA;console.log(d.label+", rosters "+d.roster)')"
+          git push
