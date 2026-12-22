@@ -7,7 +7,7 @@
   var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
-  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000 };
+  var LONG = { BAL: 2100, CLE: 2300, DAL: 2700, DEN: 2000, DET: 2300 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
@@ -126,11 +126,18 @@
       times(12, function (i) { var x = 3.4 - i * 0.45; k.near('dust', 110, [[x, 0.75, 0.3, 0, 0], [x + 0.15, 0.6, 1, 0, 0.95, 0.3], [x + 0.5, 0.35, 1.6, 0, 0]], 620, 380 + i * 62, { flip: true }); });
       k.shake(300); k.shake(700); k.shake(1100);
     },
-    // a lion roars: rings of sound shake the screen
+    // the lights go out, two eyes open in the dark, and a snarling lion lunges out
     DET: function (k) {
-      k.near('lion', 420, [[0, 0, 0.2, 0, 0], [0, 0, 0.8, 0, 1, 0.2], [0, 0, 1.25, -3, 1, 0.35], [0, 0, 1.3, 3, 1, 0.5], [0, 0, 1.25, -3, 1, 0.6], [0, 0, 2.2, 0, 0, 0.8], [0, 0, 2.2, 0, 0]], 1350, 0);
-      k.logo([[0, 0, 0.7, 0, 0], [0, 0, 1]], 400, 850, POP);
-      times(5, function (i) { k.ring(300 + i * 150, 6); }); k.shake(350); k.shake(650);
+      k.raw(k.box(6000, 6000, 'background:#01060a'), 0, 0, [{ opacity: 0 }, { opacity: 0.96, offset: 0.12 }, { opacity: 0.96, offset: 0.42 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0.45, offset: 0.8 }, { opacity: 0 }], 2000, 0);
+      [-1, 1].forEach(function (s) {
+        k.raw(k.box(74, 40, 'background:radial-gradient(ellipse 5px 24px,#160800 95%,transparent),radial-gradient(#fff6b0,#ffc91f 45%,#ff6a00);clip-path:polygon(' + (s < 0 ? '0 0,100% 62%,80% 100%,35% 90%' : '100% 0,0 62%,20% 100%,65% 90%') + ')'), s * 0.36, -0.12, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(0)', offset: 0.25 }, { transform: 'scaleY(1)', offset: 0.42 }, { transform: 'scaleY(1)', offset: 0.6 }, { transform: 'scaleY(0.05)', offset: 0.66 }, { transform: 'scaleY(1)', offset: 0.72 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.99 }, { transform: 'scale(1.3)', opacity: 0 }], 880, 0);
+      });
+      var roar = [[0, -0.05, 0.42, 0, 0], [0, -0.05, 0.5, 0, 1, 0.08], [0, 0.05, 1.25, 0, 1, 0.26]];
+      times(9, function (i) { roar.push([(i % 2 ? 0.05 : -0.05), 0.05 + (i % 3) * 0.02, 1.27 + i * 0.012, i % 2 ? 2.5 : -2.5, 1, 0.3 + i * 0.05]); });
+      roar.push([0, 0.35, 4.6, 0, 0]);
+      k.near('lion', 440, roar, 1180, 800);
+      times(5, function (i) { k.ring(1080 + i * 120, 7); }); [1080, 1300, 1520].forEach(k.shake);
+      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 380, 1780);
     },
     // cheese drops and bounces
     GB: function (k) {
