@@ -334,7 +334,7 @@ footer a{color:var(--ink)}
     var decades=ALL.map(decade).filter(function(d,i,a){return a.indexOf(d)===i;});
     $('yearbox').innerHTML='<div class="yearhead"><span>'+(ys.length?ys.length+(ys.length===1?' year':' years')+' picked':'No years picked')+'</span><button type="button" class="link" data-clear'+(ys.length?'':' disabled')+'>Clear all</button></div>'+decades.map(function(d){
       var list=inDecade(d),full=list.every(function(y){return ys.indexOf(y)>=0;});
-      return '<div class="decade"><div><b>'+d+'s</b>'+(list.length>1?'<button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button>':'')+'</div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
+      return '<div class="decade"><div><b>'+d+'s</b><button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button></div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
     var n=poolRows().length,none=m==='years'&&!ys.length;
     $('startBtn').disabled=none;
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
