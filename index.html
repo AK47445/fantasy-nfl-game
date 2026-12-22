@@ -221,15 +221,18 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
 /* the countdown: one card at a time, each piece hidden (.wait) until its turn. Without .playing this is all off, so the full results show. */
 .count{font:900 clamp(34px,8vw,56px)/1 Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:6px 0 2px}
-.playing{overflow-x:clip;min-height:80vh}
+.playing{overflow-x:clip;min-height:80vh;padding-bottom:70px;cursor:pointer;touch-action:manipulation}
+.skip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45);white-space:nowrap;font-size:13px;color:var(--mute)}
+.skip[hidden]{display:none}
+.skip .btn{padding:10px 16px;font-size:13px}
 .playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .credits{display:none}
 .playing .wait{visibility:hidden}
 .playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
 .playing .gr{font-size:64px}
-.playing .in{animation:up .4s ease both}
-.playing .count.in,.playing .gr.in{animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both}
-.playing .star.in{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
-.playing .winner h1.in{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) both}
+.playing .in{animation:up calc(.4s/var(--sp,1)) ease both}
+.playing .count.in,.playing .gr.in{animation:stamp calc(.45s/var(--sp,1)) cubic-bezier(.2,.9,.3,1.2) both}
+.playing .star.in{animation:pop calc(.7s/var(--sp,1)) cubic-bezier(.2,.9,.3,1.2) both}
+.playing .winner h1.in{animation:stamp calc(.5s/var(--sp,1)) cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
 .playing:not(.finale) .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.playing:not(.finale) .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
@@ -356,6 +359,7 @@ footer a{color:var(--ink)}
       <div class="stand" id="stand"></div>
       <div class="again"><button class="btn" id="againBtn" type="button">Play again</button><button class="ghost" id="lobbyBtn" type="button">Change players</button></div>
       <p class="credits" id="credits"></p>
+      <div class="skip" id="skip" hidden><span id="speed" aria-live="polite"></span><button class="btn" id="skipBtn" type="button">Skip animation</button></div>
     </div>
   </section>
 
@@ -685,16 +689,16 @@ footer a{color:var(--ink)}
   // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
   // The finished page is already built underneath. Ending early or breaking just takes the covers off.
   function playResults(st,celebrate){
-    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,score=$('winner').querySelector('.score');
+    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,speed=1,score=$('winner').querySelector('.score');
     function step(ms,fn){steps.push([ms,fn]);}
     function hide(el){el.classList.add('wait');return el;}
     function reveal(el){
       el.classList.remove('wait');el.classList.add('in');
-      var r=el.getBoundingClientRect(),over=r.bottom+16-innerHeight; // keep up with a card taller than the phone
+      var r=el.getBoundingClientRect(),over=r.bottom+76-innerHeight; // keep up with a card taller than the phone
       if(over>0)window.scrollBy({top:over,behavior:'smooth'});
     }
     function end(){
-      clearTimeout(timer);steps=[];
+      clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
       var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;
       box.querySelectorAll('.wait,.in,.now').forEach(function(el){el.classList.remove('wait','in','now');});
       cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);});
@@ -702,12 +706,19 @@ footer a{color:var(--ink)}
     }
     function next(){
       var s=steps.shift();if(!s){end();return;}
-      try{s[1]();timer=setTimeout(next,s[0]);}catch(e){console.error(e);end();}
+      try{s[1]();timer=setTimeout(next,s[0]/speed);}catch(e){console.error(e);end();}
     }
     if(calm()){end();return;}
     try{
     theme(null); // the winner's colors would give it away
-    box.classList.add('playing');$('count').hidden=false;
+    box.classList.add('playing');$('count').hidden=false;$('skip').hidden=false;
+    box.style.setProperty('--sp',1);$('speed').textContent='Tap anywhere to speed up';
+    // Each tap shows the next piece right away and doubles the speed, up to 4 times.
+    box.onclick=function(e){
+      if(e.target.closest('#skipBtn')){end();return;}
+      speed=Math.min(4,speed*2);box.style.setProperty('--sp',speed);$('speed').textContent=speed+'× speed';
+      clearTimeout(timer);next();
+    };
     st.map(function(r,i){return i;}).reverse().forEach(function(i){
       var c=cards[i],r=st[i],quick=i>2,sum=0,tp=c.querySelector('.tp'),tied=st.filter(function(x){return x.place===r.place;}).length>1; // only the top three get the slow version, so 12 people don't take minutes
       var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
