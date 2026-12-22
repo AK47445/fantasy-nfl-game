@@ -395,7 +395,7 @@ footer a{color:var(--ink)}
 <script src="web/data/seasons.js?v=4"></script>
 <script src="web/teams.js?v=2"></script>
 <script src="web/scenes.js?v=3"></script>
-<script src="web/engine.js?v=4"></script>
+<script src="web/engine.js?v=5"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -670,7 +670,7 @@ footer a{color:var(--ink)}
   }
   function gradeHTML(p){
     var r=G.review(p);
-    return '<div class="grade"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed</p></div>';
+    return '<div class="grade"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+(r.grade==='S'?'Perfect draft: all '+fmt(r.bestTotal)+' points their rolls allowed':Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed')+'</p></div>';
   }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});

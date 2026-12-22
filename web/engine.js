@@ -157,7 +157,8 @@
   };
 
   /* ---------- Review: how one participant's draft went, worked out from the log ---------- */
-  var GRADES = [[0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
+  // S is a perfect draft. A lower cutoff would hand it out several times more often.
+  var GRADES = [[1, 'S'], [0.93, 'A'], [0.85, 'B'], [0.75, 'C'], [0.65, 'D']];
   // Needs a full roster. share is the points scored out of the most these rolls allowed, and sets the grade.
   // missed is the player passed up on a roll who beats whoever ended up in that spot by the most.
   // worst is the pick furthest below typical: what the average team's best player at that position scored.

@@ -161,7 +161,7 @@ test('a draft with nothing better on any roll has no miss and gets an A', () => 
   const e = new F.GameEngine([a], { KC: pos.map((x, i) => P('P' + i, x, 'KC', 10)) }, { pickOrder: Array(9).fill(a) });
   while (!e.isComplete()) e.makeAiPick();
   const r = e.review(a);
-  assert.deepStrictEqual([r.missed, r.share, r.grade], [null, 1, 'A']);
+  assert.deepStrictEqual([r.missed, r.share, r.grade], [null, 1, 'S']);
 });
 test('best possible total matches trying every combination', () => {
   let seed = 7; const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
