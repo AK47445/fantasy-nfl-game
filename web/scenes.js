@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jet', 'lava', 'leopard', 'lid', 'lion', 'note', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bell', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'charge', 'chest', 'coin', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lava', 'leopard', 'lid', 'lion', 'note', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'tower', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 900, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2010, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1200, TB: 1150, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -393,13 +393,31 @@
       });
       k.logo([[0, -6, 1, 12], [0, 0.05, 1, 0, 1, 0.55], [0, -0.35, 1, -5, 1, 0.75], [0, 0]], 620, 980, 'linear'); k.shake(1320);
     },
-    // five jets fly over in formation, trailing smoke
+    // five fighters come out of the night straight at you and roar past on every side; the logo breaks the sound barrier behind them
     NYJ: function (k) {
-      [[0, 0], [-0.22, 0.22], [-0.22, -0.22], [-0.44, 0.44], [-0.44, -0.44]].forEach(function (p, i) {
-        k.go(k.box(900, 12, 'background:linear-gradient(90deg,transparent,#fff);border-radius:9px'), 0, [[-2.6 + p[0], p[1], 1, 0, 0.8], [0.7 + p[0], p[1], 1, 0, 0.7, 0.75], [1.4 + p[0], p[1], 1, 0, 0]], 1300, 60, { ease: 'linear' });
-        k.go('jet', i ? 110 : 150, [[-1.6 + p[0], p[1], 1, 45], [2.2 + p[0], p[1], 1, 45]], 1130, 60, { ease: 'linear' });
+      times(34, function (i) { var a = i * 2.4, r = 0.25 + i % 7 * 0.16; k.go(k.box(4, 4, 'border-radius:50%;background:#dff'), 0, [[Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0.5, 0, 0], [Math.cos(a) * r, Math.sin(a) * r, 1, 0, 0.8, 0.3], [Math.cos(a) * r * 3, Math.sin(a) * r * 3, 1.8, 0, 0]], 1000, 0, { ease: 'ease-in', under: true }); });
+      function near(t) { return 0.055 / (1.055 - t); } // how big something looks as it flies at you
+      [[0, -0.1], [-0.75, 0.02], [0.75, 0.02], [-1.35, 0.42], [1.35, 0.42]].forEach(function (p, i) {
+        var f = [], tr = [], T = 900, x = p[0] * 0.9, y = p[1] * 0.9 - 0.18;
+        times(22, function (j, t) { var z = near(t) * 7; f.push([x * z * 1.15, y * z + (i ? 0 : -0.16 * z), z, p[0] * 9, j ? 1 : 0]); });
+        f.push([x * 11, y * 11 - 1, 9, p[0] * 9, 0]);
+        [-1, 1].forEach(function (s) { k.near(k.box(17, 17, 'border-radius:50%;background:#fff;box-shadow:0 0 22px 9px rgba(190,255,225,.9)'), 0, f.slice(0, 20).map(function (q) { return [q[0] + s * 0.32 * q[2], q[1] + 0.03 * q[2], 0.4 + q[2] * 0.55, 0, q[4]]; }), T * 0.86, i * 45, { ease: 'linear', gone: true }); });
+        k.near(jet(340), 0, f, T, i * 45, { ease: 'linear', gone: true });
+        // the smoke each one leaves, seen end on
+        var a = Math.atan2(y, x) * 57.3; if (!i) a = -90;
+        k.raw(k.box(1500, 150, 'margin-left:0;transform-origin:0 50%;background:linear-gradient(90deg,rgba(235,255,245,.9),rgba(170,215,195,.35) 60%,transparent);filter:blur(5px);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%)'), 0, 0, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 0 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0.9, offset: 0.25 }, { transform: 'rotate(' + a + 'deg) scale(1.1,1.6)', opacity: 0 }], 800, 780 + i * 40, { under: true });
       });
-      k.logo([[-7, 0, 1, 0], [0.3, 0, 1, 0, 1, 0.8], [0, 0]], 800, 250, OUT);
+      function jet(size) { var b = k.box(0, 0, ''), j = k.paint('fighter'); j.style.cssText += ';position:absolute;width:' + size * k.zoom + 'px;height:' + size * 0.543 * k.zoom + 'px;margin:' + -size * 0.27 * k.zoom + 'px ' + -size / 2 * k.zoom + 'px'; b.appendChild(j); return b; }
+      [420, 640, 780, 860, 940].forEach(k.shake); k.flash(980);
+      // the boom: a cone of cloud rings
+      times(4, function (i) { k.near(k.box(420, 420, 'border-radius:50%;border:' + (34 - i * 7) + 'px solid rgba(235,255,246,.75);filter:blur(4px)'), 0, [[0, 0, 0.15, 0, 0], [0, 0, 0.7, 0, 1, 0.25], [0, 0, 3.6 - i * 0.5, 0, 0]], 780, 970 + i * 80, { ease: OUT }); });
+      k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.1, 0, 1, 0.35], [0, 0, 1.45, 0, 1, 0.75], [0, 0]], 720, 620, 'ease-in'); k.shake(1170);
+      // two more cross over the top with their afterburners lit
+      [[-1, -0.55, 330], [1, 0.62, 260]].forEach(function (p, i) {
+        var s = p[0], b = k.box(0, 0, ''), j = k.paint('jettop'), z = p[2] * k.zoom; j.style.cssText += ';position:absolute;width:' + z + 'px;height:' + z + 'px;margin:' + -z / 2 + 'px';
+        b.appendChild(k.box(620, 26, 'position:absolute;margin-left:' + z * 0.4 + 'px;border-radius:9px 99px 99px 9px;background:linear-gradient(90deg,#fff,#ffb347 14%,rgba(255,90,20,.6) 35%,transparent);filter:blur(2px)')); b.appendChild(j);
+        k.go(b, 0, [[-s * 2.2, p[1] + 0.12, 1, -s * -4], [s * 2.6, p[1] - 0.12, 1, -s * -4]], 700, 1080 + i * 110, { ease: 'linear', flip: s > 0 });
+      });
     },
     // the Liberty Bell swings, rings and cracks wide open, and the eagle bursts out of it
     PHI: function (k) {
