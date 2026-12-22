@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
+  var PROPS = ['axe', 'bear', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dogrun', 'dolphin', 'drop', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'hole', 'jaw', 'jet', 'leopard', 'lion', 'medal', 'note', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -74,12 +74,21 @@
       slash(-0.1, 14, 200); slash(0.05, -14, 600);
       k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.25, 4, 1, 0.55], [0, 0]], 420, 800);
     },
-    // a huge bear rises from below and growls, paw prints walk by
+    // a grizzly looms up out of the dark, roars, and its jaws snap shut over the whole screen; they open on the logo
     CHI: function (k) {
-      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1]], 400, 500, POP);
-      k.go('bear', 340, [[0, 2.2, 1], [0, 0.86, 1, 0, 1, 0.4], [0, 0.86, 1.08, -4, 1, 0.5], [0, 0.86, 1.08, 4, 1, 0.6], [0, 0.86, 1.08, -4, 1, 0.7], [0, 0.86, 1, 0, 1, 0.8], [0, 2.4]], 1550, 0);
-      times(6, function (i, t, s) { k.go(k.tint('paws'), 80, [[-0.95 + t * 1.9, s * 0.09 - 0.55, 0.6, 90, 0], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0.9, 0.2], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0]], 1000, i * 120); });
-      k.shake(700);
+      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,rgba(200,56,3,.75),transparent)'), 0, [[0, 0.2, 0.4, 0, 0], [0, 0.1, 1, 0, 1, 0.55], [0, 0.1, 1.3, 0, 1, 0.8], [0, 0, 1.3, 0, 0]], 1050, 100, { under: true });
+      var f = [[0, 1.5, 0.55, 0, 0], [0, 0.5, 0.75, 0, 1, 0.3], [0, 0.15, 1.1, 0, 1, 0.48]];
+      times(8, function (i) { f.push([i % 2 ? 0.05 : -0.05, 0.15 + i % 3 * 0.02, 1.12 + i * 0.02, i % 2 ? 3 : -3, 1, 0.52 + i * 0.04]); });
+      f.push([0, 0.1, 2.6, 0, 1, 0.97], [0, 0.1, 2.7, 0, 0]);
+      k.near('bear', 430, f, 1080, 100); [620, 760, 900].forEach(k.shake); k.ring(620, 6); k.ring(780, 6);
+      // the jaws meet just above the middle, so the bite lands on the logo
+      ['', '-'].forEach(function (s, i) {
+        var jaw = k.paint('jaw'), h = innerHeight * 0.72; jaw.style.cssText += ';width:' + Math.max(innerWidth * 1.1, 900) + 'px;height:' + h + 'px;object-fit:fill;margin:' + -h / 2 + 'px 0 0 ' + -Math.max(innerWidth * 1.1, 900) / 2 + 'px';
+        var at = function (y) { return 'translateY(' + (i ? y : -y) * innerHeight + 'px) scaleY(' + s + '1)'; };
+        k.raw(jaw, 0, 0, [{ transform: at(1.4) }, { transform: at(0.24), offset: 0.3 }, { transform: at(0.28), offset: 0.38 }, { transform: at(0.24), offset: 0.46 }, { transform: at(1.5) }], 720, 960, { ease: 'ease-in-out' });
+      });
+      k.shake(1180); k.shake(1290);
+      k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.15, 0, 1, 0.75], [0, 0]], 480, 1230);
     },
     // tiger stripes slash shut over the screen, then tear open on the logo
     CIN: function (k) {
