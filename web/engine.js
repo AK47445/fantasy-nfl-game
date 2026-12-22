@@ -175,11 +175,29 @@
     return rows;
   }
 
+  /* ---------- Team colors ---------- */
+  function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+  function mix(a, b, share) { // share of a, the rest b
+    a = rgb(a); b = rgb(b);
+    return '#' + a.map(function (v, i) { return Math.round(v * share + b[i] * (1 - share)).toString(16).padStart(2, '0'); }).join('');
+  }
+  function luminance(hex) {
+    var c = rgb(hex).map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) { a = luminance(a); b = luminance(b); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+  // The site's CSS colors for one team. Bright team colors are darkened until light text reads on them.
+  function teamTheme(base, accent) {
+    var bg = base;
+    while (luminance(bg) > 0.05) bg = mix(bg, '#000000', 0.95);
+    return { '--bg': bg, '--panel': mix(base, '#0B0F0D', 0.2), '--panel2': mix(base, '#121815', 0.28), '--line': mix(bg, '#FFFFFF', 0.8), '--turf': accent, '--mute': '#B4BEB8' };
+  }
+
   var api = {
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, contrast: contrast, teamTheme: teamTheme
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

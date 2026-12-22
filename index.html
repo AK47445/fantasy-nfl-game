@@ -8,10 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F0D;--panel:#131A16;--panel2:#18211C;--line:#24302A;--ink:#EEF3EF;--mute:#93A39A;--turf:#2BD67B;--turf-soft:rgba(43,214,123,.14);--gold:#F5C451;--red:#FF6B5E;--r:18px}
+/* registered so the site fades between team colors instead of jumping */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#0B0F0D}
+@property --panel{syntax:"<color>";inherits:true;initial-value:#131A16}
+@property --panel2{syntax:"<color>";inherits:true;initial-value:#18211C}
+@property --line{syntax:"<color>";inherits:true;initial-value:#24302A}
+@property --turf{syntax:"<color>";inherits:true;initial-value:#2BD67B}
+@property --mute{syntax:"<color>";inherits:true;initial-value:#93A39A}
+:root{transition:--bg .6s,--panel .6s,--panel2 .6s,--line .6s,--turf .6s,--mute .6s;--bg:#0B0F0D;--panel:#131A16;--panel2:#18211C;--line:#24302A;--ink:#EEF3EF;--mute:#93A39A;--turf:#2BD67B;--turf-soft:color-mix(in srgb,var(--turf) 14%,transparent);--gold:#F5C451;--red:#FF6B5E;--r:18px}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
-body{min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,rgba(43,214,123,.12),transparent 70%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.025) 119px 120px),var(--bg)}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,var(--turf-soft),transparent 70%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(255,255,255,.025) 119px 120px),var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
 header{display:flex;align-items:center;gap:14px;padding:6px 0 18px}
@@ -150,7 +157,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .rs .sl{width:42px;font:800 12px Archivo,Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:.03em}
 .rs .who{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs .who small{color:var(--mute);font-weight:500}
-.rs.empty .who{color:#55645C;font-weight:500}
+.rs.empty .who{color:var(--mute);font-weight:500}
 .rs .p{font:700 14px Archivo,Inter,system-ui,sans-serif;color:var(--mute)}
 .rs.new{animation:flash 1.2s ease}
 @keyframes flash{0%{background:var(--turf-soft)}100%{background:var(--panel2)}}
@@ -186,11 +193,30 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal ol{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .modal ol b{color:var(--ink)}
 .modal .btn{margin-top:18px}
-.turnbox{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.turnbox{--c:var(--who);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .turnbox .panel{width:100%;text-align:center;padding:40px 26px 30px;border-color:var(--c);box-shadow:0 0 90px color-mix(in srgb,var(--c) 30%,transparent);animation:up .2s ease both}
 .turnbox h2{font-size:clamp(36px,7vw,60px);font-weight:900;line-height:1;text-transform:uppercase;color:var(--c);overflow-wrap:anywhere;margin:12px 0 6px}
 .turnbox .btn{padding:16px 44px;font-size:18px}
 .turnbox p{color:var(--mute);font-size:13.5px;margin-top:14px}
+.turnlogo{display:none;position:relative;width:150px;height:150px;margin:16px auto 0}
+@media(max-width:560px){.turnlogo{width:96px;height:96px}}
+.turnlogo img{display:block;width:100%;height:100%;border-radius:27%}
+/* rolling: logos flip past. landed: the team's colors take over. leaving: the blur clears while the logo flies to the board */
+.turnbox{transition:opacity .5s,background .6s}
+.turnbox.rolling .panel{overflow:hidden;pointer-events:none}
+.turnbox.rolling .turnlogo{display:block}
+.turnbox.rolling .btn,.turnbox.rolling p{display:none}
+.turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
+.turnbox.landed{--c:var(--turf);background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.turnbox.landed .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible}
+.turnbox.landed h2{animation:up .4s .15s ease both}
+.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.stage{position:absolute;width:0;height:0}
+.stage>*{position:absolute}
+.turnbox.leaving{opacity:0}
+.turnbox.leaving .turnlogo{visibility:hidden}
+.flylogo{position:fixed;z-index:45;transform-origin:0 0;border-radius:27%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox .panel,.turnbox h2{animation:none!important}}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.pl{flex-wrap:wrap}.pl .slotbtns{width:100%;justify-content:flex-end}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:60px;height:60px;font-size:18px}.reel-t b{font-size:24px}}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
@@ -297,15 +323,17 @@ footer a{color:var(--ink)}
 
 <div class="modal turnbox" id="turnBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="turnT">
   <span class="eyebrow" id="turnSub"></span>
-  <h2 id="turnT"></h2>
+  <div class="turnlogo" id="turnLogo"></div>
+  <h2 id="turnT" aria-live="polite"></h2>
   <button class="btn" id="turnRoll" type="button">Roll a team</button>
   <p>Click outside this box to look at the board first.</p>
-</div></div>
+</div><div class="scene" id="scene"></div></div>
 
 <script src="web/players.js"></script>
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <script src="web/data/seasons.js"></script>
 <script src="web/teams.js"></script>
+<script src="web/scenes.js"></script>
 <script src="web/engine.js"></script>
 <script>
 (function(){
@@ -394,7 +422,7 @@ footer a{color:var(--ink)}
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
-    show('draft');turn();
+    window.FNG_SCENES.preload();theme(null);show('draft');turn();
   }
   function renderBar(){
     var cur=G.currentParticipant(),total=G.pickOrder.length;
@@ -427,10 +455,16 @@ footer a{color:var(--ink)}
     r.style.setProperty('--tc',t?t[2]:'#24302A');$('helmet').style.background=t?t[2]:'#24302A';
     $('helmet').replaceChildren(LOGOS[team]||'?');$('reelTeam').textContent=team?teamName(team):'Roll a team';$('reelSmall').textContent=small;
   }
-  function spin(final,ms,done){
+  // The whole site wears the rolled team's colors until the next roll; null puts the green back.
+  function theme(team){
+    var root=document.documentElement.style;
+    ['--bg','--panel','--panel2','--line','--turf','--mute'].forEach(function(k){root.removeProperty(k);});
+    if(team){var c=F.teamTheme(TEAMS[team][3],TEAMS[team][4]);Object.keys(c).forEach(function(k){root.setProperty(k,c[k]);});}
+  }
+  function spin(ms,frame,done){
     var keys=Object.keys(TEAMS),t0=performance.now(),last=0;
-    (function step(now){var el=now-t0;if(el>=ms){setReel(final,'Rolled',false);done();return;}
-      var gap=40+el/ms*160;if(now-last>gap){last=now;setReel(keys[Math.floor(Math.random()*keys.length)],'Rolling…',true);}
+    (function step(now){var el=now-t0;if(el>=ms){done();return;}
+      var gap=40+el/ms*160;if(now-last>gap){last=now;frame(keys[Math.floor(Math.random()*keys.length)]);}
       requestAnimationFrame(step);})(t0);
   }
   // Best few at each position first; one button shows everyone else, down to players who barely scored.
@@ -468,7 +502,9 @@ footer a{color:var(--ink)}
         $('hint').firstElementChild.innerHTML='<b>'+esc(cur.name)+'</b> took '+esc(full(pick.player))+' at '+sl(pick.slot);
         setTimeout(function(){busy=false;turn();},setup.fast?250:1100);
       };
-      if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}else spin(roll.team,700,finishCpu);
+      // Fast CPUs leave the colors alone: a full-screen change four times a second would strobe.
+      if(setup.fast){setReel(roll.team,'Rolled',false);finishCpu();}
+      else spin(700,function(t){setReel(t,'Rolling…',true);},function(){setReel(roll.team,'Rolled',false);theme(roll.team);finishCpu();});
     } else {
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
@@ -481,21 +517,46 @@ footer a{color:var(--ink)}
   // Stays up until they roll, so nobody misses their turn; rolling from here costs no extra click.
   function showTurn(cur){
     var again=G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
-    $('turnBox').style.setProperty('--c',color(cur));
+    $('turnBox').className='modal turnbox';$('turnBox').style.setProperty('--who',color(cur));
     $('turnSub').textContent='Round '+G.round()+' of 9'+(again?' · second pick in a row':'');
     $('turnT').textContent=/^you$/i.test(cur.name)?'It\'s your turn':'It\'s '+cur.name+'\'s turn';
     $('turnBox').hidden=false;$('turnRoll').focus();
   }
-  function closeTurn(){if($('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
+  function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('turnBox').hidden=true;busy=true;$('rollBtn').disabled=true;
-    var roll=G.rollTeam();currentOptions=roll.options;
-    spin(roll.team,setup.fast?350:900,function(){
-      busy=false;$('rollBtn').hidden=true;
-      $('hint').firstElementChild.innerHTML='Pick a player and a spot.';
-      renderOptions(currentOptions,null);
+    busy=true;$('rollBtn').disabled=true;
+    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;
+    $('reel').scrollIntoView({block:'nearest'}); // the logo lands here, so it has to be on screen
+    box.className='modal turnbox rolling';box.hidden=false;
+    $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
+    spin(setup.fast?350:900,function(t){$('turnLogo').replaceChildren(LOGOS[t]);},function(){
+      $('turnLogo').replaceChildren(LOGOS[roll.team]);
+      $('turnSub').textContent=(/^you$/i.test(who)?'You':who)+' rolled';$('turnT').textContent=teamName(roll.team);
+      box.classList.add('landed');theme(roll.team);
+      var logo=$('turnLogo').firstChild,timer=setTimeout(land,calm()?900:1750);
+      if(!calm())window.FNG_SCENES.play(roll.team,$('scene'),logo,box.firstElementChild);
+      box.addEventListener('click',land); // a click skips the rest of the animation
+      function land(){
+        clearTimeout(timer);box.removeEventListener('click',land);
+        logo.getAnimations().forEach(function(a){a.cancel();});$('scene').replaceChildren();landRoll(roll.team);
+      }
     });
+  }
+  function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
+  // The logo flies from the turn screen to its spot on the board while the blur clears.
+  function landRoll(team){
+    var from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
+    fly.className='flylogo';fly.style.cssText='left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px';
+    document.body.appendChild(fly);
+    setReel(team,'Rolled',false);$('helmet').style.visibility='hidden';
+    $('rollBtn').hidden=true;$('hint').firstElementChild.innerHTML='Pick a player and a spot.';
+    renderOptions(currentOptions,null);
+    $('turnBox').classList.add('leaving');
+    fly.animate([{transform:'none'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+to.width/from.width+')'}],
+      {duration:calm()?0:550,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).onfinish=function(){
+      fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;busy=false;
+    };
   }
   $('rollBtn').addEventListener('click',humanRoll);$('turnRoll').addEventListener('click',humanRoll);
   $('turnBox').addEventListener('click',function(e){if(e.target===$('turnBox'))closeTurn();});
@@ -523,9 +584,9 @@ footer a{color:var(--ink)}
   $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');});
   $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t)t.parentNode.classList.toggle('open');}});
   $('againBtn').addEventListener('click',startGame);
-  $('lobbyBtn').addEventListener('click',function(){renderLobby();show('lobby');});
+  $('lobbyBtn').addEventListener('click',function(){theme(null);renderLobby();show('lobby');});
   function confetti(){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(calm())return;
     var c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);var x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
     var ps=Array.from({length:140},function(){return{x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.3,s:4+Math.random()*5,c:COLORS[Math.floor(Math.random()*COLORS.length)]};});
     var t0=performance.now();(function f(now){x.clearRect(0,0,c.width,c.height);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(now-t0<3500)requestAnimationFrame(f);else c.remove();})(t0);

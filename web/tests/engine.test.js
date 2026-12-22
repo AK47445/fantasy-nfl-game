@@ -2,6 +2,9 @@
 const assert = require('assert');
 const F = require('../engine.js');
 const ROWS = require('../data/players_2024.js');
+const fs = require('fs');
+const SCENES = require('../scenes.js');
+const TEAMS = require('../teams.js');
 const SEASONS = require('../data/seasons.js');
 const load = () => F.loadPlayersByTeam(ROWS);
 const P = (name, pos, team, pts) => F.createPlayer(name, pos, team, pts);
@@ -115,6 +118,19 @@ test('default names follow the Human/CPU switch, typed names stay', () => {
   assert.deepStrictEqual(names(), ['Player 1', 'Player 2', 'Maya', 'CPU 1']);
   seats[1].ai = seats[2].ai = true;
   assert.deepStrictEqual(names(), ['You', 'CPU 1', 'Maya', 'CPU 3']);
+});
+test('every team has its own roll animation, logo and props', () => {
+  assert.deepStrictEqual(Object.keys(SCENES.SCENES).sort(), Object.keys(TEAMS).sort());
+  Object.keys(TEAMS).forEach(t => assert.ok(fs.existsSync(`${__dirname}/../logos/${t}.png`), t));
+  SCENES.PROPS.forEach(p => assert.ok(fs.existsSync(`${__dirname}/../props/${p}.webp`), p));
+});
+test('text is readable in every team\'s colors', () => {
+  Object.entries(TEAMS).forEach(([t, [, , , base, accent]]) => {
+    const c = F.teamTheme(base, accent);
+    const check = (text, on) => assert.ok(F.contrast(text, on) >= 4.5, `${t}: ${text} on ${on} is ${F.contrast(text, on).toFixed(2)}`);
+    [c['--bg'], c['--panel'], c['--panel2']].forEach(on => { check('#EEF3EF', on); check(c['--mute'], on); check(accent, on); });
+    check('#06120B', accent);
+  });
 });
 
 // past years (same cases as backend/tests/test_loader.py)
