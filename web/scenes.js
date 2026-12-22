@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dog', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'tiger', 'trumpet', 'wave'];
+  var PROPS = ['axe', 'bear', 'bird', 'bison', 'bolt', 'bomb', 'bone', 'boom', 'boot', 'bow', 'bronco', 'bull', 'cat', 'cheese', 'chopper', 'cloud', 'coin', 'comet', 'cowboy', 'dog', 'dolphin', 'drop', 'drops', 'dust', 'eagle', 'feather', 'fire', 'flag', 'fleur', 'hammer', 'helmet', 'horse', 'jet', 'leopard', 'lion', 'medal', 'note', 'paws', 'pick', 'pirate', 'ram', 'raven', 'sax', 'skull', 'snow', 'sparkles', 'star', 'swords', 'trumpet', 'wave'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // Teams whose scene needs longer than the usual 1.75 seconds.
   var LONG = { BAL: 2100 };
@@ -71,11 +71,10 @@
       times(6, function (i, t, s) { k.go(k.tint('paws'), 80, [[-0.95 + t * 1.9, s * 0.09 - 0.55, 0.6, 90, 0], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0.9, 0.2], [-0.95 + t * 1.9, s * 0.09 - 0.55, 1, 90, 0]], 1000, i * 120); });
       k.shake(700);
     },
-    // tiger stripes close over the screen while a tiger prowls past
+    // tiger stripes slash shut over the screen, then tear open on the logo
     CIN: function (k) {
-      times(8, function (i, t, s) { k.go(k.box(70, 900, 'background:#FB4F14;clip-path:polygon(50% 0,100% 45%,55% 100%,0 50%)'), 0, [[-0.98 + t * 1.96, s * 2.6, 1, 6], [-0.98 + t * 1.96, 0, 1, 6, 1, 0.35], [-0.98 + t * 1.96, 0, 1, 6, 1, 0.6], [-0.98 + t * 1.96, -s * 2.6, 1, 6]], 1300, i * 25); });
-      k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1]], 450, 450, OUT);
-      k.go('tiger', 230, [[1.4, 0.6, 1, 0], [0.7, 0.58, 1, -3], [0, 0.6, 1, 2], [-0.7, 0.58, 1, -3], [-1.5, 0.6]], 1550, 50, { ease: 'linear' });
+      times(9, function (i, t, s) { k.go(k.box(84, 1000, 'background:#FB4F14;clip-path:polygon(50% 0,100% 45%,55% 100%,0 50%)'), 0, [[-0.98 + t * 1.96, s * 2.8, 1, 6], [-0.98 + t * 1.96, 0, 1, 6, 1, 0.35], [-0.98 + t * 1.96, 0, 1.12, 6, 1, 0.58], [-0.98 + t * 1.96, -s * 2.8, 1, 6]], 1300, i * 28); });
+      k.logo([[0, 0, 2.2, -8, 0], [0, 0, 0.92, 2, 1, 0.6], [0, 0]], 520, 620, OUT); k.shake(420); k.shake(900);
     },
     // it rains bones, and a dog jumps up to catch one
     CLE: function (k) {
