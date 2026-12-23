@@ -405,20 +405,17 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnlogo img,.flylogo,.helmet img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 var(--glow,30px) rgba(255,255,255,.6))} /* a light edge, so a blue logo still shows on its own blue */
 .helmet{--glow:10px}
 .turnbox{transition:opacity .5s,background .6s}
-.turnbox.rolling .panel{overflow:hidden;pointer-events:none}
+.turnbox.rolling .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible;pointer-events:none} /* no box: only the team shows */
 .turnbox.rolling .turnlogo{display:block}
 .turnbox.rolling .btn,.turnbox.rolling p{display:none}
 .turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
 /* the roll sinks into the black screen each team's animation opens on: scenes.js starts fully black */
 .turnbox.rolling::before{content:'';position:fixed;inset:0;z-index:-1;background:#020405;animation:sink var(--roll,.5s) ease-in both}
-.turnbox.rolling .panel{animation:up .2s ease both,melt var(--roll,.5s) forwards}
 .turnbox.rolling .turnlogo,.turnbox.rolling .eyebrow{animation:fade var(--roll,.5s) both}
 .turnbox.landed::before{content:none}.turnbox.landed .turnlogo{animation:none}
 @keyframes sink{0%,50%{opacity:0}100%{opacity:1}}
-@keyframes melt{0%,45%{}100%{background:transparent;border-color:transparent;box-shadow:0 0 90px transparent}}
 @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
 .turnbox.landed{--c:var(--turf);background:color-mix(in srgb,var(--bg) 72%,transparent)}
-.turnbox.landed .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible}
 .turnbox.landed h2,.turnbox.landed .eyebrow{position:relative;z-index:1;animation:up .3s var(--name,.15s) ease both} /* scenes.js sets --name, so the logo comes first */
 .scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .stage{position:absolute;width:0;height:0}
