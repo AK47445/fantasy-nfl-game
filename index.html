@@ -129,6 +129,19 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 @keyframes jig{50%{transform:translateY(-2px) rotate(-2deg)}}
 .reel .btn{position:relative}
 .hint{margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+/* the clock and your roster stay on screen while the list scrolls */
+.deck{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--panel)}
+.deck .pick-clock{margin-bottom:8px}
+.deck.loose{display:contents} /* Draft by name: only the clock stays, a phone keyboard leaves no room for more */
+.deck.loose .slots{margin-bottom:12px}
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.slots[hidden]{display:none}
+@media(max-width:560px){.slots{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.slot{min-width:0;padding:5px 3px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center;line-height:1.25}
+.slot small{display:block;font:700 11.5px Archivo,Inter,system-ui,sans-serif;letter-spacing:.03em;color:var(--mute)}
+.slot b{display:block;font:800 14px/1.3 Archivo,Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.free{border:1px dashed var(--turf);background:none}.slot.free b{color:var(--turf)}
+.slot.sum{border-color:transparent;background:var(--turf-soft)}
 .pick-clock{position:sticky;top:8px;z-index:5;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:7px 14px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:600;font-size:14px}
 .pick-clock[hidden]{display:none}
 .pick-clock b{font:900 22px/1 Archivo,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -469,7 +482,10 @@ try{
           <button class="btn" id="rollBtn" type="button">Roll</button>
         </div>
         <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div>
+        <div class="deck" id="deck">
         <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><i id="clockBar"></i></div>
+        <div class="slots" id="slots" role="group" aria-label="Your roster" hidden></div>
+        </div>
         <div class="opts-list" id="optsList"></div>
       </div>
       <div class="side">
@@ -660,6 +676,14 @@ try{
     $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
       return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(full(pl))+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&setup.pts?fmt(pl.points):'')+'</span></div>';}).join('');
   }
+  // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
+  function renderSlots(p){
+    var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length;
+    $('slots').hidden=p.isAi;$('deck').classList.toggle('loose',!!setup.search);
+    $('slots').innerHTML=slots.map(function(s){var pl=p.roster.slots[s];
+      return '<div class="slot'+(pl?'':' free')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?'Open':setup.pts?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
+      '<div class="slot sum"><small>'+(setup.pts?'Total':'Filled')+'</small><b>'+(setup.pts?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
+  }
   function addLog(entry){
     var l=$('log');if(G.log.length===1)l.innerHTML='';
     var d=document.createElement('div');d.style.setProperty('--c',color(entry.participant));
@@ -696,7 +720,7 @@ try{
   // After any pick: fill in the board, show the card, then go to the next turn.
   function picked(cur,slot){
     stopClock();
-    busy=true;music('play','pick');lastSlot={p:cur,s:slot};addLog(G.log[G.log.length-1]);renderRoster();
+    busy=true;music('play','pick');lastSlot={p:cur,s:slot};addLog(G.log[G.log.length-1]);renderRoster();renderSlots(cur);
     showPick(turn);
   }
   // A CPU's card waits for Continue. Your own closes by itself, or sooner on a click. Enter, Space and Esc close either.
@@ -813,7 +837,7 @@ try{
     if(G.isComplete()){finish();return;}
     renderBar();renderTabs();renderRoster();
     var cur=G.currentParticipant();
-    $('optsList').innerHTML='';
+    $('optsList').innerHTML='';renderSlots(cur);
     if(cur.isAi){
       busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent=setup.fast?'':cur.name+' is rolling…';$('hint').lastElementChild.textContent='';
       if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
@@ -825,7 +849,6 @@ try{
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
       $('rollBtn').hidden=false;$('rollBtn').disabled=false;
       $('hint').firstElementChild.innerHTML='Press <b>R</b> or hit Roll.';
-      $('hint').lastElementChild.textContent='Open: '+cur.roster.openSlots().map(sl).join(', ');
       showTurn(cur);
     }
   }
@@ -1135,7 +1158,7 @@ try{
     G=new F.GameEngine(['You','Sam','Alex'].map(function(n,i){return F.createParticipant('p'+i,n,false);}),F.loadPlayersByTeam(window.FNG_PLAYERS),{snake:true});
     view='p0';busy=true;
     for(var i=0;i<9;i++){G.rollTeam();G.makeAiPick();addLog(G.log[i]);}
-    renderBar();renderTabs();renderRoster();$('hint').firstElementChild.textContent='Color test. The arrow keys change the team too.';
+    renderBar();renderTabs();renderRoster();renderSlots(G.currentParticipant());$('hint').firstElementChild.textContent='Color test. The arrow keys change the team too.';
     sel.innerHTML=Object.keys(TEAMS).map(function(t){return '<option value="'+t+'">'+teamName(t)+'</option>';}).join('');
     sel.addEventListener('change',wear);
     $('tintPrev').addEventListener('click',function(){step(-1);});$('tintNext').addEventListener('click',function(){step(1);});
