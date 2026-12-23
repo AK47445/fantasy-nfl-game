@@ -317,7 +317,11 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .spots td b{display:block;font:700 15px Archivo,Inter,system-ui,sans-serif}
 .spots tbody td.top{background:var(--turf-soft);box-shadow:inset 0 0 0 1px var(--turf);color:var(--ink)}
 .spots td.top b{color:var(--turf)}
-.again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+/* stays at the bottom of the screen while you scroll the results */
+.again{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;width:max-content;max-width:100%;margin:22px auto 0;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45);white-space:nowrap}
+.again .btn{padding:8px 26px;line-height:1.2}
+.again small{display:block;font:600 11.5px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+@media(max-width:560px){.again{margin-left:0}.again .btn{padding:8px 14px}.again .ghost{padding:8px 10px;font-size:13px}.again small{font-size:10.5px}} /* leaves room for the sound button */
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
 /* the picture of a team, to share or save */
@@ -546,8 +550,8 @@ try{
       <div class="panel winner" id="winner"></div>
       <div class="recap" id="recap"></div>
       <div class="stand" id="stand"></div>
-      <div class="again"><button class="btn" id="againBtn" type="button">Play again</button><button class="ghost" id="lobbyBtn" type="button">Change players</button></div>
       <p class="credits" id="credits"></p>
+      <div class="again" id="again"><button class="ghost" id="lobbyBtn" type="button">Change players</button><button class="btn" id="againBtn" type="button">Rematch<small>Same names and settings</small></button></div>
       <div class="skip" id="skip" hidden><button class="ghost" id="skipBtn" type="button">Skip animation</button><button class="btn" id="nextBtn" type="button">Next</button></div>
     </div>
   </section>
@@ -1152,6 +1156,7 @@ try{
     function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);} // reading the width restarts the animation
     function end(){
       clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
+      $('again').inert=true;setTimeout(function(){$('again').inert=false;},1000); // Rematch appears where Next was, so a quick extra tap must not throw the results away
       var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;music('song','main');if(!seen)music('play','win');
       box.querySelectorAll('.wait,.in,.now,.on,.solo,.team,.tick').forEach(function(el){el.classList.remove('wait','tick','in','now','on','solo','team');});
       cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);if(grades[i])land(i);});
