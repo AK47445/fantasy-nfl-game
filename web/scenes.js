@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bronco', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'ladle', 'lamps', 'lasso', 'lava', 'ledge', 'longship', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'roebling', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tiger', 'tigroar', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'bronco', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crate', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'ledge', 'longship', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'roebling', 'rollers', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tiger', 'tigroar', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1500, CLE: 1510, DAL: 2060, DEN: 1460, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1030, KC: 1530, LA: 1080, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1500, CLE: 1510, DAL: 2060, DEN: 1460, DET: 1800, GB: 1400, HOU: 1440, IND: 1580, JAX: 1030, KC: 1530, LA: 1080, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -253,22 +253,41 @@
       times(5, function (i) { k.ring(900 + i * 120, 7); }); [900, 1120, 1340].forEach(k.shake);
       k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 380, 1600);
     },
-    // the stadium lights snap on one by one, and a football tumbles in toward you until it becomes the logo
+    // the Packers are named for a Green Bay packing plant: a crate comes down the line, strains at its nails, and bursts
     GB: function (k) {
-      [[-0.88, 80, 1], [0.88, 200, -1], [-0.62, 320, 1], [0.62, 440, -1]].forEach(function (l) {
-        var x = l[0], lamp = k.box(300, 200, 'background:url(web/props/lamps.webp) 50% 0/76% auto no-repeat,radial-gradient(closest-side,rgba(255,244,190,.85),transparent)');
-        var beam = k.box(560, 1500, 'margin-top:0;background:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%),linear-gradient(rgba(255,246,200,.8),rgba(255,246,200,0) 90%);background:linear-gradient(rgba(255,246,200,.75),rgba(255,246,200,0) 90%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);-webkit-mask:linear-gradient(90deg,transparent,#000 45% 55%,transparent);mask:linear-gradient(90deg,transparent,#000 45% 55%,transparent);transform-origin:50% 0');
-        var X = x * innerWidth / 2 / k.unit, Y = -0.9 * k.top / k.unit, on = [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.25, offset: 0.08 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
-        k.raw(beam, X, Y, on.map(function (f, i) { return { opacity: f.opacity * 0.75, offset: f.offset, transform: 'rotate(' + -l[2] * (62 - i * 3) + 'deg)' }; }), 1500 - l[1], l[1], { under: true });
-        k.raw(lamp, X, Y, on, 1500 - l[1], l[1], { under: true });
+      var z = k.zoom, m = z / k.unit, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, S = Math.min(430, innerWidth / z * 0.6) * z, floor = Math.min(1.35, low - 0.35), cy = floor - S / k.unit * 0.56, burst = 1080, gold = '#FFB612';
+      var wall = document.createElement('div'), bs = Math.max(700 * z, innerWidth * 0.55); wall.style.cssText = 'width:' + innerWidth * 1.1 + 'px;height:' + innerHeight * 1.1 + 'px;margin:' + -innerHeight * 0.55 + 'px ' + -innerWidth * 0.55 + 'px;background:radial-gradient(ellipse 60% 75% at 50% 38%,rgba(255,190,90,.12),rgba(6,8,8,.72) 62%,#020405 100%),linear-gradient(rgba(24,46,38,.5),rgba(10,16,14,.72)),url(web/props/bricks.webp) 50% 0/' + bs + 'px';
+      k.near(wall, 0, [[0, (innerHeight / 2 - k.top) / k.unit, 1, 0, 0], [0, (innerHeight / 2 - k.top) / k.unit, 1, 0, 1, 0.14], [0, (innerHeight / 2 - k.top) / k.unit, 1, 0, 1, 0.8], [0, (innerHeight / 2 - k.top) / k.unit, 1, 0, 0]], 1400, 0, { ease: 'linear', under: true });
+      k.near(k.box(900, 1100, 'margin-top:0;background:linear-gradient(rgba(255,214,130,.5),transparent 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(8px)'), 0, [[0, -k.top / k.unit - 0.2, 1, 0, 0], [0, -k.top / k.unit - 0.2, 1, 0, 0.8, 0.12], [0, -k.top / k.unit - 0.2, 1, 0, 0.3, 0.16], [0, -k.top / k.unit - 0.2, 1, 0, 0.8, 0.2], [0, -k.top / k.unit - 0.2, 1, 0, 0.8, 0.8], [0, -k.top / k.unit - 0.2, 1, 0, 0]], 1350, 0, { ease: 'linear', under: true });
+      var rl = Math.max(innerWidth * 1.15, 1200 * z) / z, belt = k.pic('rollers', rl, rl * 0.094); belt.style.marginTop = 0; k.near(belt, 0, [[0, floor, 1, 0, 0], [0, floor, 1, 0, 1, 0.14], [0, floor, 1, 0, 1, 0.82], [0, floor + 1, 1, 0, 0]], 1400, 0, { ease: 'linear', under: true });
+      // a real box: six sides hinged at the edges
+      function crate() {
+        var view = document.createElement('div'), box = document.createElement('div'); view.style.cssText = 'width:0;height:0;perspective:' + 1500 * z + 'px'; box.style.cssText = 'position:absolute;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-13deg) rotateY(-26deg)'; view.appendChild(box);
+        var side = function (n, base, origin, dark) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:' + -S / 2 + 'px;top:' + -S / 2 + 'px;width:' + S + 'px;height:' + S + 'px;transform-origin:' + origin + ';transform:' + base + ';background:linear-gradient(rgba(4,8,6,' + dark + '),rgba(4,8,6,' + dark + ')),url(web/props/crate.webp) ' + (n ? '100%' : '0') + ' 0/200% 100%'; box.appendChild(d); return d; };
+        var h = S / 2; return { el: view, box: box, back: side(1, 'translateZ(' + -h + 'px)', '50% 100%', 0.6), left: side(1, 'translateX(' + -h + 'px) rotateY(-90deg)', '50% 100%', 0.55), right: side(1, 'translateX(' + h + 'px) rotateY(90deg)', '50% 100%', 0.42), front: side(0, 'translateZ(' + h + 'px)', '50% 100%', 0), lid: side(1, 'translateY(' + -h + 'px) rotateX(90deg)', '50% 50%', -0) };
+      }
+      var h = S / 2, stop = 500;
+      [0, 1].forEach(function (n) { // one passes by, the next one stops
+        var c = crate(), x = n ? 0 : -W * 2 - 2.4;
+        if (!n) { k.near(c.el, 0, [[W * 0.5, cy, 1, 0, 0], [W * 0.2, cy, 1, 0, 1, 0.1], [-W - 1.6, cy, 1, 0]], 430, 0, { ease: 'linear', gone: true }); return; }
+        k.near(c.el, 0, [[W + 1.5, cy, 1, 0], [W * 0.35, cy, 1, 0, 1, 0.2], [0.12, cy, 1, 0, 1, 0.42], [-0.05, cy, 1, 1.6, 1, 0.46], [0, cy, 1, 0, 1, 0.5]].concat(times2(9, function (i) { return [i % 2 ? 0.03 : -0.03, cy - (i % 3 === 1 ? 0.06 : 0), 1, i % 2 ? 1.3 : -1.3, 1, 0.56 + i * 0.045]; }), [[0, cy, 1, 0, 1, 0.97], [0, cy, 1, 0]]), burst + 40, 0, { ease: 'linear' });
+        // light getting out between the boards
+        var open = function (el, list) { el.animate(list.map(function (p) { return { transform: p[0], offset: p[1], opacity: p[2] === undefined ? 1 : p[2], easing: p[3] || 'ease-in' }; }), { duration: 620, delay: burst, fill: 'both' }); };
+        open(c.front, [['translateZ(' + h + 'px)', 0], ['translateZ(' + h + 'px) rotateX(-92deg)', 0.45], ['translateZ(' + h + 'px) rotateX(-84deg)', 0.55], ['translateY(' + h * 0.8 + 'px) translateZ(' + h + 'px) rotateX(-92deg)', 1, 0]]);
+        open(c.left, [['translateX(' + -h + 'px) rotateY(-90deg)', 0], ['translateX(' + -h * 1.1 + 'px) rotateY(-90deg) rotateX(-95deg)', 0.42], ['translateX(' + -h * 2 + 'px) translateY(' + h + 'px) rotateY(-90deg) rotateX(-95deg)', 1, 0]]);
+        open(c.right, [['translateX(' + h + 'px) rotateY(90deg)', 0], ['translateX(' + h * 1.1 + 'px) rotateY(90deg) rotateX(-95deg)', 0.42], ['translateX(' + h * 2 + 'px) translateY(' + h + 'px) rotateY(90deg) rotateX(-95deg)', 1, 0]]);
+        open(c.back, [['translateZ(' + -h + 'px)', 0], ['translateZ(' + -h * 1.1 + 'px) rotateX(80deg)', 0.42], ['translateZ(' + -h * 1.4 + 'px) translateY(' + h + 'px) rotateX(88deg)', 1, 0]]);
+        open(c.lid, [['translateY(' + -h + 'px) rotateX(90deg)', 0, 1, 'ease-out'], ['translate3d(' + h * 0.8 + 'px,' + -h * 3.6 + 'px,' + h + 'px) rotateX(250deg) rotateZ(50deg)', 0.5], ['translate3d(' + h * 2.4 + 'px,' + -h * 5 + 'px,' + h * 2 + 'px) rotateX(420deg) rotateZ(120deg)', 1, 0]]);
       });
-      // snow at Lambeau
-      times(46, function (i) { var x = -1.1 + (i * 0.618) % 2.2, s = 5 + i % 4 * 4; k.go(k.box(s, s, 'border-radius:50%;background:radial-gradient(#fff,rgba(230,240,255,.2))'), 0, [[x, -1.3, 1, 0, 0.9], [x + 0.16, 1.4, 1, 0, 0.9]], 900 + i % 5 * 130, (i * 83) % 700 - 200, { ease: 'linear', gone: true }); });
-      times(5, function (i, t) { k.go(k.sprite('powder', 2, 620, 566, 0, 'opacity:.55', i % 2), 0, [[-1 + t * 2, 1.45, 1, 0, 0], [-0.95 + t * 2, 1.32, 1.2, 10, 1, 0.3], [-0.85 + t * 2, 1.3, 1.3, 20, 1, 0.8], [-0.8 + t * 2, 1.3, 1.4, 25, 0]], 1450, 0, { under: true }); });
-      var f = [[-0.6, 1.6, 0.05, 0, 0], [-0.5, 1.2, 0.08, 20, 1, 0.08], [-0.2, -0.9, 0.3, -12, 1, 0.45], [0, 0, 1.6, -28, 1, 0.97], [0, 0, 1.65, -28, 0]];
-      k.near(k.sprite('pigskin', 8, 400, 267, 210), 0, f, 850, 250, { ease: 'ease-in' }); k.flash(1060); k.shake(1090); k.ring(1080, 14);
-      k.logo([[0, 0, 1.4, -90, 0], [0, 0, 1.4, -60, 1, 0.1], [0, 0, 0.92, 8, 1, 0.7], [0, 0]], 460, 1070, OUT);
-      times(12, function (i) { var a = i * 0.5236, r = 1.5 + i % 3 * 0.5; k.near(k.sprite('powder', 2, 260, 237, 0, '', i % 2), 0, [[0, 0, 0.3, i * 40, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.7, 1.1, i * 40 + 40, 0.9, 0.35], [Math.cos(a) * r * 1.5, Math.sin(a) * r + 0.6, 1.6, i * 40 + 90, 0]], 750, 1070, { ease: OUT }); });
+      k.shake(stop - 20); [600, 700, 800, 890, 970].forEach(k.shake);
+      times(9, function (i) { var a = -2.9 + i * 0.33; k.near(k.box(900, 20, 'transform-origin:0 50%;margin-left:0;background:linear-gradient(90deg,rgba(255,230,140,.9),transparent);filter:blur(3px)'), 0, [[0, cy, 0.2, a * 57.3, 0], [0, cy, 0.5 + i % 3 * 0.15, a * 57.3 + 4, 0.5, 0.4], [0, cy, 0.6 + i % 3 * 0.2, a * 57.3 + 8, 0.9, 0.9], [0, cy, 1.2, a * 57.3 + 8, 0]], burst - 560, 600, { under: true }); });
+      times(10, function (i, t, s) { k.near(k.box(6, 30, 'border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#6c7078,#e4e8ee 45%,#5a5e66)'), 0, [[s * 0.75, cy - 0.75 + t * 1.2, 1, s * 60, 0], [s * 0.76, cy - 0.75 + t * 1.2, 1, s * 60, 1, 0.05], [s * (1.5 + i % 3 * 0.3), cy - 1.5 + t, 1, s * 400, 1, 0.45], [s * (1.9 + i % 3 * 0.4), low + 0.5, 1, s * 800]], 620, 640 + i * 42, { gone: true, ease: 'ease-out' }); });
+      // it goes
+      k.flash(burst); k.shake(burst + 20); k.shake(burst + 110);
+      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fffdf0,rgba(255,205,70,.85) 25%,rgba(32,120,80,.45) 58%,transparent)'), 0, [[0, cy, 0.2, 0, 0], [0, cy * 0.5, 1.1, 0, 1, 0.3], [0, 0, 1.6, 0, 0]], 620, burst - 20, { under: true });
+      times(50, function (i) { var a = -2.9 + (i * 0.618 % 1) * 2.66, r = 1.2 + i % 5 * 0.45, w = 30 + i % 4 * 16; k.near(k.box(w, 4, 'border-radius:9px;background:' + ['#e8c76a', '#c99a3e', '#f3dc92'][i % 3]), 0, [[0, cy, 0.5, i * 40], [Math.cos(a) * r, cy + Math.sin(a) * r * 1.1, 1, i * 40 + 220, 1, 0.4], [Math.cos(a) * r * 1.4, 2.4, 1, i * 40 + 560, 0]], 1050, burst + i % 6 * 10, { gone: true, ease: 'ease-out' }); });
+      times(12, function (i) { var a = -2.8 + i * 0.23, r = 1.7 + i % 3 * 0.5, d = k.box(170, 34, 'background:url(web/props/crate.webp) 0 ' + i * 9 + '%/' + 700 * z + 'px ' + 350 * z + 'px;clip-path:polygon(0 20%,12% 0,88% 10%,100% 60%,90% 100%,8% 86%)'); k.near(d, 0, [[0, cy, 0.5, i * 67], [Math.cos(a) * r, cy + Math.sin(a) * r, 1.1, i * 67 + (i % 2 ? 200 : -160), 1, 0.42], [Math.cos(a) * r * 1.7, 2.8, 1.2, i * 67 + (i % 2 ? 480 : -400)]], 850, burst, { gone: true, ease: 'ease-out' }); });
+      k.logo([[0, cy, 0.3, 0, 0], [0, cy * 0.7, 0.6, 0, 1, 0.18], [0, -0.25, 1.25, 0, 1, 0.6], [0, 0.05, 0.97, 0, 1, 0.82], [0, 0]], 560, burst); k.ring(burst + 330, 14);
     },
     // red eyes open in the dark, then the bull comes straight at you, faster and faster, and smashes into the screen
     HOU: function (k) {
