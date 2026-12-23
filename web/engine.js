@@ -251,6 +251,49 @@
     return rows;
   }
 
+  /* ---------- Search by name ---------- */
+  // "Odell Beckham Jr." -> ['odell', 'beckham']. Accents, periods, apostrophes and suffixes don't count.
+  function nameWords(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f.'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/ (jr|sr|ii|iii|iv|v)$/, '').replace(/(^| )(defense|defence|def)$/, '$1dst').split(' ');
+  }
+  // Letters added, dropped, changed or swapped with a neighbor to turn a into b.
+  function typos(a, b) {
+    var d = [];
+    for (var i = 0; i <= a.length; i++) {
+      d.push([i]);
+      for (var j = 1; j <= b.length; j++) {
+        d[i][j] = !i ? j : Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  // The names someone means by query. It takes a whole last name, because matching the first few letters would give names away.
+  // Correct spelling wins, then a typo or two, then a short first name, as in Pat Mahomes.
+  function searchNames(names, query) {
+    var q = nameWords(query), typed = q.join(''), last = q.slice(1).join('');
+    if (typed.length < 2) return [];
+    var list = names.map(function (n) {
+      var w = nameWords(n);
+      return { name: n, first: w[0], ends: w.map(function (_, i) { return w.slice(i).join(''); }) };
+    });
+    function near(a, b) {
+      var slack = a.length >= 8 ? 2 : a.length >= 5 ? 1 : 0;
+      return Math.abs(a.length - b.length) <= slack && typos(a, b) <= slack;
+    }
+    var tests = [
+      function (n) { return n.ends.indexOf(typed) >= 0 || n.ends.indexOf(typed + 'dst') >= 0; },
+      function (n) { return n.ends.some(function (e) { return near(typed, e); }); },
+      function (n) { return last && n.first.indexOf(q[0].slice(0, 2)) === 0 && n.ends.slice(1).some(function (e) { return near(last, e); }); }
+    ];
+    for (var i = 0; i < tests.length; i++) {
+      var hits = list.filter(tests[i]);
+      if (hits.length) return hits.map(function (n) { return n.name; });
+    }
+    return [];
+  }
+
   /* ---------- Team colors ---------- */
   function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
   function mix(a, b, share) { // share of a, the rest b
@@ -273,7 +316,7 @@
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, contrast: contrast, teamTheme: teamTheme
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, searchNames: searchNames, contrast: contrast, teamTheme: teamTheme
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

@@ -255,4 +255,23 @@ test('12-player draft completes in every single year and all time', () => {
     assert.strictEqual(e.draftedIds.size, 108);
   });
 });
+
+// search by name
+test('search forgives spelling, accents, periods, suffixes and short first names', () => {
+  const names = ['Amon-Ra St. Brown', 'Odell Beckham Jr.', "Ja'Marr Chase", 'Patrick Mahomes', 'A.J. Brown', 'José Núñez', 'Jaxon Smith-Njigba', 'Kansas City Chiefs D/ST'];
+  const one = { 'amon ra st brown': 0, 'St. Brown': 0, 'odell beckham': 1, 'Beckham Jr': 1, 'jamarr chase': 2, 'Mahmoes': 3, 'Pat Mahomes': 3, 'P Mahomes': 3, 'AJ Brown': 4, 'jose nunez': 5, 'smith njigba': 6, 'Njigba': 6, 'Chiefs': 7, 'defense': 7, 'D/ST': 7, 'Chiefs defense': 7 };
+  Object.entries(one).forEach(([q, i]) => assert.deepStrictEqual(F.searchNames(names, q), [names[i]], q));
+  assert.deepStrictEqual(F.searchNames(names, 'brown'), [names[0], names[4]]);
+});
+test('search gives nothing away before a whole last name', () => {
+  const names = [...new Set(SEASONS.map(p => p[0]))];
+  ['', ' ', 'm', 'mah', 'maho', 'patrick', '...', 'zzzzzz'].forEach(q => assert.ok(!F.searchNames(names, q).some(n => /Mahomes/.test(n)), q));
+  assert.deepStrictEqual(F.searchNames(names, 'mahomes'), ['Patrick Mahomes']);
+});
+test('every player can be found by their own full name', () => {
+  Object.values(from(ALL)).forEach(team => {
+    const on = [...new Set(team.map(p => p.name))];
+    on.forEach(n => assert.ok(F.searchNames(on, n).includes(n), n));
+  });
+});
 console.log(`\n${passed} passed`);
