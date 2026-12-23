@@ -233,8 +233,13 @@
   }
 
   var KEY = 'rnd-muted', AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext), muted = false, LOUD = 0.42;
-  var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0;
+  var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0, taping = false;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  // The songs are recorded as the page opens, so the first tap doesn't have to wait for them.
+  function tape() {
+    if (taping) return; taping = true;
+    Object.keys(SONGS).reduce(function (before, name) { return before.then(function () { return record(SONGS[name]); }).then(function (b) { tapes[name] = b; if (ctx && name === want) spinUp(); }); }, Promise.resolve()).catch(function (e) { console.error(e); });
+  }
   // Browsers allow sound only after a click or key press, so the first one starts it.
   function wake() {
     if (!AC || muted || document.hidden) return;
@@ -242,9 +247,9 @@
       ctx = new AC();
       var lim = ctx.createDynamicsCompressor(), end = ctx.createGain(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.15; lim.connect(end); end.gain.value = 0.58; end.connect(ctx.destination); // keeps the loudest hits from crackling
       fx = room(ctx, lim); fx.gain.value = 0.6; bed = ctx.createGain(); bed.gain.value = LOUD; bed.connect(lim);
-      Object.keys(SONGS).reduce(function (before, name) { return before.then(function () { return record(SONGS[name]); }).then(function (b) { tapes[name] = b; if (name === want) spinUp(); }); }, Promise.resolve()).catch(function (e) { console.error(e); });
+      tape(); if (tapes[want]) spinUp();
     }
-    if (ctx.state !== 'running') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(function () {}); // refused: the next tap tries again
   }
   function fade(g, to, s) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(to, ctx.currentTime, s / 3); }
   function spinUp() { // starts the song that is wanted and lets go of the one that was on
@@ -257,6 +262,7 @@
   if (AC) {
     ['click', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
     document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else wake(); });
+    window.addEventListener('load', function () { if (!muted) tape(); });
   }
   return {
     TEAMS: TEAMS, INST: INST, SONGS: SONGS, SOUNDS: SOUNDS, record: record, room: room, score: team,
