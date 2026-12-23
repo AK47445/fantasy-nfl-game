@@ -37,6 +37,7 @@ Freesound:
     Iron door by Taira Komori and creaking door by VlatkoBlazek. CC BY, https://creativecommons.org/licenses/by/3.0/
     https://freesound.org/people/Taira%20Komori/sounds/211502/
     https://freesound.org/people/VlatkoBlazek/sounds/187444/
+  Giants: the same thunder and knocks, slowed down into a footstep.
   All of these came by way of the ESC-50 collection, https://github.com/karolpiczak/ESC-50
 
 Cardinals: made in code, in music.js.
