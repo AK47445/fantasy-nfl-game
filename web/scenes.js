@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 2060, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 640, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 1700, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 640, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -185,7 +185,7 @@
     },
     // a white star runs for it; the lasso catches it, hauls it back to the middle, and a white swirl spins it into the Cowboys star
     DAL: function (k) {
-      var u = k.unit, z = k.zoom, edge = innerWidth / 2 / u, f = Math.min(edge - 0.5, 2.6), T = 1500, N = 75, C = 0.56;
+      var u = k.unit, z = k.zoom, edge = innerWidth / 2 / u, f = Math.min(edge - 0.5, 2.6), T = 1240, N = 75, C = 0.56;
       var way = [[edge + 0.8, -0.9], [f * 0.5, 0.5], [-f * 0.1, 0.95], [-f * 0.75, 0.3], [-f * 0.5, -0.9], [f * 0.35, -0.95], [f * 0.5, 0.1], [-f * 0.35, 0.75], [-f * 0.95, 0.15]];
       function at(t) { // a smooth line through the points above
         var s = Math.max(0, Math.min(0.9999, t)) * (way.length - 1), i = Math.floor(s), q = s - i, p = [i - 1, i, i + 1, i + 2].map(function (n) { return way[Math.max(0, Math.min(way.length - 1, n))]; });
@@ -214,10 +214,10 @@
       // the white swirl
       times(9, function (i) {
         var d = 760 - i * 62, r = k.box(d, d, 'border-radius:50%;background:conic-gradient(from ' + i * 97 + 'deg,transparent 0 30%,rgba(255,255,255,.15) 45%,#fff 88%,transparent 89%);-webkit-mask:radial-gradient(closest-side,transparent ' + (93 - i) + '%,#000 ' + (94 - i) + '% 99%,transparent);mask:radial-gradient(closest-side,transparent ' + (93 - i) + '%,#000 ' + (94 - i) + '% 99%,transparent);filter:drop-shadow(0 0 7px #fff)');
-        k.near(r, 0, [[0, 0, 1.35, 0, 0], [0, 0, 1.15, 330, 1, 0.3], [0, 0, 0.7, 800, 1, 0.75], [0, 0, 0.12, 1180, 0]], 760, 1370 + i * 24, { ease: 'ease-in', gone: true });
+        k.near(r, 0, [[0, 0, 1.35, 0, 0], [0, 0, 1.15, 330, 1, 0.3], [0, 0, 0.7, 800, 1, 0.75], [0, 0, 0.12, 1180, 0]], 640, 1130 + i * 20, { ease: 'ease-in', gone: true });
       });
-      times(26, function (i) { var a = i * 0.77, r = 2 + i % 4 * 0.4; k.near(k.box(4, 34, 'border-radius:9px;background:#fff;box-shadow:0 0 8px #cfe0ff'), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.7, 1, a * 57.3, 0], [Math.cos(a + 1.4) * r * 0.6, Math.sin(a + 1.4) * r * 0.5, 1, a * 57.3 + 80, 1, 0.5], [Math.cos(a + 3) * 0.1, Math.sin(a + 3) * 0.1, 0.4, a * 57.3 + 170, 0]], 560, 1420 + i * 14, { ease: 'ease-in' }); });
-      k.logo([[0, 0, 0.55, -1080, 0], [0, 0, 0.6, -700, 1, 0.3], [0, 0, 1.35, 0, 1, 0.78], [0, 0]], 760, 1490); k.flash(2030); k.ring(2060, 12); k.shake(2080);
+      times(26, function (i) { var a = i * 0.77, r = 2 + i % 4 * 0.4; k.near(k.box(4, 34, 'border-radius:9px;background:#fff;box-shadow:0 0 8px #cfe0ff'), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.7, 1, a * 57.3, 0], [Math.cos(a + 1.4) * r * 0.6, Math.sin(a + 1.4) * r * 0.5, 1, a * 57.3 + 80, 1, 0.5], [Math.cos(a + 3) * 0.1, Math.sin(a + 3) * 0.1, 0.4, a * 57.3 + 170, 0]], 470, 1170 + i * 12, { ease: 'ease-in' }); });
+      k.logo([[0, 0, 0.55, -1080, 0], [0, 0, 0.6, -700, 1, 0.3], [0, 0, 1.35, 0, 1, 0.78], [0, 0]], 620, 1225); k.flash(1675); k.ring(1700, 12); k.shake(1715);
     },
     // one hoof slams down, the ground cracks, and the logo comes up through it
     DEN: function (k) {
