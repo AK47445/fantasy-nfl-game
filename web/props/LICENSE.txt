@@ -1,5 +1,5 @@
-baldeagle, bighorn, blade, bomb, branch, breach, bricks, buffalo, cave, charge, cloth, cord, crow, falcon, fangs,
-fighter, fireball, flint, gate, goldleaf, grizzly, iron, jaguar, jettop, lamps, lasso, lava, longship, moon, nugget,
-oldbell, oldglory, palms, peaks, perch, pickaxe, pigskin, plume, powder, puff, redbird, rock, roebling, sail, scope,
-silverlion, sledge, storm, strike1, strike2, swell, tiger, tigroar, twister, whitestar and workboot were drawn for
-this game.
+baldeagle, bighorn, blade, bomb, branch, breach, buffalo, cave, charge, cloth, cord, crow, falcon, fangs, fighter,
+fireball, flask, flint, gate, goldleaf, grizzly, iron, jaguar, jettop, ladle, lamps, lasso, lava, longship, molten,
+moon, nugget, oldbell, oldglory, palms, peaks, perch, pickaxe, pigskin, plume, powder, puff, redbird, rock, roebling,
+sail, scope, silverlion, sledge, storm, strike1, strike2, swell, tiger, tigroar, twister, whitestar and workboot were
+drawn for this game.
