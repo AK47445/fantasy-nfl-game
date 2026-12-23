@@ -688,7 +688,7 @@ try{
   var currentOptions=[];
   // Draft by name: no list and no points, just a box to type who was on the team.
   function renderSearch(){
-    $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="search" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div>';
+    $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="search" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div><button type="button" class="more" id="randomBtn">Can\'t think of anyone? Draft a random player</button>';
     findPlayers();
   }
   function findPlayers(){
@@ -813,11 +813,13 @@ try{
   document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
   $('optsList').addEventListener('input',findPlayers);
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('button').focus({preventScroll:true});return;}
-    var b=e.target.closest('button[data-slot]');if(!b||busy)return;
-    var p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];if(!p)return;
-    var cur=G.currentParticipant();
-    try{G.makePick(p,b.getAttribute('data-slot'));}catch(err){toast(err.message);return;}
-    picked(cur,b.getAttribute('data-slot'));});
+    if(busy)return;
+    var cur=G.currentParticipant(),b=e.target.closest('button[data-slot]'),p,slot;
+    if(e.target.id==='randomBtn'){var few=relevant(currentOptions);p=few[Math.floor(Math.random()*few.length)];slot=cur.roster.eligibleSlotsFor(p)[0];} // one of the best few at a position, never a nobody
+    else if(b){p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];slot=b.getAttribute('data-slot');}
+    if(!p)return;
+    try{G.makePick(p,slot);}catch(err){toast(err.message);return;}
+    picked(cur,slot);});
 
   /* ---------------- results ---------------- */
   // A card in the team's colors with the player's initials, and their photo over it once it loads. Defenses get the team logo.
