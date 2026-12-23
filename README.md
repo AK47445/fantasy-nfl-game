@@ -18,6 +18,7 @@ Highest total fantasy points wins.
   - `web/logos/` — one cut-out team logo per team code, made from the drawings in the npm packages [react-native-nfl-logos](https://www.npmjs.com/package/react-native-nfl-logos) and [react-nfl-logos](https://www.npmjs.com/package/react-nfl-logos) (Ravens)
   - `web/scenes.js`, `web/props/` — the roll animation for each team, with pictures from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT)
   - `web/music.js` — all the music and sound: two background songs, sound effects and then a short tune for each team's animation, and the results countdown. The browser plays it from notes in the code; only the animals, the Saints door, the Giants stomp and the Titans fist are recordings (`web/animals.js`, with sources and licenses in `web/animals.txt`). The speaker button or M turns it off.
+  - `web/share.js` — draws a team and its grade as a picture. **Share team** on the results screen opens it, to send or save.
   - The results screen loads player photos from ESPN. For players ESPN has no picture of, `pipeline/data/photos.csv` says where to look: NFL.com, Wikipedia (with the author and license, credited under the results), or nowhere, in which case the game draws a card with their initials in team colors.
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
 - `backend/app/domain/` — core game logic in Python (players, rosters, turn engine)
