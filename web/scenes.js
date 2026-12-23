@@ -44,7 +44,7 @@
         var a = i * 0.4488 + 0.1, x = Math.cos(a), y = Math.sin(a), d = aim(x * k.aspect, y), big = i % 3 ? 1.1 : 1.8;
         k.go(k.sprite('falcon', 6, 250, 267, 260), 0, [[x * 0.12, y * 0.12, 0.2, d.turn, 0], [x * 0.3, y * 0.35, 0.6, d.turn, 1, 0.18], [x * 1.75, y * 1.85, big, d.turn]], 780 + i % 4 * 70, 930 + i % 3 * 35, { flip: d.flip, ease: 'cubic-bezier(.3,.3,.7,1)' });
       });
-      times(16, function (i) { var a = i * 0.3927; k.near(k.silver('feather'), 54, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
+      times(16, function (i) { var a = i * 0.3927; var s = 90 + i % 3 * 26; k.near(k.sprite('plume', 5, s * 0.275, s, 0, '', 1), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
     },
     // ravens stand in the moonlight until the logo slams down between them and the whole flock takes off
     BAL: function (k) {
