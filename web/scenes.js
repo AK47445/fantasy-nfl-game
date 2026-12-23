@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'grizzly', 'hammer', 'jaguar', 'jettop', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -240,16 +240,19 @@
     // the stadium lights snap on one by one, and a football tumbles in toward you until it becomes the logo
     GB: function (k) {
       [[-0.88, 80, 1], [0.88, 200, -1], [-0.62, 320, 1], [0.62, 440, -1]].forEach(function (l) {
-        var x = l[0], lamp = k.box(150, 74, 'border-radius:8px;background:radial-gradient(circle,#fff 0 28%,#ffe9a0 40%,#4a4a3a 62%) 0 0/30px 37px;box-shadow:0 0 60px 14px rgba(255,244,190,.8)');
-        var beam = k.box(520, 1500, 'margin-top:0;background:linear-gradient(rgba(255,246,200,.75),rgba(255,246,200,0) 90%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0');
-        var X = x * innerWidth / 2 / k.unit, Y = -0.95 * k.top / k.unit, on = [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.25, offset: 0.08 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
-        k.raw(beam, X, Y, on.map(function (f, i) { return { opacity: f.opacity * 0.6, offset: f.offset, transform: 'rotate(' + -l[2] * (62 - i * 3) + 'deg)' }; }), 1500 - l[1], l[1], { under: true });
+        var x = l[0], lamp = k.box(300, 200, 'background:url(web/props/lamps.webp) 50% 0/76% auto no-repeat,radial-gradient(closest-side,rgba(255,244,190,.85),transparent)');
+        var beam = k.box(560, 1500, 'margin-top:0;background:linear-gradient(90deg,transparent 8%,#000 50%,transparent 92%),linear-gradient(rgba(255,246,200,.8),rgba(255,246,200,0) 90%);background:linear-gradient(rgba(255,246,200,.75),rgba(255,246,200,0) 90%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);-webkit-mask:linear-gradient(90deg,transparent,#000 45% 55%,transparent);mask:linear-gradient(90deg,transparent,#000 45% 55%,transparent);transform-origin:50% 0');
+        var X = x * innerWidth / 2 / k.unit, Y = -0.9 * k.top / k.unit, on = [{ opacity: 0 }, { opacity: 1, offset: 0.04 }, { opacity: 0.25, offset: 0.08 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
+        k.raw(beam, X, Y, on.map(function (f, i) { return { opacity: f.opacity * 0.75, offset: f.offset, transform: 'rotate(' + -l[2] * (62 - i * 3) + 'deg)' }; }), 1500 - l[1], l[1], { under: true });
         k.raw(lamp, X, Y, on, 1500 - l[1], l[1], { under: true });
       });
-      var f = [[-0.6, 1.6, 0.05, 0, 0], [-0.5, 1.2, 0.08, 120, 1, 0.08], [-0.2, -0.9, 0.3, 700, 1, 0.45], [0, 0, 1.25, 1395, 1, 0.97], [0, 0, 1.3, 1395, 0]];
-      k.near('football', 300, f, 850, 250, { ease: 'ease-in' }); k.flash(1060); k.shake(1090); k.ring(1080, 14);
+      // snow at Lambeau
+      times(46, function (i) { var x = -1.1 + (i * 0.618) % 2.2, s = 5 + i % 4 * 4; k.go(k.box(s, s, 'border-radius:50%;background:radial-gradient(#fff,rgba(230,240,255,.2))'), 0, [[x, -1.3, 1, 0, 0.9], [x + 0.16, 1.4, 1, 0, 0.9]], 900 + i % 5 * 130, (i * 83) % 700 - 200, { ease: 'linear', gone: true }); });
+      times(5, function (i, t) { k.go(k.sprite('powder', 2, 620, 566, 0, 'opacity:.55', i % 2), 0, [[-1 + t * 2, 1.45, 1, 0, 0], [-0.95 + t * 2, 1.32, 1.2, 10, 1, 0.3], [-0.85 + t * 2, 1.3, 1.3, 20, 1, 0.8], [-0.8 + t * 2, 1.3, 1.4, 25, 0]], 1450, 0, { under: true }); });
+      var f = [[-0.6, 1.6, 0.05, 0, 0], [-0.5, 1.2, 0.08, 20, 1, 0.08], [-0.2, -0.9, 0.3, -12, 1, 0.45], [0, 0, 1.6, -28, 1, 0.97], [0, 0, 1.65, -28, 0]];
+      k.near(k.sprite('pigskin', 8, 400, 267, 210), 0, f, 850, 250, { ease: 'ease-in' }); k.flash(1060); k.shake(1090); k.ring(1080, 14);
       k.logo([[0, 0, 1.4, -90, 0], [0, 0, 1.4, -60, 1, 0.1], [0, 0, 0.92, 8, 1, 0.7], [0, 0]], 460, 1070, OUT);
-      times(22, function (i) { var a = i * 0.2856, r = 2 + i % 4 * 0.4; k.near(k.box(12, 22, 'background:' + (i % 2 ? '#FFB612' : '#2f7d5c') + ';border-radius:3px'), 0, [[0, 0, 0.4, 0, 0], [Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.6 - 0.3, 1, 300, 1, 0.4], [Math.cos(a) * r, Math.sin(a) * r * 0.6 + 1.3, 1, 800, 0]], 850, 1080, { ease: OUT }); });
+      times(12, function (i) { var a = i * 0.5236, r = 1.5 + i % 3 * 0.5; k.near(k.sprite('powder', 2, 260, 237, 0, '', i % 2), 0, [[0, 0, 0.3, i * 40, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.7, 1.1, i * 40 + 40, 0.9, 0.35], [Math.cos(a) * r * 1.5, Math.sin(a) * r + 0.6, 1.6, i * 40 + 90, 0]], 750, 1070, { ease: OUT }); });
     },
     // red eyes open in the dark, then the bull comes straight at you, faster and faster, and smashes into the screen
     HOU: function (k) {
