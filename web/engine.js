@@ -349,7 +349,9 @@
         return w.slice(i).join('').indexOf(typed) === 0 || q.every(function (x, j) { return (w[i + j] || '').indexOf(x) === 0; });
       });
     });
-    return hits.length ? hits : searchNames(names, query);
+    if (!hits.length) return searchNames(names, query);
+    function whole(n) { return nameWords(n).join('') === typed; } // Ty Johnson, typed in full, comes before Tyler Johnson
+    return hits.filter(whole).concat(hits.filter(function (n) { return !whole(n); }));
   }
 
   /* ---------- Team colors ---------- */
