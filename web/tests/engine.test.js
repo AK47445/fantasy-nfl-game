@@ -60,6 +60,14 @@ test('cannot repick drafted player', () => {
   assert.deepStrictEqual(r.options, [qb2]);
   assert.throws(() => e.makePick(qb1, 'QB'));
 });
+test('a pick remembers the best other player for that slot', () => {
+  const ps = two(), [a, b] = ps, RB = [P('A', 'RB', 'KC', 50), P('B', 'RB', 'KC', 80), P('C', 'RB', 'KC', 20)];
+  const g = new F.GameEngine(ps, { KC: [...RB, P('Q', 'QB', 'KC', 300)] }, { pickOrder: [a, b, a, b] });
+  const pick = (p, slot) => { g.rollTeam(); g.makePick(p, slot); return g.log.at(-1).next; };
+  assert.strictEqual(pick(RB[0], 'RB1').name, 'B'); // passed up someone better
+  assert.strictEqual(pick(RB[1], 'FLEX').name, 'C'); // A is gone and a QB can't play FLEX
+  assert.strictEqual(pick(RB[2], 'RB2'), null);
+});
 test('roll skips teams with nothing that fits', () => {
   const [a] = two();
   const qb = P('Qb', 'QB', 'KC', 300), k = P('Kicker', 'K', 'SF', 100);

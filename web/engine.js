@@ -124,9 +124,10 @@
     if (player.team !== this.rolledTeam) throw new Error(player.name + ' is not on the rolled team (' + this.rolledTeam + ')');
     if (this.draftedIds.has(player.id)) throw new Error(player.name + ' has already been drafted');
     var who = this.currentParticipant();
+    var next = this.optionsFor(this.rolledTeam).reduce(function (a, p) { return p.id === player.id || ELIGIBLE_SLOTS[p.position].indexOf(slot) < 0 || a && a.points >= p.points ? a : p; }, null);
     who.roster.assign(player, slot);
     this.draftedIds.add(player.id);
-    this.log.push({ pick: this.pickNumber + 1, round: this.round(), participant: who, player: player, slot: slot, team: this.rolledTeam });
+    this.log.push({ pick: this.pickNumber + 1, round: this.round(), participant: who, player: player, slot: slot, team: this.rolledTeam, next: next }); // next is the best of the others who could have filled this slot, or null
     this.advanceTurn();
   };
   // Roll, then take the highest-scoring option into its first open slot.
