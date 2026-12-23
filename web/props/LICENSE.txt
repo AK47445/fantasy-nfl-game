@@ -1,8 +1,8 @@
 baldeagle, bell, bomb, branch, breach, bricks, buffalo, cave, charge, cord, crow, falcon, fangs, fighter, fireball,
-flint, gate, goldleaf, grizzly, jaguar, jettop, lamps, lasso, lava, longship, moon, nugget, oldglory, peaks, perch,
-pickaxe, pigskin, plume, powder, puff, redbird, roar, rock, sail, silverlion, storm, strike1, strike2, swell, sword,
-tigereye, tigerfur, twister and whitestar were drawn for this game. The other pictures in this folder are Microsoft
-Fluent Emoji (https://github.com/microsoft/fluentui-emoji).
+flint, gate, goldleaf, grizzly, iron, jaguar, jettop, lamps, lasso, lava, longship, moon, nugget, oldglory, peaks,
+perch, pickaxe, pigskin, plume, powder, puff, redbird, roar, rock, sail, silverlion, storm, strike1, strike2, swell,
+sword, tigereye, tigerfur, twister and whitestar were drawn for this game. The other pictures in this folder are
+Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji).
 
     MIT License
 
