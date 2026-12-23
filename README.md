@@ -56,6 +56,17 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 
 A lobby switch that hides the player list. After a roll you type 3 letters of a first or last name and choose from the matching names. They come from every team in the chosen years, so you still have to know who played where. A wrong choice says why and costs nothing. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
 
+## Game modes
+
+The lobby has four, and each works with any choice of years:
+
+- **Classic**: anyone can be drafted.
+- **Rookie gamble**: only players in their first NFL year, plus every defense. nflverse says who was a rookie when.
+- **All stars**: only each season's top 12 scorers at a position, or top 24 at RB and WR. This goes by points, not Pro Bowls.
+- **One per team**: you never roll the same team twice.
+
+Rookie gamble and All stars can run short of a position (some seasons had two rookie kickers), so the lobby says when there are too many people for the years picked.
+
 ## Past years
 
 The lobby has three choices: this season, any years you pick from 1999 on (with 2000s, 2010s and 2020s shortcuts), or all time.

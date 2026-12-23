@@ -84,6 +84,8 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .pool button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
 .pool button:hover{border-color:var(--mute)}
 .pool button[aria-pressed="true"]{background:var(--turf-soft);border-color:var(--turf);color:var(--turf)}
+.pool .modes.four{grid-template-columns:1fr 1fr}
+.pool>b:not(:first-child){display:block;margin-top:16px}
 .pool>small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
 .yearbox{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .yearhead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--panel2);font-size:13px;font-weight:600}
@@ -410,7 +412,7 @@ footer a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <script src="web/teams.js?v=2"></script>
-<script src="web/engine.js?v=9"></script>
+<script src="web/engine.js?v=10"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -461,6 +463,9 @@ try{
           <div class="modes" id="modes"></div>
           <div class="yearbox" id="yearbox" hidden></div>
           <small id="poolHelp" aria-live="polite"></small>
+          <b id="gameT">Game mode</b>
+          <div class="modes four" id="gameModes" role="group" aria-labelledby="gameT"></div>
+          <small id="gameHelp" aria-live="polite"></small>
         </div>
         <div class="opts">
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
@@ -543,6 +548,7 @@ try{
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
     <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
     <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
+    <li>Change it up with a <b>game mode</b>. <b>Rookie gamble</b> is first-year players only, <b>All stars</b> is each season's top scorers, and with <b>One per team</b> you never roll the same team twice.</li>
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
@@ -570,7 +576,7 @@ try{
 <script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
-<script src="web/data/seasons.js?v=4"></script>
+<script src="web/data/seasons.js?v=5"></script>
 <script src="web/scenes.js?v=21"></script>
 <script src="web/animals.js?v=8"></script>
 <script src="web/music.js?v=16"></script>
@@ -580,7 +586,7 @@ try{
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
   SEASONS.forEach(function(p){p[1].forEach(function(s){if(ALL.indexOf(s[0])<0)ALL.push(s[0]);});});
   // the season being played joins the list from the live data, until build_seasons.py adds it for good
-  if(LIVE&&ALL.indexOf(LIVE)<0){ALL.push(LIVE);SEASONS=SEASONS.concat(window.FNG_PLAYERS.map(function(p){return [p[0],[[LIVE,p[1],p[2],p[3],p[4]]],p[5]];}));}
+  if(LIVE&&ALL.indexOf(LIVE)<0){ALL.push(LIVE);SEASONS=SEASONS.concat(window.FNG_PLAYERS.map(function(p){return [p[0],[[LIVE,p[1],p[2],p[3],p[4]]],p[5],p[7]?LIVE:0];}));}
   else LIVE=0;
   ALL.sort();
   var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
@@ -597,13 +603,21 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,hint:false,fast:false,timer:30,mode:'now',years:[]}; // mode: now, years or all
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,hint:false,fast:false,timer:30,mode:'now',years:[],game:'classic'}; // mode: now, years or all. game: a key of GAMES
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
   if([0,30,60].indexOf(setup.timer)<0)setup.timer=30;
+  // Each game mode: name, what's under it, what it does, and what to call one of its players.
+  var GAMES={
+    classic:['Classic','Everyone','Anyone can be drafted.',''],
+    rookies:['Rookie gamble','First-year players','Only players in their first NFL year. Any defense counts.','rookie '],
+    stars:['All stars','Top scorers','Only each season\'s top 12 at a position, or top 24 at RB and WR.','all-star '],
+    teams:['One per team','9 picks, 9 teams','You never roll the same team twice, so all 9 of your players come from different teams.','']
+  };
+  if(!GAMES[setup.game])setup.game='classic';
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
-  function poolRows(){return setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years);}
+  function poolRows(){return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
   function decade(y){return Math.floor(y/10)*10;}
   // [1999,2005,2006,2007] -> "1999, 2005–2007"
   function yearText(ys){
@@ -620,21 +634,24 @@ try{
     $('yearbox').innerHTML='<div class="yearhead"><span>'+(ys.length?ys.length+(ys.length===1?' year':' years')+' picked':'No years picked')+'</span><button type="button" class="link" data-clear'+(ys.length?'':' disabled')+'>Clear all</button></div>'+decades.map(function(d){
       var list=inDecade(d),full=list.every(function(y){return ys.indexOf(y)>=0;});
       return '<div class="decade"><div><b>'+d+'s</b><button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button></div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
-    var n=poolRows().length,none=m==='years'&&!ys.length;
-    $('startBtn').disabled=none;
+    $('gameModes').innerHTML=Object.keys(GAMES).map(function(g){return btn('game',g,GAMES[g][0],GAMES[g][1],setup.game===g);}).join('');
+    var rows=poolRows(),n=rows.length,none=m==='years'&&!ys.length,most=F.mostPlayers(rows),few=!none&&GAMES[setup.game][3]&&most<setup.players.length;
+    $('startBtn').disabled=none||few;
+    $('gameHelp').textContent=GAMES[setup.game][2]+(few?' There '+(most<2?'aren\'t enough of them':'are only enough of them for '+most+' people')+(m==='all'?'. Remove a player.':m==='now'?' this season. Pick more years'+(most<2?'.':' or remove a player.'):' in those years. Pick more years'+(most<2?'.':' or remove a player.')):'');
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
     $('dataLine').textContent=m==='now'?(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points':(m==='all'?'All time':none?'Pick your years':yearText(ys))+' · PPR points';
   }
   function inDecade(d){return ALL.filter(function(y){return decade(y)===d;});}
   function pickYears(e){var b=e.target.closest('button');if(!b)return;
-    var ys=setup.years,attr=['mode','decade','year','clear'].filter(function(a){return b.hasAttribute('data-'+a);})[0],v=b.getAttribute('data-'+attr);
+    var ys=setup.years,attr=['mode','decade','year','clear','game'].filter(function(a){return b.hasAttribute('data-'+a);})[0],v=b.getAttribute('data-'+attr);
     if(attr==='mode')setup.mode=v;
+    else if(attr==='game')setup.game=v;
     else if(attr==='clear')ys=[];
     else{var set=attr==='year'?[+v]:inDecade(+v),on=(b.getAttribute('data-on')||b.getAttribute('aria-pressed'))==='true';
       ys=ALL.filter(function(y){return set.indexOf(y)>=0?!on:ys.indexOf(y)>=0;});}
     setup.years=ys;saveSetup();renderPool();
     document.querySelector('.pool [data-'+attr+'="'+v+'"]').focus();}
-  $('modes').addEventListener('click',pickYears);$('yearbox').addEventListener('click',pickYears);
+  $('modes').addEventListener('click',pickYears);$('yearbox').addEventListener('click',pickYears);$('gameModes').addEventListener('click',pickYears);
   function renderLobby(){
     F.fillDefaultNames(setup.players);
     renderPool();
@@ -661,7 +678,7 @@ try{
   function startGame(){
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams'});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
@@ -862,7 +879,7 @@ try{
     var q=$('findBox').value,hits=F.suggestNames(pool,q);
     $('findList').innerHTML=hits.map(function(n){return '<button type="button" class="sug" data-name="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
     $('findList').scrollTop=0;
-    $('findNote').textContent=hits.length?'':q.replace(/[^a-z0-9\u00c0-\u024f]/gi,'').length<3?'Type 3 letters of a first or last name, or defense.':setup.mode==='now'?'No one by that name is on an active roster. Injured players aren\'t either.':'No player by that name'+(setup.mode==='all'?'.':' in the years you picked.');
+    $('findNote').textContent=hits.length?'':q.replace(/[^a-z0-9\u00c0-\u024f]/gi,'').length<3?'Type 3 letters of a first or last name, or defense.':setup.mode==='now'?'No '+(GAMES[setup.game][3]||'one ')+'by that name is on an active roster. Injured players aren\'t either.':'No '+(GAMES[setup.game][3]||'player ')+'by that name'+(setup.mode==='all'?'.':' in the years you picked.');
   }
   // Someone chose a name: show the spots they can fill, or why they can't be picked.
   function choose(name){
@@ -877,7 +894,7 @@ try{
       return rowHTML(p,i,' off',p.name,'You have no open '+sl(p.position)+' spot','',[]);
     }).join('');
     $('findList').scrollTop=0;
-    $('findNote').textContent=team.length?'':name+(setup.mode==='now'?' isn\'t on the '+TEAMS[G.rolledTeam][1]+'\' active roster.':' has no season with the '+TEAMS[G.rolledTeam][1]+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.');
+    $('findNote').textContent=team.length?'':name+(setup.mode==='now'?' isn\'t on the '+TEAMS[G.rolledTeam][1]+'\' active roster.':' has no '+GAMES[setup.game][3]+'season with the '+TEAMS[G.rolledTeam][1]+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.');
     if($('findList').querySelector('[data-slot]'))box.blur(); // puts the phone keyboard away
     else{box.focus({preventScroll:true});box.select();} // ready to type someone else
   }
@@ -1131,7 +1148,7 @@ try{
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
     window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
-      season:setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years,
+      season:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0]),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
     }).toBlob(function(blob){
       if(!blob){toast('Could not make the picture.');return;}
