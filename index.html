@@ -551,7 +551,7 @@ try{
       <div class="recap" id="recap"></div>
       <div class="stand" id="stand"></div>
       <p class="credits" id="credits"></p>
-      <div class="again" id="again"><button class="ghost" id="lobbyBtn" type="button">Change players</button><button class="btn" id="againBtn" type="button">Rematch<small>Same names and settings</small></button></div>
+      <div class="again" id="again"><button class="ghost" id="lobbyBtn" type="button"></button><button class="btn" id="againBtn" type="button"></button></div>
       <div class="skip" id="skip" hidden><button class="ghost" id="skipBtn" type="button">Skip animation</button><button class="btn" id="nextBtn" type="button">Next</button></div>
     </div>
   </section>
@@ -1120,10 +1120,10 @@ try{
   // Every roster side by side, with whoever scored most in each spot lit up.
   function spotsHTML(st){
     function cells(tag,fn){return st.map(function(r){return '<'+tag+' style="--c:'+color(r.participant)+'">'+fn(r)+'</'+tag+'>';}).join('');}
-    return '<div class="panel"><h2 id="spotsT">Points by spot</h2><div class="spots" role="region" aria-labelledby="spotsT" tabindex="0"><table style="--n:'+st.length+';--w:'+(setup.mode==='now'?88:112)+'px"><thead><tr><th></th>'+cells('th',function(r){return esc(r.participant.name);})+'</tr></thead><tbody>'
+    return '<div class="panel"><h2 id="spotsT">'+(setup.daily?'Your team':'Points by spot')+'</h2><div class="spots" role="region" aria-labelledby="spotsT" tabindex="0"><table style="--n:'+st.length+';--w:'+(setup.mode==='now'?88:112)+'px"><thead><tr><th></th>'+cells('th',function(r){return esc(r.participant.name);})+'</tr></thead><tbody>'
       +F.STARTING_SLOTS.map(function(s){
         var most=Math.max.apply(null,st.map(function(r){return r.participant.roster.slots[s].points;}));
-        return '<tr><th>'+sl(s)+'</th>'+st.map(function(r){var p=r.participant.roster.slots[s];return '<td'+(p.points===most?' class="top"':'')+' title="'+esc(full(p))+', '+p.team+'">'+esc(brief(p))+'<b>'+fmt(p.points)+'</b></td>';}).join('')+'</tr>';}).join('')
+        return '<tr><th>'+sl(s)+'</th>'+st.map(function(r){var p=r.participant.roster.slots[s];return '<td'+(st.length>1&&p.points===most?' class="top"':'')+' title="'+esc(full(p))+', '+p.team+'">'+esc(brief(p))+'<b>'+fmt(p.points)+'</b></td>';}).join('')+'</tr>';}).join('')
       +'</tbody><tfoot><tr><td>Total</td>'+cells('td',function(r){return fmt(r.points);})+'</tr></tfoot></table></div></div>';
   }
   function finish(){
@@ -1134,6 +1134,8 @@ try{
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by <b>'+fmt(top[0].points-st[1].points)+'</b> over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+    $('againBtn').innerHTML=setup.daily?'Try again<small>Same 9 rolls</small>':'Rematch<small>Same names and settings</small>';
+    $('lobbyBtn').textContent=setup.daily?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.steal.player,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
