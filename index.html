@@ -620,7 +620,7 @@ try{
   var LOGOS={};Object.keys(TEAMS).forEach(function(t){var i=new Image();i.alt=t;i.src='web/logos/'+t+'.webp';LOGOS[t]=i;});
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
+  function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}).replace(/^-0\.0$/,'0.0');}
   function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
   function sl(s){return SLOT_LABEL[s]||s;}
   function full(p){return (p.season?p.season+' ':'')+p.name;} // 1999 Kurt Warner
