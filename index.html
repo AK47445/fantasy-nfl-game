@@ -145,7 +145,13 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .pl{transition:background .15s,border-color .15s}
 .pl.look{border-color:var(--turf);background:var(--turf-soft)}
 .pl.taken{outline:3px solid var(--turf);outline-offset:-1px;background:var(--turf-soft)}
-.pl.ghost-row .slotbtns{display:none}
+.pl.ghost-row .slotbtns,.pl.off .slotbtns{display:none}
+.pl.off b{color:var(--mute)}
+.find{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;outline:0;color:var(--ink);font:600 17px Inter;padding:13px 16px}
+.find:focus{border-color:var(--turf)}
+.find-note{color:var(--mute);font-size:13.5px;padding:0 2px}
+.find-note:empty{display:none}
+#findList .pl{animation:none} /* redrawn on every letter, so a fade would flicker */
 .cpu-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--turf-soft);color:var(--turf);font-weight:600;font-size:14px}
 .side{display:flex;flex-direction:column;gap:16px}
 .card{padding:18px}
@@ -347,7 +353,7 @@ footer a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <script src="web/teams.js?v=2"></script>
-<script src="web/engine.js?v=6"></script>
+<script src="web/engine.js?v=7"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -679,6 +685,33 @@ try{
       return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span>',cur.roster.eligibleSlotsFor(p));}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
+  // Draft by name: no list and no points, just a box to type who was on the team.
+  function renderSearch(){
+    $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="search" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div>';
+    findPlayers();
+  }
+  function findPlayers(){
+    var q=$('findBox').value.trim(),cur=G.currentParticipant(),team=G.playersByTeam[G.rolledTeam],shown={};
+    var hits=F.searchNames(team.map(function(p){return p.name;}),q);
+    $('findList').innerHTML=team.filter(function(p){return hits.indexOf(p.name)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name)||a.season-b.season;}).map(function(p,i){
+      var slots=cur.roster.eligibleSlotsFor(p),taken=G.log.filter(function(e){return e.player.id===p.id;})[0];
+      if(taken)return rowHTML(p,i,' off',full(p),'Already drafted by '+taken.participant.name,'',[]);
+      if(slots.length)return rowHTML(p,i,'',full(p),'','',slots);
+      if(shown[p.name+p.position])return ''; // one line says it for all their seasons
+      shown[p.name+p.position]=true;
+      return rowHTML(p,i,' off',p.name,'You have no open '+sl(p.position)+' spot','',[]);
+    }).join('');
+    $('findNote').textContent=hits.length?'':findNote(q);
+  }
+  // Why nothing came up. Every player since 1999 is checked, so a real player on another team isn't called a typo.
+  function findNote(q){
+    if(!q)return 'Use a full last name. Small typos are fine. For the D/ST, type defense.';
+    var all=F.searchNames(SEASONS.map(function(p){return p[0];}),q),nick=TEAMS[G.rolledTeam][1];
+    if(!all.length)return 'No player by that name yet. Type the full last name.';
+    var one=all.every(function(n){return n===all[0];}),who=one?all[0]:'“'+q+'”';
+    if(setup.mode==='now')return (one?who+' isn\'t':'No '+who+' is')+' on the '+nick+'\' active roster.';
+    return (one?who+' has no':'No '+who+' has a')+' season with the '+nick+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.';
+  }
   function turn(){
     if(G.isComplete()){finish();return;}
     renderBar();renderTabs();renderRoster();
@@ -710,7 +743,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;});
+    $('rollBtn').disabled=true;roll(function(){busy=false;if(setup.search)$('findBox').focus({preventScroll:true});});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -722,6 +755,7 @@ try{
       flair(function(){
         new Image().src=photoSrc(pick.player);
         row=rows.filter(function(r){return r.getAttribute('data-id')===pick.player.id;})[0];
+        if(!row)return; // drafting by name shows no list
         row.classList.add('taken');row.scrollIntoView({block:'nearest',behavior:'smooth'});
       });
       setTimeout(function(){picked(cur,pick.slot);},500);
@@ -761,8 +795,9 @@ try{
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Rolled',false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
-    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':'Pick a player and a spot.';
-    renderOptions(currentOptions,cur.isAi);
+    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Pick a player and a spot.';
+    if(!setup.search)renderOptions(currentOptions,cur.isAi);
+    else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
     // a plain timer, not the animation's own finish event, so the picks always unlock
     setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;done();},ms);
@@ -775,6 +810,7 @@ try{
   $('rollBtn').addEventListener('click',humanRoll);$('turnRoll').addEventListener('click',humanRoll);
   $('turnBox').addEventListener('click',function(e){if(e.target===$('turnBox'))closeTurn();});
   document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
+  $('optsList').addEventListener('input',findPlayers);
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('button').focus({preventScroll:true});return;}
     var b=e.target.closest('button[data-slot]');if(!b||busy)return;
     var p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];if(!p)return;
