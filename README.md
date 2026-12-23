@@ -37,6 +37,10 @@ node web/tests/engine.test.js
 cd backend && pytest
 ```
 
+## Opening screen
+
+Browsers block sound until the first tap, so the game opens on a "Tap to play" screen, and that tap starts the music. The `?animations` and `?colors` pages skip it.
+
 ## Pick timer
 
 Every human pick has 30 seconds, counted from when the roll animation ends. It pauses while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
