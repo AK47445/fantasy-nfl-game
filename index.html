@@ -374,8 +374,8 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pickbox.stay{cursor:auto}
 .pickbox .btn{margin-top:14px;padding:13px 40px}
 .pickbox .btn:has(+.ghost){padding:13px 24px}.pickbox .ghost{margin:14px 0 0 8px}
-/* on a phone the next button sits low, in reach of a thumb */
-@media(max-width:560px){.pickbox,.turnbox:not(.rolling){align-items:end;padding:12px 12px calc(66px + env(safe-area-inset-bottom))}.pickbox .btn:only-of-type,.turnbox .btn{width:100%}
+/* on a phone the next button sits low, in reach of a thumb, and stays in view on a tall card */
+@media(max-width:560px){.pickbox .panel{max-height:calc(100svh - 90px);padding:16px 18px}.pickbox .star-pic{width:min(300px,64vw,28vh)}.pickbox h2{margin:8px 0 6px}.pick-pts{margin-top:8px}.pickbox p,.pickbox .peek{margin-top:8px}.pickbox .btn{position:sticky;bottom:0}.pickbox .peek b{font-size:10px}.pickbox,.turnbox:not(.rolling){align-items:end;padding:12px 12px calc(66px + env(safe-area-inset-bottom))}.pickbox .btn:only-of-type,.turnbox .btn{width:100%}
 #rollBtn{position:fixed;left:12px;right:64px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:auto;padding:14px}#rollBtn[hidden]{display:none}}
 /* Fast CPUs: only the team and the player, with no blur, so a run of them doesn't flash */
 .pickbox.fast{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
