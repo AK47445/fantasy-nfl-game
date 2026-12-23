@@ -291,5 +291,8 @@ test('every team has music it can play', () => {
 test('teams with an animal have its sound', () => {
   const animals = 'ARI ATL BAL BUF CAR CHI CIN DEN DET HOU IND JAX LA MIA PHI SEA'.split(' ');
   assert.deepStrictEqual(Object.keys(MUSIC.TEAMS).filter(t => MUSIC.TEAMS[t].animal).sort(), animals);
+  const clips = fs.readFileSync(__dirname + '/../animals.js', 'utf8').match(/^  \w+(?=: ')/gm).map(n => n.trim());
+  const used = animals.map(t => MUSIC.TEAMS[t].animal[0]);
+  assert.deepStrictEqual(used.slice().sort(), clips.concat('cardinal').sort()); // each team has its own, and only the cardinal is made in code
 });
 console.log(`\n${passed} passed`);
