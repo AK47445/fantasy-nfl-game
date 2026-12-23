@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'boom', 'boot', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'boom', 'boot', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -514,13 +514,14 @@
     },
     // the seahawk bursts up out of the sea, spreads huge wings and beats them, blowing feathers everywhere
     SEA: function (k) {
-      k.sea('#0B3A6B', 0.34, 240, 40, 1500); k.sea('#2B6FA8', 0.4, -240, 0, 1500);
+      var y0 = k.swell([[0.35, 1, 0.8, false], [0.7, 1.45, 1.15, true], [1.2, 1.95, 1.5, true]], 'hue-rotate(6deg) saturate(1.7)', 0, 1550);
       k.logo([[0, 3.6, 0.7, -14], [0, 3.4, 0.75, -10, 1, 0.24], [0, -0.7, 1.15, 5, 1, 0.52], [0, 0.1, 1, -2, 1, 0.68], [0, -0.14, 1, 0, 1, 0.8], [0, 0.05, 1, 0, 1, 0.9], [0, 0]], 1850, 100);
-      times(22, function (i, t) { var a = -2.75 + t * 2.4; k.near('drop', 30 + i % 4 * 12, [[Math.cos(a) * 0.4, 1.7, 0.3, a * 57 + 90, 0], [Math.cos(a) * 1.7, 1.5 + Math.sin(a) * (2.2 + i % 3 * 0.5), 1, a * 57 + 90, 1, 0.42], [Math.cos(a) * 2.8, 3, 0.8, a * 57 + 200, 0]], 1000, 600 + i % 4 * 30, { ease: 'ease-out' }); }); k.shake(640);
+      k.shake(640); k.spray(0, y0 + 0.2, 1.7, 600); k.spray(-0.5, y0 + 0.3, 1.1, 660); k.spray(0.5, y0 + 0.3, 1.1, 660);
       [-1, 1].forEach(function (s) {
         var wing = k.box(0, 0, '');
         times(10, function (i, t) {
-          var len = 440 - t * 230, f = k.box(len, 58, 'position:absolute;left:0;top:0;margin:-29px 0;background:linear-gradient(90deg,#002244,' + (i % 3 === 1 ? '#69BE28' : i % 3 ? '#A5ACAF' : '#1D4F86') + ' 75%,#fff);border-radius:10% 90% 80% 20%/50% 100% 40% 60%;border:2px solid rgba(255,255,255,.55);transform-origin:0 50%');
+          var len = 520 - t * 250, f = k.box(len, 10, 'position:absolute;left:0;top:0;margin:-5px 0;transform-origin:0 50%'), p = k.sprite('plume', 5, len * 0.24, len, 0, '', i % 3 === 1 ? 4 : i % 3 ? 1 : 3);
+          p.style.cssText += ';position:absolute;left:50%;top:50%;transform:rotate(90deg)'; f.appendChild(p);
           wing.appendChild(f);
           var open = -48 + t * 78;
           f.animate([{ transform: 'rotate(80deg) scaleX(.1)', opacity: 0 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.24 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.42 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.58 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.76 }, { transform: 'rotate(' + (open - 6) + 'deg) scaleX(1.1)', opacity: 0 }], { duration: 1250, delay: 980 + i * 12, easing: 'ease-in-out', fill: 'both' });
@@ -528,7 +529,7 @@
         wing.style.scale = s + ' 1';
         k.raw(wing, s * 0.25, 0, [{ opacity: 1 }, { opacity: 1 }], 2300, 0, { under: true });
       });
-      [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.box(12, 46, 'background:linear-gradient(#69BE28,#002244);border-radius:50% 50% 45% 55%/70% 70% 30% 30%'), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
+      [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.sprite('plume', 5, 90 * 0.275, 90, 0, '', i % 2 ? 3 : 4), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
     },
     // deep in the mine the logo is still rock; a pickaxe knocks the gold out of it, blow by blow, until all of it is gold
     SF: function (k) {
@@ -701,14 +702,6 @@
         el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
       },
       unit: U, zoom: zoom, size: L, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
-      // A band of sea along the bottom that swells up and drains away
-      sea: function (color, height, drift, delay, ms) {
-        var d = document.createElement('div'), crest = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'%3E%3Cpath fill='" + color.replace('#', '%23') + "' d='M0 24C40 24 50 4 80 4S120 24 160 24 200 10 240 24V41H0Z'/%3E%3C/svg%3E\")";
-        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + height * 100 + 'vh;opacity:.88;background:' + crest + ' 0 0/240px 40px repeat-x,linear-gradient(' + color + ',' + color + ') 0 39px/100% 100% no-repeat';
-        layer.insertBefore(d, layer.firstChild);
-        d.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)', offset: 0.28 }, { transform: 'translateY(6%)', offset: 0.7 }, { transform: 'translateY(105%)' }], { duration: ms, delay: delay, easing: 'ease-in-out', fill: 'both' });
-        d.animate([{ backgroundPositionX: '0,0' }, { backgroundPositionX: drift + 'px,0' }], { duration: ms, delay: delay, fill: 'both' });
-      },
       logo: function (list, ms, delay, ease) { logo.animate(frames(list, U, U, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
       ring: function (delay, thick) { k.near(k.box(L / zoom, L / zoom, 'border:' + thick + 'px solid var(--turf);border-radius:50%'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1.2, 0, 1, 0.2], [0, 0, 5, 0, 0]], 750, delay, { ease: OUT }); },
       shake: function (delay) { panel.animate([0, -9, 8, -5, 4, 0].map(function (y) { return { transform: 'translateY(' + y + 'px)' }; }), { duration: 260, delay: delay }); },
