@@ -131,7 +131,20 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .reel.spin .helmet{animation:jig .12s linear infinite}
 @keyframes jig{50%{transform:translateY(-2px) rotate(-2deg)}}
 .reel .btn{position:relative}
-.hint{scroll-margin-top:10px;margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.hint{margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+/* choosing: the team shrinks to a header. listing: the board fills the screen and only the player list scrolls,
+   with the roster above it on a phone and beside it on anything wider */
+.choosing .roll{padding-top:14px}
+.choosing .reel{flex-wrap:nowrap;gap:12px;padding:8px 12px}
+.choosing .helmet{width:48px;height:48px}
+.choosing .reel-t b{font-size:20px}
+.choosing .hint{margin:8px 2px}
+.listing .hint{margin-bottom:0}
+.listing .roll{height:max(440px,calc(100svh - 190px));min-height:0}
+.listing .opts-list{flex:1;min-height:0;scrollbar-width:thin}
+.listing .opts-list>*{flex:none}
+@media(min-width:961px){.listing .slots{display:none}}
+@media(max-width:960px){.listing .roll{height:max(440px,calc(100svh - 12px));padding:10px 14px}}
 /* the clock and your roster stay on screen while the list scrolls */
 .deck{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--panel)}
 .deck .pick-clock{margin-bottom:8px}
@@ -200,6 +213,9 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .rs .sl{width:42px;font:800 12px Archivo,Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:.03em}
 .rs .who{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs .who small{color:var(--mute);font-weight:500}
+.rs.empty{border:1px dashed var(--line)}button.rs{color:inherit;text-align:left;border-color:var(--turf)!important}button.rs .p{color:var(--turf)}button.rs:disabled{border-color:var(--line)!important}
+button.rs[aria-pressed="true"]{background:var(--turf)}button.rs[aria-pressed="true"] *{color:#06120B!important}
+@media(hover:hover){button.rs:hover:enabled:not([aria-pressed="true"]){background:var(--turf-soft)}}
 .rs.empty .who{color:var(--mute);font-weight:500}
 .rs .p{font:700 14px Archivo,Inter,system-ui,sans-serif;color:var(--mute)}
 .rs.new{animation:flash 1.2s ease}
@@ -745,27 +761,31 @@ try{
     var p=G.participants.filter(function(x){return x.id===view;})[0]||G.participants[0];
     $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(setup.pts?fmt(p.roster.totalPoints()):'?')+'</span>';
     $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
+      if(!pl&&pickable(p)){var fit=anyFit(s);return '<button type="button" class="rs empty" '+filterAttrs(s,fit)+'><span class="sl">'+sl(s)+'</span><span class="who">'+(fit?'Open':'Nobody fits')+'</span><span class="p">'+(fit?'Show':'')+'</span></button>';}
       return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(full(pl))+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&setup.pts?fmt(pl.points):'')+'</span></div>';}).join('');
   }
   // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
   // After a roll, tapping an open spot lists only the players who fit it. only is that spot.
   var only=null;
+  function pickable(p){return !setup.search&&!p.isAi&&G.rolledTeam&&p===G.currentParticipant();}
+  function anyFit(s){return currentOptions.some(function(o){return fits(o,s);});}
+  function filterAttrs(s,fit){return 'data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"';}
   function renderSlots(p){
-    var slots=F.STARTING_SLOTS,rolled=!setup.search&&G.rolledTeam&&p===G.currentParticipant(),open=p.roster.openSlots().length;
+    var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length;
     $('slots').hidden=p.isAi;$('deck').classList.toggle('loose',!!setup.search);
     $('slots').innerHTML=slots.map(function(s){var pl=p.roster.slots[s];
-      if(!pl&&rolled){var fit=currentOptions.some(function(o){return fits(o,s);});
-        return '<button type="button" class="slot free'+(fit?'':' none')+'" data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
+      if(!pl&&pickable(p)){var fit=anyFit(s);
+        return '<button type="button" class="slot free'+(fit?'':' none')+'" '+filterAttrs(s,fit)+'><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
       return '<div class="slot'+(pl?'':' free')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?'Open':setup.pts?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
       '<div class="slot sum"><small>'+(setup.pts?'Total':'Filled')+'</small><b>'+(setup.pts?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
   }
   function fits(player,slot){return F.ELIGIBLE_SLOTS[player.position].indexOf(slot)>=0;}
-  function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderOptions(currentOptions);}
-  $('slots').addEventListener('click',function(e){
+  function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
+  // The strip on a phone, the roster card on a wider screen.
+  ['slots','roster'].forEach(function(id){$(id).addEventListener('click',function(e){
     var b=e.target.closest('[data-only]'),s=b&&b.getAttribute('data-only');if(!b||busy)return;
-    filterBy(only===s?null:s);$('slots').querySelector('[data-only="'+s+'"]').focus({preventScroll:true});
-    if($('deck').getBoundingClientRect().top<=0)$('hint').scrollIntoView(); // the shorter list starts at its top
-  });
+    filterBy(only===s?null:s);$(id).querySelector('[data-only="'+s+'"]').focus({preventScroll:true});
+  });});
   function addLog(entry){
     var l=$('log');if(G.log.length===1)l.innerHTML='';
     var d=document.createElement('div');d.style.setProperty('--c',color(entry.participant));
@@ -959,7 +979,7 @@ try{
     if(G.isComplete()){finish();return;}
     renderBar();renderTabs();renderRoster();
     var cur=G.currentParticipant();
-    $('optsList').innerHTML='';renderSlots(cur);
+    $('draft').classList.remove('choosing','listing');$('optsList').innerHTML='';renderSlots(cur);
     if(cur.isAi){
       busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent=setup.fast?'':cur.name+' is rolling…';$('hint').lastElementChild.textContent='';
       if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
@@ -985,7 +1005,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();if(!setup.search&&innerWidth<=960)$('hint').scrollIntoView({behavior:calm()?'auto':'smooth'});if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
+    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -1036,11 +1056,13 @@ try{
   function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
   // The logo flies from the turn screen to its spot on the board while the blur clears.
   function landRoll(team,done){
+    $('draft').classList.add('choosing');$('draft').classList.toggle('listing',!setup.search);
+    if(!setup.search&&innerWidth<=960)$('reel').parentNode.scrollIntoView(); // still behind the roll, so the jump doesn't show
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
-    setReel(team,'Rolled',false);$('rollBtn').hidden=true;
+    setReel(team,'Round '+G.round()+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length,false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
     $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Choose a '+TEAMS[team][1]+' player, then one of their open spots. Tap an open spot below to see only who fits it.';
-    only=null;if(!cur.isAi)renderSlots(cur);
+    only=null;if(!cur.isAi){renderSlots(cur);renderRoster();}
     if(!setup.search)renderOptions(currentOptions,cur.isAi);
     else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
