@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bell', 'bighorn', 'bomb', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -330,10 +330,20 @@
       times(22, function (i) { var a = i * 0.2856, r = 1.8 + i % 4 * 0.5; k.near(k.sprite('rock', 4, 44 + i % 4 * 18, 44 + i % 4 * 18, 0, '', i % 4), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 200, 1, 0.42], [Math.cos(a) * r * 1.6, Math.sin(a) * r * 1.2 + 1.2, 1, 420, 0]], 800, 1500, { ease: OUT }); });
     },
     // two rams charge from both sides and butt heads
+    // two bighorn rams charge, crack heads, back off and hit again hard enough to throw the logo out
     LA: function (k) {
-      [1, -1].forEach(function (s) { k.go('ram', 250, [[s * 1.5, 0.1, 0.9, 0], [s * 0.75, 0.1, 0.9, -s * 6, 1, 0.3], [s * 0.85, 0.1, 0.9, s * 8, 1, 0.42], [s * 0.17, 0, 1.1, -s * 12, 1, 0.55], [s * 0.5, -0.1, 1, s * 15, 1, 0.7], [s * 1.6, 0.1, 0.9]], 1450, 0, { flip: s < 0 }); });
-      k.near('boom', 320, [[0, 0, 0, 0], [0, 0, 1.4, 20, 1, 0.4], [0, 0, 2, 30, 0]], 450, 780); k.ring(800, 10); k.shake(800);
-      k.logo([[0, 0, 0, 0, 0], [0, 0, 1.35, 0, 1, 0.5], [0, 0]], 450, 850);
+      var W = innerWidth / 2 / k.unit, f = Math.min(1, W / 2.6), dust = 'sepia(1) hue-rotate(-12deg) saturate(1.2) brightness(.55)', hit = 0.98 * f;
+      k.near(k.box(1700, 900, 'border-radius:50%;background:radial-gradient(closest-side,rgba(0,53,148,.75),transparent)'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.5], [0, 0, 1.4, 0, 0]], 1300, 0, { under: true });
+      [1, -1].forEach(function (s) {
+        k.near(k.sprite('bighorn', 8, 640, 455, 300), 0, [[s * (W + 1.6), 0.15, f, 0], [s * hit, 0.05, f, s * -5, 1, 0.33], [s * (hit + 0.75 * f), 0.1, f, s * 7, 1, 0.5], [s * (hit - 0.1 * f), 0, 1.08 * f, s * -9, 1, 0.67], [s * (hit + 0.9), -0.4, f, s * 34, 1, 0.8], [s * (W + 2), 0.9, f, s * 80]], 1240, 0, { flip: s < 0, ease: 'linear' });
+        times(9, function (i, t) { k.near(k.paint('puff', dust), 340 * f, [[s * (W * (1 - t) + 0.9), 0.75 * f, 0.3, i * 60, 0], [s * (W * (1 - t) + 1.2), 0.62 * f, 1, i * 60 + 25, 0.85, 0.35], [s * (W * (1 - t) + 1.7), 0.35, 1.7, i * 60 + 60, 0]], 620, 60 + i * 90, { under: i % 2 > 0 }); });
+      });
+      [[405, 14, 0.7], [830, 30, 1.3]].forEach(function (h, n) {
+        k.shake(h[0]); k.shake(h[0] + 90); if (n) k.flash(h[0] - 20);
+        k.near(k.box(420, 420, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,205,60,.85) 30%,rgba(255,150,0,.3) 60%,transparent)'), 0, [[0, -0.1, 0.2, 0, 0], [0, -0.1, h[2], 0, 1, 0.2], [0, -0.1, h[2] * 1.5, 0, 0]], 340, h[0] - 20);
+        times(h[1], function (i) { var a = i * 6.283 / h[1], r = (1.2 + i % 3 * 0.6) * (n ? 1.4 : 1); k.near(i % 3 ? k.box(5, 30, 'background:#ffe2a0;box-shadow:0 0 10px #ff9a2e;border-radius:9px') : k.sprite('rock', 4, 60, 60, 0, '', i % 4), 0, [[0, -0.1, 1, a * 57.3 + 90], [Math.cos(a) * r, -0.1 + Math.sin(a) * r, 0.9, a * 57.3 + 90, 1, 0.55], [Math.cos(a) * r * 1.3, 0.3 + Math.sin(a) * r * 1.2, 0.4, a * 57.3 + 180, 0]], 560, h[0], { ease: OUT, gone: true }); });
+      });
+      k.ring(830, 12); k.logo([[0, 0, 0, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0]], 450, 850);
     },
     // a black storm closes in, lightning walks across it, and the biggest strike of all burns the bolt into the sky
     LAC: function (k) {
