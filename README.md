@@ -54,7 +54,7 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 
 ## Draft by name
 
-A lobby switch that hides the player list. After a roll you type 3 letters of a first or last name and choose from the matching names. They come from every team in the chosen years, so you still have to know who played where. A wrong choice says why and costs nothing. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
+A lobby switch that hides the player list. It works like the answer box in Football Krillion. After a roll you type at least 3 letters of a first or last name and up to five matching names appear. Tapping one, or pressing Enter for the marked one, enters it right away. The names come from every team in the chosen years, so you still have to know who played where. A right player is drafted at once, at their best season that's left and in the first open spot they fit, with FLEX last. A wrong one shakes, says why, clears the box and costs nothing but time. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
 
 ## Game modes
 
