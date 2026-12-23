@@ -214,6 +214,7 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .winner{text-align:center;padding:36px 24px 30px;position:relative;overflow:hidden}
 .winner .score{font:900 clamp(30px,5vw,46px)/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf);margin-top:14px}
 .winner .score+p{margin-top:6px}
+.winner .score+p b{color:var(--ink);font-size:1.25em}
 .stars{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-bottom:22px}
 .star{width:min(380px,80vw)}
 .stars.tie .star{width:min(300px,80vw)}
@@ -305,6 +306,8 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 @keyframes burst{0%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 0 var(--gold)}100%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 60px transparent}}
 .recap .panel{margin-top:16px;padding:18px}
 .recap h2{font-size:20px;margin-bottom:10px}
+.recap .rev{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0}
+.recap .rev>div{grid-column:auto}
 .spots{overflow-x:auto}
 .spots table{table-layout:fixed;width:100%;min-width:calc(52px + var(--n)*var(--w));border-collapse:separate;border-spacing:4px;font-size:13px}
 .spots th,.spots td{padding:7px;border-radius:9px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -425,7 +428,7 @@ footer a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <script src="web/teams.js?v=2"></script>
-<script src="web/engine.js?v=10"></script>
+<script src="web/engine.js?v=11"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -1077,9 +1080,9 @@ try{
   function starHTML(who,p,tie){
     return '<figure class="star">'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
   }
+  function tile(title,pl,line){return '<div>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
   function reviewHTML(p){
     var r=G.review(p),m=r.missed,w=r.worst.player;
-    function tile(title,pl,line){return '<div>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
     function pts(pl){return pl.team+' · '+fmt(pl.points)+' points';}
     return '<div class="rev">'+tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
       +(m?tile('One that got away',m.player,pts(m.player)+'. Ended up with '+esc(full(m.got))+' at '+sl(m.slot)+', '+fmt(m.cost)+' fewer.'):'<div><span>One that got away</span><b>Nobody</b>Nobody they passed up beats who they ended up with.</div>')+'</div>';
@@ -1095,6 +1098,15 @@ try{
     if(first)return line+'Your first try today, '+fmt(first.points)+', is the one that counts.';
     try{localStorage.setItem(DAILY,JSON.stringify({day:d.day,points:row.points,share:share,grade:r.grade}));}catch(e){}
     return line+'There\'s a new challenge tomorrow.';
+  }
+  // The two picks of the whole draft to talk about: the one furthest above typical, and the costliest player passed up.
+  function talkHTML(st){
+    var all=st.map(function(r){return {who:r.participant,r:G.review(r.participant)};});
+    var s=all.reduce(function(a,b){return b.r.steal.diff>a.r.steal.diff?b:a;}),m=all.filter(function(x){return x.r.missed;}).sort(function(a,b){return b.r.missed.cost-a.r.missed.cost;})[0];
+    var hit=s.r.steal.player,round=Math.ceil(G.log.filter(function(e){return e.player.id===hit.id;})[0].pick/st.length),gone=m&&m.r.missed;
+    return '<div class="panel"><h2>Picks to remember</h2><div class="rev">'
+      +tile('Steal of the draft',hit,esc(s.who.name)+' got '+fmt(hit.points)+' points in round '+round+', '+fmt(Math.abs(s.r.steal.diff))+(s.r.steal.diff<0?' below':' above')+' a typical '+sl(hit.position)+'.')
+      +(gone?tile('Biggest miss',gone.player,esc(m.who.name)+' passed up '+fmt(gone.player.points)+' points and ended up with '+esc(full(gone.got))+' at '+sl(gone.slot)+', '+fmt(gone.cost)+' fewer.'):'')+'</div></div>';
   }
   // 1999 Kurt Warner -> '99 K. Warner, to fit a column
   function brief(p){
@@ -1115,11 +1127,11 @@ try{
     var humans=G.participants.filter(function(p){return !p.isAi;});
     var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
     var mvps=top.map(function(r){return G.review(r.participant).best;});
-    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by <b>'+fmt(top[0].points-st[1].points)+'</b> over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
-    $('recap').innerHTML=spotsHTML(st);
-    $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.worst.player,v.missed?v.missed.player:[]);},[]));
+    $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
+    $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.steal.player,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
     var party=youWon||humans.length!==1;

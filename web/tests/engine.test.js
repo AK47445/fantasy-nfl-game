@@ -163,7 +163,8 @@ test('worst pick is judged against its own position, not raw points', () => {
   const mine = team('KC', { QB: 200, RB: 250, WR: 250, TE: 150, DST: 80, K: 100 });
   const e = new F.GameEngine([a], { KC: mine, SF: team('SF', { QB: 400, RB: 250, WR: 250, TE: 150, DST: 80, K: 100 }) }, { pickOrder: Array(9).fill(a) });
   mine.forEach(p => { e.rolledTeam = 'KC'; e.makePick(p, a.roster.eligibleSlotsFor(p)[0]); });
-  const w = e.review(a).worst;
+  const { worst: w, steal } = e.review(a);
+  assert.strictEqual(steal.diff, 0); // everyone else is exactly typical
   assert.deepStrictEqual([w.player.position, w.diff], ['QB', -100]); // the defense scored less, but a normal amount for a defense
 });
 test('a draft with nothing better on any roll has no miss and gets an A', () => {
