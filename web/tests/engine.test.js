@@ -293,6 +293,6 @@ test('teams with an animal have its sound', () => {
   assert.deepStrictEqual(Object.keys(MUSIC.TEAMS).filter(t => MUSIC.TEAMS[t].animal).sort(), animals);
   const clips = fs.readFileSync(__dirname + '/../animals.js', 'utf8').match(/^  \w+(?=: ')/gm).map(n => n.trim());
   const used = animals.map(t => MUSIC.TEAMS[t].animal[0]);
-  assert.deepStrictEqual(used.slice().sort(), clips.filter(n => n !== 'door' && n !== 'stomp').concat('cardinal').sort()); // each team has its own, and only the cardinal is made in code
+  assert.deepStrictEqual(used.slice().sort(), clips.filter(n => !['door', 'stomp', 'fist'].includes(n)).concat('cardinal').sort()); // each team has its own, and only the cardinal is made in code
 });
 console.log(`\n${passed} passed`);
