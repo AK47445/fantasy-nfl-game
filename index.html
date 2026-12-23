@@ -277,6 +277,8 @@ button.rs[aria-pressed="true"]{background:var(--turf)}button.rs[aria-pressed="tr
 .grade{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--turf-soft);color:var(--mute);font-size:13px}
 .grade span{display:block;font-weight:600;color:var(--ink)}
 .grade p{flex:1}
+.why{background:none;border:0;padding:6px 0;font-weight:600;color:var(--turf);text-decoration:underline;text-underline-offset:3px}
+.s .why{color:var(--gold)}
 .grade .btn{padding:11px 20px;font-size:15px}
 @media(max-width:600px){.grade{flex-wrap:wrap}.grade .btn{width:100%}}
 .gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
@@ -412,6 +414,9 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal .panel{max-width:560px;padding:26px;max-height:85vh;overflow:auto}
 .modal h2{font-size:24px;margin-bottom:10px}
 .modal h3{font-size:16px;margin:18px 0 6px}.how-p{color:var(--mute)}
+#whyBox{z-index:60} /* above the Next bar */
+.whysum{display:flex;align-items:center;gap:12px;color:var(--mute)}.whysum b{font:900 44px/1.1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.whytip{margin:6px 0 14px}
 .ladder{margin:12px 0;display:grid;gap:4px}
 .ladder div{display:flex;align-items:center;gap:12px;padding:5px 12px;border-radius:10px;background:var(--panel2);color:var(--mute);font-size:14px}
 .ladder b{width:22px;text-align:center;font:900 19px Archivo,Inter,system-ui,sans-serif;color:var(--ink)}
@@ -612,6 +617,8 @@ try{
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>. Arjit designed the game and built the original engine.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
+
+<div class="modal" id="whyBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="whyT"><h2 id="whyT"></h2><div id="whyIn"></div><button class="btn" type="button" data-close>Got it</button></div></div>
 
 <div class="modal sharebox" id="shareBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shareT">
   <h2 id="shareT">Team picture</h2>
@@ -1173,9 +1180,23 @@ try{
       +'</div><p class="how-p"><b>No weak picks</b> means each player outscored the best one left at their position on at least two thirds of the teams.</p>';
   }
   $('howGrades').innerHTML=ladderHTML();
+  var whyFrom=null;
+  function openWhy(id){
+    var p=G.participants.filter(function(x){return x.id===id;})[0],r=G.review(p),pts=p.roster.totalPoints(),k=F.GRADES.map(function(g){return g[1];}).indexOf(r.grade);
+    var up=r.grade==='S'||r.grade==='A'?null:F.GRADES[k<0?F.GRADES.length-1:k-1]; // the next grade up
+    // Rounded up to a tenth, so the points it names are always enough.
+    var tip=r.grade==='S'?'Nearly every point, and no weak picks.':up?fmt(Math.ceil((up[0]*r.bestTotal-pts)*10-1e-6)/10)+' more points would have made it '+(up[1]==='A'?'an ':'a ')+up[1]+'.'
+      :r.share<F.S_SHARE?'An S takes '+Math.round(F.S_SHARE*100)+'% and no weak picks.':'Enough points for an S, but with a weak pick: '+esc(full(r.weak.player))+' at '+sl(r.weak.player.position)+' beat only '+r.weak.beat+' of '+r.weak.of+' teams. It takes '+r.weak.need+'.';
+    $('whyT').textContent='Why '+(/^you$/i.test(p.name.trim())?'you':p.name)+' got '+(/[SAF]/.test(r.grade)?'an ':'a ')+r.grade;
+    $('whyIn').innerHTML='<div class="whysum"><b>'+Math.floor(r.share*100)+'%</b><span>'+fmt(pts)+' points, out of '+fmt(r.bestTotal)+' for the best team from the same 9 rolls</span></div><p class="whytip">'+tip+'</p>'+ladderHTML(r.grade);
+    $('whyBox').hidden=false;$('whyBox').querySelector('.panel').scrollTop=0;$('whyBox').querySelector('[data-close]').focus({preventScroll:true});
+  }
+  function closeWhy(){if($('whyBox').hidden)return;$('whyBox').hidden=true;whyFrom.focus({preventScroll:true});}
+  $('stand').addEventListener('click',function(e){var b=e.target.closest('[data-why]');if(b){e.stopPropagation();whyFrom=b;openWhy(b.getAttribute('data-why'));}}); // stopped here, or the tap would also count as Next
+  $('whyBox').addEventListener('click',function(e){if(e.target===$('whyBox')||e.target.hasAttribute('data-close'))closeWhy();});
   function gradeHTML(p){
     var r=G.review(p);
-    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p>'+(p.isAi?'':'<button class="btn" type="button" data-share="'+p.id+'" aria-label="Share team: '+esc(p.name)+'">Share team</button>')+'</div>';
+    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the best possible team<br><button class="why" type="button" data-why="'+p.id+'" aria-label="Why this grade? '+esc(p.name)+'">Why this grade?</button></p>'+(p.isAi?'':'<button class="btn" type="button" data-share="'+p.id+'" aria-label="Share team: '+esc(p.name)+'">Share team</button>')+'</div>';
   }
   // Saves the day's first finish, and says how it went.
   function dailyNote(row){
@@ -1351,7 +1372,7 @@ try{
   /* ---------------- how-to modal ---------------- */
   ['howBtn','rulesBtn'].forEach(function(b){$(b).addEventListener('click',function(){$('how').hidden=false;});});
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();closeShare();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();closeShare();closeWhy();}});
 
   flair(function(){theme(null);});
   renderLobby();
