@@ -269,6 +269,11 @@ test('search gives nothing away before a whole last name', () => {
   ['', ' ', 'm', 'mah', 'maho', 'patrick', '...', 'zzzzzz'].forEach(q => assert.ok(!F.searchNames(names, q).some(n => /Mahomes/.test(n)), q));
   assert.deepStrictEqual(F.searchNames(names, 'mahomes'), ['Patrick Mahomes']);
 });
+test('suggestions start at 3 letters and match first or last names', () => {
+  const names = ['Patrick Mahomes', 'Amon-Ra St. Brown', "Ja'Marr Chase", 'Travis Kelce', 'Kansas City Chiefs D/ST'];
+  const want = { '': [], pa: [], pat: [0], mah: [0], 'pat mah': [0], 'patrick m': [0], 'st.': [], 'st b': [1], 'amon-ra': [1], amonra: [1], jama: [2], cha: [2], 't kel': [3], def: [4], defe: [4], defense: [4], chiefs: [4], 'd/st': [4], Mahmoes: [0], kle: [], zzz: [] };
+  Object.entries(want).forEach(([q, is]) => assert.deepStrictEqual(F.suggestNames(names, q), is.map(i => names[i]), q));
+});
 test('every player can be found by their own full name', () => {
   Object.values(from(ALL)).forEach(team => {
     const on = [...new Set(team.map(p => p.name))];

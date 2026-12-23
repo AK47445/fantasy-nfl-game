@@ -293,6 +293,19 @@
     }
     return [];
   }
+  // Names to offer while someone types: from 3 letters on, any that have them at the start of a first or last name.
+  // With none, a whole last name with a typo in it still works.
+  function suggestNames(names, query) {
+    var q = nameWords(query), typed = q.join('');
+    if (typed.length < 3) return [];
+    var hits = names.filter(function (n) {
+      var w = nameWords(n.replace(/D\/ST$/, 'defense team')); // so def, defe and defense all work
+      return w.some(function (_, i) {
+        return w.slice(i).join('').indexOf(typed) === 0 || q.every(function (x, j) { return (w[i + j] || '').indexOf(x) === 0; });
+      });
+    });
+    return hits.length ? hits : searchNames(names, query);
+  }
 
   /* ---------- Team colors ---------- */
   function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
@@ -316,7 +329,7 @@
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, searchNames: searchNames, contrast: contrast, teamTheme: teamTheme
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;
