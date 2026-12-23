@@ -602,7 +602,7 @@ try{
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
   </ul>
   <h3>Daily challenge</h3>
-  <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day, and your first try is the one that counts.</p>
+  <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day. You always draft by name with 30 seconds a pick and no pausing, whatever your game settings are, and your first try is the one that counts.</p>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>. Arjit designed the game and built the original engine.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
@@ -695,8 +695,9 @@ try{
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
   }
   // Daily challenge: 9 rolls on your own, the same for everyone that day. The first finished try is the score that counts.
+  // Everyone plays it by name on a 30-second timer. Change the number in DAILY if the rules change, so old scores don't count.
   // While it's being played, setup holds its settings and lobby keeps the ones to go back to.
-  var DAILY='rnd-daily-v1',lobby=null,daily=null;
+  var DAILY='rnd-daily-v2',lobby=null,daily=null;
   function today(){
     var d=new Date(),day=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
     return daily&&daily.day===day?daily:daily=F.dailyChallenge(day,window.FNG_SEASONS);
@@ -706,12 +707,12 @@ try{
   function renderDaily(){
     var d=today(),s=dailyDone(d.day);
     $('dailyT').textContent='Daily challenge for '+dayText(d.day);
-    $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+d.year+' season, on your own. Everyone gets the same 9 rolls today.';
+    $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+d.year+' season. Name a player from each of 9 teams, with 30 seconds a pick. Everyone gets the same teams today.';
     $('dailyBtn').textContent=s?'Try again':'Play';
   }
   function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
   $('dailyBtn').addEventListener('click',function(){
-    lobby=setup;setup=Object.assign({},setup,{players:[{name:'You',ai:false}],search:false,pts:true,hint:false,mode:'years',years:[today().year],game:'classic',daily:today()});
+    lobby=setup;setup=Object.assign({},setup,{players:[{name:'You',ai:false}],search:true,timer:30,pts:true,hint:false,mode:'years',years:[today().year],game:'classic',daily:today()});
     startGame();
   });
   function inDecade(d){return ALL.filter(function(y){return decade(y)===d;});}
@@ -814,16 +815,18 @@ try{
   }
   // Everyone but a CPU gets setup.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
   // The time only runs while the game is on screen: a locked phone, another tab, How to play or the Pause button pauses it.
+  // The daily challenge never pauses, or people could stop to look names up.
   var clockTimer,paused;
   function startClock(){
     if(!setup.timer)return;
     var all=setup.timer*1000,left=all,last=performance.now(),shown;
-    pause(false);
+    pause(false);$('pauseBtn').hidden=!!setup.daily;
     $('pickClock').hidden=false;$('pickClock').classList.remove('low');
     clearInterval(clockTimer);clockTimer=setInterval(tick,250);tick();
     function tick(){
       var now=performance.now(),s;
-      if(!paused&&!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
+      if(setup.daily)left-=now-last;
+      else if(!paused&&!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
       last=now;s=Math.max(0,Math.ceil(left/1000));
       $('clockBar').style.transform='scaleX('+Math.max(0,left/all)+')';
       if(s!==shown){

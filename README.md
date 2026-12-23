@@ -69,7 +69,7 @@ Rookie gamble and All stars can run short of a position (some seasons had two ro
 
 ## Daily challenge
 
-A 9-pick game on your own. The date picks a finished season and 9 different teams, so everyone gets the same rolls that day without a server. The first finished try is saved in the browser; later tries don't change it. The score lives only on that device, so there's no shared leaderboard.
+A 9-pick game on your own. The date picks a finished season and 9 different teams, so everyone gets the same rolls that day without a server. It always uses Draft by name and a 30-second timer that can't be paused, whatever the lobby settings are. The first finished try is saved in the browser; later tries don't change it. The score lives only on that device, so there's no shared leaderboard.
 
 ## Past years
 
