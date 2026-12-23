@@ -233,7 +233,7 @@
   }
 
   var KEY = 'rnd-muted', AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext), muted = false, LOUD = 0.42;
-  var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0, taping = false;
+  var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0, taping = false, heard = false;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
   // The songs are recorded as the page opens, so the first tap doesn't have to wait for them.
   function tape() {
@@ -245,12 +245,13 @@
   function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
   // Browsers allow sound only after a tap, click or key press, so the first one starts it.
   function wake() {
-    if (!AC || muted || document.hidden) return;
+    heard = api.on(); if (!AC || muted || document.hidden) return;
     session('playback');
     if (!ctx) {
       ctx = new AC();
       var lim = ctx.createDynamicsCompressor(), end = ctx.createGain(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.15; lim.connect(end); end.gain.value = 0.58; end.connect(ctx.destination); // keeps the loudest hits from crackling
       fx = room(ctx, lim); fx.gain.value = 0.6; bed = ctx.createGain(); bed.gain.value = LOUD; bed.connect(lim);
+      ctx.onstatechange = function () { api.onchange(); };
       tape(); if (tapes[want]) spinUp();
     }
     if (ctx.state !== 'running') ctx.resume().catch(function () {}); // refused: the next tap tries again
@@ -270,11 +271,14 @@
     document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); session('auto'); } else wake(); });
     window.addEventListener('load', function () { if (!muted) tape(); });
   }
-  return {
+  var api = {
     TEAMS: TEAMS, INST: INST, SONGS: SONGS, SOUNDS: SOUNDS, record: record, room: room, score: team,
     supported: !!AC,
-    muted: function () { return muted; },
-    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { stop(); ctx.suspend(); session('auto'); } } else wake(); },
+    // True only while sound can really be heard, so before the first tap it is off. onchange runs when that may have changed.
+    on: function () { return !muted && !!ctx && ctx.state === 'running'; }, onchange: function () {},
+    // For the speaker button and M. Every tap wakes the sound first, so this goes by what was heard before the tap: silence means turn it on.
+    toggle: function () { api.mute(heard); },
+    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { stop(); ctx.suspend(); session('auto'); } } else wake(); api.onchange(); },
     song: song,
     // A team's music, with the background turned down until stop(). land and hits are in milliseconds.
     team: function (name, land, hits) { stop(); if (quiet()) return; scene = ctx.createGain(); scene.connect(fx); fade(bed, LOUD * 0.12, 0.15); team(scene, ctx.currentTime + 0.01, name, land / 1000, hits.map(function (h) { return h / 1000; })); },
@@ -287,5 +291,6 @@
       SOUNDS[name](fx, t, x);
     }
   };
+  return api;
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.FNG_MUSIC;

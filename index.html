@@ -493,7 +493,7 @@ try{
 
 <div class="modal pickbox" id="pickBox" aria-live="polite" hidden><div class="panel"></div></div>
 
-<button class="ghost sound" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<button class="ghost sound" id="soundBtn" type="button" aria-label="Sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 
 <!-- This file changes every day, so its address changes every hour; otherwise browsers can keep playing with an old saved copy. -->
 <script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
@@ -965,8 +965,8 @@ try{
   /* ---------------- sound ---------------- */
   // Sits above everything, so it works during an animation without skipping it. M does the same.
   function music(what,a,b,c){flair(function(){window.FNG_MUSIC[what](a,b,c);});}
-  function toggleSound(){music('mute',!window.FNG_MUSIC.muted());$('soundBtn').setAttribute('aria-pressed',!window.FNG_MUSIC.muted());}
-  flair(function(){$('soundBtn').hidden=!window.FNG_MUSIC.supported;$('soundBtn').setAttribute('aria-pressed',!window.FNG_MUSIC.muted());});
+  function toggleSound(){music('toggle');}
+  flair(function(){$('soundBtn').hidden=!window.FNG_MUSIC.supported;window.FNG_MUSIC.onchange=function(){$('soundBtn').setAttribute('aria-pressed',window.FNG_MUSIC.on());};});
   $('soundBtn').addEventListener('click',toggleSound);
   document.addEventListener('keydown',function(e){if(/^m$/i.test(e.key)&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))toggleSound();});
 
