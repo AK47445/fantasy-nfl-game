@@ -1,5 +1,5 @@
-baldeagle, bear, bell, bomb, branch, breach, bricks, buffalo, cave, charge, cord, crow, falcon, fighter, fireball,
-flint, gate, goldleaf, jaguar, jaw, jettop, lasso, lava, lion, longship, moon, nugget, oldglory, peaks, perch,
+baldeagle, bell, bomb, branch, breach, bricks, buffalo, cave, charge, cord, crow, falcon, fangs, fighter, fireball,
+flint, gate, goldleaf, grizzly, jaguar, jettop, lasso, lava, lion, longship, moon, nugget, oldglory, peaks, perch,
 pickaxe, plume, powder, puff, redbird, roar, rock, sail, storm, strike1, strike2, swell, sword, twister and whitestar
 were drawn for this game. The other pictures in this folder are Microsoft Fluent Emoji
 (https://github.com/microsoft/fluentui-emoji).

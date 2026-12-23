@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'grizzly', 'hammer', 'jaguar', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -107,16 +107,18 @@
     },
     // a grizzly looms up out of the dark, roars, and its jaws snap shut over the whole screen; they open on the logo
     CHI: function (k) {
-      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,rgba(200,56,3,.75),transparent)'), 0, [[0, 0.2, 0.4, 0, 0], [0, 0.1, 1, 0, 1, 0.55], [0, 0.1, 1.3, 0, 1, 0.8], [0, 0, 1.3, 0, 0]], 1050, 100, { under: true });
-      var f = [[0, 1.5, 0.55, 0, 0], [0, 0.5, 0.75, 0, 1, 0.3], [0, 0.15, 1.1, 0, 1, 0.48]];
-      times(8, function (i) { f.push([i % 2 ? 0.05 : -0.05, 0.15 + i % 3 * 0.02, 1.12 + i * 0.02, i % 2 ? 3 : -3, 1, 0.52 + i * 0.04]); });
-      f.push([0, 0.1, 2.6, 0, 1, 0.97], [0, 0.1, 2.7, 0, 0]);
-      k.near('bear', 430, f, 1080, 100); [620, 760, 900].forEach(k.shake); k.ring(620, 6); k.ring(780, 6);
+      k.near(k.box(1300, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(200,56,3,.75),rgba(90,20,0,.35) 55%,transparent)'), 0, [[0, 0.2, 0.4, 0, 0], [0, 0.1, 1, 0, 1, 0.55], [0, 0.1, 1.3, 0, 1, 0.8], [0, 0, 1.3, 0, 0]], 1050, 100, { under: true });
+      // its breath in the cold
+      times(8, function (i, t, s) { k.near(k.paint('puff', 'sepia(.6) hue-rotate(-15deg) saturate(1.6) brightness(.55)'), 420, [[s * 0.2, 0.7, 0.3, i * 40, 0], [s * (0.7 + t), 0.8 - t * 0.4, 1, i * 40 + 20, 0.6, 0.35], [s * (1.5 + t * 1.6), 0.4 - t * 0.8, 1.6, i * 40 + 50, 0]], 620, 480 + i * 45, { under: true, ease: OUT }); });
+      var f = [[0, 1.6, 0.55, 0, 0], [0, 0.6, 0.75, 0, 1, 0.3], [0, 0.25, 1.1, 0, 1, 0.48]];
+      times(8, function (i) { f.push([i % 2 ? 0.05 : -0.05, 0.25 + i % 3 * 0.02, 1.12 + i * 0.02, i % 2 ? 2.4 : -2.4, 1, 0.52 + i * 0.04]); });
+      f.push([0, -0.2, 3.2, 0, 1, 0.97], [0, -0.2, 3.3, 0, 0]);
+      k.near(k.hold('grizzly', 4, 600, 627, 300, 430), 0, f, 1080, 100); [620, 760, 900].forEach(k.shake); k.ring(620, 6); k.ring(780, 6);
       // the jaws meet just above the middle, so the bite lands on the logo
       ['', '-'].forEach(function (s, i) {
-        var jaw = k.paint('jaw'), h = innerHeight * 0.72; jaw.style.cssText += ';width:' + Math.max(innerWidth * 1.1, 900) + 'px;height:' + h + 'px;object-fit:fill;margin:' + -h / 2 + 'px 0 0 ' + -Math.max(innerWidth * 1.1, 900) / 2 + 'px';
-        var at = function (y) { return 'translateY(' + (i ? y : -y) * innerHeight + 'px) scaleY(' + s + '1)'; };
-        k.raw(jaw, 0, 0, [{ transform: at(1.4) }, { transform: at(0.24), offset: 0.3 }, { transform: at(0.28), offset: 0.38 }, { transform: at(0.24), offset: 0.46 }, { transform: at(1.5) }], 720, 960, { ease: 'ease-in-out' });
+        var w = Math.max(innerWidth * 1.3, 1000), h = innerHeight * 0.72, jaw = k.pic('fangs', w / k.zoom, h / k.zoom);
+        var at = function (y) { return 'translateY(' + (i ? y : -y) * innerHeight + 'px) scale(' + (i ? 0.86 : 1) + ',' + s + '1)'; };
+        k.raw(jaw, 0, 0, [{ transform: at(1.4) }, { transform: at(0.2), offset: 0.3 }, { transform: at(0.24), offset: 0.38 }, { transform: at(0.2), offset: 0.46 }, { transform: at(1.5) }], 740, 900, { ease: 'ease-in-out' });
       });
       k.shake(1180); k.shake(1290);
       k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.15, 0, 1, 0.75], [0, 0]], 480, 1230);
