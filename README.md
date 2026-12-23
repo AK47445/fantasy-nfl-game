@@ -37,6 +37,10 @@ node web/tests/engine.test.js
 cd backend && pytest
 ```
 
+## Pick timer
+
+Every human pick has 30 seconds, counted from when the roll animation ends. It pauses while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
+
 ## Draft by name
 
 A lobby switch that hides the player list. After a roll you type 3 letters of a first or last name and choose from the matching names. They come from every team in the chosen years, so you still have to know who played where. A wrong choice says why and costs nothing. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
