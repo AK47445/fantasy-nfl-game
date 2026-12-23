@@ -60,9 +60,12 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .x:hover{background:var(--line);color:var(--ink)}
 .add{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600}
 .add:hover{border-color:var(--mute)}
-.opts{margin:18px 0;display:flex;flex-direction:column;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.opt div{flex:1}
+.settings{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.settings summary{cursor:pointer;font-weight:600;font-size:14.5px}
+.settings summary small{display:block;padding-left:16px;color:var(--mute);font-weight:500;font-size:13.5px}
+.opts{margin-top:18px}
+.opt{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.opt>div:first-child{flex:1}
 .opt b{display:block;font-size:14.5px}
 .opt small{color:var(--mute);font-size:13px}
 .switch{position:relative;width:44px;height:26px;border-radius:999px;background:var(--line);border:0;flex:none;transition:background .15s}
@@ -75,7 +78,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .daily{display:flex;align-items:center;gap:16px;align-self:start;max-width:32em;padding-top:18px;border-top:1px solid var(--line)}
 .daily div{flex:1}.daily b{display:block;font-size:15.5px}.daily small{display:block;color:var(--mute);font-size:14px}
 @media(max-width:900px){.daily{display:block}.daily .ghost{margin-top:12px}} /* the sound button sits over the right edge */
-.pool{margin-top:18px}
+.pool{margin-top:14px}
 .pool>b{font-size:14.5px}
 .pool .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pool button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;font-weight:700;font-size:14px;color:var(--ink)}
@@ -466,8 +469,10 @@ try{
         <div class="plist" id="plist"></div>
         <button class="add" id="addP" type="button">Add player</button>
         <p>Click a name to change it. If you're playing with friends, pass one device around.</p>
+        <button class="btn start" id="startBtn" type="button">Start draft</button>
+        <details class="settings" id="more"><summary>Game settings<small id="moreNow"></small></summary>
         <div class="pool" role="group" aria-labelledby="poolT">
-          <b id="poolT">Choose your players</b>
+          <b id="poolT">Which seasons to draft from</b>
           <div class="modes" id="modes"></div>
           <div class="yearbox" id="yearbox" hidden></div>
           <small id="poolHelp" aria-live="polite"></small>
@@ -483,7 +488,7 @@ try{
           <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
-        <button class="btn start" id="startBtn" type="button">Start draft</button>
+        </details>
       </div>
       <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
     </div>
@@ -647,7 +652,8 @@ try{
       return '<div class="decade"><div><b>'+d+'s</b><button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button></div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
     $('gameModes').innerHTML=Object.keys(GAMES).map(function(g){return btn('game',g,GAMES[g][0],GAMES[g][1],setup.game===g);}).join('');
     var rows=poolRows(),n=rows.length,none=m==='years'&&!ys.length,most=F.mostPlayers(rows),few=!none&&GAMES[setup.game][3]&&most<setup.players.length;
-    $('startBtn').disabled=none||few;
+    $('startBtn').disabled=none||few;if(none||few)$('more').open=true; // so the reason shows
+    $('moreNow').textContent=[m==='now'?'This season':m==='all'?'All time':none?'No years picked':yearText(ys),setup.game!=='classic'&&GAMES[setup.game][0],setup.timer?setup.timer+' second timer':'No timer',!setup.snake&&'Same order every round',setup.search&&'Draft by name',!setup.pts&&'Points hidden',setup.hint&&'Hints on',setup.fast&&'Fast CPUs'].filter(Boolean).join(', ');
     $('gameHelp').textContent=GAMES[setup.game][2]+(few?' There '+(most<2?'aren\'t enough of them':'are only enough of them for '+most+' people')+(m==='all'?'. Remove a player.':m==='now'?' this season. Pick more years'+(most<2?'.':' or remove a player.'):' in those years. Pick more years'+(most<2?'.':' or remove a player.')):'');
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
   }
