@@ -1,4 +1,4 @@
-The animal sounds in the roll animations (animals.js)
+The recorded sounds in the roll animations (animals.js)
 All of them were cut short, evened out in loudness and made smaller for this game.
 
 National Park Service, public domain (https://www.nps.gov/subjects/sound/gallery.htm):
@@ -29,5 +29,14 @@ Wikimedia Commons:
 Freesound:
   Texans: two bulls in the Arizona desert by felix.blume. CC0.
     https://freesound.org/people/felix.blume/sounds/202111/
+  Saints: bangs on a door slowed down and layered, then an old door creaking open.
+    Knocks by FreqMan and tompallant, thunder for the rumble by chrscrwfrd18. CC0.
+    https://freesound.org/people/FreqMan/sounds/144510/
+    https://freesound.org/people/tompallant/sounds/261068/
+    https://freesound.org/people/chrscrwfrd18/sounds/156999/
+    Iron door by Taira Komori and creaking door by VlatkoBlazek. CC BY, https://creativecommons.org/licenses/by/3.0/
+    https://freesound.org/people/Taira%20Komori/sounds/211502/
+    https://freesound.org/people/VlatkoBlazek/sounds/187444/
+  All of these came by way of the ESC-50 collection, https://github.com/karolpiczak/ESC-50
 
 Cardinals: made in code, in music.js.

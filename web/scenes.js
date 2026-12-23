@@ -453,7 +453,7 @@
         hold.appendChild(g); wall.appendChild(hold);
       });
       k.near(wall, 0, [[0, mid, 0.94, 0, 0], [0, mid, 0.96, 0, 1, 0.16], [0, mid, 1, 0, 1, 0.5], [0, mid * 0.5, 1.5, 0, 1, 0.88], [0, 0, 2.1, 0, 0]], 1450, 0);
-      fog(4, true); k.shake(420); k.shake(520); k.shake(1180);
+      fog(4, true); k.shake(60); k.shake(255); k.shake(450); k.shake(1180);
       times(40, function (i) { var a = i * 2.4, r = 1.1 + i % 6 * 0.4, s = 5 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff1c4;box-shadow:0 0 14px 4px #e2a93a'), 0, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.5, Math.sin(a) * r - 0.7, 0.3, 0, 0]], 1000, 900 + i * 14, { ease: 'ease-out' }); });
       k.near(k.paint('../logos/NO', 'brightness(0)'), k.size / z, [[0, 0, 0.1, 0, 0], [0, 0, 0.16, 0, 1, 0.3], [0, 0, 1.25, 0, 1, 0.95], [0, 0, 1.3, 0, 0]], 800, 640, { ease: 'ease-in', gone: true }); // first only its shadow, walking out of the light
       k.flash(1370); k.logo([[0, 0, 1.25, 0, 0], [0, 0, 1.32, 0, 1, 0.3], [0, 0]], 420, 1380); k.shake(1420); k.ring(1420, 14);
