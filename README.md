@@ -67,6 +67,10 @@ The lobby has four, and each works with any choice of years:
 
 Rookie gamble and All stars can run short of a position (some seasons had two rookie kickers), so the lobby says when there are too many people for the years picked.
 
+## Daily challenge
+
+A 9-pick game on your own. The date picks a finished season and 9 different teams, so everyone gets the same rolls that day without a server. The first finished try is saved in the browser; later tries don't change it. The score lives only on that device, so there's no shared leaderboard.
+
 ## Past years
 
 The lobby has three choices: this season, any years you pick from 1999 on (with 2000s, 2010s and 2020s shortcuts), or all time.

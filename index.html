@@ -77,6 +77,8 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .switch[aria-checked="true"]::after{transform:translateX(18px)}
 .start{width:100%;padding:16px;font-size:18px}
 
+.daily{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px;border:1px solid var(--turf);border-radius:14px;background:var(--turf-soft)}
+.daily div{flex:1}.daily b{display:block;font-size:15.5px}.daily small{color:var(--mute);font-size:13px}.daily .btn{padding:10px 20px;font-size:14px}
 .pool{margin-top:18px}
 .pool>b{font-size:14.5px}
 .pool .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -454,6 +456,7 @@ try{
         <div class="slots-demo"><span>QB</span><span>RB1</span><span>RB2</span><span>WR1</span><span>WR2</span><span>TE</span><span>FLEX</span><span>D/ST</span><span>K</span></div>
       </div>
       <div class="panel setup">
+        <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="btn" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
         <h2>Set up the draft</h2>
         <p>2 to 12 players. Click a name to change it. Pass the device around for more than one human.</p>
         <div class="plist" id="plist"></div>
@@ -549,6 +552,7 @@ try{
     <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
     <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
     <li>Change it up with a <b>game mode</b>. <b>Rookie gamble</b> is first-year players only, <b>All stars</b> is each season's top scorers, and with <b>One per team</b> you never roll the same team twice.</li>
+    <li>The <b>daily challenge</b> is a short game on your own. Everyone gets the same season and the same 9 rolls that day, and your first try is the one that counts.</li>
   </ol>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
   <button class="btn" type="button" data-close>Got it</button>
@@ -641,6 +645,26 @@ try{
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
     $('dataLine').textContent=m==='now'?(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points':(m==='all'?'All time':none?'Pick your years':yearText(ys))+' · PPR points';
   }
+  // Daily challenge: 9 rolls on your own, the same for everyone that day. The first finished try is the score that counts.
+  // While it's being played, setup holds its settings and lobby keeps the ones to go back to.
+  var DAILY='rnd-daily-v1',lobby=null,daily=null;
+  function today(){
+    var d=new Date(),day=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    return daily&&daily.day===day?daily:daily=F.dailyChallenge(day,window.FNG_SEASONS);
+  }
+  function dayText(day){return new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+  function dailyDone(day){try{var s=JSON.parse(localStorage.getItem(DAILY));return s&&s.day===day?s:null;}catch(e){return null;}}
+  function renderDaily(){
+    var d=today(),s=dailyDone(d.day);
+    $('dailyT').textContent='Daily challenge · '+dayText(d.day);
+    $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+d.year+' season, on your own. Everyone gets the same 9 rolls today.';
+    $('dailyBtn').textContent=s?'Try again':'Play';$('dailyBtn').classList.toggle('btn',!s);$('dailyBtn').classList.toggle('ghost',!!s);
+  }
+  function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
+  $('dailyBtn').addEventListener('click',function(){
+    lobby=setup;setup=Object.assign({},setup,{players:[{name:'You',ai:false}],search:false,pts:true,hint:false,mode:'years',years:[today().year],game:'classic',daily:today()});
+    startGame();
+  });
   function inDecade(d){return ALL.filter(function(y){return decade(y)===d;});}
   function pickYears(e){var b=e.target.closest('button');if(!b)return;
     var ys=setup.years,attr=['mode','decade','year','clear','game'].filter(function(a){return b.hasAttribute('data-'+a);})[0],v=b.getAttribute('data-'+attr);
@@ -653,6 +677,7 @@ try{
     document.querySelector('.pool [data-'+attr+'="'+v+'"]').focus();}
   $('modes').addEventListener('click',pickYears);$('yearbox').addEventListener('click',pickYears);$('gameModes').addEventListener('click',pickYears);
   function renderLobby(){
+    leaveDaily();renderDaily();
     F.fillDefaultNames(setup.players);
     renderPool();
     $('plist').innerHTML=setup.players.map(function(p,i){
@@ -678,7 +703,7 @@ try{
   function startGame(){
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams'});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';
@@ -692,7 +717,7 @@ try{
     $('progPick').textContent='Pick '+(G.pickNumber+1)+' of '+total;
     $('progBar').style.width=(G.pickNumber/total*100)+'%';
     var nx=G.pickOrder.slice(G.pickNumber+1,G.pickNumber+6);
-    $('next').innerHTML=nx.length?'<span style="border:0;padding-left:0">Next</span>'+nx.map(function(p){return '<span style="--c:'+color(p)+'"><i></i>'+esc(p.name)+'</span>';}).join(''):'';
+    $('next').innerHTML=nx.length&&G.participants.length>1?'<span style="border:0;padding-left:0">Next</span>'+nx.map(function(p){return '<span style="--c:'+color(p)+'"><i></i>'+esc(p.name)+'</span>';}).join(''):'';
   }
   function renderTabs(){
     $('tabs').innerHTML=G.participants.map(function(p){return '<button type="button" data-v="'+p.id+'" aria-pressed="'+(view===p.id)+'" style="--c:'+color(p)+'"><i></i>'+esc(p.name)+'</button>';}).join('');
@@ -919,7 +944,7 @@ try{
   }
   // Stays up until they roll, so nobody misses their turn; rolling from here costs no extra click.
   function showTurn(cur){
-    var again=G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
+    var again=G.participants.length>1&&G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
     $('turnBox').className='modal turnbox';$('turnBox').style.setProperty('--who',color(cur));
     $('turnSub').textContent='Round '+G.round()+' of 9'+(again?' · second pick in a row':'');
     $('turnT').textContent=/^you$/i.test(cur.name)?'It\'s your turn':'It\'s '+cur.name+'\'s turn';
@@ -1052,12 +1077,19 @@ try{
     var r=G.review(p);
     return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p>'+(p.isAi?'':'<button class="btn" type="button" data-share="'+p.id+'" aria-label="Share team: '+esc(p.name)+'">Share team</button>')+'</div>';
   }
+  // Saves the day's first finish, and says how it went.
+  function dailyNote(row){
+    var d=setup.daily,r=G.review(row.participant),share=Math.floor(r.share*100),first=dailyDone(d.day),line='points, '+share+'% of the best possible. ';
+    if(first)return line+'Your first try today, '+fmt(first.points)+', is the one that counts.';
+    try{localStorage.setItem(DAILY,JSON.stringify({day:d.day,points:row.points,share:share,grade:r.grade}));}catch(e){}
+    return line+'There\'s a new challenge tomorrow.';
+  }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
     var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
     var mvps=top.map(function(r){return G.review(r.participant).best;});
-    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.worst.player,v.missed?v.missed.player:[]);},[]));
@@ -1111,7 +1143,7 @@ try{
       hide(tp);var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
       step(quick?0:900,function(){
         cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
-        $('count').textContent=(tied?'Tied for ':'')+nth(r.place)+(tied?'':' place');
+        $('count').textContent=setup.daily?'Your team':(tied?'Tied for ':'')+nth(r.place)+(tied?'':' place');
         restart($('count'),'in');music('play','place');
         c.classList.add('in');
       });
@@ -1147,8 +1179,8 @@ try{
     var years=yearText(setup.years);if(years.length>28)years=setup.years.length+' different years'; // too long to read in the corner
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
-    window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
-      season:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0]),
+    window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
+      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0]),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
     }).toBlob(function(blob){
       if(!blob){toast('Could not make the picture.');return;}
