@@ -1,7 +1,7 @@
 baldeagle, bear, bell, bomb, breach, buffalo, cave, charge, cord, dig, falcon, fighter, fireball, flint, goldleaf,
-hound, jaw, jettop, lasso, lava, lion, nugget, oldglory, peaks, pickaxe, powder, puff, rock, storm, strike1, strike2,
-sword, twister and whitestar were drawn for this game. The other pictures in this folder are Microsoft Fluent Emoji
-(https://github.com/microsoft/fluentui-emoji).
+hound, jaguar, jaw, jettop, lasso, lava, lion, nugget, oldglory, peaks, pickaxe, powder, puff, roar, rock, storm,
+strike1, strike2, sword, twister and whitestar were drawn for this game. The other pictures in this folder are
+Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji).
 
     MIT License
 
