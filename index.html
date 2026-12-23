@@ -966,8 +966,9 @@ try{
     var q=$('findBox').value,hits=F.suggestNames(pool,q).slice(0,5);
     $('findList').innerHTML=hits.map(function(n,i){return '<button type="button" class="sug'+(i?'':' on')+'" data-name="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
     $('findNote').className='find-note';
-    $('findNote').textContent=hits.length?'':letters(q)<3?'Type 3 letters of a first or last name, or defense.':setup.mode==='now'?'No '+(GAMES[setup.game][3]||'one ')+'by that name is on an active roster. Injured players aren\'t either.':'No '+(GAMES[setup.game][3]||'player ')+'by that name'+(setup.mode==='all'?'.':' in the years you picked.');
+    $('findNote').textContent=hits.length?'':letters(q)<3?'Type 3 letters of a first or last name, or defense.':setup.mode==='now'?'No '+(GAMES[setup.game][3]||'one ')+'by that name is on an active roster. Injured players aren\'t either.':'No '+(GAMES[setup.game][3]||'player ')+'by that name'+inYears()+'.';
   }
+  function inYears(){return setup.mode==='all'?'':setup.years.length===1?' in '+setup.years[0]:' in the years you picked';}
   function letters(q){return q.replace(/[^a-z0-9\u00c0-\u024f]/gi,'').length;}
   // Enter a name. Someone on the team is drafted at once: their best season that's left, in the first open spot they fit, FLEX last.
   function choose(name){
@@ -978,7 +979,7 @@ try{
       $('findBox').blur(); // puts the phone keyboard away
       G.makePick(p,slot);picked(cur,slot);return;
     }
-    if(!on.length)wrong('Wrong player',name+(setup.mode==='now'?' isn\'t on the '+nick+'\' active roster.':' has no '+GAMES[setup.game][3]+'season with the '+nick+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.'));
+    if(!on.length)wrong('Wrong player',name+(setup.mode==='now'?' isn\'t on the '+nick+'\' active roster.':' has no '+GAMES[setup.game][3]+'season with the '+nick+inYears()+'. Each season counts for the team they played most games for.'));
     else if(!left.length)wrong('Already drafted',name+' is taken.');
     else wrong('No open spot','You have no open '+sl(left[0].position)+' spot for '+name+'.');
   }
@@ -1083,7 +1084,7 @@ try{
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Round '+G.round()+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length,false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
-    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
+    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
     only=null;if(!cur.isAi){renderSlots(cur);renderRoster();}
     if(!setup.search)renderOptions(currentOptions,cur.isAi);
     else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
