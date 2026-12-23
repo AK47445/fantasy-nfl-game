@@ -235,6 +235,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .rev p{clear:left}
 .grade{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--turf-soft);color:var(--mute);font-size:13px}
 .grade span{display:block;font-weight:600;color:var(--ink)}
+.grade p{flex:1}
+.grade .btn{padding:11px 20px;font-size:15px}
+@media(max-width:600px){.grade{flex-wrap:wrap}.grade .btn{width:100%}}
 .gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
 /* the countdown: one card at a time, each piece hidden (.wait) until its turn. Without .playing this is all off, so the full results show. */
 .count{font:900 clamp(34px,8vw,56px)/1 Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:6px 0 2px}
@@ -244,7 +247,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .skip .btn{padding:12px 34px}
 .skip.ready .btn{animation:nudge 1.4s .6s ease-in-out infinite}
 @keyframes nudge{50%{box-shadow:0 0 0 7px var(--turf-soft)}}
-.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .credits{display:none}
+.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .credits,.playing .grade .btn{display:none}
 .playing .wait{visibility:hidden}
 .playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
 .playing .gr{font-size:64px}
@@ -277,6 +280,11 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 @keyframes burst{0%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 0 var(--gold)}100%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 60px transparent}}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* the picture of a team, to share or save */
+.sharebox .panel{text-align:center;padding:20px;max-width:460px}
+.sharebox img{display:block;max-width:100%;max-height:calc(85vh - 170px);margin:0 auto;border-radius:12px}
+.sharebox .again{margin-top:16px;align-items:center}.sharebox .again .btn{margin:0;text-decoration:none}
 
 /* animation tester */
 .anims{padding:24px}
@@ -513,6 +521,12 @@ try{
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
+<div class="modal sharebox" id="shareBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shareT">
+  <h2 id="shareT">Team picture</h2>
+  <img id="sharePic" alt="">
+  <div class="again"><button class="btn" id="shareSend" type="button">Share</button><a class="ghost" id="shareSave">Save</a><button class="ghost" type="button" data-close>Close</button></div>
+</div></div>
+
 <div class="modal turnbox" id="turnBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="turnT">
   <span class="eyebrow" id="turnSub"></span>
   <div class="turnlogo" id="turnLogo"></div>
@@ -533,6 +547,7 @@ try{
 <script src="web/scenes.js?v=21"></script>
 <script src="web/animals.js?v=8"></script>
 <script src="web/music.js?v=16"></script>
+<script src="web/share.js?v=1"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -931,9 +946,10 @@ try{
     return '<div class="rev">'+tile('Best pick',r.best,pts(r.best))+tile('Worst pick',w,pts(w)+', '+fmt(Math.abs(r.worst.diff))+(r.worst.diff<0?' below':' above')+' a typical '+sl(w.position))
       +(m?tile('One that got away',m.player,pts(m.player)+'. Ended up with '+esc(full(m.got))+' at '+sl(m.slot)+', '+fmt(m.cost)+' fewer.'):'<div><span>One that got away</span><b>Nobody</b>Nobody they passed up beats who they ended up with.</div>')+'</div>';
   }
+  function nth(n){return ['1st','2nd','3rd'][n-1]||n+'th';}
   function gradeHTML(p){
     var r=G.review(p);
-    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p></div>';
+    return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p>'+(p.isAi?'':'<button class="btn" type="button" data-share="'+p.id+'" aria-label="Share team: '+esc(p.name)+'">Share team</button>')+'</div>';
   }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
@@ -994,7 +1010,7 @@ try{
       hide(tp);var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
       step(quick?0:900,function(){
         cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
-        $('count').textContent=(tied?'Tied for ':'')+(['1st','2nd','3rd'][r.place-1]||r.place+'th')+(tied?'':' place');
+        $('count').textContent=(tied?'Tied for ':'')+nth(r.place)+(tied?'':' place');
         restart($('count'),'in');music('play','place');
         c.classList.add('in');
       });
@@ -1024,6 +1040,30 @@ try{
   }
   $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');});
   $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');}});
+  /* The picture shows first, so there's something to look at and Share has the file ready: phones only allow sharing straight from a tap. */
+  var shareFile=null,shareFrom=null;
+  function openShare(id){
+    var years=yearText(setup.years);if(years.length>28)years=setup.years.length+' different years'; // too long to read in the corner
+    var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
+    var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
+    window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
+      season:setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years,
+      rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
+    }).toBlob(function(blob){
+      if(!blob){toast('Could not make the picture.');return;}
+      shareFile=new File([blob],'roll-and-draft-team.png',{type:'image/png'});
+      URL.revokeObjectURL($('sharePic').src);
+      $('sharePic').src=$('shareSave').href=URL.createObjectURL(blob);$('shareSave').download=shareFile.name;
+      $('sharePic').alt=name+': draft grade '+r.grade+', '+fmt(row.points)+' points';
+      var can=!!(navigator.canShare&&navigator.canShare({files:[shareFile]})); // some computers can only save it
+      $('shareSend').hidden=!can;$('shareSave').className=can?'ghost':'btn';
+      $('shareBox').hidden=false;$(can?'shareSend':'shareSave').focus();
+    },'image/png');
+  }
+  function closeShare(){if($('shareBox').hidden)return;$('shareBox').hidden=true;if(shareFrom)shareFrom.focus();}
+  $('stand').addEventListener('click',function(e){var b=e.target.closest('[data-share]');if(b){shareFrom=b;openShare(b.getAttribute('data-share'));}});
+  $('shareSend').addEventListener('click',function(){navigator.share({files:[shareFile]}).catch(function(e){if(e.name!=='AbortError')toast('Sharing didn\'t work. Save the picture instead.');});}); // AbortError: they closed the share menu
+  $('shareBox').addEventListener('click',function(e){if(e.target===$('shareBox')||e.target.hasAttribute('data-close'))closeShare();});
   $('againBtn').addEventListener('click',startGame);
   $('lobbyBtn').addEventListener('click',function(){theme(null);renderLobby();show('lobby');});
   function confetti(){
@@ -1051,7 +1091,7 @@ try{
   /* ---------------- how-to modal ---------------- */
   $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();closeShare();}});
 
   flair(function(){theme(null);});
   renderLobby();
