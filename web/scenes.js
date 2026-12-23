@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bell', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -522,7 +522,7 @@
     // the Liberty Bell swings, rings and cracks wide open; eagles pour out of it with the logo
     PHI: function (k) {
       function swing(a) { return { transform: 'rotate(' + a + 'deg)', transformOrigin: '50% 6%' }; }
-      var S = 470, z = parseFloat(k.box(S, S, '').style.width), f = [[0, 0], [30, 0.2], [-28, 0.42], [24, 0.64], [-14, 0.82], [0, 0.995]], bell = k.paint('bell', 'drop-shadow(0 0 26px rgba(255,205,120,.45))');
+      var S = 540, z = parseFloat(k.box(S, S, '').style.width), f = [[0, 0], [30, 0.2], [-28, 0.42], [24, 0.64], [-14, 0.82], [0, 0.995]], bell = k.paint('oldbell', 'drop-shadow(0 0 26px rgba(255,205,120,.45))');
       bell.style.cssText += ';width:' + z + 'px;height:' + z + 'px;margin:' + -z / 2 + 'px';
       k.raw(bell, 0, 0, f.map(function (p, i) { var o = swing(p[0]); o.offset = p[1]; o.opacity = i ? 1 : 0; return o; }).concat([{ transform: 'none', opacity: 0 }]), 985, 60);
       [260, 480, 690].forEach(function (d) { times(2, function (i) { k.near(k.box(300, 300, 'border:7px solid #ffd98a;border-radius:50%'), 0, [[0, 0.4, 0.7, 0, 0], [0, 0.4, 1.2, 0, 0.8, 0.2], [0, 0.4, 3.6, 0, 0]], 650, d + i * 90, { ease: OUT }); }); k.shake(d); });
@@ -531,7 +531,7 @@
       k.shake(1040); k.flash(1020);
       var pts = [[0, 0], [50, 0], [100, 0], [100, 50], [100, 100], [66, 100], [33, 100], [0, 100], [0, 50]];
       pts.forEach(function (p, i) {
-        var q = pts[(i + 1) % pts.length], x = (p[0] + q[0] - 100) / 40, y = (p[1] + q[1] - 100) / 50, piece = k.paint('bell'); piece.style.clipPath = 'polygon(50% 55%,' + p[0] + '% ' + p[1] + '%,' + q[0] + '% ' + q[1] + '%)';
+        var q = pts[(i + 1) % pts.length], x = (p[0] + q[0] - 100) / 40, y = (p[1] + q[1] - 100) / 50, piece = k.paint('oldbell', 'none'); piece.style.clipPath = 'polygon(50% 55%,' + p[0] + '% ' + p[1] + '%,' + q[0] + '% ' + q[1] + '%)';
         k.near(piece, S, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.02], [x * 0.8, y - 0.3, 1, x * 40, 1, 0.4], [x * 1.8, y + 3.4, 0.9, x * 120, 0]], 850, 1040, { ease: 'linear' });
       });
       times(13, function (i) {
@@ -539,7 +539,7 @@
         k.go(k.sprite('baldeagle', 6, 300, 320, 330), 0, [[x * 0.06, y * 0.06 + 0.04, 0.15, d.turn, 0], [x * 0.3, y * 0.36, 0.6, d.turn, 1, 0.2], [x * 1.75, y * 1.9, big, d.turn]], 820 + i % 4 * 60, 1030 + i % 5 * 45, { flip: d.flip, ease: 'cubic-bezier(.3,.3,.7,1)' });
       });
       k.logo([[0, 0.2, 0, 0, 0], [0, 0, 1.4, -4, 1, 0.55], [0, 0]], 460, 1040);
-      times(16, function (i) { var a = i * 0.3927, r = 1.7 + i % 3 * 0.5; k.near(k.silver('feather'), 56, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 80, 1, 0.4], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.75 + 1.2, 1, a * 80 + 160, 0]], 950, 1060, { ease: OUT }); });
+      times(16, function (i) { var a = i * 0.3927, r = 1.7 + i % 3 * 0.5; var s = 95 + i % 3 * 28; k.near(k.sprite('plume', 5, s * 0.275, s, 0, '', i % 2 ? 1 : 4), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 80, 1, 0.4], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.75 + 1.2, 1, a * 80 + 160, 0]], 950, 1060, { ease: OUT }); });
     },
     // a ball of lava the size of the logo crashes down, a hammer pounds it twice, and it cools into the logo
     PIT: function (k) {
