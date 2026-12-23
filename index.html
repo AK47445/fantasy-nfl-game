@@ -405,6 +405,7 @@ try{
         </div>
         <div class="opts">
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
+          <div class="opt"><div><b>Draft by name</b><small>Hides the player list. Type who played for the team you rolled.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
           <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
@@ -518,7 +519,7 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,pts:true,fast:false,mode:'now',years:[]}; // mode: now, years or all
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,fast:false,mode:'now',years:[]}; // mode: now, years or all
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
@@ -561,7 +562,7 @@ try{
     $('plist').innerHTML=setup.players.map(function(p,i){
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
-    [['optSnake','snake'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+    [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
   }
   $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
   $('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
@@ -569,7 +570,7 @@ try{
     else if(b.hasAttribute('data-ai')){setup.players[+b.getAttribute('data-i')].ai=b.getAttribute('data-ai')==='1';}
     saveSetup();renderLobby();});
   $('addP').addEventListener('click',function(){setup.players.push({name:'',ai:true});saveSetup();renderLobby();});
-  [['optSnake','snake'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
+  [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
   $('startBtn').addEventListener('click',startGame);
 
   /* ---------------- draft ---------------- */
