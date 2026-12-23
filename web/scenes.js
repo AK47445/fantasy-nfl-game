@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lasso', 'lava', 'leopard', 'lion', 'note', 'nugget', 'oldglory', 'puff', 'ram', 'raven', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'timber', 'trumpet', 'whitestar'];
+  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lasso', 'lava', 'leopard', 'lion', 'note', 'nugget', 'oldglory', 'pickaxe', 'puff', 'ram', 'raven', 'rock', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'trumpet', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1390, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -482,24 +482,32 @@
       });
       [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.box(12, 46, 'background:linear-gradient(#69BE28,#002244);border-radius:50% 50% 45% 55%/70% 70% 30% 30%'), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
     },
-    // a runaway mine cart tears down a gold mine, bursts through the last wall, and the logo is the mother lode
+    // deep in the mine the logo is still rock; a pickaxe knocks the gold out of it, blow by blow, until all of it is gold
     SF: function (k) {
-      var low = (innerHeight - k.top) / k.unit, S = Math.max(innerWidth, innerHeight) / k.zoom * 1.5;
-      k.raw(k.box(2600, 900, 'margin-top:0;background:linear-gradient(#120c07,#3a2818);clip-path:polygon(49.4% 0,50.6% 0,100% 100%,0 100%)'), 0, 0.12, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], 1480, 0, { under: true });
-      // the tunnel walls, then rails and sleepers, then timber frames with lanterns, all rushing past
-      times(7, function (i) { k.near(k.paint('cave', 'none'), S, [[0, 0, 0.03, i * 73, 0], [0, 0, 0.1, i * 73, 1, 0.22], [0, 0, 0.42, i * 73 + 4, 1, 0.66], [0, 0, 1.9, i * 73 + 10, 1, 0.99], [0, 0, 1.9, i * 73 + 10, 0]], 1050, i * 85 - 250, { ease: 'ease-in', under: true, gone: true }); });
-      times(15, function (i) { k.near(k.box(560, 46, 'border-radius:5px;background:linear-gradient(#6b4a2b,#2c1c0f)'), 0, [[0, 0.15, 0.03, 0, 0], [0, 0.2, 0.09, 0, 1, 0.3], [0, 0.72, 0.62, 0, 1, 0.75], [0, low + 0.7, 2, 0, 1]], 560, i * 62, { ease: 'ease-in', under: true, gone: true }); });
-      [-1, 1].forEach(function (s) { k.raw(k.box(1900, 26, 'margin-left:0;transform-origin:0 50%;background:linear-gradient(90deg,#4a4e55,#dfe6ee);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%)'), s * 0.03, 0.14, [{ transform: 'rotate(' + (90 - s * 25) + 'deg)', opacity: 0 }, { transform: 'rotate(' + (90 - s * 25) + 'deg)', opacity: 1, offset: 0.15 }, { transform: 'rotate(' + (90 - s * 27) + 'deg)', opacity: 1, offset: 0.8 }, { transform: 'rotate(' + (90 - s * 27) + 'deg)', opacity: 0 }], 1450, 0, { under: true }); });
-      times(5, function (i) { k.near(k.paint('timber'), 760, [[0, 0.02, 0.05, i % 2 ? 2 : -2, 0], [0, 0.02, 0.14, i % 2 ? 2 : -2, 1, 0.25], [0, 0.05, 0.7, i % 2 ? 1 : -1, 1, 0.68], [0, 0.2, 2.9, 0, 1, 0.98], [0, 0.2, 3, 0, 0]], 850, i * 130 - 120, { ease: 'ease-in', gone: true }); });
-      // gold light grows at the far end
-      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fff6cf,#ffc640 28%,rgba(255,160,20,.4) 60%,transparent)'), 0, [[0, 0, 0.03, 0, 0], [0, 0, 0.12, 0, 0.9, 0.45], [0, 0, 0.5, 0, 1, 0.78], [0, 0, 2.2, 0, 0]], 1500, 100, { under: true });
-      // the front of the cart, rattling
-      var jolt = [[0, low + 1.2, 1]]; times(14, function (i) { jolt.push([i % 2 ? 0.03 : -0.03, low - 0.28 - i % 3 * 0.035, 1, i % 2 ? 0.7 : -0.7, 1, 0.12 + i * 0.05]); }); jolt.push([0, low + 1.6, 1, 0]);
-      k.near(k.box(900, 210, 'border-radius:16px 16px 0 0;border:14px solid #7d8590;border-bottom:0;background:radial-gradient(circle at 50% 14px,#c9d0d8 0 5px,transparent 6px) 0 0/75px 30px,linear-gradient(#4b525c,#1d2126);box-shadow:0 0 60px rgba(255,180,60,.35)'), 0, jolt, 1400, 0, { ease: 'linear' });
-      [150, 330, 520, 700, 880, 1060].forEach(k.shake); k.flash(1200);
-      times(12, function (i) { var a = i * 0.5236 + 0.2, r = 2.6 + i % 3; k.near(k.paint('flint', 'sepia(.8) brightness(.5)'), 60 + i % 3 * 25, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.2, 0, 0], [Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0.7, 60, 1, 0.15], [Math.cos(a) * r * 1.3, Math.sin(a) * r, 2.2, 260, 0]], 620, 1190, { ease: 'ease-out' }); });
-      times(34, function (i) { var a = i * 2.4, r = 1.5 + i % 5 * 0.45; k.near(k.sprite('nugget', 4, 56 + i % 3 * 26, 56 + i % 3 * 26, 0, '', i % 4), 0, [[0, 0, 0.2, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.4, 1.1, 180, 1, 0.42], [Math.cos(a) * r * 1.35, 3.6, 1, 520]], 1000, 1200 + i % 6 * 25, { ease: 'ease-out' }); });
-      k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.12, 0, 1, 0.4], [0, 0, 1.4, 0, 1, 0.78], [0, 0]], 850, 720, 'ease-in'); k.shake(1390); k.ring(1370, 14);
+      var z = k.zoom, L = k.size * 1.35, S = Math.max(innerWidth, innerHeight) / z * 1.35, me = 'url(web/logos/SF.webp) 50% 50%/contain no-repeat', hits = [[430, -0.42, -0.14], [800, 0.42, -0.18], [1170, 0.02, 0.1]];
+      k.near(k.paint('cave', 'brightness(.5)'), S, [[0, 0, 0.95, 0, 0], [0, 0, 0.97, 0, 1, 0.15], [0, 0, 1.04, 0, 1, 0.8], [0, 0, 1.5, 0, 0]], 1550, 0, { under: true });
+      k.near(k.box(1100, 1100, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,70,.55),rgba(255,140,20,.16) 55%,transparent)'), 0, [[0, 0, 0.5, 0, 0], [0, 0, 0.55, 0, 0.35, 0.3], [0, 0, 0.8, 0, 0.7, 0.62], [0, 0, 1.3, 0, 1, 0.86], [0, 0, 1.8, 0, 0]], 1450, 50, { under: true });
+      function shaped(css) { var d = document.createElement('div'); d.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';' + css; return d; }
+      function jolt(end) { var a = [{ transform: 'none', offset: 0 }]; hits.slice(0, 2).forEach(function (h) { [[0, 0, 0], [30, 9, 5], [80, -5, -3], [140, 0, 0]].forEach(function (j) { a.push({ transform: 'translate(' + -j[1] * z + 'px,' + j[2] * z + 'px)', offset: (h[0] + j[0]) / end }); }); }); a.push({ transform: 'none', offset: 1 }); return a; }
+      // the rock: the logo's own lines showing through rough stone
+      var rock = shaped('background:url(web/props/flint.webp) 50% 50%/170%;filter:brightness(1.15)'), lines = k.paint('../logos/SF', 'grayscale(1) contrast(2.2) brightness(1.5)'); lines.style.cssText += ';width:100%;height:100%;opacity:.95;mix-blend-mode:multiply'; rock.appendChild(lines);
+      var wrap = k.box(0, 0, ''); wrap.appendChild(rock); k.raw(wrap, 0, 0, jolt(1240), 1240, 0);
+      wrap.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], { duration: 1240, fill: 'both' });
+      hits.forEach(function (h, n) { // each blow lays bare more gold
+        var g = shaped('background:url(web/props/goldleaf.webp) 50% 50%/' + 220 * z + 'px'), x = 50 + h[1] * 50, y = 50 + h[2] * 50, r = [21, 25, 90][n], l2 = lines.cloneNode(); l2.style.opacity = 0.8; g.appendChild(l2);
+        var end = 1330, c = function (q) { return 'polygon(' + times2(22, function (i) { var a = i * 0.2856, w = q * (0.62 + 0.5 * ((i * 7 + n * 5) % 11) / 11); return (x + Math.cos(a) * w).toFixed(1) + '% ' + (y + Math.sin(a) * w * 0.8).toFixed(1) + '%'; }).join(',') + ')'; };
+        var o = function (ms) { return Math.min(1, ms / (end - h[0])); };
+        k.raw(g, 0, 0, [{ clipPath: c(0), opacity: 1, offset: 0 }, { clipPath: c(r), opacity: 1, offset: o(n < 2 ? 90 : 110) }, { clipPath: c(r * 1.08), opacity: 1, offset: 0.99 }, { clipPath: c(r * 1.08), opacity: 0, offset: 1 }], end - h[0], h[0]);
+        k.near(k.box(420, 420, 'border-radius:50%;background:radial-gradient(closest-side,#fffbe0,rgba(255,205,80,.75) 22%,rgba(255,150,20,.25) 55%,transparent)'), 0, [[h[1], h[2], 0.2, 0, 0], [h[1], h[2], 1 + n * 0.5, 0, 1, 0.2], [h[1], h[2], 1.2 + n * 0.8, 0, 0]], 340, h[0] - 15);
+        times([10, 13, 34][n], function (i) { var a = i * 2.4 + n, q = 0.9 + i % 5 * 0.36 + n * 0.25, s = 46 + i % 4 * 20; k.near(k.sprite('nugget', 4, s, s, 0, '', i % 4), 0, [[h[1], h[2], 0.3, 0, 0], [h[1] + Math.cos(a) * q * 0.4, h[2] + Math.sin(a) * q * 0.4 - 0.25, 0.9, 70, 1, 0.14], [h[1] + Math.cos(a) * q, h[2] + Math.sin(a) * q * 0.7 - 0.55, 1, 190, 1, 0.42], [h[1] + Math.cos(a) * q * 1.5, 3.4, 1, 520]], 900, h[0] - 5 + i % 5 * 12, { ease: 'ease-out' }); });
+        times(9, function (i) { var a = i * 0.7 + 0.3, q = 1 + i % 3 * 0.4; k.near(k.sprite('rock', 4, 44 + i % 3 * 20, 44 + i % 3 * 20, 0, '', i % 4), 0, [[h[1], h[2], 0.4, 0, 0], [h[1] + Math.cos(a) * q, h[2] + Math.sin(a) * q * 0.7 - 0.3, 1, 150, 1, 0.4], [h[1] + Math.cos(a) * q * 1.5, 3.2, 1, 400]], 800, h[0], { ease: 'ease-out' }); });
+        times(12, function (i) { var a = i * 0.5236, q = 0.8 + i % 3 * 0.4; k.near(k.box(5, 30, 'border-radius:9px;background:#fff3c0;box-shadow:0 0 10px #ffb01f'), 0, [[h[1], h[2], 1, a * 57.3 + 90], [h[1] + Math.cos(a) * q, h[2] + Math.sin(a) * q, 0.3, a * 57.3 + 90, 0]], 260, h[0] - 5, { ease: OUT, gone: true }); });
+        k.shake(h[0]); if (n) k.shake(h[0] + 90);
+        // the pickaxe turns about the end of its handle; at the bottom of the swing its point is on the spot
+        var P = 1.25, p = k.pic('pickaxe', 420 * P, 520 * P); p.style.margin = -480 * P * z + 'px 0 0 ' + -210 * P * z + 'px'; p.style.transformOrigin = '50% ' + 480 / 5.2 + '%'; p.style.filter = 'drop-shadow(0 12px 16px rgba(0,0,0,.7))';
+        k.raw(p, h[1] + 298 * P * z / k.unit, h[2] + 258 * P * z / k.unit, [{ transform: 'translate(30%,20%) rotate(58deg)', opacity: 0, easing: 'ease-out' }, { transform: 'translate(8%,0) rotate(48deg)', opacity: 1, offset: 0.4, easing: 'cubic-bezier(.6,0,1,.6)' }, { transform: 'rotate(-20deg)', opacity: 1, offset: 0.66 }, { transform: 'rotate(-16deg)', opacity: 1, offset: 0.72 }, { transform: 'rotate(-20deg)', opacity: 1, offset: 0.78 }, { transform: 'translate(14%,6%) rotate(25deg)', opacity: 0 }], 440, h[0] - 290);
+      });
+      k.flash(1240); k.logo([[0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 0.2], [0, 0, 1.6, 0, 1, 0.45], [0, 0]], 520, 1190); k.shake(1420); k.ring(1360, 14);
     },
     // cannon bombs roll in with their fuses burning and go off one by one; the last and biggest blows the logo out of the fire
     TB: function (k) {
