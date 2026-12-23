@@ -243,7 +243,7 @@
   // On an iPhone, sound made by code follows the silent switch unless the page says it plays music. That also pauses
   // music from other apps, so it is given back whenever the game is muted or out of sight.
   function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
-  // Browsers allow sound only after a click or key press, so the first one starts it.
+  // Browsers allow sound only after a tap, click or key press, so the first one starts it.
   function wake() {
     if (!AC || muted || document.hidden) return;
     session('playback');
@@ -265,6 +265,8 @@
   function stop() { if (!scene) return; var g = scene; scene = null; fade(g, 0, 0.15); fade(bed, LOUD, 1.2); setTimeout(function () { g.disconnect(); }, 600); }
   if (AC) {
     ['click', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
+    // iPhones send no click for a tap on an empty part of the page. On a button the click still follows, so that one is left to it.
+    document.addEventListener('touchend', function (e) { if (!e.target.closest('button,a,input')) wake(); }, true);
     document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); session('auto'); } else wake(); });
     window.addEventListener('load', function () { if (!muted) tape(); });
   }
