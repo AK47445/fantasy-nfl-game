@@ -1,0 +1,33 @@
+The animal sounds in the roll animations (animals.js)
+All of them were cut short, evened out in loudness and made smaller for this game.
+
+National Park Service, public domain (https://www.nps.gov/subjects/sound/gallery.htm):
+  Eagles: bald eagle, Yellowstone
+  Falcons: peregrine falcon
+  Ravens: common raven, Grand Teton
+  Bills: bison, Yellowstone
+  Seahawks: osprey, also called a sea hawk, Grand Teton (slowed down a little)
+  Bears: grizzly bear, Yellowstone. NPS & MSU Acoustic Atlas / Jennifer Jerrett
+    (https://www.nps.gov/yell/learn/photosmultimedia/grizzlysounds.htm)
+
+Wikimedia Commons:
+  Lions, Tigers and Panthers: three different calls from one lion recording, because no free tiger or panther turned up
+    (the Tigers one is sped up a little). Public domain.
+    https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg
+  Jaguars: jaguar by About Zoos, recorded at Attica Zoological Park (slowed down a little).
+    CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    https://commons.wikimedia.org/wiki/File:Jaguar_saw.flac
+  Broncos and Colts: two different whinnies, from Briefer et al., "Segregation of information about emotional arousal
+    and valence in horse whinnies", Scientific Reports, 2015, doi:10.1038/srep09989.
+    CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    https://commons.wikimedia.org/wiki/File:Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s2.oga
+  Rams: sheep by earthcalling. Public domain.
+    https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg
+  Dolphins: dolphin in the Caribbean Sea by felix.blume. CC0.
+    https://commons.wikimedia.org/wiki/File:161691_felixblume_dolphin-screaming-underwater-in-caribbean-sea-mexico.wav
+
+Freesound:
+  Texans: two bulls in the Arizona desert by felix.blume. CC0.
+    https://freesound.org/people/felix.blume/sounds/202111/
+
+Cardinals: made in code, in music.js.
