@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -547,7 +547,7 @@
       k.near(glow, 0, [[0, -5, 1, 0], [0, 0, 1, 0, 1, 0.25], [0, 0, 1.15, 0, 1, 0.45], [0, 0, 1, 0, 1, 0.6], [0, 0, 1.6, 0, 1, 0.82], [0, 0, 1.4, 0, 0]], 1350, 0, { under: true, ease: 'linear' });
       k.near(k.paint('lava', 'brightness(1.35)'), k.size / k.zoom, [[0, -5, 1, -160], [0, 0, 1, 0, 1, 0.24], [0, -0.12, 1, 5, 1, 0.31], [0, 0, 1, 8, 1, 0.38], [0, 0, 1.02, 14, 1, 0.5], [0, 0.09, 0.93, 14, 1, 0.55], [0, 0, 1, 20, 1, 0.64], [0, 0, 1.03, 24, 1, 0.89], [0, 0.09, 0.93, 24, 1, 0.94], [0, 0, 1, 24, 0]], 1300, 0, { ease: 'linear' });
       k.shake(300);
-      k.near('hammer', 340, [[3.6, -2, 1, 70, 0], [1.45, -1.1, 1, 65, 1, 0.3], [0.8, -0.5, 1, -32, 1, 0.42], [1.4, -1.1, 1, 65, 1, 0.68], [0.75, -0.46, 1.1, -36, 1, 0.8], [1.4, -1, 1, 40, 1, 0.9], [3.8, -2.4, 1, 70, 0]], 1300, 130, { ease: 'linear' });
+      k.near(k.pic('sledge', 270, 473), 0, [[3.6, -2, 1, 40, 0], [1.6, -0.9, 1, 38, 1, 0.3], [1.0, -0.1, 1, -62, 1, 0.42], [1.55, -0.9, 1, 38, 1, 0.68], [0.96, -0.06, 1.1, -66, 1, 0.8], [1.5, -0.8, 1, 10, 1, 0.9], [3.8, -2.4, 1, 40, 0]], 1300, 130, { ease: 'linear' });
       [[670, 18], [1165, 40]].forEach(function (h) {
         k.shake(h[0]); k.shake(h[0] + 110); k.flash(h[0] - 20);
         times(h[1], function (i) {
