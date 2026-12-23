@@ -164,6 +164,7 @@ button.who-btn:hover{background:var(--turf-soft)}
 .pts{font:800 18px Archivo,Inter,system-ui,sans-serif;min-width:58px;text-align:right}
 .pts.hid{color:var(--mute)}
 /* the spots show once a player is chosen */
+.pl .best{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:var(--turf);color:#06120B;font-style:normal;font-weight:700;font-size:12px}
 .slotbtns{display:none;align-items:center;gap:8px;width:100%;padding:2px 12px 12px;font-weight:600;font-size:13.5px}
 .pl.open .slotbtns{display:flex}
 .slotbtns button{border:1px solid color-mix(in srgb,var(--turf) 45%,var(--line));background:var(--turf-soft);color:var(--turf);flex:1;border-radius:10px;padding:11px 10px;font:800 14px Archivo,Inter,system-ui,sans-serif;letter-spacing:.03em}
@@ -464,6 +465,7 @@ try{
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
           <div class="opt"><div><b>Draft by name</b><small>Hides the player list. Type who played for the team you rolled.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
           <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
+          <div class="opt"><div><b>Show hints</b><small>Marks the best player for each open spot. Not with Draft by name.</small></div><button class="switch" id="optHint" role="switch" aria-checked="false" aria-label="Show hints"></button></div>
           <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
@@ -594,7 +596,7 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,fast:false,timer:30,mode:'now',years:[]}; // mode: now, years or all
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,hint:false,fast:false,timer:30,mode:'now',years:[]}; // mode: now, years or all
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
@@ -638,7 +640,7 @@ try{
     $('plist').innerHTML=setup.players.map(function(p,i){
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
-    [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+    [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optHint','hint'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
     $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
   }
   $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
@@ -647,7 +649,7 @@ try{
     else if(b.hasAttribute('data-ai')){setup.players[+b.getAttribute('data-i')].ai=b.getAttribute('data-ai')==='1';}
     saveSetup();renderLobby();});
   $('addP').addEventListener('click',function(){setup.players.push({name:'',ai:true});saveSetup();renderLobby();});
-  [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
+  [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optHint','hint'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
   $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
   $('startBtn').addEventListener('click',startGame);
 
@@ -803,9 +805,19 @@ try{
     var n={};
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
-  function rowHTML(p,i,cls,name,note,pts,slots){
-    var who='<span class="pos '+p.position+'">'+sl(p.position)+'</span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></span>'+pts;
+  function rowHTML(p,i,cls,name,note,pts,slots,best){
+    var who='<span class="pos '+p.position+'">'+sl(p.position)+'</span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small>'+(best?'<em class="best">Best for '+best.join(', ')+'</em>':'')+'</span>'+pts;
     return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+(slots.length?'<button type="button" class="who-btn" aria-expanded="'+/open/.test(cls)+'">'+who+'</button><div class="slotbtns"><span>Draft at</span>'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div>':'<div class="who-btn">'+who+'</div>')+'</div>';
+  }
+  // Player id -> the open spots they'd score the most in. RB1 and RB2 are both just RB.
+  function bestFor(options,who){
+    var best={};
+    who.roster.openSlots().forEach(function(s){
+      var list=options.filter(function(p){return fits(p,s);}),name=sl(s.replace(/\d$/,''));if(!list.length)return;
+      var id=list.reduce(function(a,b){return b.points>a.points?b:a;}).id;best[id]=best[id]||[];
+      if(best[id].indexOf(name)<0)best[id].push(name);
+    });
+    return best;
   }
   // Only one player is open at a time.
   function openRow(row){
@@ -815,12 +827,13 @@ try{
   }
   function renderOptions(options,cpu,showAll){
     var cur=G.currentParticipant();
+    var best=setup.hint&&!cpu?bestFor(options,cur):{};
     if(only)options=options.filter(function(p){return fits(p,only);});
     var list=showAll?options.slice():relevant(options);
     if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
     $('optsList').innerHTML=(only?'<button type="button" class="more" id="allBtn">Showing players for '+sl(only)+'. Show everyone</button>':'')+list.map(function(p,i){
-      return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span>',cpu?[]:cur.roster.eligibleSlotsFor(p));}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
+      return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span>',cpu?[]:cur.roster.eligibleSlotsFor(p),best[p.id]);}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
   // Draft by name: no list and no points, just a box to type who was on the team.
