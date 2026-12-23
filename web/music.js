@@ -281,7 +281,13 @@
   }
   function song(name) { if (want === name) return; want = name; if (tapes[name]) spinUp(); }
   function quiet() { return !ctx || muted || document.hidden; }
-  function stop() { if (!scene) return; var g = scene; scene = null; fade(g, 0, 0.15); fade(bed, LOUD, 1.2); setTimeout(function () { g.disconnect(); }, 600); }
+  // The end of an animation. A tune that has begun plays out before the background song returns; anything else, as when it is skipped, stops.
+  function stop() {
+    if (!scene) return;
+    if (ctx.currentTime < scene.tune - 0.2) return cut();
+    bed.gain.cancelScheduledValues(ctx.currentTime); bed.gain.setTargetAtTime(LOUD, Math.max(ctx.currentTime, scene.tune + 1), 0.4);
+  }
+  function cut() { if (!scene) return; var g = scene.g; scene = null; fade(g, 0, 0.15); fade(bed, LOUD, 1.2); setTimeout(function () { g.disconnect(); }, 600); }
   if (AC) {
     ['click', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
     // iPhones send no click for a tap on an empty part of the page. On a button the click still follows, so that one is left to it.
@@ -296,10 +302,14 @@
     on: function () { return !muted && !!ctx && ctx.state === 'running'; }, onchange: function () {},
     // For the speaker button and M. Every tap wakes the sound first, so this goes by what was heard before the tap: silence means turn it on.
     toggle: function () { api.mute(heard); },
-    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { stop(); ctx.suspend(); session('auto'); } } else wake(); api.onchange(); },
+    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { cut(); ctx.suspend(); session('auto'); } } else wake(); api.onchange(); },
     song: song,
-    // A team's music, with the background turned down until stop(). land and hits are in milliseconds.
-    team: function (name, land, hits) { stop(); if (quiet()) return; scene = ctx.createGain(); scene.connect(fx); fade(bed, LOUD * 0.04, 0.15); team(scene, ctx.currentTime + 0.01, name, land / 1000, hits.map(function (h) { return h / 1000; })); },
+    // A team's sounds and then its tune, with the background song silent until both are over. land and hits are in milliseconds.
+    team: function (name, land, hits) {
+      cut(); if (quiet()) return;
+      var g = ctx.createGain(); g.connect(fx); fade(bed, 0, 0.1);
+      scene = { g: g, tune: team(g, ctx.currentTime + 0.01, name, land / 1000, hits.map(function (h) { return h / 1000; })) };
+    },
     stop: stop,
     play: function (name, x) {
       if (quiet()) return; var now = performance.now();
