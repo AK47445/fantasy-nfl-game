@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bell', 'bighorn', 'blade', 'bomb', 'bones', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bell', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'hammer', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -471,12 +471,13 @@
     NYG: function (k) {
       var h = innerHeight, L = h * 1.12, hipY = h * 0.95 - k.top - L, N = 3, T = 1500, sw = 24 / 57.3, step = 2 * L * Math.sin(sw), F = 36, u = k.unit;
       function hipX(t) { return (1.5 - t * N) * step; }
-      [[1, 0.55], [0, 1]].forEach(function (leg) { // the far leg first, darker
-        var w = h * 0.2, cloth = 'linear-gradient(90deg,#0a1c52,#2f56c4 35%,#1b3a94 60%,#081540)', hip = k.box(0, 0, 'filter:brightness(' + leg[1] + ')');
+      k.near(k.box(1900, 1200, 'border-radius:50%;background:radial-gradient(closest-side,rgba(30,70,190,.5),transparent)'), 0, [[0, 0.6, 0.6, 0, 0], [0, 0.6, 1, 0, 1, 0.4], [0, 0.6, 1.2, 0, 0]], 1550, 60, { under: true });
+      [[1, 0.42], [0, 0.88]].forEach(function (leg) { // the far leg first, darker
+        var w = h * 0.2, cloth = 'background:url(web/props/cloth.webp) ', hip = k.box(0, 0, 'filter:brightness(' + leg[1] + ')');
         function part(css) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;' + css; return d; }
-        var thigh = part('left:' + -w / 2 + 'px;top:0;width:' + w + 'px;height:' + L / 2 + 'px;transform-origin:50% 0;background:linear-gradient(#c5162e,#c5162e) 62% 0/' + w * 0.1 + 'px 100% no-repeat,' + cloth + ';border-radius:0 0 ' + w / 2 + 'px ' + w / 2 + 'px');
-        var shin = part('left:4%;top:' + (L / 2 - w * 0.4) + 'px;width:92%;height:' + (L / 2 + w * 0.15) + 'px;transform-origin:50% ' + w * 0.4 + 'px;background:linear-gradient(#c5162e,#c5162e) 62% 0/' + w * 0.1 + 'px 100% no-repeat,' + cloth + ';border-radius:' + w / 2 + 'px ' + w / 2 + 'px 12px 12px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)');
-        var foot = k.paint('boot'); foot.style.cssText += ';position:absolute;left:' + -w * 0.15 + 'px;top:' + (L - w * 1.42) + 'px;width:' + w * 1.85 + 'px;height:' + w * 1.85 + 'px;transform-origin:35% 20%';
+        var thigh = part('left:' + -w / 2 + 'px;top:0;width:' + w + 'px;height:' + L / 2 + 'px;transform-origin:50% 0;' + cloth + '0 0/200% 100%;border-radius:0 0 ' + w / 2 + 'px ' + w / 2 + 'px');
+        var shin = part('left:4%;top:' + (L / 2 - w * 0.4) + 'px;width:92%;height:' + (L / 2 + w * 0.15) + 'px;transform-origin:50% ' + w * 0.4 + 'px;' + cloth + '100% 0/200% 100%;border-radius:' + w / 2 + 'px ' + w / 2 + 'px 12px 12px');
+        var foot = k.paint('workboot'); foot.style.cssText += ';position:absolute;left:' + -w * 0.15 + 'px;top:' + (L - w * 1.42) + 'px;width:' + w * 1.85 + 'px;height:' + w * 1.85 + 'px;transform-origin:35% 20%';
         var knee = part('left:0;top:0;width:' + w + 'px;height:0;transform-origin:50% ' + L / 2 + 'px'); knee.appendChild(foot); knee.appendChild(shin); thigh.appendChild(knee); hip.appendChild(thigh);
         var a = [], b = [], c = [], d = [];
         times(F + 1, function (i, t) {
@@ -487,7 +488,8 @@
       });
       times(N + 1, function (i, t) {
         var x = (L * Math.sin(sw) - hipX(t)) / u, y = (h * 0.9 - k.top) / u, at = 80 + T * t; k.shake(at); k.shake(at + 90);
-        [-1, 1].forEach(function (s) { times(2, function (j) { k.near('dust', 190, [[x + s * 0.3, y, 0.3, 0, 0], [x + s * (0.9 + j * 0.4), y - 0.15 - j * 0.3, 1, 0, 1, 0.4], [x + s * (1.6 + j * 0.5), y - 0.4 - j * 0.3, 1.4, 0, 0]], 520, at - 20, { flip: s > 0, ease: OUT }); }); });
+        [-1, 1].forEach(function (s) { times(3, function (j) { k.near(k.sprite('rock', 4, 46, 46, 0, '', j), 0, [[x + s * 0.3, y, 0.4, 0], [x + s * (0.8 + j * 0.5), y - 0.9 - j * 0.35, 1, s * 200, 1, 0.45], [x + s * (1.3 + j * 0.8), y + 0.3, 1, s * 420]], 560, at, { ease: 'linear', gone: true }); }); });
+        [-1, 1].forEach(function (s) { times(3, function (j) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-12deg) saturate(1.1) brightness(.6)'), 380, [[x + s * 0.3, y, 0.3, 0, 0], [x + s * (0.9 + j * 0.4), y - 0.15 - j * 0.3, 1, 0, 1, 0.4], [x + s * (1.6 + j * 0.5), y - 0.4 - j * 0.3, 1.4, 0, 0]], 520, at - 20, { flip: s > 0, ease: OUT }); }); });
       });
       k.logo([[0, -6, 1, 12], [0, 0.05, 1, 0, 1, 0.55], [0, -0.35, 1, -5, 1, 0.75], [0, 0]], 620, 980, 'linear'); k.shake(1320);
     },
