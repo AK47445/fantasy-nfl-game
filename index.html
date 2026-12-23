@@ -168,25 +168,22 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .pick-clock button{margin-left:12px;border:1px solid currentColor;border-radius:999px;background:none;padding:4px 12px;font-size:13px;font-weight:600}
 .pick-clock.low{background:var(--red);border-color:var(--red);color:#06120B}.pick-clock.low i{background:#06120B}
 .opts-list{display:flex;flex-direction:column;gap:8px;overflow:auto}
-.pl{display:flex;flex-wrap:wrap;border-radius:14px;border:1px solid var(--line);background:var(--panel2);animation:up .25s ease both}
+.pl{display:flex;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);animation:up .25s ease both}
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pos{flex:none;width:42px;text-align:center;font:800 12px Archivo,Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 0;border-radius:8px;color:#06120B}
 .pos.QB{background:#FF8A7A}.pos.RB{background:#5EE6A0}.pos.WR{background:#7AB8FF}.pos.TE{background:#F5C451}.pos.DST{background:#B9A7FF}.pos.K{background:#C9D1CC}
-.who-btn{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:13px;background:none;text-align:left}
-@media(hover:hover){button.who-btn:hover{background:var(--turf-soft)}}
 .pl .nm{flex:1;min-width:0}
 .pl .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .nm small{display:block;color:var(--mute);font-size:12.5px}
 .pts{font:800 18px Archivo,Inter,system-ui,sans-serif;min-width:58px;text-align:right}
 .pts.hid{color:var(--mute)}
-/* the spots show once a player is chosen */
 .pl .best{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:var(--turf);color:#06120B;font-style:normal;font-weight:700;font-size:12px}
-.slotbtns{display:none;align-items:center;gap:8px;width:100%;padding:2px 12px 12px;font-weight:600;font-size:13.5px}
-.pl.open .slotbtns{display:flex}
-.slotbtns button{border:1px solid color-mix(in srgb,var(--turf) 45%,var(--line));background:var(--turf-soft);color:var(--turf);flex:1;border-radius:10px;padding:11px 10px;font:800 14px Archivo,Inter,system-ui,sans-serif;letter-spacing:.03em}
-.slotbtns button:hover{background:var(--turf);color:#06120B}
+.slotbtns{display:flex;gap:6px;flex:none}
+@media(max-width:560px){.pl{display:grid;grid-template-columns:42px minmax(0,1fr) auto}.pl .nm{display:contents}.pl .nm b{grid-area:1/2}.pl .pts{grid-area:1/3}.pl .nm small{grid-area:2/1/auto/3;align-self:center}.pl .best{grid-column:1/-1;justify-self:start;margin:0}.slotbtns{grid-area:2/2/auto/4;justify-self:end}}
+.slotbtns button{min-width:50px;min-height:40px;border:0;border-radius:10px;padding:8px 10px;background:var(--turf);color:#06120B;font:800 14px Archivo,Inter,system-ui,sans-serif;letter-spacing:.02em}
+@media(hover:hover){.slotbtns button:hover{filter:brightness(1.1)}}
 .pl{transition:background .15s,border-color .15s}
-.pl.look,.pl.open{border-color:var(--turf);background:var(--turf-soft)}
+.pl.look{border-color:var(--turf);background:var(--turf-soft)}
 .pl.taken{outline:3px solid var(--turf);outline-offset:-1px;background:var(--turf-soft)}
 .find{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;outline:0;color:var(--ink);font:600 17px Inter;padding:13px 16px;scroll-margin-top:64px}
 #findList:has(.sug){gap:0;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
@@ -573,7 +570,7 @@ try{
   <h2 id="howT">How to play</h2>
   <ol>
     <li>On your turn, <b>roll</b>. You get a random NFL team that has someone for one of your open spots.</li>
-    <li><b>Draft one player</b> from that team, then choose an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
+    <li><b>Draft one player</b> from that team: each player's card has a button for every open spot they fit. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
     <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players. You can pause the timer.</li>
     <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
     <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
@@ -899,8 +896,8 @@ try{
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
   function rowHTML(p,i,cls,name,note,pts,slots,best){
-    var who='<span class="pos '+p.position+'">'+sl(p.position)+'</span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small>'+(best?'<em class="best">Best for '+best.join(', ')+'</em>':'')+'</span>'+pts;
-    return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+(slots.length?'<button type="button" class="who-btn" aria-expanded="'+/open/.test(cls)+'">'+who+'</button><div class="slotbtns"><span>Draft at</span>'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div>':'<div class="who-btn">'+who+'</div>')+'</div>';
+    var who='<span class="pos '+p.position+'">'+sl(p.position)+'</span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small>'+(best?'<em class="best">Best for '+best.join(', ')+'</em>':'')+'</span>';
+    return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+who+(slots.length?'<div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'" aria-label="Draft '+esc(name)+' at '+sl(s)+'">'+sl(s)+'</button>';}).join('')+'</div>':'')+pts+'</div>';
   }
   // Player id -> the open spots they'd score the most in. RB1 and RB2 are both just RB.
   function bestFor(options,who){
@@ -911,12 +908,6 @@ try{
       if(best[id].indexOf(name)<0)best[id].push(name);
     });
     return best;
-  }
-  // Only one player is open at a time.
-  function openRow(row){
-    var on=!row.classList.contains('open');
-    $('optsList').querySelectorAll('.pl .who-btn').forEach(function(b){var o=on&&b.parentNode===row;b.parentNode.classList.toggle('open',o);if(b.tagName==='BUTTON')b.setAttribute('aria-expanded',o);});
-    if(on)row.scrollIntoView({block:'nearest'});
   }
   function renderOptions(options,cpu,showAll){
     var cur=G.currentParticipant();
@@ -1061,7 +1052,7 @@ try{
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Round '+G.round()+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length,false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
-    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Choose a '+TEAMS[team][1]+' player, then one of their open spots. Tap an open spot below to see only who fits it.';
+    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
     only=null;if(!cur.isAi){renderSlots(cur);renderRoster();}
     if(!setup.search)renderOptions(currentOptions,cur.isAi);
     else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
@@ -1087,11 +1078,10 @@ try{
   });
   // On a phone the keyboard covers the bottom half, so the box moves to the top of the screen once it's up.
   $('optsList').addEventListener('focusin',function(e){if(e.target.id!=='findBox')return;e.target.select();if(touch())setTimeout(function(){e.target.scrollIntoView({block:'start',behavior:'smooth'});},300);});
-  $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('.who-btn').focus({preventScroll:true});return;}
+  $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy)return;
     if(e.target.id==='allBtn'){filterBy(null);return;}
     if(e.target.classList.contains('sug')){choose(e.target.getAttribute('data-name'));return;}
-    if(e.target.closest('.who-btn')){if(e.target.closest('button'))openRow(e.target.closest('.pl'));return;}
     var cur=G.currentParticipant(),b=e.target.closest('button[data-slot]'),p,slot;
     if(e.target.id==='randomBtn'){draftRandom();return;}
     if(b){p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];slot=b.getAttribute('data-slot');}
