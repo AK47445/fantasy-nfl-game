@@ -288,4 +288,8 @@ test('every team has music it can play', () => {
     assert.ok(m.key > 0 && m.chord.length && typeof m.fx === 'function' && m.from >= 0 && m.from < 1, t);
   });
 });
+test('teams with an animal have its sound', () => {
+  const animals = 'ARI ATL BAL BUF CAR CHI CIN DEN DET HOU IND JAX LA MIA PHI SEA'.split(' ');
+  assert.deepStrictEqual(Object.keys(MUSIC.TEAMS).filter(t => MUSIC.TEAMS[t].animal).sort(), animals);
+});
 console.log(`\n${passed} passed`);
