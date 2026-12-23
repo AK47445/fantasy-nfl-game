@@ -771,7 +771,7 @@ try{
   var SPIN=1500;
   function roll(done){
     busy=true;
-    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;box.style.setProperty('--who',color(G.currentParticipant()));
+    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;if(!calm())flair(function(){window.FNG_SCENES.prepare(roll.team);});box.style.setProperty('--who',color(G.currentParticipant()));
     flair(function(){$('reel').scrollIntoView({block:'nearest'});}); // the logo lands here, so it has to be on screen
     box.style.setProperty('--roll',SPIN+'ms');box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
@@ -982,7 +982,8 @@ try{
   if(new URLSearchParams(location.search).has('animations')){
     var queue=[],teams=Object.keys(TEAMS),playNext=function(){
       var t=queue.shift();if(!t){$('turnBox').hidden=true;return;}
-      busy=true;reveal(t,'Animation test',function(){busy=false;playNext();});
+      busy=true;var go=function(){reveal(t,'Animation test',function(){busy=false;playNext();});};
+      Promise.resolve(t).then(window.FNG_SCENES.prepare).then(go,go);
     };
     window.FNG_SCENES.preload();
     if(calm())$('animNote').textContent='Your device is set to reduce motion, so the game skips these animations. Turn that setting off to see them.';

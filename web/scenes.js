@@ -646,8 +646,35 @@
     }
   };
 
-  var loaded = false;
-  function preload() { if (loaded) return; loaded = true; PROPS.forEach(function (p) { new Image().src = 'web/props/' + p + '.webp'; }); }
+  var pics = {}, baked = {}, PIC = /web\/props\/(\w+)\.webp/;
+  function preload() { PROPS.forEach(function (p) { if (!pics[p]) { pics[p] = new Image(); pics[p].src = 'web/props/' + p + '.webp'; } }); }
+
+  // The browser redoes a CSS filter on every frame. So a tinted picture is swapped for one that is already that color.
+  // Glows stay as they are, since they reach outside the picture. Safari can't filter a canvas, so there everything stays.
+  function tinted(el) {
+    var f = el.style.filter, pic = el.tagName === 'IMG' ? el : el.querySelector(':scope>img'), m = PIC.exec(pic ? pic.src : el.style.backgroundImage), src = m && pics[m[1]];
+    if (!src || !src.naturalWidth || !f || /drop-shadow|none/.test(f)) return null;
+    f = f.replace(/blur\(([\d.]+)px\)/, function (all, px) { return 'blur(' + (px * src.naturalHeight / parseFloat(el.style.height)).toFixed(1) + 'px)'; });
+    return { el: el, pic: pic, src: src, filter: f, key: m[1] + f };
+  }
+  function tints() { return [].concat.apply([], [].slice.call(arguments).map(function (s) { return [].slice.call(s.querySelectorAll('[style*="filter"]')).map(tinted).filter(Boolean); })); }
+
+  // Makes a team's tinted pictures ahead of its scene, by building the scene off the page. Resolves when they are ready.
+  function prepare(team) {
+    var box = document.createElement('div'), panel = box.appendChild(document.createElement('div')), layer = document.createElement('div'), logo = panel.appendChild(document.createElement('div'));
+    // It isn't on the page, so say where the real logo will be
+    logo.getBoundingClientRect = function () { var w = Math.min(280, innerHeight * 0.36, innerWidth * 0.48); return { left: (innerWidth - w) / 2, top: innerHeight * 0.2, width: w }; };
+    preload(); play(team, layer, logo, panel);
+    layer.querySelectorAll('*').forEach(function (el) { var m = PIC.exec(el.src || el.style.backgroundImage); if (m && pics[m[1]]) pics[m[1]].decode().catch(function () {}); });
+    return tints(layer, panel).reduce(function (last, t) {
+      return last.then(function () {
+        if (baked[t.key]) return;
+        var c = document.createElement('canvas'), x = c.getContext('2d'); if (!('filter' in x)) return;
+        c.width = t.src.naturalWidth; c.height = t.src.naturalHeight; x.filter = t.filter; x.drawImage(t.src, 0, 0);
+        return new Promise(function (done) { c.toBlob(function (b) { var i = pics[t.key] = new Image(); i.src = baked[t.key] = URL.createObjectURL(b); i.onload = i.onerror = done; }); });
+      });
+    }, Promise.resolve());
+  }
 
   // Plays a team's scene around its logo. Everything it adds sits in layer, so emptying layer cleans up.
   function play(team, layer, logo, panel) {
@@ -674,7 +701,7 @@
     // Until the black lifts nobody can see the page behind, so don't blur it or fade its colors. Both are redone on every frame.
     var sharp = { backdropFilter: 'none', webkitBackdropFilter: 'none' }, root = document.documentElement.style;
     panel.parentNode.animate([sharp, sharp], land + 456);
-    root.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { root.transition = ''; }); });
+    if (panel.isConnected) { root.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { root.transition = ''; }); }); }
     function move(ux, uy) {
       return function (prop, size, list, ms, delay, o) {
         o = o || {};
@@ -749,8 +776,13 @@
       flash: function (delay) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0'; layer.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 0.45 }, { opacity: 0 }], { duration: 350, delay: delay }); }
     };
     SCENES[team](k);
+    tints(stage, under).forEach(function (t) {
+      if (!baked[t.key]) return;
+      if (t.pic) t.pic.src = baked[t.key]; else t.el.style.backgroundImage = 'url(' + baked[t.key] + ')';
+      t.el.style.filter = 'none';
+    });
     return hits;
   }
-  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, preload: preload, play: play };
+  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, preload: preload, prepare: prepare, play: play };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.FNG_SCENES;
