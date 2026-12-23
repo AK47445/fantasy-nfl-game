@@ -417,6 +417,15 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .turnbox p{color:var(--mute);font-size:13.5px;margin-top:14px}
 .turnlogo{display:none;position:relative;--size:min(280px,36vh,48vw);width:var(--size);height:var(--size);margin:12px auto 0}
 .turnlogo img{display:block;width:100%;height:100%;object-fit:contain}
+/* who's picking and what they still need, at the top of the turn and roll screens and on the pick card */
+.peek{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;text-align:center}
+.peek span{min-width:0;padding:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);line-height:1.2}
+.peek small{display:block;font:700 10px Archivo,Inter,system-ui,sans-serif;color:var(--mute)}
+.peek b{display:block;font:800 clamp(10px,2.8vw,11.5px) Archivo,Inter,system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+.peek .free{border:1px dashed var(--mute);background:none}
+#peek{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;max-width:560px;margin:0 auto;pointer-events:none}
+#peek:empty,.turnbox .eyebrow:empty{display:none}
+#peek p{display:block;margin:0 0 6px;color:var(--ink);text-align:center;font-weight:600;font-size:14px}
 /* rolling: logos flip past. landed: the team's colors take over. leaving: the blur clears while the logo flies to the board */
 .turnlogo img,.flylogo,.helmet img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 var(--glow,30px) rgba(255,255,255,.6))} /* a light edge, so a blue logo still shows on its own blue */
 .helmet{--glow:10px}
@@ -604,7 +613,7 @@ try{
   <h2 id="turnT" aria-live="polite"></h2>
   <button class="btn" id="turnRoll" type="button">Roll a team</button>
   <p>Click outside this box to look at the board first.</p>
-</div><div class="scene" id="scene"></div></div>
+</div><div class="scene" id="scene"></div><div id="peek"></div></div>
 
 <div class="modal pickbox" id="pickBox" aria-live="polite" hidden><div class="panel"></div></div>
 
@@ -779,6 +788,11 @@ try{
       return '<div class="slot'+(pl?'':' free')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?'Open':setup.pts?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
       '<div class="slot sum"><small>'+(setup.pts?'Total':'Filled')+'</small><b>'+(setup.pts?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
   }
+  // A small roster for the turn and roll screens and the pick card. now is the spot that was just filled.
+  function peekHTML(p,now){
+    return '<div class="peek">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<span class="'+(pl?'':'free')+(s===now?' now':'')+'"><small>'+sl(s)+'</small><b>'+(!pl?'–':setup.pts?fmt(pl.points):'✓')+'</b></span>';}).join('')+'</div>';
+  }
+  function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of 9 · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(setup.pts?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
   function fits(player,slot){return F.ELIGIBLE_SLOTS[player.position].indexOf(slot)>=0;}
   function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
   // The strip on a phone, the roster card on a wider screen.
@@ -990,9 +1004,10 @@ try{
   }
   // Stays up until they roll, so nobody misses their turn; rolling from here costs no extra click.
   function showTurn(cur){
+    renderPeek(cur);
     var again=G.participants.length>1&&G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
     $('turnBox').className='modal turnbox';$('turnBox').style.setProperty('--who',color(cur));
-    $('turnSub').textContent='Round '+G.round()+' of 9'+(again?' · second pick in a row':'');
+    $('turnSub').textContent=again?'Second pick in a row':'';
     $('turnT').textContent=/^you$/i.test(cur.name)?'It\'s your turn':'It\'s '+cur.name+'\'s turn';
     $('turnBox').hidden=false;$('turnRoll').focus();
   }
@@ -1021,7 +1036,7 @@ try{
   var SPIN=1500;
   function roll(done){
     busy=true;
-    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;if(!calm())flair(function(){window.FNG_SCENES.prepare(roll.team);});box.style.setProperty('--who',color(G.currentParticipant()));
+    var roll=G.rollTeam(),box=$('turnBox'),who=G.currentParticipant().name;currentOptions=roll.options;renderPeek(G.currentParticipant());if(!calm())flair(function(){window.FNG_SCENES.prepare(roll.team);});box.style.setProperty('--who',color(G.currentParticipant()));
     flair(function(){$('reel').scrollIntoView({block:'nearest'});}); // the logo lands here, so it has to be on screen
     box.style.setProperty('--roll',SPIN+'ms');box.className='modal turnbox rolling';box.hidden=false;
     $('turnSub').textContent=(/^you$/i.test(who)?'You are':who+' is')+' rolling';$('turnT').textContent='';
