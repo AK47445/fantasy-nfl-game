@@ -98,12 +98,14 @@
     this.pickOrder = opts.pickOrder || buildTurnOrder(participants, { rng: this.rng, snake: opts.snake });
     this.pickNumber = 0;
     this.rolledTeam = null;
+    this.oneTeam = !!opts.oneTeam; // each roster takes at most one player per NFL team
     this.log = [];
   }
   GameEngine.prototype.currentParticipant = function () { return this.pickOrder[this.pickNumber]; };
   GameEngine.prototype.round = function () { return Math.floor(this.pickNumber / this.participants.length) + 1; };
   GameEngine.prototype.optionsFor = function (team) {
     var roster = this.currentParticipant().roster, drafted = this.draftedIds;
+    if (this.oneTeam && STARTING_SLOTS.some(function (s) { return roster.slots[s] && roster.slots[s].team === team; })) return [];
     return (this.playersByTeam[team] || []).filter(function (p) { return !drafted.has(p.id) && roster.eligibleSlotsFor(p).length > 0; });
   };
   // Teams where nobody fits an open slot are skipped, which is the automatic re-roll.
@@ -233,7 +235,7 @@
   }
 
   /* ---------- Loader ---------- */
-  // Rows are [name, position, team, points, games, photo, season]; photo is the ESPN id.
+  // Rows are [name, position, team, points, games, photo, season, rookie]; photo is the ESPN id.
   function loadPlayersByTeam(rows) {
     var byTeam = {};
     rows.forEach(function (r) {
@@ -247,9 +249,29 @@
   function rowsForYears(players, years) {
     var rows = [];
     players.forEach(function (p) {
-      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0) rows.push([p[0], s[1], s[2], s[3], s[4], p[2], s[0]]); });
+      p[1].forEach(function (s) { if (years.indexOf(s[0]) >= 0) rows.push([p[0], s[1], s[2], s[3], s[4], p[2], s[0], s[0] === p[3]]); });
     });
     return rows;
+  }
+
+  /* ---------- Game modes ---------- */
+  // Who a mode lets you draft. rookies keeps first-year players, plus every defense. stars keeps each season's top scorers.
+  var STARS = { QB: 12, RB: 24, WR: 24, TE: 12, DST: 12, K: 12 };
+  function rowsForMode(rows, mode) {
+    if (mode === 'rookies') return rows.filter(function (r) { return r[7] || r[1] === 'DST'; });
+    if (mode !== 'stars') return rows;
+    var n = {};
+    return rows.slice().sort(function (a, b) { return b[3] - a[3]; }).filter(function (r) {
+      var k = r[6] + r[1];
+      n[k] = (n[k] || 0) + 1;
+      return n[k] <= STARS[r[1]];
+    });
+  }
+  // The most people who can always finish a draft from these rows, even if everyone fills FLEX with the same position.
+  function mostPlayers(rows) {
+    return Math.min.apply(null, Object.keys(ELIGIBLE_SLOTS).map(function (pos) {
+      return Math.floor(rows.filter(function (r) { return r[1] === pos; }).length / ELIGIBLE_SLOTS[pos].length);
+    }));
   }
 
   /* ---------- Search by name ---------- */
@@ -330,7 +352,7 @@
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, rowsForMode: rowsForMode, mostPlayers: mostPlayers, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

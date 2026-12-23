@@ -265,6 +265,41 @@ test('12-player draft completes in every single year and all time', () => {
   });
 });
 
+// game modes
+test('rookies are real first-year players, and every defense stays', () => {
+  const rows = F.rowsForMode(F.rowsForYears(SEASONS, ALL), 'rookies'), years = n => rows.filter(r => r[0] === n).map(r => r[6]);
+  assert.deepStrictEqual(years('Puka Nacua'), [2023]);
+  assert.deepStrictEqual(years('Tony Romo'), []); // a rookie in 2003, but he first scored in 2006
+  assert.strictEqual(rows.filter(r => r[1] === 'DST' && r[6] === 2025).length, 32);
+  const live = F.rowsForMode(require('../players.js'), 'rookies');
+  assert.ok(live.length < 200); // how many depends on the day
+});
+test('all stars are each season\'s top scorers', () => {
+  const all = F.rowsForYears(SEASONS, [2007, 2020]), stars = F.rowsForMode(all, 'stars');
+  assert.strictEqual(stars.length, 2 * 96);
+  const rbs = all.filter(r => r[1] === 'RB' && r[6] === 2007).map(r => r[3]).sort((a, b) => b - a);
+  assert.strictEqual(Math.min(...stars.filter(r => r[1] === 'RB' && r[6] === 2007).map(r => r[3])), rbs[23]);
+});
+test('a mode with few players still finishes with as many people as it allows', () => {
+  [['stars', [2020]], ['rookies', [2017]], ['rookies', [2024, 2025]], ['stars', ALL]].forEach(([mode, years]) => {
+    const rows = F.rowsForMode(F.rowsForYears(SEASONS, years), mode), n = Math.min(12, F.mostPlayers(rows));
+    assert.ok(n >= 2, mode + years);
+    for (let i = 0; i < 20; i++) {
+      const e = new F.GameEngine(Array.from({ length: n }, (_, i) => F.createParticipant('p' + i, 'P' + i, true)), F.loadPlayersByTeam(rows));
+      while (!e.isComplete()) { const o = e.rollTeam().options, p = o[Math.floor(Math.random() * o.length)], s = e.currentParticipant().roster.eligibleSlotsFor(p); e.makePick(p, s[s.length - 1]); }
+    }
+  });
+  assert.strictEqual(F.mostPlayers(F.rowsForMode(F.rowsForYears(SEASONS, [2020]), 'stars')), 6);
+});
+test('one per team never gives anyone two players from a team', () => {
+  for (let i = 0; i < 20; i++) {
+    const ps = Array.from({ length: 12 }, (_, i) => F.createParticipant('p' + i, 'P' + i, true));
+    const e = new F.GameEngine(ps, load(), { oneTeam: true });
+    while (!e.isComplete()) e.makeAiPick();
+    ps.forEach(p => assert.strictEqual(new Set(Object.values(p.roster.slots).map(x => x.team)).size, 9));
+  }
+});
+
 // search by name
 test('search forgives spelling, accents, periods, suffixes and short first names', () => {
   const names = ['Amon-Ra St. Brown', 'Odell Beckham Jr.', "Ja'Marr Chase", 'Patrick Mahomes', 'A.J. Brown', 'José Núñez', 'Jaxon Smith-Njigba', 'Kansas City Chiefs D/ST'];
