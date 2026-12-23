@@ -80,7 +80,7 @@
   function rumble(o, t, d, v) { noise(o, t, d, v, 'lowpass', 90, 320, { a: d * 0.8 }); }
 
   /* ---------------- animals ---------------- */
-  // Real recordings (animals.js), except the cardinal, which is whistled here. They are ready from the first tap on.
+  // Real recordings (animals.js), except the cardinal, which is whistled here. They are unpacked as the page opens.
   var clips = {};
   function load(c) {
     return Promise.all(Object.keys(window.FNG_ANIMALS || {}).map(function (n) {
@@ -247,9 +247,10 @@
   var KEY = 'rnd-muted', AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext), muted = false, LOUD = 0.42;
   var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0, taping = false, heard = false;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  // The songs are recorded as the page opens, so the first tap doesn't have to wait for them.
+  // The songs are recorded and the animals unpacked as the page opens, so the first tap doesn't have to wait for them.
   function tape() {
     if (taping) return; taping = true;
+    load(new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100));
     Object.keys(SONGS).reduce(function (before, name) { return before.then(function () { return record(SONGS[name]); }).then(function (b) { tapes[name] = b; if (ctx && name === want) spinUp(); }); }, Promise.resolve()).catch(function (e) { console.error(e); });
   }
   // On an iPhone, sound made by code follows the silent switch unless the page says it plays music. That also pauses
@@ -264,7 +265,7 @@
       var lim = ctx.createDynamicsCompressor(), end = ctx.createGain(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.15; lim.connect(end); end.gain.value = 0.48; end.connect(ctx.destination); // keeps the loudest hits from crackling
       fx = room(ctx, lim); fx.gain.value = 0.6; bed = ctx.createGain(); bed.gain.value = LOUD; bed.connect(lim);
       ctx.onstatechange = function () { api.onchange(); };
-      load(ctx); tape(); if (tapes[want]) spinUp();
+      tape(); if (tapes[want]) spinUp();
     }
     if (ctx.state !== 'running') ctx.resume().catch(function () {}); // refused: the next tap tries again
   }
