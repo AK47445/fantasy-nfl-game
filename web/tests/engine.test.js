@@ -4,6 +4,7 @@ const F = require('../engine.js');
 const ROWS = require('../data/players_2024.js');
 const fs = require('fs');
 const SCENES = require('../scenes.js');
+const MUSIC = require('../music.js');
 const TEAMS = require('../teams.js');
 const SEASONS = require('../data/seasons.js');
 const load = () => F.loadPlayersByTeam(ROWS);
@@ -272,6 +273,14 @@ test('every player can be found by their own full name', () => {
   Object.values(from(ALL)).forEach(team => {
     const on = [...new Set(team.map(p => p.name))];
     on.forEach(n => assert.ok(F.searchNames(on, n).includes(n), n));
+  });
+});
+test('every team has music it can play', () => {
+  assert.deepStrictEqual(Object.keys(MUSIC.TEAMS).sort(), Object.keys(TEAMS).sort());
+  Object.entries(MUSIC.TEAMS).forEach(([t, m]) => {
+    assert.ok(MUSIC.INST[m.inst] && (!m.top || MUSIC.INST[m.top]), t);
+    `${m.riff} ${m.tag || ''}`.split(' ').forEach(n => assert.ok(n === '' || n === '.' || Number.isInteger(+n), t + ' ' + n));
+    assert.ok(m.key > 0 && m.chord.length && typeof m.fx === 'function' && m.from >= 0 && m.from < 1, t);
   });
 });
 console.log(`\n${passed} passed`);
