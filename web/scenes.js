@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'horse', 'hound', 'jaw', 'jettop', 'lasso', 'lava', 'leopard', 'lion', 'note', 'nugget', 'oldglory', 'pickaxe', 'puff', 'ram', 'raven', 'rock', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'trumpet', 'whitestar'];
+  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'hound', 'jaw', 'jettop', 'lasso', 'lava', 'leopard', 'lion', 'note', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'rock', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'trumpet', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1500, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 850, KC: 1330, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -172,25 +172,26 @@
       times(26, function (i) { var a = i * 0.77, r = 2 + i % 4 * 0.4; k.near(k.box(4, 34, 'border-radius:9px;background:#fff;box-shadow:0 0 8px #cfe0ff'), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.7, 1, a * 57.3, 0], [Math.cos(a + 1.4) * r * 0.6, Math.sin(a + 1.4) * r * 0.5, 1, a * 57.3 + 80, 1, 0.5], [Math.cos(a + 3) * 0.1, Math.sin(a + 3) * 0.1, 0.4, a * 57.3 + 170, 0]], 560, 1420 + i * 14, { ease: 'ease-in' }); });
       k.logo([[0, 0, 0.55, -1080, 0], [0, 0, 0.6, -700, 1, 0.3], [0, 0, 1.35, 0, 1, 0.78], [0, 0]], 760, 1490); k.flash(2030); k.ring(2060, 12); k.shake(2080);
     },
-    // a wild horse with a burning mane gallops along a mountain ridge, setting it alight, and leaps into the logo
+    // sunset on the Rockies; the summit gives way, the avalanche swallows the screen, and the logo breaks out of the snow
     DEN: function (k) {
-      var w = innerWidth / k.unit, low = (innerHeight - k.top) / k.unit, T = 1450;
-      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(251,79,20,.6),rgba(120,30,10,.28) 55%,transparent)'), 0, [[0, 0.9, 0.5, 0, 0], [0, 0.7, 1, 0, 1, 0.3], [0, 0.4, 1.15, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 1700, 0, { under: true });
-      [['#0d1830', 0.42, '0 62%,9% 38%,16% 55%,27% 12%,36% 44%,45% 26%,55% 50%,66% 6%,76% 42%,86% 24%,100% 58%'], ['#050b18', 0.3, '0 40%,14% 58%,30% 34%,44% 56%,58% 42%,74% 60%,88% 38%,100% 52%']].forEach(function (m, i) {
-        var h = innerHeight * m[1], d = k.box(0, 0, 'width:' + innerWidth * 1.2 + 'px;height:' + h + 'px;margin:' + -h + 'px 0 0 ' + -innerWidth * 0.6 + 'px;background:linear-gradient(#c9d6ea -30%,' + m[0] + ' 45%);clip-path:polygon(' + m[2] + ',100% 100%,0 100%)');
-        k.raw(d, 0, low, [{ transform: 'translate(' + (i ? 9 : 4) + '%,60%)', opacity: 0 }, { transform: 'translate(' + (i ? 6 : 3) + '%,0)', opacity: 1, offset: 0.15 }, { transform: 'translate(' + (i ? -7 : -3) + '%,0)', opacity: 1, offset: 0.85 }, { transform: 'translate(' + (i ? -8 : -4) + '%,70%)', opacity: 0 }], 1650, 0, { under: true });
+      var z = k.zoom, low = (innerHeight - k.top) / k.unit, w = Math.max(innerWidth * 1.2, innerHeight * 1.25) / z, h = w / 2, top = low - h * z / k.unit * 0.85; // top: the summit
+      k.near(k.box(w * 0.9, w * 0.9, 'border-radius:50%;background:radial-gradient(closest-side,rgba(251,79,20,.8),rgba(150,40,20,.35) 45%,transparent)'), 0, [[0.3, top + 1.4, 0.7, 0, 0], [0.3, top + 1.2, 0.95, 0, 1, 0.25], [0.3, top + 1, 1, 0, 1, 0.8], [0.3, top + 1, 1, 0, 0]], 1300, 0, { under: true });
+      var m = k.pic('peaks', w, h); m.style.margin = -h * z + 'px 0 0 ' + -w * z / 2 + 'px'; m.style.transformOrigin = '50% 40%';
+      k.raw(m, 0, low, [{ transform: 'scale(1)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: 0.18 }, { transform: 'scale(1.16)', opacity: 1, offset: 0.92 }, { transform: 'scale(1.2)', opacity: 0 }], 1350, 0, { under: true });
+      times(46, function (i) { var x = -1.1 + (i * 0.618) % 2.2; k.go(k.box(5 + i % 3 * 3, 5 + i % 3 * 3, 'border-radius:50%;background:#fff;filter:blur(1px)'), 0, [[x, -1.2, 1, 0], [x - 0.3, 1.2, 1, 0]], 700 + i % 5 * 120, (i * 71) % 900, { ease: 'linear', gone: true }); });
+      k.shake(330); k.shake(430);
+      // the slide starts at the summit and widens as it comes down
+      times(30, function (i, t) {
+        var lane = ((i * 0.618) % 1) * 2 - 1, at = 340 + t * 560, s = 185 + (i * 37) % 160, end = low + 0.3, mid = top + (end - top) * 0.45;
+        k.near(k.sprite('powder', 2, s, s * 0.91, 0, '', i % 2), 0, [[lane * 0.12 + 0.05, top + 0.35, 0.25, i * 40, 0], [lane * 0.3, top + 0.7, 0.6, i * 40 + 15, 0.95, 0.18], [lane * 1.2, mid, 1.3, i * 40 + 45, 1, 0.55], [lane * 2.9, end, 3, i * 40 + 90, 1, 0.9], [lane * 3.2, end + 0.3, 3.3, i * 40 + 95, 0]], 760, at, { ease: 'ease-in' });
       });
-      function x(t) { return -w / 2 - 1.2 + t * (w / 2 + 1.2); }
-      times(4, function (i) { k.near(k.sprite('horse', 8, 230, 180, 400, 'filter:brightness(.55)'), 0, [[-w / 2 - 1 - i * 0.7, 0.55 + i % 2 * 0.14, 1], [w / 2 + 3.6 - i * 0.7, 0.55 + i % 2 * 0.14, 1]], 1350, 60, { ease: 'linear', flip: true, under: true }); });
-      k.near(k.sprite('horse', 8, 640, 500, 400), 0, [[x(0), 0.42, 0.85], [x(0.62), 0.42, 0.95, 0, 1, 0.62], [x(0.78), 0.05, 1.05, -16, 1, 0.8], [0, 0, 1.25, -4, 1, 0.97], [0, 0, 1.4, 0, 0]], T, 0, { ease: 'linear', flip: true, gone: true });
-      times(16, function (i, t) { // fire left behind it
-        var s = 230 + i % 4 * 70, at = 60 + t * T * 0.93, px = x(t * 0.95) - 0.9 + i % 3 * 0.2, py = 1 - (t > 0.65 ? (t - 0.65) * 2.6 : 0) - i % 3 * 0.18;
-        k.near(k.sprite('fireball', 10, s, s, 560, '', at), 0, [[px, py, 0.9, i * 50], [px - 0.2, py - 0.5, 1.1, i * 50 + 20]], 560, at);
+      [520, 620, 720, 820, 920, 1020].forEach(k.shake);
+      // and hits the camera
+      times(14, function (i) {
+        var a = i * 2.4, r = i % 5 * 0.55, x = Math.cos(a) * r * 1.5, y = Math.sin(a) * r + 0.2;
+        k.near(k.sprite('powder', 2, 700, 638, 0, '', i % 2), 0, [[x * 0.6, y + 1.6, 0.4, i * 50, 0], [x, y, 1.25, i * 50 + 25, 1, 0.4], [x * 1.1, y, 1.4, i * 50 + 35, 1, 0.58], [x * 2.6 + Math.cos(a) * 1.6, y * 2 + Math.sin(a) * 1.4, 2.2, i * 50 + 80, 0]], 780, 850 + i * 7);
       });
-      [230, 430, 630, 830].forEach(k.shake);
-      k.near(k.sprite('fireball', 10, 900, 900, 640, '', 1330), 0, [[0, 0, 1], [0, 0, 1.1]], 700, 1330, { under: true });
-      k.logo([[0, 0, 0.5, -10, 0], [0, 0, 1.3, 2, 1, 0.5], [0, 0]], 460, 1340); k.shake(1500); k.ring(1480, 12);
-      times(22, function (i) { var a = i * 0.2856, r = 1.7 + i % 4 * 0.5; k.near(k.box(12, 12, 'border-radius:50%;background:#ffd27a;box-shadow:0 0 14px 4px #fb4f14'), 0, [[0, 0, 0.5, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.8 - 1.1, 0.2, 0, 0]], 850, 1470, { ease: OUT }); });
+      k.logo([[0, 0, 0.5, -8, 0], [0, 0, 0.7, -6, 1, 0.15], [0, 0, 1.5, 3, 1, 0.55], [0, 0]], 520, 1300); k.shake(1430); k.shake(1560); k.ring(1430, 14);
     },
     // the lights go out, two eyes open in the dark, and a snarling lion lunges out
     DET: function (k) {
