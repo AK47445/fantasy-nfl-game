@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['aurora', 'baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'bronco', 'buffalo', 'charge', 'cloth', 'cord', 'crate', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gjallar', 'goldleaf', 'goldpan', 'grizzly', 'icebit', 'icelake', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'ledge', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'pines', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'rollers', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigertop', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'bronco', 'buffalo', 'charge', 'cloth', 'cord', 'crate', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gjallar', 'goldleaf', 'goldpan', 'grizzly', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'ledge', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'rollers', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigertop', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1420, CLE: 1510, DAL: 2060, DEN: 1460, DET: 1800, GB: 1400, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 900, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1540, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1420, CLE: 1510, DAL: 2060, DEN: 1460, DET: 1800, GB: 1400, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 900, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -410,31 +410,14 @@
       });
       k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
-    // Minnesota, land of ten thousand lakes: the Gjallarhorn sounds three times under the northern lights, and the ice gives way
+    // just the Gjallarhorn: it lifts out of the dark, sounds once, and the logo comes out with the note
     MIN: function (k) {
-      var z = k.zoom, m = z / k.unit, W = innerWidth / 2 / k.unit, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, hz = Math.min(0.62, low - 1.1), iw = Math.max(innerWidth * 1.15, (low - hz) / m * 2.66 * z + 200) / z, ih = Math.max((low - hz) / m + 40, iw * 0.3), blast = [380, 760, 1140], end = 1430, bow = [0, hz + (low - hz) * 0.42], hw = Math.min(700, innerWidth / z * 0.92), hh = hw * 0.622, hx = 0.35 * Math.min(1, W / 2.6), hy = -0.45;
-      k.near(k.box(1900, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(90,40,180,.6),rgba(30,16,80,.4) 55%,transparent)'), 0, [[0, 0, 0.8, 0, 0], [0, 0, 1, 0, 1, 0.2], [0, 0, 1.1, 0, 1, 0.9], [0, 0, 1.3, 0, 0]], end + 150, 0, { under: true });
-      times(34, function (i) { var x = -1 + (i * 0.618 % 1) * 2, y = top + (i * 0.381 % 1) * (hz - top) * 0.75, s = 2 + i % 3; k.near(k.box(s, s, 'border-radius:50%;background:#fff'), 0, [[x * W, y, 1, 0, 0], [x * W, y, 1, 0, 0.9, 0.2], [x * W, y, 1.6, 0, 0.5, 0.5], [x * W, y, 1, 0, 0.9, 0.9], [x * W, y, 1, 0, 0]], end, 0, { ease: 'linear', under: true }); });
-      // the lights flare with every note
-      [[1, 0, 1], [1.15, 0.25, 0.75]].forEach(function (l, n) { var aw = Math.max(innerWidth * 1.2, 1000 * z) / z, ay = Math.max(top + aw * m * 0.27, hz - aw * m * 0.3) + l[1], f = [[n ? 0.4 : -0.4, ay, l[0], 0, 0], [n ? 0.3 : -0.3, ay, l[0], 0, 0.45 * l[2], 0.15]]; blast.forEach(function (b, i) { var t = b / end; f.push([n ? 0.2 - i * 0.15 : -0.2 + i * 0.15, ay, l[0], n ? 1 : -1, 0.5 * l[2], t], [n ? 0.18 - i * 0.15 : -0.18 + i * 0.15, ay - 0.08, l[0] * 1.06, n ? -1 : 1, l[2], t + 0.05]); }); f.push([0, ay, l[0] * 1.1, 0, 0]); k.near(k.pic('aurora', aw * (n ? -1 : 1) * (n ? -1 : 1), aw * 0.51), 0, f, end, 0, { ease: 'linear', under: true, mirror: n > 0, flip: n > 0 }); });
-      var pw = Math.max(innerWidth * 1.15, 1100 * z) / z, trees = k.pic('pines', pw, pw * 0.194); trees.style.marginTop = -pw * 0.19 * z + 'px'; k.near(trees, 0, [[0, hz, 1, 0, 0], [0, hz, 1, 0, 1, 0.15], [0, hz, 1, 0, 1, 0.97], [0, hz, 1, 0, 0]], end, 0, { ease: 'linear', under: true });
-      var ice = k.pic('icelake', iw, ih); ice.style.marginTop = 0; ice.style.transformOrigin = '50% 0'; k.near(ice, 0, [[0, hz - 0.02, 1, 0, 0], [0, hz - 0.02, 1, 0, 1, 0.15], [0, hz - 0.02, 1, 0, 1, 0.97], [0, hz - 0.02, 1, 0, 0]], end, 0, { ease: 'linear', under: true });
-      // cracks run further each time, lit from below
-      var rift = k.pic('rift', 1150, 480); rift.style.cssText += ';-webkit-mask:radial-gradient(closest-side,#000 55%,transparent) 50% 50% no-repeat;mask:radial-gradient(closest-side,#000 55%,transparent) 50% 50% no-repeat'; k.raw(rift, bow[0], bow[1], [[0, 0, 0], [0, 1, blast[0] / end], [42, 1, blast[0] / end + 0.05], [44, 0.75, blast[1] / end], [72, 1, blast[1] / end + 0.05], [74, 0.8, blast[2] / end], [108, 1, blast[2] / end + 0.06], [108, 1, 0.97], [108, 0, 1]].map(function (p) { return { maskSize: p[0] + '% ' + p[0] + '%', webkitMaskSize: p[0] + '% ' + p[0] + '%', opacity: p[1], offset: p[2] }; }), end, 0, { ease: 'linear', under: true });
-      // the horn, and the sound coming out of it
-      var f = [[hx + 0.5, hy - 0.2, 0.92, 8, 0], [hx, hy, 1, 0, 1, 0.16]]; blast.forEach(function (b) { var t = b / end; f.push([hx, hy, 1, 0, 1, t - 0.03], [hx + 0.09, hy + 0.07, 1.05, -4, 1, t + 0.02], [hx - 0.02, hy, 1.01, 1, 1, t + 0.09]); }); f.push([hx, hy, 1, 0, 1, 0.95], [hx, hy - 0.3, 1.1, 0, 0]);
-      var horn = k.pic('gjallar', hw, hh); horn.style.filter = 'drop-shadow(0 10px 26px rgba(10,0,40,.8))'; k.near(horn, 0, f, end, 0, { ease: 'linear' });
-      var mx = hx - hw * m * 0.3, my = hy - hh * m * 0.18;
-      blast.forEach(function (b, n) {
-        k.shake(b); k.shake(b + 90); if (n > 1) k.shake(b + 180);
-        times(4, function (i) { k.near(k.box(230, 110, 'border-radius:50%;border:7px solid rgba(255,' + (205 - i * 12) + ',90,.95);box-shadow:0 0 26px #ffb52e,inset 0 0 22px rgba(255,190,70,.6)'), 0, [[mx, my, 0.5, -20, 0], [mx - 0.25, my - 0.3, 1.1, -20, 0.95, 0.15], [mx - 1.3 - n * 0.3, my - 1.35 - n * 0.2, 4.4 + n, -20, 0]], 620, b - 10 + i * 65, { ease: OUT }); });
-        times(9, function (i, t, s) { var x = bow[0] + s * t * (0.6 + n * 0.5); k.near(k.sprite('powder', 2, 110 + n * 40, 100 + n * 36, 0, '', i % 2), 0, [[x, bow[1], 0.3, 0, 0], [x + s * 0.1, bow[1] - 0.3 - n * 0.2, 1, 40, 0.8, 0.35], [x + s * 0.25, bow[1] - 0.05, 1.4, 90, 0]], 480, b + 40 + i * 10, { ease: 'ease-out' }); });
-      });
-      // the third one breaks it, and the logo comes up through the hole
-      var go = blast[2] + 90; k.flash(go + 20);
-      times(40, function (i, t) { var a = -3 + (i * 0.618 % 1) * 2.86, r = 1.3 + i % 5 * 0.45, s = 70 + i % 5 * 34; k.near(k.sprite('icebit', 4, s, s, 0, '', i % 4), 0, [[bow[0] + Math.cos(a) * 0.4, bow[1], 0.3, i * 40], [Math.cos(a) * r * 1.2, bow[1] + Math.sin(a) * r * 1.5, 1.1, i * 40 + 200, 1, 0.42], [Math.cos(a) * r * 2, low + 0.8, 1.2, i * 40 + 480]], 900, go + i % 6 * 10, { gone: true, ease: 'ease-out' }); });
-      times(16, function (i) { var a = i * 2.4, r = i % 4 * 0.55; k.near(k.sprite('powder', 2, 560, 511, 0, 'filter:hue-rotate(15deg) saturate(2)', i % 2), 0, [[Math.cos(a) * 0.4, bow[1], 0.3, i * 50, 0], [Math.cos(a) * r * 1.4, bow[1] * 0.3 + Math.sin(a) * r, 1.3, i * 50 + 25, 0.7, 0.3], [Math.cos(a) * (r * 2.4 + 1.8), Math.sin(a) * (r * 1.7 + 1.3), 2, i * 50 + 80, 0]], 620, go + i * 6, { ease: OUT }); });
-      k.logo([[0, bow[1] + 0.3, 0.35, -10, 0], [0, bow[1] * 0.6, 0.7, 6, 1, 0.2], [0, -0.35, 1.45, -3, 1, 0.6], [0, 0.06, 0.96, 0, 1, 0.84], [0, 0]], 560, go + 10); k.ring(go + 330, 14); k.shake(go + 380);
+      var z = k.zoom, m = z / k.unit, W = innerWidth / 2 / k.unit, hw = Math.min(820, innerWidth / z * 0.94), hh = hw * 0.622, blow = 760, end = 1180, mx = -hw * m * 0.3, my = -hh * m * 0.18;
+      k.near(k.box(1500, 1100, 'border-radius:50%;background:radial-gradient(closest-side,rgba(96,40,170,.55),transparent)'), 0, [[0, 0, 0.7, 0, 0], [0, 0, 0.9, 0, 0.8, 0.4], [0, 0, 1, 0, 0.8, 0.62], [0, 0, 1.3, 0, 1, 0.7], [0, 0, 1.3, 0, 0]], end + 150, 0, { under: true, ease: 'linear' });
+      k.near(k.pic('gjallar', hw, hh), 0, [[0.1, 0.5, 0.94, -12, 0], [0, 0.03, 1, 1, 1, 0.38], [0, 0, 1, 0, 1, 0.5], [0.08, 0.06, 0.98, -4, 1, 0.61], [-0.04, -0.02, 1.05, 3, 1, 0.67], [0, 0, 1.03, 1, 1, 0.76], [0.02, 0.01, 1.03, 1, 1, 0.84], [0.3, 0.2, 0.98, -3, 0]], end, 0, { under: true });
+      times(4, function (i) { k.near(k.box(230, 110, 'border-radius:50%;border:6px solid rgba(255,205,100,.95);box-shadow:0 0 24px #ffb52e,inset 0 0 20px rgba(255,190,70,.5)'), 0, [[mx, my, 0.55, -20, 0], [mx - 0.2, my - 0.25, 1.1, -20, 0.95, 0.18], [mx - 1.1, my - 1.2, 4.2, -20, 0]], 640, blow - 10 + i * 100, { ease: OUT }); });
+      k.shake(blow); k.shake(blow + 110); k.shake(blow + 220);
+      k.logo([[mx, my, 0.05, -20, 0], [mx - 0.1, my - 0.2, 0.3, -14, 1, 0.2], [mx * 0.5, -0.45, 1, -5, 1, 0.55], [0, 0.03, 1.14, 1, 1, 0.82], [0, 0]], 720, blow + 60, 'ease-in-out'); k.ring(blow + 640, 12);
     },
     // fireworks over a waving American flag; the logo's shape burns out of the middle and the rest of the flag falls away
     NE: function (k) {
