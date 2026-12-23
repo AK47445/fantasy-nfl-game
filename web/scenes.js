@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'bones', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'rock', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'rock', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -372,9 +372,6 @@
       times(8, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.4)'), 560, [[s * 2.6, 1.4 - t * 0.6, 1, i * 45, 0], [s * (0.6 + t * 1.6), 1.3 - t * 0.6, 1.3, i * 45 + 15, 0.7, 0.35], [s * (0.2 + t * 1.2), 1.2 - t * 0.6, 1.5, i * 45 + 30, 0]], 1450, i * 20, { under: true }); });
       [1, -1].forEach(function (s) {
         k.near(k.pic('blade', 176, 548), 0, [[s * 4, 1.4, 1, s * 60], [s * 1.35, 0.4, 1, s * 28, 1, 0.2], [s * 0.62, 0.2, 1, -s * 26, 1, 0.31], [s * 1.25, 0.35, 1, s * 30, 1, 0.46], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.58], [s * 0.54, 0.15, 1.06, -s * 33, 1, 0.63], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.68], [s * 0.8, -0.1, 1, -s * 10, 1, 0.75], [s * 1.2, 5, 1, s * 130]], 1250, 0, { flip: s < 0, ease: 'linear' });
-        // skulls rise out of the smoke with red eyes
-        var W = innerWidth / 2 / k.unit, g = Math.min(1, W / 2.8), x = Math.min(2.3, W * 0.8), sk = k.pic('bones', 250 * g, 281 * g); sk.style.filter = 'drop-shadow(0 0 18px rgba(200,210,230,.45))';
-        k.near(sk, 0, [[s * x, 4, 1, 0], [s * x, 0.05, 1, -s * 8, 1, 0.42], [s * x, 0.12, 1.04, s * 6, 1, 0.75], [s * x, 4]], 1100, 900, { flip: s < 0 });
       });
       [[390, 16], [720, 28]].forEach(function (c) {
         k.shake(c[0]); k.near(k.box(260, 260, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,220,130,.8) 35%,transparent)'), 0, [[0, -0.35, 0.2, 0, 0], [0, -0.35, 1.2, 0, 1, 0.2], [0, -0.35, 1.5, 0, 0]], 260, c[0] - 30);
