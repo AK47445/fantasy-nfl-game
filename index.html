@@ -147,8 +147,9 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .slot.sum{border-color:transparent;background:var(--turf-soft)}
 .pick-clock{position:sticky;top:8px;z-index:5;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:7px 14px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:600;font-size:14px}
 .pick-clock[hidden]{display:none}
-.pick-clock b{font:900 22px/1 Archivo,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pick-clock b{margin-left:auto;font:900 22px/1 Archivo,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pick-clock i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--turf);transform-origin:0 0;transition:transform .25s linear}
+.pick-clock button{margin-left:12px;border:1px solid currentColor;border-radius:999px;background:none;padding:4px 12px;font-size:13px;font-weight:600}
 .pick-clock.low{background:var(--red);border-color:var(--red);color:#06120B}.pick-clock.low i{background:#06120B}
 .opts-list{display:flex;flex-direction:column;gap:8px;overflow:auto}
 .pl{display:flex;flex-wrap:wrap;border-radius:14px;border:1px solid var(--line);background:var(--panel2);animation:up .25s ease both}
@@ -463,6 +464,7 @@ try{
           <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
           <div class="opt"><div><b>Draft by name</b><small>Hides the player list. Type who played for the team you rolled.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
           <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
+          <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
         <button class="btn start" id="startBtn" type="button">Start the draft</button>
@@ -486,7 +488,7 @@ try{
         </div>
         <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div>
         <div class="deck" id="deck">
-        <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><i id="clockBar"></i></div>
+        <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><button type="button" id="pauseBtn">Pause</button><i id="clockBar"></i></div>
         <div class="slots" id="slots" role="group" aria-label="Your roster" hidden></div>
         </div>
         <div class="opts-list" id="optsList"></div>
@@ -534,7 +536,7 @@ try{
     <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
     <li><b>Draft one player</b> from that team: choose the player, then choose an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
     <li>For a harder game, turn on <b>Draft by name</b>. The player list is hidden, so you type 3 letters of a name and choose someone who played for that team. The names come from every team.</li>
-    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players.</li>
+    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players. You can pause the timer, or set it to 60 seconds or off before the draft.</li>
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
     <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
     <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
@@ -592,10 +594,11 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,fast:false,mode:'now',years:[]}; // mode: now, years or all
+  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,fast:false,timer:30,mode:'now',years:[]}; // mode: now, years or all
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
+  if([0,30,60].indexOf(setup.timer)<0)setup.timer=30;
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){return setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years);}
   function decade(y){return Math.floor(y/10)*10;}
@@ -636,6 +639,7 @@ try{
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
     [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+    $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
   }
   $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
   $('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
@@ -644,6 +648,7 @@ try{
     saveSetup();renderLobby();});
   $('addP').addEventListener('click',function(){setup.players.push({name:'',ai:true});saveSetup();renderLobby();});
   [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
+  $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
   $('startBtn').addEventListener('click',startGame);
 
   /* ---------------- draft ---------------- */
@@ -704,26 +709,30 @@ try{
     d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(full(entry.player))+' ('+entry.team+') at '+sl(entry.slot)+(setup.pts?' · '+fmt(entry.player.points):'')+'</div>';
     l.prepend(d);
   }
-  // Everyone but a CPU gets this long to pick, from when the board shows. At zero they get a random player.
-  // The time only runs while the game is on screen: a locked phone, another tab or How to play pauses it.
-  var PICK_MS=30000,clockTimer;
+  // Everyone but a CPU gets setup.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
+  // The time only runs while the game is on screen: a locked phone, another tab, How to play or the Pause button pauses it.
+  var clockTimer,paused;
   function startClock(){
-    var left=PICK_MS,last=performance.now(),shown;
-    $('pickClock').hidden=false;$('pickClock').classList.remove('low');$('clockNote').textContent='Time to pick';
+    if(!setup.timer)return;
+    var all=setup.timer*1000,left=all,last=performance.now(),shown;
+    pause(false);
+    $('pickClock').hidden=false;$('pickClock').classList.remove('low');
     clearInterval(clockTimer);clockTimer=setInterval(tick,250);tick();
     function tick(){
       var now=performance.now(),s;
-      if(!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
+      if(!paused&&!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
       last=now;s=Math.max(0,Math.ceil(left/1000));
-      $('clockBar').style.transform='scaleX('+Math.max(0,left/PICK_MS)+')';
+      $('clockBar').style.transform='scaleX('+Math.max(0,left/all)+')';
       if(s!==shown){
-        shown=s;$('clockLeft').textContent='0:'+(s<10?'0':'')+s;
+        shown=s;$('clockLeft').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
         if(s===10){$('pickClock').classList.add('low');$('clockNote').textContent='10 seconds left';}
         if(s<=5&&s)music('play','tick');
       }
       if(left<=0)draftRandom(true);
     }
   }
+  function pause(on){paused=on;$('pauseBtn').textContent=on?'Resume':'Pause';$('clockNote').textContent=on?'Paused':'Time to pick';}
+  $('pauseBtn').addEventListener('click',function(){pause(!paused);});
   function stopClock(){clearInterval(clockTimer);$('pickClock').hidden=true;}
   // One of the best few at a position, never a nobody.
   function draftRandom(late){
