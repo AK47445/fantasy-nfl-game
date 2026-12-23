@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'grizzly', 'hammer', 'jaguar', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'fangs', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'grizzly', 'hammer', 'jaguar', 'jettop', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'silverlion', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'tigereye', 'tigerfur', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -230,7 +230,10 @@
       var roar = [[0, -0.05, 0.42, 0, 0], [0, -0.05, 0.5, 0, 1, 0.08], [0, 0.05, 1.25, 0, 1, 0.26]];
       times(9, function (i) { roar.push([(i % 2 ? 0.05 : -0.05), 0.05 + (i % 3) * 0.02, 1.27 + i * 0.012, i % 2 ? 2.5 : -2.5, 1, 0.3 + i * 0.05]); });
       roar.push([0, 0.35, 4.6, 0, 0]);
-      k.near('lion', 440, roar, 1180, 620);
+      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(0,118,182,.7),rgba(0,50,100,.35) 50%,transparent)'), 0, [[0, 0, 0.4, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1.1, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 1150, 650, { under: true });
+      k.near(k.hold('silverlion', 4, 620, 646, 260, 700), 0, roar, 1180, 620);
+      // hot breath with the roar
+      times(10, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(165deg) saturate(1.4) brightness(.6)'), 420, [[s * 0.15, 0.6, 0.3, i * 40, 0], [s * (0.6 + t * 1.2), 0.7 - t * 0.7, 1, i * 40 + 20, 0.6, 0.35], [s * (1.4 + t * 2), 0.4 - t * 1.4, 1.7, i * 40 + 50, 0]], 640, 860 + i * 50, { under: true, ease: OUT }); });
       times(5, function (i) { k.ring(900 + i * 120, 7); }); [900, 1120, 1340].forEach(k.shake);
       k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 380, 1600);
     },
