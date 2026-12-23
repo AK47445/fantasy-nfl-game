@@ -370,6 +370,9 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pickbox.stay{cursor:auto}
 .pickbox .btn{margin-top:14px;padding:13px 40px}
 .pickbox .btn:has(+.ghost){padding:13px 24px}.pickbox .ghost{margin:14px 0 0 8px}
+/* on a phone the next button sits low, in reach of a thumb */
+@media(max-width:560px){.pickbox,.turnbox:not(.rolling){align-items:end;padding:12px 12px calc(66px + env(safe-area-inset-bottom))}.pickbox .btn:only-of-type,.turnbox .btn{width:100%}
+#rollBtn{position:fixed;left:12px;right:64px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:auto;padding:14px}#rollBtn[hidden]{display:none}}
 /* Fast CPUs: only the team and the player, with no blur, so a run of them doesn't flash */
 .pickbox.fast{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .pickbox.fast .panel{max-width:360px;animation-duration:.2s}
@@ -832,7 +835,7 @@ try{
     flair(function(){
       var e=G.log[G.log.length-1],p=e.player,c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]);
       Object.keys(c).forEach(function(k){box.style.setProperty(k,c[k]);});
-      box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);if(stay)box.firstElementChild.insertAdjacentHTML('beforeend','<button class="btn" type="button">Continue</button>'+(hands||G.isComplete()?'':'<button class="ghost" type="button" id="skipDraft">Skip to results</button>'));box.classList.toggle('stay',stay);box.hidden=false;
+      box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);box.firstElementChild.insertAdjacentHTML('beforeend','<button class="btn" type="button">Continue</button>'+(hands||!ai||G.isComplete()?'':'<button class="ghost" type="button" id="skipDraft">Skip to results</button>'));box.classList.toggle('stay',stay);box.hidden=false;
       box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
       if(stay)box.querySelector('.btn').focus({preventScroll:true});
     });
@@ -862,7 +865,7 @@ try{
       '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
       (setup.pts?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b>'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+
       '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
-      '<div class="credits">'+creditsHTML([p])+'</div>'+(e.participant.isAi?'':'<small>Tap to continue</small>');
+      '<div class="credits">'+creditsHTML([p])+'</div>';
   }
   function setReel(team,small,spinning){
     var t=TEAMS[team];var r=$('reel');r.classList.toggle('spin',!!spinning);
