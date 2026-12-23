@@ -272,7 +272,7 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .skip .btn{padding:12px 34px}
 .skip.ready .btn{animation:nudge 1.4s .6s ease-in-out infinite}
 @keyframes nudge{50%{box-shadow:0 0 0 7px var(--turf-soft)}}
-.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .credits,.playing .grade .btn{display:none}
+.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .recap,.playing .credits,.playing .grade .btn{display:none}
 .playing .wait{visibility:hidden}
 .playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
 .playing .gr{font-size:64px}
@@ -303,6 +303,17 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .playing .s .gr{font-size:96px}
 .playing .grade.s.in{animation:up .4s ease both,burst 1.4s ease-out both}
 @keyframes burst{0%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 0 var(--gold)}100%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 60px transparent}}
+.recap .panel{margin-top:16px;padding:18px}
+.recap h2{font-size:20px;margin-bottom:10px}
+.spots{overflow-x:auto}
+.spots table{table-layout:fixed;width:100%;min-width:calc(52px + var(--n)*var(--w));border-collapse:separate;border-spacing:4px;font-size:13px}
+.spots th,.spots td{padding:7px;border-radius:9px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spots tr>:first-child{position:sticky;left:0;z-index:1;width:48px;padding-left:0;background:var(--panel);border-radius:0;text-align:left;font:800 12px Archivo,Inter,system-ui,sans-serif;color:var(--mute)}
+.spots thead th,.spots tfoot td{font:800 15px Archivo,Inter,system-ui,sans-serif;color:var(--c)}
+.spots tbody td{background:var(--panel2);color:var(--mute)}
+.spots td b{display:block;font:700 15px Archivo,Inter,system-ui,sans-serif}
+.spots tbody td.top{background:var(--turf-soft);box-shadow:inset 0 0 0 1px var(--turf);color:var(--ink)}
+.spots td.top b{color:var(--turf)}
 .again{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
@@ -530,6 +541,7 @@ try{
     <div class="results">
       <h2 class="count" id="count" aria-live="polite" hidden></h2>
       <div class="panel winner" id="winner"></div>
+      <div class="recap" id="recap"></div>
       <div class="stand" id="stand"></div>
       <div class="again"><button class="btn" id="againBtn" type="button">Play again</button><button class="ghost" id="lobbyBtn" type="button">Change players</button></div>
       <p class="credits" id="credits"></p>
@@ -1084,6 +1096,20 @@ try{
     try{localStorage.setItem(DAILY,JSON.stringify({day:d.day,points:row.points,share:share,grade:r.grade}));}catch(e){}
     return line+'There\'s a new challenge tomorrow.';
   }
+  // 1999 Kurt Warner -> '99 K. Warner, to fit a column
+  function brief(p){
+    var i=p.name.indexOf(' ');
+    return (p.season?'\u2019'+String(p.season).slice(2)+' ':'')+(p.position==='DST'?TEAMS[p.team][1]:i<0?p.name:p.name[0]+'. '+p.name.slice(i+1));
+  }
+  // Every roster side by side, with whoever scored most in each spot lit up.
+  function spotsHTML(st){
+    function cells(tag,fn){return st.map(function(r){return '<'+tag+' style="--c:'+color(r.participant)+'">'+fn(r)+'</'+tag+'>';}).join('');}
+    return '<div class="panel"><h2 id="spotsT">Points by spot</h2><div class="spots" role="region" aria-labelledby="spotsT" tabindex="0"><table style="--n:'+st.length+';--w:'+(setup.mode==='now'?88:112)+'px"><thead><tr><th></th>'+cells('th',function(r){return esc(r.participant.name);})+'</tr></thead><tbody>'
+      +F.STARTING_SLOTS.map(function(s){
+        var most=Math.max.apply(null,st.map(function(r){return r.participant.roster.slots[s].points;}));
+        return '<tr><th>'+sl(s)+'</th>'+st.map(function(r){var p=r.participant.roster.slots[s];return '<td'+(p.points===most?' class="top"':'')+' title="'+esc(full(p))+', '+p.team+'">'+esc(brief(p))+'<b>'+fmt(p.points)+'</b></td>';}).join('')+'</tr>';}).join('')
+      +'</tbody><tfoot><tr><td>Total</td>'+cells('td',function(r){return fmt(r.points);})+'</tr></tfoot></table></div></div>';
+  }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
@@ -1091,7 +1117,8 @@ try{
     var mvps=top.map(function(r){return G.review(r.participant).best;});
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by '+fmt(top[0].points-st[1].points)+' over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
-      return '<div class="panel st'+(r.place===1?' first':'')+(i===0?' open':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+    $('recap').innerHTML=spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
