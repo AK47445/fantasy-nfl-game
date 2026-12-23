@@ -390,8 +390,9 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal[hidden]{display:none}
 .modal .panel{max-width:560px;padding:26px;max-height:85vh;overflow:auto}
 .modal h2{font-size:24px;margin-bottom:10px}
-.modal ol{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
-.modal ol b{color:var(--ink)}
+.modal h3{font-size:16px;margin:18px 0 6px}.how-p{color:var(--mute)}
+.modal ol,.modal ul{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+.modal ol b,.modal ul b{color:var(--ink)}
 .modal .btn{margin-top:18px}
 .turnbox{--c:var(--who);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .turnbox .panel{width:100%;text-align:center;padding:40px 26px 30px;border-color:var(--c);box-shadow:0 0 90px color-mix(in srgb,var(--c) 30%,transparent);animation:up .2s ease both}
@@ -425,8 +426,8 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 :root.drift{transition-duration:3s}
 @media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox::before,.turnbox .turnlogo,.turnbox .panel,.turnbox h2,.turnbox .eyebrow{animation:none!important}}
 @media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.setup{padding:18px}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
-footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
-footer a{color:var(--ink)}
+footer{margin-top:44px;color:var(--mute);font-size:12px;text-align:center}
+footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
@@ -549,24 +550,29 @@ try{
     </div>
   </section>
 
-  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a>. Arjit designed the game and built the original engine. · <span id="dataFoot">Player data: current NFL rosters, PPR scoring</span>, updated daily from nflverse · <a href="web/animals.txt" target="_blank" rel="noopener">Sound credits</a> · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
+  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a> · <span id="dataFoot">Player data: current NFL rosters, PPR scoring</span>, updated daily from nflverse · <a href="web/animals.txt" target="_blank" rel="noopener">Sound credits</a> · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
 </div>
 
 <div class="modal" id="how" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="howT">
   <h2 id="howT">How to play</h2>
   <ol>
-    <li>The draft order is random and set once at the start. In <b>snake</b> order it reverses every round, so whoever is at either end picks twice in a row.</li>
-    <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
-    <li><b>Draft one player</b> from that team: choose the player, then choose an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
-    <li>For a harder game, turn on <b>Draft by name</b>. The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
-    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players. You can pause the timer, or set it to 60 seconds or off before the draft.</li>
-    <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
-    <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
-    <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
-    <li>Change it up with a <b>game mode</b>. <b>Rookie gamble</b> is first-year players only, <b>All stars</b> is each season's top scorers, and with <b>One per team</b> you never roll the same team twice.</li>
-    <li>The <b>daily challenge</b> is a short game on your own. Everyone gets the same season and the same 9 rolls that day, and your first try is the one that counts.</li>
+    <li>On your turn, <b>roll</b>. You get a random NFL team that has someone for one of your open spots.</li>
+    <li><b>Draft one player</b> from that team, then choose an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
+    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players. You can pause the timer.</li>
+    <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
+    <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
   </ol>
-  <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>.</p>
+  <h3>Game settings</h3>
+  <ul>
+    <li><b>Seasons.</b> Draft from this season, any years back to 1999, or all time. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
+    <li><b>Game mode.</b> Rookie gamble is first-year players only, All stars is each season's top scorers, and with One per team you never roll the same team twice.</li>
+    <li><b>Snake order.</b> The order is random and set at the start. Snake reverses it every round, so whoever is at either end picks twice in a row.</li>
+    <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
+    <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
+  </ul>
+  <h3>Daily challenge</h3>
+  <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day, and your first try is the one that counts.</p>
+  <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>. Arjit designed the game and built the original engine.</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
