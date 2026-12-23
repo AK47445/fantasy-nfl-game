@@ -76,9 +76,9 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .lobby .btn{text-transform:none}
 
 .note{align-self:start;max-width:32em;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
-.daily{display:flex;align-items:center;gap:16px;align-self:start;max-width:32em;padding-top:18px;border-top:1px solid var(--line)}
-.daily div{flex:1}.daily b{display:block;font-size:15.5px}.daily small{display:block;color:var(--mute);font-size:14px}
-@media(max-width:900px){.daily{display:block}.daily .ghost{margin-top:12px}} /* the sound button sits over the right edge */
+.daily{display:flex;align-items:center;gap:16px;align-self:start;padding:18px 20px;border:2px solid var(--turf);border-radius:16px;background:linear-gradient(var(--turf-soft),var(--turf-soft)),var(--panel)}
+.daily div{flex:1}.daily b{display:block;font:800 19px/1.25 Archivo,Inter,system-ui,sans-serif}.daily small{display:block;margin-top:4px;color:var(--mute);font-size:14px}.daily .ghost{border-color:var(--turf);color:var(--turf);padding:10px 20px;font-size:15px}
+@media(max-width:560px){.daily{gap:12px;padding:12px 14px}.daily b{font-size:17px}.daily small{font-size:13px}.daily .ghost{padding:9px 16px}}
 .pool{margin-top:14px}
 .pool>b{font-size:14.5px}
 .pool .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -495,6 +495,7 @@ try{
         <h1>Build a nine-player fantasy roster, one random NFL team at a time.</h1>
         <p>Add 2 to 12 players, then start the draft. On your turn you roll a team and draft one of its players. Most fantasy points at the end wins. <button type="button" id="rulesBtn">Full rules</button></p>
       </div>
+      <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
       <div class="panel setup">
         <h2>Who's playing?</h2>
         <div class="plist" id="plist"></div>
@@ -521,7 +522,6 @@ try{
         </div>
         </details>
       </div>
-      <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
       <p class="note">I used to play this with a TikTok filter and add up the points by hand. I made this so it's easier to play, and so more people can enjoy it. – Arjit</p>
     </div>
   </section>
