@@ -36,6 +36,10 @@ node web/tests/engine.test.js
 cd backend && pytest
 ```
 
+## Draft by name
+
+A lobby switch that hides the player list. After a roll you type a player's name, and only a whole last name brings anyone up, so the search never gives names away. Small typos, accents and suffixes are forgiven. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
+
 ## Past years
 
 The lobby has three choices: this season, any years you pick from 1999 on (with 2000s, 2010s and 2020s shortcuts), or all time.
