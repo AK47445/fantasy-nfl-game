@@ -326,6 +326,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pick-team img{width:28px;height:28px;object-fit:contain}
 .pick-pts{margin:12px 0 4px;color:var(--mute)}
 .pick-pts b{display:block;font:900 clamp(40px,10vw,56px)/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.pick-tot{font-weight:600}.pick-tot b{color:var(--turf)}
 .pickbox p{color:var(--ink);font-size:14px;margin-top:10px}
 .pickbox .credits{font-size:11px;margin-top:8px}
 .pickbox small{color:var(--mute)}
@@ -759,19 +760,29 @@ try{
       if(stay)box.querySelector('.btn').focus({preventScroll:true});
     });
     // With no people in the draft nobody has to click along, and a card that failed to show can't be clicked.
-    if(!stay||!hands||box.hidden)timer=setTimeout(end,fast?1000:ai?2000:3000);
+    if(!stay||!hands||box.hidden)timer=setTimeout(end,fast?1000:ai?2000:4500);
     box.addEventListener('click',tap);document.addEventListener('keydown',key);
     function key(e){if(!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();if(!e.repeat)end();}
     function tap(e){if(!stay||e.target.closest('.btn'))end();}
     function end(){clearTimeout(timer);box.removeEventListener('click',tap);document.removeEventListener('keydown',key);box.hidden=true;done();}
   }
   function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="web/logos/'+p.team+'.webp" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>';}
+  // Drafting by name leaves the other player's name out: this team can come up again.
+  function nextHTML(e,p){
+    var n=e.next,d=n?p.points-n.points:0,slot=sl(e.slot),name=n&&!setup.search?esc(full(n)):'';
+    if(e.participant.isAi)return '';
+    return '<p>'+(!n?'Nobody else on this team fit '+slot+'.':
+      Math.abs(d)<.05?'The same as '+(name||'the next best')+' for '+slot+'.':
+      d>0?'<b>'+fmt(d)+' more</b> than '+(name?name+', the next best for '+slot:'the next best for '+slot)+'.':
+      (name||'The best choice for '+slot)+' had <b>'+fmt(-d)+' more</b>'+(name?' for '+slot:'')+'.')+'</p>';
+  }
   function pickHTML(e,p){
-    var you=/^you$/i.test(e.participant.name);
+    var after=e.participant.roster.totalPoints();
     return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
       '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="web/logos/'+p.team+'.webp" alt="">'+esc(teamName(p.team))+'</div>'+
       '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
-      '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+(setup.pts?' · '+(you?'You have ':'Total ')+fmt(e.participant.roster.totalPoints()):'')+'</p>'+
+      (setup.pts?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b>'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+
+      '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
       '<div class="credits">'+creditsHTML([p])+'</div>'+(e.participant.isAi?'':'<small>Tap to continue</small>');
   }
   function setReel(team,small,spinning){
