@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['aurora', 'baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'bronco', 'buffalo', 'charge', 'cloth', 'cord', 'crate', 'creek', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gjallar', 'goldleaf', 'goldpan', 'grizzly', 'icebit', 'icelake', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'ledge', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'pines', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'rollers', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigertop', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['aurora', 'baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'bronco', 'buffalo', 'charge', 'cloth', 'cord', 'crate', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gjallar', 'goldleaf', 'goldpan', 'grizzly', 'icebit', 'icelake', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'ledge', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'pines', 'plume', 'powder', 'puff', 'redbird', 'redrocks', 'rift', 'rock', 'rollers', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigertop', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -591,33 +591,20 @@
       });
       [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.sprite('plume', 5, 90 * 0.275, 90, 0, '', i % 2 ? 3 : 4), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
     },
-    // California, 1849: gravel goes round in a miner's pan, the river washes it away, and the gold left behind is the logo
+    // a miner's pan in the dark: gold swirls round in it, closes up into the logo, and that is it
     SF: function (k) {
-      var z = k.zoom, m = z / k.unit, P = Math.min(940, innerWidth / z * 1.02, innerHeight / z * 1.02), R = P * m * 0.31, L = k.size, me = 'url(web/logos/SF.webp) 50% 50%/contain no-repeat', cy = (innerHeight / 2 - k.top) / k.unit, clear = 860, shine = 1230;
-      var cw = Math.max(innerWidth * 1.25, innerHeight * 1.25 * 1.63), river = document.createElement('div'); river.style.cssText = 'width:' + cw + 'px;height:' + cw * 0.614 + 'px;margin:' + -cw * 0.307 + 'px ' + -cw / 2 + 'px;background:radial-gradient(closest-side,transparent 30%,rgba(2,8,10,.75)),url(web/props/creek.webp) 50% 50%/100% 100%';
-      k.near(river, 0, [[0.25, cy, 1, 0, 0], [0.2, cy, 1.01, 0, 1, 0.15], [-0.2, cy, 1.05, 1.5, 1, 0.86], [-0.25, cy, 1.08, 2, 0]], 1480, 0, { under: true, ease: 'linear' });
-      function sway(list) { return list.concat(times2(14, function (i, t) { var a = i * 0.95; return [Math.cos(a) * 0.09 * (1 - t), Math.sin(a) * 0.07 * (1 - t), 1, Math.sin(a) * 3 * (1 - t), 1, 0.16 + t * 0.44]; })); }
-      k.near(k.pic('goldpan', P, P), 0, sway([[0, 1.6, 1.1, -30, 0], [0.05, 0.5, 1.04, -10, 1, 0.09]]).concat([[0, 0, 1, 0, 1, 0.84], [0, 0, 1.5, 6, 0]]), 1560, 0, { ease: 'linear', under: true });
-      // muddy water, slowing down and running clear
-      k.near(k.pic('eddy', P * 0.66, P * 0.66), 0, [[0, 0, 0.9, 0, 0], [0, 0, 1, 90, 1, 0.12], [0, 0, 1, 560, 1, 0.6], [0, 0, 1.02, 740, 0]], 900, 230, { under: true, ease: 'linear' });
-      times(34, function (i) { // gravel spins out over the rim, gold stays and drifts in
-        var gold = i % 3 === 0, r0 = R * (0.25 + (i * 0.618 % 1) * 0.75), a0 = i * 2.4, s = gold ? 40 + i % 4 * 12 : 38 + i % 5 * 15, f = [];
-        times(15, function (j, t) { var a = a0 + t * (10 - i % 4), r = gold ? r0 * (1 - t * t * 0.75) : r0 * (1 + Math.pow(Math.max(0, t - 0.45) / 0.55, 2) * 5.5); f.push([Math.cos(a) * r, Math.sin(a) * r, 1, a * 90, j && t < 0.98 ? 1 : 0]); });
-        k.near(k.sprite(gold ? 'nugget' : 'rock', 4, s, s, 0, '', i % 4), 0, f, gold ? 1050 : 920 + i % 4 * 40, 230, { ease: 'linear' });
-      });
-      times(44, function (i) { var r0 = R * (0.4 + (i * 0.618 % 1) * 0.65), a0 = i * 2.1, s = 5 + i % 4 * 4, f = times2(11, function (j, t) { var a = a0 + t * 8, r = r0 * (1 - t * t * 0.7); return [Math.cos(a) * r, Math.sin(a) * r, 1 + Math.sin(j * 2 + i) * 0.4, a * 90, j && t < 1 ? 1 : 0]; }); k.near(k.box(s, s * 0.8, 'background:#ffd95e;box-shadow:0 0 ' + s + 'px #ffb820;border-radius:40% 60%'), 0, f, 1000, 260 + i * 5, { ease: 'linear' }); });
-      [300, 480, 660].forEach(k.shake);
-      [[0, 60], [130, 40]].forEach(function (w) { k.near(k.box(300, 300, 'border-radius:50%;border:5px solid rgba(190,240,235,.55)'), 0, [[0, 0, 0.3, 0, 0], [0, 0, 1, 0, 0.8, 0.3], [0, 0, P / 300 * 0.62, 0, 0]], 560, clear - 200 + w[0], { ease: OUT, under: true }); });
-      // it settles into the shape
+      var z = k.zoom, m = z / k.unit, P = Math.min(860, innerWidth / z * 0.98, innerHeight / z * 0.98), R = P * m * 0.3, L = k.size, me = 'url(web/logos/SF.webp) 50% 50%/contain no-repeat', close = 860, shine = 1230;
+      k.near(k.pic('goldpan', P, P), 0, [[0, 0, 0.92, -8, 0], [0, 0, 1, 0, 1, 0.16]].concat(times2(12, function (i, t) { var a = i * 1.05; return [Math.cos(a) * 0.05 * (1 - t), Math.sin(a) * 0.05 * (1 - t), 1, Math.sin(a) * 2 * (1 - t), 1, 0.2 + t * 0.4]; }), [[0, 0, 1, 0, 1, 0.84], [0, 0, 1.06, 0, 0]]), 1500, 0, { ease: 'linear', under: true });
+      var eddy = k.pic('eddy', P * 0.62, P * 0.62); eddy.style.filter = 'sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.35)'; k.near(eddy, 0, [[0, 0, 0.9, 0, 0], [0, 0, 1, 180, 0.85, 0.2], [0, 0, 1, 620, 0.85, 0.65], [0, 0, 0.5, 900, 0]], 960, 170, { under: true, ease: 'linear' });
+      times(20, function (i) { var r0 = R * (0.3 + (i * 0.618 % 1) * 0.7), a0 = i * 2.4, s = 34 + i % 4 * 11; k.near(k.sprite('nugget', 4, s, s, 0, '', i % 4), 0, times2(17, function (j, t) { var a = a0 + t * t * 5 + t * 6, r = r0 * (1 - t * t * 0.85); return [Math.cos(a) * r, Math.sin(a) * r, 1 - t * t * 0.45, a * 70, j && j < 16 ? 1 : 0]; }), 940, 200, { ease: 'linear' }); });
+      times(36, function (i) { var r0 = R * (0.35 + (i * 0.618 % 1) * 0.65), a0 = i * 2.1, s = 5 + i % 4 * 3; k.near(k.box(s, s * 0.8, 'background:#ffd95e;box-shadow:0 0 ' + s + 'px #ffb820;border-radius:40% 60%'), 0, times2(15, function (j, t) { var a = a0 + t * t * 5 + t * 7, r = r0 * (1 - t * t * 0.85); return [Math.cos(a) * r, Math.sin(a) * r, 1, a * 70, j && j < 14 ? 1 : 0]; }), 960, 200 + i * 3, { ease: 'linear' }); });
+      // the last turn leaves the logo, in gold
       var g = document.createElement('div'), gl = document.createElement('div'), lines = k.paint('../logos/SF', 'grayscale(1) contrast(1.6) brightness(2.1)');
       g.style.cssText = 'position:relative;overflow:hidden;width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';background:url(web/props/goldleaf.webp) 50% 50%/' + 230 * z + 'px'; lines.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;opacity:.6'; gl.style.cssText = 'position:absolute;inset:-20%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,240,.95) 50%,transparent 60%)'; g.append(lines, gl);
-      gl.animate([{ transform: 'translateX(-90%)' }, { transform: 'translateX(90%)' }], { duration: 330, delay: shine - 270, fill: 'both' });
-      k.near(k.box(620, 620, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,90,.9),rgba(255,160,20,.3) 55%,transparent)'), 0, [[0, 0, 0.3, 0, 0], [0, 0, 0.9, 0, 0.8, 0.5], [0, 0, 1.3, 0, 1, 0.8], [0, 0, 2, 0, 0]], 640, clear - 60);
-      var gw = k.box(0, 0, 'filter:drop-shadow(0 5px 5px rgba(40,20,0,.8))'); gw.appendChild(g);
-      gw.animate([{ clipPath: 'none' }], 1); k.raw(gw, 0, 0, [{ transform: 'rotate(-150deg) scale(.55)', opacity: 0 }, { transform: 'rotate(-60deg) scale(.8)', opacity: 0.7, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1, offset: 0.9 }, { transform: 'scale(1.12)', opacity: 0 }], 520, clear, { ease: 'ease-out' });
-      k.near(k.box(300, 300, 'background:conic-gradient(transparent 0 1%,#fff 2%,transparent 3% 24%,#fff 25%,transparent 26% 49%,#fff 50%,transparent 51% 74%,#fff 75%,transparent 76%);border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0.45, -0.3, 0, 0], [0.45, -0.3, 1, 50, 1, 0.5], [0.45, -0.3, 0, 100]], 320, shine - 130);
-      times(24, function (i) { var a = i * 0.2618, r = 1.5 + i % 4 * 0.5, s = 40 + i % 4 * 18; k.near(k.sprite('nugget', 4, s, s, 0, '', i % 4), 0, [[0, 0, 0.3, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75 - 0.3, 1, 200, 1, 0.42], [Math.cos(a) * r * 1.5, 3, 1, 520]], 850, shine + 60, { gone: true, ease: 'ease-out' }); });
-      k.flash(shine + 50); k.shake(shine + 170); k.logo([[0, 0, 1.1, 0, 0], [0, 0, 1.55, 0, 1, 0.45], [0, 0, 0.96, 0, 1, 0.8], [0, 0]], 480, shine + 30); k.ring(shine + 170, 14);
+      gl.animate([{ transform: 'translateX(-90%)' }, { transform: 'translateX(90%)' }], { duration: 330, delay: shine - 220, fill: 'both' });
+      var gw = k.box(0, 0, 'filter:drop-shadow(0 0 ' + 22 * z + 'px rgba(255,180,40,.7))'); gw.appendChild(g);
+      k.raw(gw, 0, 0, [{ transform: 'rotate(-200deg) scale(.4)', opacity: 0 }, { transform: 'rotate(-70deg) scale(.75)', opacity: 0.8, offset: 0.3 }, { transform: 'none', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1, offset: 0.88 }, { transform: 'none', opacity: 0 }], 580, close, { ease: 'ease-out' });
+      k.logo([[0, 0, 1, 0, 0], [0, 0, 1.18, 0, 1, 0.5], [0, 0]], 400, shine + 40); k.ring(shine + 180, 10);
     },
     // cannon bombs roll in with their fuses burning and go off one by one; the last and biggest blows the logo out of the fire
     TB: function (k) {
