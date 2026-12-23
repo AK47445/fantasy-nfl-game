@@ -42,9 +42,15 @@ cd backend && pytest
 
 Browsers block sound until the first tap, so the game opens on a "Tap to play" screen, and that tap starts the music. The `?animations` and `?colors` pages skip it.
 
+## Making a pick
+
+After a roll you choose a player, then one of their open spots. Your roster stays above the list with each player's points, and tapping an open spot lists only the players who fit it. The card after your pick shows your team total before and after, and how the pick compares with the next-best player for that spot. With points hidden, the card leaves both out.
+
+**Show hints** in the lobby marks the best player for each open spot. It's off by default, because it gives away hidden points.
+
 ## Pick timer
 
-Every human pick has 30 seconds, counted from when the roll animation ends. It pauses while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
+Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
 ## Draft by name
 
