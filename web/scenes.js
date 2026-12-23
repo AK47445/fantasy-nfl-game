@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 2060, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 640, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 1420, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 2060, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 640, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -607,25 +607,25 @@
     },
     // a stone fist punches up through the ground with a sword in it, fire races up the blade, and the flames turn into the logo
     TEN: function (k) {
-      var z = k.zoom, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, H = innerHeight / z * 1.12, u = H * z / k.unit, mid = (top + low) / 2 + u * 0.075, W = H * 0.3226, up = 260, clang = 640, lit = 700, burst = 1240;
+      var z = k.zoom, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, H = innerHeight / z * 1.12, u = H * z / k.unit, mid = (top + low) / 2 + u * 0.075, W = H * 0.3226, up = 420, clang = 1080, lit = 1200, burst = 2140;
       var L = k.size, me = 'url(web/logos/TEN.webp) 50% 50%/contain no-repeat';
       // the ground trembles, then breaks
-      [60, 170].forEach(k.shake); k.shake(up + 60); k.shake(up + 170);
-      k.near(k.pic('titanfist', W, H), 0, [[0, mid + u, 1, 0], [0, mid - 0.16, 1, 0, 1, 0.13], [0, mid, 1, 0, 1, 0.2], [0, mid, 1, 0, 1, 0.94], [0, mid, 1, 0, 0]], 1240, up, { ease: 'ease-out', under: true });
-      k.near(k.pic('titanlit', W, H), 0, [[0, mid, 1, 0, 0], [0, mid, 1, 0, 1, 0.5], [0, mid, 1, 0, 1, 0.88], [0, mid, 1, 0, 0]], 1440 - lit, lit + 20, { under: true });
+      [60, 210, 350].forEach(k.shake); k.shake(up + 90); k.shake(up + 260);
+      k.near(k.pic('titanfist', W, H), 0, [[0, mid + u, 1, 0], [0, mid - 0.16, 1, 0, 1, 0.13], [0, mid, 1, 0, 1, 0.2], [0, mid, 1, 0, 1, 0.94], [0, mid, 1, 0, 0]], 2020, up, { ease: 'ease-out', under: true });
+      k.near(k.pic('titanlit', W, H), 0, [[0, mid, 1, 0, 0], [0, mid, 1, 0, 1, 0.5], [0, mid, 1, 0, 1, 0.88], [0, mid, 1, 0, 0]], 2400 - lit, lit + 40, { under: true });
       var fw = H * 2.7 / 6.2;
-      k.near(k.seq('titanfire', 20, fw, fw * 2, times2(18, function (i) { return [i, lit + i * 42]; })), 0, [[0, mid - u * 0.287, 1, 0, 0.9], [0, mid - u * 0.287, 1, 0, 0.9, 0.8], [0, mid - u * 0.287, 1.05, 0, 0]], 760, lit, { under: true, gone: true });
-      k.near(k.pic('rubble', H * 0.71, H * 0.274), 0, [[0, mid + u * 0.7, 0.8, 0, 1], [0, mid + u * 0.33, 1, 0, 1, 0.13], [0, mid + u * 0.36, 1, 0, 1, 0.2], [0, mid + u * 0.36, 1, 0, 1, 0.94], [0, mid + u * 0.42, 1, 0, 0]], 1240, up, { ease: 'ease-out', under: true });
-      times(6, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.55)'), 420, [[s * 0.3, low, 0.4, i * 50, 0], [s * (0.5 + t * 1.5), low - 0.5, 1, i * 50 + 20, 0.75, 0.3], [s * (0.8 + t * 2), low - 0.7, 1.4, i * 50 + 45, 0]], 900, up + 20 + i * 12, { ease: OUT }); });
-      times(14, function (i, t, s) { var a = -2.75 + i * 0.168, r = 1.6 + i % 4 * 0.55, w = 40 + i % 4 * 26; k.near(k.sprite('shards', 4, w, w, 0, '', i % 4), 0, [[0, low, 0.6, 0], [Math.cos(a) * r, low + Math.sin(a) * r * 1.3, 1, s * 200, 1, 0.45], [Math.cos(a) * r * 1.5, low + 1, 1, s * 420]], 820, up + 30 + i % 3 * 20, { ease: 'ease-out', gone: true }); });
+      k.near(k.seq('titanfire', 20, fw, fw * 2, times2(24, function (i) { return [i < 20 ? i : 38 - i, lit + i * 48]; })), 0, [[0, mid - u * 0.287, 1, 0, 0.9], [0, mid - u * 0.287, 1, 0, 0.9, 0.8], [0, mid - u * 0.287, 1.05, 0, 0]], 1180, lit, { under: true, gone: true });
+      k.near(k.pic('rubble', H * 0.71, H * 0.274), 0, [[0, mid + u * 0.7, 0.8, 0, 1], [0, mid + u * 0.33, 1, 0, 1, 0.13], [0, mid + u * 0.36, 1, 0, 1, 0.2], [0, mid + u * 0.36, 1, 0, 1, 0.94], [0, mid + u * 0.42, 1, 0, 0]], 2020, up, { ease: 'ease-out', under: true });
+      times(6, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.55)'), 420, [[s * 0.3, low, 0.4, i * 50, 0], [s * (0.5 + t * 1.5), low - 0.5, 1, i * 50 + 20, 0.75, 0.3], [s * (0.8 + t * 2), low - 0.7, 1.4, i * 50 + 45, 0]], 1500, up + 30 + i * 20, { ease: OUT }); });
+      times(14, function (i, t, s) { var a = -2.75 + i * 0.168, r = 1.6 + i % 4 * 0.55, w = 40 + i % 4 * 26; k.near(k.sprite('shards', 4, w, w, 0, '', i % 4), 0, [[0, low, 0.6, 0], [Math.cos(a) * r, low + Math.sin(a) * r * 1.3, 1, s * 200, 1, 0.45], [Math.cos(a) * r * 1.5, low + 1, 1, s * 420]], 1250, up + 50 + i % 3 * 30, { ease: 'ease-out', gone: true }); });
       // steel rings: a star of light on the guard
-      k.near(k.box(520, 520, 'background:radial-gradient(closest-side,#fff 3%,rgba(190,225,255,.55) 12%,transparent 45%),linear-gradient(90deg,transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/100% 5px no-repeat,linear-gradient(transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/5px 100% no-repeat'), 0, [[0, mid + u * 0.045, 0.1, 0, 0], [0, mid + u * 0.045, 1, 20, 1, 0.35], [0, mid + u * 0.045, 0.2, 45, 0]], 260, clang - 60); k.shake(clang);
+      k.near(k.box(520, 520, 'background:radial-gradient(closest-side,#fff 3%,rgba(190,225,255,.55) 12%,transparent 45%),linear-gradient(90deg,transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/100% 5px no-repeat,linear-gradient(transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/5px 100% no-repeat'), 0, [[0, mid + u * 0.045, 0.1, 0, 0], [0, mid + u * 0.045, 1, 20, 1, 0.35], [0, mid + u * 0.045, 0.2, 45, 0]], 420, clang - 100); k.shake(clang);
       // the blaze takes the logo's shape
       var hot = document.createElement('div'); hot.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';background:url(web/props/molten.webp) 50% 50%/' + 260 * z + 'px';
-      k.near(k.box(1000, 1000, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,150,.95),rgba(255,130,20,.65) 40%,rgba(200,50,0,.2) 70%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.75, 0, 1, 0.5], [0, 0, 1.3, 0, 0]], 520, burst - 130);
-      k.near(hot, 0, [[0, 0, 0.3, 0, 0], [0, 0, 1.25, 0, 1, 0.55], [0, 0, 1.2, 0, 0]], 250, burst);
-      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 0, 0.22], [0, 0, 1.25, 0, 1, 0.24], [0, 0, 1.2, 0, 1, 0.44], [0, 0]], 560, burst, 'linear'); k.shake(1420); k.ring(1420, 14);
-      times(24, function (i) { var a = i * 0.2618, r = 1.5 + i % 4 * 0.5, s = 6 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 12px 3px #ff7a10'), 0, [[0, 0, 1, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.85, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r - 0.5, 0.2, 0, 0]], 760, burst + 60 + i % 3 * 25, { gone: true, ease: OUT }); });
+      k.near(k.box(1000, 1000, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,150,.95),rgba(255,130,20,.65) 40%,rgba(200,50,0,.2) 70%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.75, 0, 1, 0.5], [0, 0, 1.3, 0, 0]], 760, burst - 190);
+      k.near(hot, 0, [[0, 0, 0.3, 0, 0], [0, 0, 1.25, 0, 1, 0.55], [0, 0, 1.2, 0, 0]], 360, burst);
+      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 0, 0.22], [0, 0, 1.25, 0, 1, 0.24], [0, 0, 1.2, 0, 1, 0.44], [0, 0]], 800, burst, 'linear'); k.shake(2400); k.ring(2400, 14);
+      times(24, function (i) { var a = i * 0.2618, r = 1.5 + i % 4 * 0.5, s = 6 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 12px 3px #ff7a10'), 0, [[0, 0, 1, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.85, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r - 0.5, 0.2, 0, 0]], 900, burst + 90 + i % 3 * 35, { gone: true, ease: OUT }); });
     },
     // command radar: the sweep finds targets, brackets lock on to the middle one, and it lights up as the logo
     // a steel radar scope picks up a target, locks on, and the glass bursts to show what it found
