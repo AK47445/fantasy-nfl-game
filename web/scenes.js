@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'rock', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigerfur', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cloth', 'cord', 'crow', 'falcon', 'fangs', 'fighter', 'fireball', 'flint', 'gate', 'goldleaf', 'grizzly', 'iron', 'jaguar', 'jettop', 'lamps', 'lasso', 'lava', 'longship', 'moon', 'nugget', 'oldbell', 'oldglory', 'palms', 'peaks', 'perch', 'pickaxe', 'pigskin', 'plume', 'powder', 'puff', 'redbird', 'rock', 'roebling', 'sail', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tiger', 'tigroar', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1000, CLE: 1260, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1030, KC: 1530, LA: 1080, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1500, CLE: 1260, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1030, KC: 1530, LA: 1080, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -123,24 +123,30 @@
       k.shake(1180); k.shake(1290);
       k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.15, 0, 1, 0.75], [0, 0]], 480, 1230);
     },
-    // tiger stripes slash shut over the screen, then tear open on the logo
-    // tiger fur fills the screen, its eyes open, then the stripes tear apart and leave the logo
+    // night on the Ohio River: a tiger comes across Cincinnati's Roebling Bridge, roars its lamps out, and dives in for the logo
     CIN: function (k) {
-      var N = 9, vw = innerWidth * 1.08, vh = innerHeight * 1.1, u = k.unit, cy = (innerHeight / 2 - k.top) / u, fw = Math.max(vw, vh * 1.67), z = k.zoom;
-      function edge(i) { var p = []; times(9, function (j, t) { p.push([i * vw / N + (i && i < N ? (j % 2 ? 1 : -1) * vw / N * 0.13 + (0.5 - t) * vw / N * 0.7 : 0), t * vh]); }); return p; }
-      times(N, function (i, t, s) {
-        var a = edge(i), b = edge(i + 1), d = k.box(vw / z, vh / z, 'background:url(web/props/tigerfur.webp) 50% 50%/' + fw + 'px ' + fw * 0.6 + 'px;clip-path:polygon(' + a.concat(b.reverse()).map(function (p) { return p[0] + 'px ' + p[1] + 'px'; }).join() + ')'), at = i * 22;
-        k.raw(d, 0, cy, [{ transform: 'scale(1.06)', opacity: 0 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.2 }, { transform: 'scale(1)', opacity: 1, offset: 0.46 + at / 1300 }, { transform: 'translateY(' + -s * 4 + '%) scale(1)', opacity: 1, offset: 0.52 + at / 1300 }, { transform: 'translateY(' + s * 112 + '%) scale(1)', opacity: 1, offset: Math.min(1, 0.72 + at / 1300) }, { transform: 'translateY(' + s * 112 + '%)', opacity: 0 }], 1300, 0, { ease: 'ease-in-out' });
-      });
-      // only a little light on it until the eyes open
-      k.raw(k.box(vw / z, vh / z, 'background:radial-gradient(ellipse at 50% 46%,rgba(5,2,0,.1),rgba(4,2,0,.78) 55%,#020405 90%)'), 0, cy, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 900, 0);
-      var gap = Math.min(fw * 0.2, innerWidth * 0.26) / u;
-      [-1, 1].forEach(function (s) {
-        var e = k.pic('tigereye', 350, 202), turn = 'rotate(' + s * -13 + 'deg) scaleX(' + s + ') '; e.style.filter = 'drop-shadow(0 0 22px rgba(255,140,20,.6))';
-        k.raw(e, s * gap, -0.1, [[0, 1, 0], [0, 1, 0.24], [52, 1, 0.42], [52, 1, 0.58], [6, 1, 0.64], [54, 1, 0.71], [54, 1.12, 0.9], [54, 1.5, 1]].map(function (p) { return { clipPath: 'ellipse(56% ' + p[0] + '% at 50% 50%)', transform: turn + 'scale(' + p[1] + ')', opacity: p[2] > 0.99 || p[2] < 0.2 ? 0 : 1, offset: p[2] }; }), 760, 0);
-      });
-      [560, 640, 760].forEach(k.shake); k.logo([[0, 0, 2.2, -8, 0], [0, 0, 0.92, 2, 1, 0.6], [0, 0]], 480, 700, OUT); k.shake(960);
-      times(16, function (i) { var a = i * 0.3927, r = 1.6 + i % 3 * 0.5; k.near(k.box(5, 30, 'border-radius:50%;background:linear-gradient(#ffb257,#8a3405)'), 0, [[0, 0, 0.4, a * 57 + 90, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 57 + 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 0.8, 1, a * 57 + 260, 0]], 700, 900, { ease: OUT }); });
+      var z = k.zoom, m = z / k.unit, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, bw = Math.max(innerWidth * 1.25, 1250 * z) / z, bh = bw * 0.41, dy = Math.min(0.62, low - 1.05), by = dy - 0.232 * bh * m, hs = Math.min(640, innerWidth / z * 0.92), stop = 470, roar = 600, leap = 960, dive = 1250, foot = hs * 0.653 * 0.406 * m, rfoot = hs * 0.778 * 0.4 * m, wy = Math.min(low - 0.35, dy + 0.62);
+      k.near(k.box(1900, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(230,90,20,.42),rgba(60,30,80,.4) 50%,transparent)'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.2], [0, 0, 1.1, 0, 0.8, 0.8], [0, 0, 1.2, 0, 0]], dive + 60, 0, { ease: 'linear', under: true });
+      k.near(k.pic('moon', 260, 260), 0, [[-W * 0.1, -1.4, 1, 0, 0], [-W * 0.1, -1.4, 1, 0, 0.9, 0.2], [-W * 0.1, -1.4, 1, 0, 0.9, 0.9], [-W * 0.1, -1.4, 1, 0, 0]], dive + 60, 0, { ease: 'linear', under: true });
+      times(6, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(205deg) brightness(.3)'), 700, [[s * W, -1.6 + t * 1.6, 1, i * 40, 0], [s * W * 0.7, -1.6 + t * 1.6, 1.2, i * 40, 0.6, 0.3], [s * W * 0.5, -1.6 + t * 1.6, 1.3, i * 40 + 8, 0]], dive + 60, 0, { ease: 'linear', under: true }); });
+      k.near(k.pic('roebling', bw, bh), 0, [[0.12, by, 1, 0, 0], [0.1, by, 1, 0, 1, 0.12], [0.02, by, 1, 0, 1, 0.46], [0.03, by + 0.03, 1, 0.3, 1, 0.5], [-0.03, by, 1, -0.3, 1, 0.55], [0.03, by + 0.03, 1, 0.3, 1, 0.6], [-0.02, by, 1, -0.2, 1, 0.66], [0, by, 1, 0, 1, 0.75], [0, by + 0.06, 1, 0, 1, 0.78], [0, by, 1, 0, 0.8, 0.86], [0, by, 1, 0, 0]], dive + 100, 0, { ease: 'linear', under: true });
+      // across the deck at full tilt, then planted
+      k.near(k.sprite('tiger', 8, hs, hs * 0.653, 300), 0, [[W + 1.5, dy - foot, 1, 0], [0.12, dy - foot, 1, 0, 1, 0.94], [0.05, dy - foot, 1, 0]], stop, 0, { ease: 'linear', gone: true });
+      k.near(k.seq('tigroar', 3, hs, hs * 0.778, [[0, 0], [1, roar - stop - 40], [2, roar - stop], [1, 340], [0, 400]]), 0, [[0.05, dy - rfoot, 1, 0], [-0.06, dy - rfoot + 0.02, 1, 2, 1, 0.12], [0.06, dy - rfoot, 1, 3, 1, 0.24], [-0.08, dy - rfoot, 1.04, -3, 1, 0.32], [-0.05, dy - rfoot, 1.04, -2, 1, 0.42], [-0.08, dy - rfoot, 1.04, -3, 1, 0.52], [-0.05, dy - rfoot, 1.03, -2, 1, 0.64], [0.02, dy - rfoot + 0.03, 1, 0, 1, 0.84], [0.05, dy - rfoot + 0.05, 1, 3]], leap - stop, stop, { ease: 'linear', gone: true });
+      times(8, function (i, t) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-10deg) brightness(.6)'), 150, [[W - W * t, dy, 0.3, 0, 0], [W - W * t + 0.2, dy - 0.12, 1, 30, 0.7, 0.4], [W - W * t + 0.4, dy - 0.25, 1.5, 60, 0]], 420, 40 + t * stop, { ease: OUT, under: true }); });
+      // the roar goes out in front of it, and the lamps burst one after another
+      var mx = 0.05 - hs * m * 0.4, my = dy - rfoot - hs * m * 0.17;
+      [roar, roar + 100, roar + 200, roar + 300].forEach(k.shake);
+      times(5, function (i) { k.near(k.box(120, 230, 'border-radius:50%;border:6px solid rgba(255,190,110,.9);box-shadow:0 0 24px #ff7a1e,inset 0 0 20px rgba(255,140,50,.6)'), 0, [[mx, my, 0.2, 0, 0], [mx - 0.25, my, 0.7, 0, 0.95, 0.15], [mx - 2.2, my - 0.1, 3.6, 0, 0]], 520, roar - 10 + i * 60, { ease: OUT }); });
+      times(21, function (i) { var x = (0.0155 + i * 0.047 - 0.5) * bw * m, y = dy - 0.043 * bh * m, at = roar + 60 + Math.abs(x - mx) * 70; k.near(k.box(150, 150, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,200,90,.9) 25%,rgba(255,120,20,.3) 60%,transparent)'), 0, [[x, y, 0.2, 0, 0], [x, y, 1, 0, 1, 0.3], [x, y, 1.3, 0, 0]], 220, at, { gone: true, under: true }); times(4, function (j) { k.near(k.box(4, 18, 'border-radius:9px;background:#ffe2a0;box-shadow:0 0 8px #ff8a1e'), 0, [[x, y, 1, j * 60], [x + (j - 1.5) * 0.2, y - 0.4, 1, j * 90, 1, 0.4], [x + (j - 1.5) * 0.35, y + 0.9, 0.5, j * 140, 0]], 420, at + 10, { gone: true, under: true, ease: 'ease-out' }); }); });
+      // off the bridge and into the river
+      k.near(k.sprite('tiger', 8, hs, hs * 0.653, 0, '', 4), 0, [[0.05, dy - foot, 1, 6], [-0.25, dy - foot - 0.55, 1.08, 10, 1, 0.38], [-0.3, dy - foot - 0.3, 1.1, -18, 1, 0.62], [-0.12, wy + 0.45, 1.05, -58]], dive - leap, leap, { ease: 'linear', gone: true });
+      var sw = Math.max(innerWidth * 1.35, 1500 * z) / z;
+      [[0, 1, 0.42], [0.3, 1.25, 0.6]].forEach(function (l, n) { var d = k.pic('swell', sw, sw / 3.42); d.style.marginTop = -0.06 * sw * z + 'px'; d.style.transformOrigin = '50% 0'; d.style.filter = 'hue-rotate(15deg) saturate(.8) brightness(' + (l[2] + 0.15) + ')'; k.near(d, 0, times2(12, function (i, t) { return [Math.sin(t * 6 + n) * 0.15, wy + l[0] + Math.sin(t * 12 + n * 2) * 0.05 * (1 + t * 2), l[1], Math.sin(t * 11 + n) * 1.2, i && i < 11 ? 1 : 0]; }), dive + 330, 0, { under: !n, ease: 'linear' }); });
+      k.shake(dive); k.shake(dive + 90); k.shake(dive + 180); k.flash(dive + 40);
+      times(9, function (i, t, s) { k.spray(s * (0.1 + t * 1.1), wy + 0.1, 1.3 - t * 0.5, dive - 20 + i * 12); });
+      times(30, function (i, t) { var a = -2.9 + (i * 0.618 % 1) * 2.66, r = 1.2 + i % 5 * 0.4, s = 9 + i % 4 * 6; k.near(k.box(s, s * 1.4, 'border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 35% 30%,#fff,#ffb070 35%,#7a4630)'), 0, [[0, wy, 0.4, 0], [Math.cos(a) * r, wy + Math.sin(a) * r * 1.6, 1, 0, 1, 0.42], [Math.cos(a) * r * 1.5, low + 0.4, 0.8, 0]], 850, dive + 10 + i % 6 * 10, { gone: true, ease: 'ease-out' }); });
+      k.logo([[0, wy + 0.4, 0.4, 14, 0], [0, wy * 0.6, 0.8, -7, 1, 0.2], [0, -0.35, 1.4, 4, 1, 0.6], [0, 0.06, 0.96, 0, 1, 0.84], [0, 0]], 560, dive + 40); k.ring(dive + 370, 14);
     },
     // something huge is on the other side of the wall; two hits crack it, the third sends the Browns helmet through it
     CLE: function (k) {
