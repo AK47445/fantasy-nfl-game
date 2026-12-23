@@ -240,9 +240,13 @@
     if (taping) return; taping = true;
     Object.keys(SONGS).reduce(function (before, name) { return before.then(function () { return record(SONGS[name]); }).then(function (b) { tapes[name] = b; if (ctx && name === want) spinUp(); }); }, Promise.resolve()).catch(function (e) { console.error(e); });
   }
+  // On an iPhone, sound made by code follows the silent switch unless the page says it plays music. That also pauses
+  // music from other apps, so it is given back whenever the game is muted or out of sight.
+  function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
   // Browsers allow sound only after a click or key press, so the first one starts it.
   function wake() {
     if (!AC || muted || document.hidden) return;
+    session('playback');
     if (!ctx) {
       ctx = new AC();
       var lim = ctx.createDynamicsCompressor(), end = ctx.createGain(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.15; lim.connect(end); end.gain.value = 0.58; end.connect(ctx.destination); // keeps the loudest hits from crackling
@@ -261,14 +265,14 @@
   function stop() { if (!scene) return; var g = scene; scene = null; fade(g, 0, 0.15); fade(bed, LOUD, 1.2); setTimeout(function () { g.disconnect(); }, 600); }
   if (AC) {
     ['click', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
-    document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else wake(); });
+    document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); session('auto'); } else wake(); });
     window.addEventListener('load', function () { if (!muted) tape(); });
   }
   return {
     TEAMS: TEAMS, INST: INST, SONGS: SONGS, SOUNDS: SOUNDS, record: record, room: room, score: team,
     supported: !!AC,
     muted: function () { return muted; },
-    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { stop(); ctx.suspend(); } } else wake(); },
+    mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { stop(); ctx.suspend(); session('auto'); } } else wake(); },
     song: song,
     // A team's music, with the background turned down until stop(). land and hits are in milliseconds.
     team: function (name, land, hits) { stop(); if (quiet()) return; scene = ctx.createGain(); scene.connect(fx); fade(bed, LOUD * 0.12, 0.15); team(scene, ctx.currentTime + 0.01, name, land / 1000, hits.map(function (h) { return h / 1000; })); },
