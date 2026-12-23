@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'buffalo', 'charge', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigereye', 'tigertop', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'buffalo', 'charge', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'scope', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1420, CLE: 1510, DAL: 2060, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 900, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 2060, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1580, JAX: 1060, KC: 1530, LA: 900, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -123,17 +123,25 @@
       k.shake(1180); k.shake(1290);
       k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.15, 0, 1, 0.75], [0, 0]], 480, 1230);
     },
-    // the top half of a tiger: eyes open in the dark, the face comes out behind them, one long stare, and it is gone
+    // a snarling tiger so close it fills the screen, forehead to nose; its eyes open first, and they are the last thing to go
     CIN: function (k) {
-      var z = k.zoom, w = Math.min(1180, innerWidth / z * 1.12), m = w / 1400, y = (innerHeight / 2 - k.top + 105 * m * z) / k.unit, gone = 1130;
-      var face = k.pic('tigertop', w, w * 0.5714); face.style.marginTop = -505 * m * z + 'px';
-      k.near(face, 0, [[0, y + 0.08, 0.94, 0, 0], [0, y + 0.08, 0.94, 0, 0, 0.26], [0, y + 0.03, 0.98, 0, 1, 0.52], [0, y, 1.03, 0, 1, 0.86], [0, y, 1.06, 0, 0]], gone, 0, { ease: 'linear' });
+      var u = Math.min(innerWidth / 1.16, Math.max(innerHeight / 1.27, innerWidth / 2)), w = u * 2.2, z = k.zoom, tall = innerHeight / u > 1.5, y = innerHeight * (tall ? 0.55 : 0.5) - k.top, gone = 1180;
+      var head = document.createElement('div'); head.style.cssText = 'width:0;height:0;transform-origin:0 0';
+      function put(el, x, w, h, turn) { el.style.cssText += ';position:absolute;margin:0;left:' + (x - w / 2) + 'px;top:' + -h / 2 + 'px;width:' + w + 'px;height:' + h + 'px;transform:' + turn; head.appendChild(el); return el; }
+      var face = put(k.pic('tigerface', w / z, w / z), 0, w, w, ''); face.style.top = -1.2 * u + 'px';
+      // the dark lies over the face but under the eyes
+      var dark = put(k.box(1, 1, 'background:#000'), 0, w, w, ''); dark.style.top = -1.2 * u + 'px';
+      dark.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 0.42 }, { opacity: 0, offset: 0.84 }, { opacity: 1, offset: 0.97 }, { opacity: 0 }], { duration: gone, fill: 'both' });
+      face.animate([{ opacity: 1 }, { opacity: 1, offset: 0.97 }, { opacity: 0, offset: 0.971 }, { opacity: 0 }], { duration: gone, fill: 'both' });
       [-1, 1].forEach(function (s) {
-        var e = k.pic('tigereye', 202 * m, 116 * m), x = s * 194 * m * z / k.unit; e.style.filter = 'drop-shadow(0 0 ' + 16 * z + 'px rgba(255,140,20,.75))';
-        k.near(e, 0, [[x * 0.94, y + 0.08, 0.94, s * 13, 1], [x * 0.94, y + 0.08, 0.94, s * 13, 1, 0.26], [x * 0.98, y + 0.03, 0.98, s * 13, 1, 0.52], [x * 1.03, y, 1.03, s * 13, 1, 0.86], [x * 1.06, y, 1.06, s * 13, 1, 1]], gone, 0, { ease: 'linear', flip: s < 0 });
-        e.animate([[0, 0], [0, 0.07], [50, 0.2], [50, 0.56], [2, 0.6], [50, 0.66], [28, 0.78], [28, 0.9], [0, 1]].map(function (p) { return { clipPath: 'ellipse(60% ' + p[0] + '% at 50% 50%)', offset: p[1] }; }), { duration: gone + 60, fill: 'both' });
+        var hold = put(document.createElement('div'), s * 0.36 * u, 0.46 * u, 0.2 * u, 'rotate(' + s * -22.9 + 'deg) scaleX(' + s + ')'), e = k.pic('glare', 1, 1); e.style.cssText += ';position:absolute;inset:0;margin:0;width:100%;height:100%'; hold.appendChild(e);
+        // they open narrow, flare, and narrow again
+        e.animate([[0, 0], [0, 0.05], [62, 0.17], [62, 0.44], [30, 0.5], [70, 0.57], [48, 0.74], [48, 0.93], [0, 1]].map(function (p) { return { clipPath: 'ellipse(62% ' + p[0] + '% at 50% 56%)', offset: p[1] }; }), { duration: gone + 90, fill: 'both' });
       });
-      k.logo([[0, 0, 1.2, 0, 0], [0, 0, 0.97, 0, 1, 0.7], [0, 0]], 460, gone + 40, 'ease-out'); k.ring(gone + 300, 10);
+      // it leans in, and the snarl shakes it
+      var list = [[0, 0, 1, 0], [0, 0, 1.01, 0.4]]; times(12, function (i) { list.push([(i % 2 ? 1 : -1) * 0.005, (i % 3 - 1) * 0.004, 1.045 + i * 0.002, 0.5 + i * 0.028]); }); list.push([0, 0, 1.09, 0.9], [0, 0, 1.12, 1]);
+      k.raw(head, 0, y / k.unit, list.map(function (p) { return { transform: 'translate(' + p[0] * u + 'px,' + p[1] * u + 'px) scale(' + p[2] + ')', offset: p[3] }; }), gone + 90, 0, { ease: 'linear' });
+      k.logo([[0, 0, 1.25, 0, 0], [0, 0, 0.97, 0, 1, 0.65], [0, 0]], 430, gone + 60, 'ease-out'); k.ring(gone + 320, 10);
     },
     // Cleveland steel: a ladle fills the mould with molten metal, the mould splits, and the orange helmet comes out glowing
     CLE: function (k) {
