@@ -44,7 +44,7 @@ Browsers block sound until the first tap, so the game opens on a "Tap to play" s
 
 ## Making a pick
 
-After a roll you choose a player, then one of their open spots. Your roster stays above the list with each player's points, and tapping an open spot lists only the players who fit it. The card after your pick shows your team total before and after, and how the pick compares with the next-best player for that spot. With points hidden, the card leaves both out.
+After a roll, each player's card has a button for every open spot they fit, and tapping one drafts them there. Your roster stays in view with each player's points, above the list on a phone and beside it on a wider screen. Only the list scrolls. Tapping an open spot in your roster lists only the players who fit it. The card after your pick shows your team total before and after, and how the pick compares with the next-best player for that spot. With points hidden, the card leaves both out.
 
 **Show hints** in the lobby marks the best player for each open spot. It's off by default, because it gives away hidden points.
 
