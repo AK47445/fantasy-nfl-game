@@ -168,7 +168,7 @@
   // steal is the pick furthest above typical. worst is the pick furthest below typical: what the average team's best player at that position scored.
   // weak is the pick that beat the fewest teams: beat counts teams whose best player left at that position, when it was made, scored less.
   // S needs a share of 97% and even the weak pick beating S_BEAT of the teams. A share alone can't be rare enough: careful drafts are often perfect.
-  var S_BEAT = 2 / 3;
+  var S_SHARE = 0.97, S_BEAT = 2 / 3;
   GameEngine.prototype.review = function (who) {
     var self = this, taken = new Set(), before = new Roster(), rolls = [], missed = null, weak = null, gone = new Set(), teams = Object.keys(this.playersByTeam);
     function tops(position) { // each team's best at a position, leaving out anyone in gone
@@ -201,7 +201,7 @@
       if (!steal || diff > steal.diff) steal = { player: p, diff: diff };
     });
     var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? points / best : 1;
-    var grade = share >= 0.97 && weak.beat >= weak.need ? [0, 'S'] : GRADES.filter(function (g) { return share >= g[0]; })[0];
+    var grade = share >= S_SHARE && weak.beat >= weak.need ? [0, 'S'] : GRADES.filter(function (g) { return share >= g[0]; })[0];
     return { best: picks[0], worst: worst, steal: steal, weak: weak, missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
   };
   // The most points these rolls could have made: one player per roll, filling the whole roster.
@@ -376,7 +376,8 @@
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, rowsForMode: rowsForMode, mostPlayers: mostPlayers, dailyChallenge: dailyChallenge, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, rowsForMode: rowsForMode, mostPlayers: mostPlayers, dailyChallenge: dailyChallenge, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme,
+    GRADES: GRADES, S_SHARE: S_SHARE
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

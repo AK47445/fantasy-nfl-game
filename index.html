@@ -412,6 +412,10 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .modal .panel{max-width:560px;padding:26px;max-height:85vh;overflow:auto}
 .modal h2{font-size:24px;margin-bottom:10px}
 .modal h3{font-size:16px;margin:18px 0 6px}.how-p{color:var(--mute)}
+.ladder{margin:12px 0;display:grid;gap:4px}
+.ladder div{display:flex;align-items:center;gap:12px;padding:5px 12px;border-radius:10px;background:var(--panel2);color:var(--mute);font-size:14px}
+.ladder b{width:22px;text-align:center;font:900 19px Archivo,Inter,system-ui,sans-serif;color:var(--ink)}
+.ladder .you{background:var(--turf-soft);box-shadow:inset 0 0 0 2px var(--turf);color:var(--ink)}.ladder .you b{color:var(--turf)}
 .modal ol,.modal ul{padding-left:20px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .modal ol b,.modal ul b{color:var(--ink)}
 .modal .btn{margin-top:18px}
@@ -462,7 +466,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <script src="web/teams.js?v=2"></script>
-<script src="web/engine.js?v=12"></script>
+<script src="web/engine.js?v=13"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -593,6 +597,8 @@ try{
     <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
     <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
   </ol>
+  <h3>Draft grades</h3>
+  <div id="howGrades"></div>
   <h3>Game settings</h3>
   <ul>
     <li><b>Seasons.</b> Draft from this season, any years back to 1999, or all time. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
@@ -1158,6 +1164,15 @@ try{
       +(m?tile('One that got away',m.player,pts(m.player)+'. Ended up with '+esc(full(m.got))+' at '+sl(m.slot)+', '+fmt(m.cost)+' fewer.'):'<div><span>One that got away</span><b>Nobody</b>Nobody they passed up beats who they ended up with.</div>')+'</div>';
   }
   function nth(n){return ['1st','2nd','3rd'][n-1]||n+'th';}
+  // What every grade takes, from the same numbers the engine grades with. mine lights up one row, for someone who already knows what it measures.
+  function ladderHTML(mine){
+    function pct(n){return Math.round(n*100)+'%';}
+    var rows=[['S',pct(F.S_SHARE)+' or more, with no weak picks']].concat(F.GRADES.map(function(g){return [g[1],pct(g[0])+' or more'];}),[['F','Below '+pct(F.GRADES[F.GRADES.length-1][0])]]);
+    return (mine?'':'<p class="how-p">Your grade is how close you got to the best team your 9 rolls could have made. Winning doesn\'t change it.</p>')+'<div class="ladder">'
+      +rows.map(function(r){return '<div'+(r[0]===mine?' class="you" aria-current="true"':'')+'><b>'+r[0]+'</b>'+r[1]+'</div>';}).join('')
+      +'</div><p class="how-p"><b>No weak picks</b> means each player outscored the best one left at their position on at least two thirds of the teams.</p>';
+  }
+  $('howGrades').innerHTML=ladderHTML();
   function gradeHTML(p){
     var r=G.review(p);
     return '<div class="grade'+(r.grade==='S'?' s':'')+'"><b class="gr">'+r.grade+'</b><p><span>Draft grade</span>'+Math.floor(r.share*100)+'% of the '+fmt(r.bestTotal)+' points their rolls allowed'+(r.grade==='S'?', and all 9 picks beat most of the league':r.share>=.97?'. An S also needs every pick to beat '+r.weak.need+' of '+r.weak.of+' teams at their position. '+esc(full(r.weak.player))+' beat '+r.weak.beat+'.':'')+'</p>'+(p.isAi?'':'<button class="btn" type="button" data-share="'+p.id+'" aria-label="Share team: '+esc(p.name)+'">Share team</button>')+'</div>';
