@@ -671,6 +671,10 @@
     under.append(dark, iris); panel.style.setProperty('--name', land + NAME + 'ms');
     dark.animate([{ opacity: 1 }, { opacity: 1, offset: 0.999 }, { opacity: 0 }], { duration: land + 456, fill: 'both' });
     iris.animate([{ transform: 'scale(0)', opacity: 1, easing: 'ease-out' }, { transform: 'scale(1)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 0 }], { duration: 760, delay: land, fill: 'both' });
+    // Until the black lifts nobody can see the page behind, so don't blur it or fade its colors. Both are redone on every frame.
+    var sharp = { backdropFilter: 'none', webkitBackdropFilter: 'none' }, root = document.documentElement.style;
+    panel.parentNode.animate([sharp, sharp], land + 456);
+    root.transition = 'none'; requestAnimationFrame(function () { requestAnimationFrame(function () { root.transition = ''; }); });
     function move(ux, uy) {
       return function (prop, size, list, ms, delay, o) {
         o = o || {};
