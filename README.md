@@ -39,7 +39,7 @@ cd backend && pytest
 
 ## Draft by name
 
-A lobby switch that hides the player list. After a roll you type a player's name, and only a whole last name brings anyone up, so the search never gives names away. Small typos, accents and suffixes are forgiven. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
+A lobby switch that hides the player list. After a roll you type 3 letters of a first or last name and choose from the matching names. They come from every team in the chosen years, so you still have to know who played where. A wrong choice says why and costs nothing. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
 
 ## Past years
 

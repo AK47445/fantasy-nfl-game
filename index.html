@@ -147,7 +147,11 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .pl.taken{outline:3px solid var(--turf);outline-offset:-1px;background:var(--turf-soft)}
 .pl.ghost-row .slotbtns,.pl.off .slotbtns{display:none}
 .pl.off b{color:var(--mute)}
-.find{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;outline:0;color:var(--ink);font:600 17px Inter;padding:13px 16px}
+.find{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;outline:0;color:var(--ink);font:600 17px Inter;padding:13px 16px;scroll-margin-top:10px}
+#findList:has(.sug){gap:0;max-height:min(320px,38vh);overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.sug{flex:none;min-height:46px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600;font-size:16px;touch-action:manipulation}
+.sug:first-child{border-top:0}
+.sug:hover,.sug:focus-visible{background:var(--turf-soft);color:var(--turf)}
 .find:focus{border-color:var(--turf)}
 .find-note{color:var(--mute);font-size:13.5px;padding:0 2px}
 .find-note:empty{display:none}
@@ -474,7 +478,7 @@ try{
     <li>The draft order is random and set once at the start. In <b>snake</b> order it reverses every round, so whoever is at either end picks twice in a row.</li>
     <li>On your turn, <b>roll</b>. The game picks a random NFL team that still has someone who fits one of your open spots.</li>
     <li><b>Draft one player</b> from that team into an open spot that takes their position. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
-    <li>For a harder game, turn on <b>Draft by name</b>. The player list is hidden, so you type the name of someone who played for that team.</li>
+    <li>For a harder game, turn on <b>Draft by name</b>. The player list is hidden, so you type 3 letters of a name and choose someone who played for that team. The names come from every team.</li>
     <li>Nobody can be drafted twice. The draft lasts 9 rounds, one per spot.</li>
     <li>When every roster is full, the <b>highest total</b> fantasy points wins. Equal totals are a tie.</li>
     <li>Draft from <b>this season</b>, <b>any years</b> you pick back to 1999, or <b>all time</b>. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
@@ -692,31 +696,38 @@ try{
   }
   var currentOptions=[];
   // Draft by name: no list and no points, just a box to type who was on the team.
+  // Suggestions come from every team, so they help with spelling without saying who played where.
+  var pool=[],fame={};
+  SEASONS.forEach(function(p){p[1].forEach(function(s){fame[p[0]]=(fame[p[0]]||0)+s[3];});}); // career points, not this draft's, so the order hints at nothing
   function renderSearch(){
+    var names={},mine=G.rolledTeam;
+    Object.keys(G.playersByTeam).forEach(function(t){G.playersByTeam[t].forEach(function(p){if(p.position!=='DST'||t===mine)names[p.name]=1;});}); // typing defense shows only this team's
+    pool=Object.keys(names).sort(function(a,b){return (fame[b]||0)-(fame[a]||0)||a.localeCompare(b);});
     $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="search" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div><button type="button" class="more" id="randomBtn">Can\'t think of anyone? Draft a random player</button>';
-    findPlayers();
+    suggest();
   }
-  function findPlayers(){
-    var q=$('findBox').value.trim(),cur=G.currentParticipant(),team=G.playersByTeam[G.rolledTeam],shown={};
-    var hits=F.searchNames(team.map(function(p){return p.name;}),q);
-    $('findList').innerHTML=team.filter(function(p){return hits.indexOf(p.name)>=0;}).sort(function(a,b){return a.name.localeCompare(b.name)||a.season-b.season;}).map(function(p,i){
+  function suggest(){
+    var q=$('findBox').value,hits=F.suggestNames(pool,q);
+    $('findList').innerHTML=hits.map(function(n){return '<button type="button" class="sug" data-name="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
+    $('findList').scrollTop=0;
+    $('findNote').textContent=hits.length?'':q.replace(/[^a-z0-9\u00c0-\u024f]/gi,'').length<3?'Type 3 letters of a first or last name, or defense.':setup.mode==='now'?'No one by that name is on an active roster. Injured players aren\'t either.':'No player by that name'+(setup.mode==='all'?'.':' in the years you picked.');
+  }
+  // Someone chose a name: show the spots they can fill, or why they can't be picked.
+  function choose(name){
+    var box=$('findBox'),cur=G.currentParticipant(),shown={},team=G.playersByTeam[G.rolledTeam].filter(function(p){return p.name===name;});
+    box.value=name;
+    $('findList').innerHTML=team.sort(function(a,b){return a.season-b.season;}).map(function(p,i){
       var slots=cur.roster.eligibleSlotsFor(p),taken=G.log.filter(function(e){return e.player.id===p.id;})[0];
       if(taken)return rowHTML(p,i,' off',full(p),'Already drafted by '+taken.participant.name,'',[]);
       if(slots.length)return rowHTML(p,i,'',full(p),'','',slots);
-      if(shown[p.name+p.position])return ''; // one line says it for all their seasons
-      shown[p.name+p.position]=true;
+      if(shown[p.position])return ''; // one line says it for all their seasons
+      shown[p.position]=true;
       return rowHTML(p,i,' off',p.name,'You have no open '+sl(p.position)+' spot','',[]);
     }).join('');
-    $('findNote').textContent=hits.length?'':findNote(q);
-  }
-  // Why nothing came up. Every player since 1999 is checked, so a real player on another team isn't called a typo.
-  function findNote(q){
-    if(!q)return 'Use a full last name. Small typos are fine. For the D/ST, type defense.';
-    var all=F.searchNames(SEASONS.map(function(p){return p[0];}),q),nick=TEAMS[G.rolledTeam][1];
-    if(!all.length)return 'No player by that name yet. Type the full last name.';
-    var one=all.every(function(n){return n===all[0];}),who=one?all[0]:'“'+q+'”';
-    if(setup.mode==='now')return (one?who+' isn\'t':'No '+who+' is')+' on the '+nick+'\' active roster.';
-    return (one?who+' has no':'No '+who+' has a')+' season with the '+nick+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.';
+    $('findList').scrollTop=0;
+    $('findNote').textContent=team.length?'':name+(setup.mode==='now'?' isn\'t on the '+TEAMS[G.rolledTeam][1]+'\' active roster.':' has no season with the '+TEAMS[G.rolledTeam][1]+(setup.mode==='all'?'':' in the years you picked')+'. Each season counts for the team they played most games for.');
+    if($('findList').querySelector('[data-slot]'))box.blur(); // puts the phone keyboard away
+    else{box.focus({preventScroll:true});box.select();} // ready to type someone else
   }
   function turn(){
     if(G.isComplete()){finish();return;}
@@ -749,7 +760,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;if(setup.search)$('findBox').focus({preventScroll:true});});
+    $('rollBtn').disabled=true;roll(function(){busy=false;if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -796,6 +807,7 @@ try{
   }
   // Runs something that is only for looks. If it breaks, the draft carries on.
   function flair(fn){try{fn();}catch(e){console.error(e);}}
+  function touch(){return matchMedia('(pointer: coarse)').matches;}
   function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
   // The logo flies from the turn screen to its spot on the board while the blur clears.
   function landRoll(team,done){
@@ -817,9 +829,13 @@ try{
   $('rollBtn').addEventListener('click',humanRoll);$('turnRoll').addEventListener('click',humanRoll);
   $('turnBox').addEventListener('click',function(e){if(e.target===$('turnBox'))closeTurn();});
   document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&!$('draft').hidden&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))humanRoll();});
-  $('optsList').addEventListener('input',findPlayers);
+  $('optsList').addEventListener('input',suggest);
+  $('optsList').addEventListener('keydown',function(e){if(e.key!=='Enter'||e.target.id!=='findBox')return;var first=$('findList').querySelector('.sug');if(first){e.preventDefault();choose(first.getAttribute('data-name'));}});
+  // On a phone the keyboard covers the bottom half, so the box moves to the top of the screen once it's up.
+  $('optsList').addEventListener('focusin',function(e){if(e.target.id!=='findBox')return;e.target.select();if(touch())setTimeout(function(){e.target.scrollIntoView({block:'start',behavior:'smooth'});},300);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('button').focus({preventScroll:true});return;}
     if(busy)return;
+    if(e.target.classList.contains('sug')){choose(e.target.getAttribute('data-name'));return;}
     var cur=G.currentParticipant(),b=e.target.closest('button[data-slot]'),p,slot;
     if(e.target.id==='randomBtn'){var few=relevant(currentOptions);p=few[Math.floor(Math.random()*few.length)];slot=cur.roster.eligibleSlotsFor(p)[0];} // one of the best few at a position, never a nobody
     else if(b){p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];slot=b.getAttribute('data-slot');}
