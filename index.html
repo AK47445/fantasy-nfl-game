@@ -667,14 +667,16 @@ try{
     var n={};
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
+  function rowHTML(p,i,cls,name,note,pts,slots){
+    return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small></div>'+pts+'<div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';
+  }
   function renderOptions(options,cpu,showAll){
     var cur=G.currentParticipant();
     var list=showAll?options.slice():relevant(options);
     if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
     $('optsList').innerHTML=list.map(function(p,i){
-      var slots=cur.roster.eligibleSlotsFor(p);
-      return '<div class="pl'+(cpu?' ghost-row':'')+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'"><span class="pos '+p.position+'">'+sl(p.position)+'</span><div class="nm"><b>'+esc(full(p))+'</b><small>'+(p.games?p.games+' games':'')+'</small></div><span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span><div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'">'+sl(s)+'</button>';}).join('')+'</div></div>';}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
+      return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span>',cur.roster.eligibleSlotsFor(p));}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
   function turn(){
