@@ -38,34 +38,28 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .eyebrow{font:700 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 
 /* lobby */
-.lobby{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
-@media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
-.hero{padding:34px 32px;position:relative;overflow:hidden}
-.hero h1{font-size:clamp(40px,6vw,68px);line-height:.92;font-weight:900;text-transform:uppercase}
-.hero h1 em{font-style:normal;color:var(--turf)}
-.hero p{color:var(--mute);font-size:17px;max-width:34em;margin-top:14px}
-.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
-@media(max-width:600px){.rules{grid-template-columns:1fr}}
-.rules div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
-.rules b{display:block;font:800 26px Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
-.rules span{font-size:13.5px;color:var(--mute)}
-.slots-demo{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
-.slots-demo span{font:700 12px Archivo,Inter,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.lobby{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:28px 48px;padding-top:14px}
+.lobby .setup{grid-column:2;grid-row:1/3}
+@media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:20px;padding-top:4px}.lobby .setup{grid-column:auto;grid-row:auto}}
+.intro h1{font-size:clamp(27px,3.5vw,42px);line-height:1.12;font-weight:800;text-wrap:balance}
+.intro p{color:var(--mute);font-size:16.5px;max-width:32em;margin-top:14px}
+.intro button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .setup{padding:24px}
-.setup h2{font-size:22px;margin-bottom:4px}
-.setup>p{color:var(--mute);font-size:14px;margin-bottom:16px}
-.plist{display:flex;flex-direction:column;gap:8px}
-.prow{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.setup h2{font-size:22px;margin-bottom:12px}
+.setup>p{color:var(--mute);font-size:13.5px;margin-top:10px}
+.plist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.prow{display:flex;align-items:center;gap:8px;padding:9px 10px}
+.prow+.prow{border-top:1px solid var(--line)}
 .prow .dot{width:12px;height:12px;border-radius:50%;flex:none;margin-left:4px}
-.prow input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;outline:0;color:var(--ink);font:600 15px Inter;padding:6px 10px}
-.prow input:hover{border-color:var(--mute)}.prow input:focus{border-color:var(--turf)}
+.prow input{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:8px;outline:0;color:var(--ink);font:600 16px Inter;padding:6px 8px}
+.prow input:hover{border-color:var(--line)}.prow input:focus{border-color:var(--turf);background:var(--bg)}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
 .seg button{background:transparent;border:0;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed="true"]{background:var(--turf-soft);color:var(--turf)}
 .x{background:transparent;border:0;color:var(--mute);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none}
 .x:hover{background:var(--line);color:var(--ink)}
-.add{margin-top:8px;width:100%;background:transparent;border:1px dashed var(--line);border-radius:14px;padding:10px;color:var(--mute);font-weight:600}
-.add:hover{border-color:var(--turf);color:var(--turf)}
+.add{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600}
+.add:hover{border-color:var(--mute)}
 .opts{margin:18px 0;display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
 .opt div{flex:1}
@@ -75,10 +69,12 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .switch[aria-checked="true"]{background:var(--turf)}
 .switch[aria-checked="true"]::after{transform:translateX(18px)}
-.start{width:100%;padding:16px;font-size:18px}
+.start{width:100%;margin-top:18px;padding:15px;font-size:18px}
+.lobby .btn{text-transform:none}
 
-.daily{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px;border:1px solid var(--turf);border-radius:14px;background:var(--turf-soft)}
-.daily div{flex:1}.daily b{display:block;font-size:15.5px}.daily small{color:var(--mute);font-size:13px}.daily .btn{padding:10px 20px;font-size:14px}
+.daily{display:flex;align-items:center;gap:16px;align-self:start;max-width:32em;padding-top:18px;border-top:1px solid var(--line)}
+.daily div{flex:1}.daily b{display:block;font-size:15.5px}.daily small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:900px){.daily{display:block}.daily .ghost{margin-top:12px}} /* the sound button sits over the right edge */
 .pool{margin-top:18px}
 .pool>b{font-size:14.5px}
 .pool .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -425,8 +421,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .flylogo{position:fixed;z-index:45;transform-origin:0 0;object-fit:contain;pointer-events:none}
 :root.drift{transition-duration:3s}
 @media(prefers-reduced-motion:reduce){:root,.turnbox{transition:none}.turnbox::before,.turnbox .turnlogo,.turnbox .panel,.turnbox h2,.turnbox .eyebrow{animation:none!important}}
-@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.hero{padding:26px 20px}.setup{padding:18px}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
-.byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
+@media(max-width:560px){.logo small{display:none}.logo b{font-size:17px}header nav .ghost{padding:7px 11px;font-size:13px}header nav .nl{display:none}header nav .ns{display:inline}header nav{gap:6px}.wrap{padding:14px 12px 50px}.setup{padding:18px}.reel{flex-wrap:wrap}.reel .btn{width:100%}.helmet{width:96px;height:96px}.reel-t b{font-size:24px}}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
@@ -462,24 +457,15 @@ try{
   <!-- LOBBY -->
   <section class="view" id="lobby">
     <div class="lobby">
-      <div class="panel hero">
-        <span class="eyebrow" id="dataLine">Live NFL rosters · PPR points</span>
-        <div class="byline"><span class="av">AN</span><span class="av av2">AK</span><span>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> &amp; <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a></span></div>
-        <h1>Roll a team.<br><em>Draft a star.</em></h1>
-        <p>Every turn rolls a random NFL team. You draft one of its players into an open spot on your roster. Fill all 9 spots, and the highest total fantasy points wins.</p>
-        <div class="rules">
-          <div><b>9</b><span>roster spots, no bench, so every pick counts</span></div>
-          <div><b>32</b><span>NFL teams that can come up on any roll</span></div>
-          <div><b>Snake</b><span>order flips every round, so the ends pick twice</span></div>
-        </div>
-        <div class="slots-demo"><span>QB</span><span>RB1</span><span>RB2</span><span>WR1</span><span>WR2</span><span>TE</span><span>FLEX</span><span>D/ST</span><span>K</span></div>
+      <div class="intro">
+        <h1>Build a nine-player fantasy roster, one random NFL team at a time.</h1>
+        <p>Add 2 to 12 players, then start the draft. On your turn you roll a team and draft one of its players. Most fantasy points at the end wins. <button type="button" id="rulesBtn">Full rules</button></p>
       </div>
       <div class="panel setup">
-        <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="btn" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
-        <h2>Set up the draft</h2>
-        <p>2 to 12 players. Click a name to change it. Pass the device around for more than one human.</p>
+        <h2>Who's playing?</h2>
         <div class="plist" id="plist"></div>
-        <button class="add" id="addP" type="button">+ Add a player</button>
+        <button class="add" id="addP" type="button">Add player</button>
+        <p>Click a name to change it. If you're playing with friends, pass one device around.</p>
         <div class="pool" role="group" aria-labelledby="poolT">
           <b id="poolT">Choose your players</b>
           <div class="modes" id="modes"></div>
@@ -497,8 +483,9 @@ try{
           <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
-        <button class="btn start" id="startBtn" type="button">Start the draft</button>
+        <button class="btn start" id="startBtn" type="button">Start draft</button>
       </div>
+      <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
     </div>
   </section>
 
@@ -598,7 +585,7 @@ try{
 
 <!-- This file changes every day, so its address changes every hour; otherwise browsers can keep playing with an old saved copy. -->
 <script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
-<script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
+<script>(function(){var d=window.FNG_DATA;if(!d)return;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=5"></script>
 <script src="web/scenes.js?v=21"></script>
@@ -663,7 +650,6 @@ try{
     $('startBtn').disabled=none||few;
     $('gameHelp').textContent=GAMES[setup.game][2]+(few?' There '+(most<2?'aren\'t enough of them':'are only enough of them for '+most+' people')+(m==='all'?'. Remove a player.':m==='now'?' this season. Pick more years'+(most<2?'.':' or remove a player.'):' in those years. Pick more years'+(most<2?'.':' or remove a player.')):'');
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
-    $('dataLine').textContent=m==='now'?(window.FNG_DATA||{}).line||'Live NFL rosters · PPR points':(m==='all'?'All time':none?'Pick your years':yearText(ys))+' · PPR points';
   }
   // Daily challenge: 9 rolls on your own, the same for everyone that day. The first finished try is the score that counts.
   // While it's being played, setup holds its settings and lobby keeps the ones to go back to.
@@ -676,9 +662,9 @@ try{
   function dailyDone(day){try{var s=JSON.parse(localStorage.getItem(DAILY));return s&&s.day===day?s:null;}catch(e){return null;}}
   function renderDaily(){
     var d=today(),s=dailyDone(d.day);
-    $('dailyT').textContent='Daily challenge · '+dayText(d.day);
+    $('dailyT').textContent='Daily challenge for '+dayText(d.day);
     $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+d.year+' season, on your own. Everyone gets the same 9 rolls today.';
-    $('dailyBtn').textContent=s?'Try again':'Play';$('dailyBtn').classList.toggle('btn',!s);$('dailyBtn').classList.toggle('ghost',!!s);
+    $('dailyBtn').textContent=s?'Try again':'Play';
   }
   function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
   $('dailyBtn').addEventListener('click',function(){
@@ -701,7 +687,7 @@ try{
     F.fillDefaultNames(setup.players);
     renderPool();
     $('plist').innerHTML=setup.players.map(function(p,i){
-      return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'<span class="x"></span>')+'</div>';}).join('');
+      return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>':'')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
     [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optHint','hint'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
     $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
@@ -1289,7 +1275,7 @@ try{
   if(/[?&](animations|colors)\b/.test(location.search))enter();
 
   /* ---------------- how-to modal ---------------- */
-  $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
+  ['howBtn','rulesBtn'].forEach(function(b){$(b).addEventListener('click',function(){$('how').hidden=false;});});
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();closeShare();}});
 
