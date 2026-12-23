@@ -893,7 +893,7 @@ try{
     function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);} // reading the width restarts the animation
     function end(){
       clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
-      var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;
+      var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;music('song','main');if(!seen)music('play','win');
       box.querySelectorAll('.wait,.in,.now,.on,.solo,.team,.tick').forEach(function(el){el.classList.remove('wait','tick','in','now','on','solo','team');});
       cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);if(grades[i])land(i);});
       score.textContent=fmt(st[0].points);if(!seen)window.scrollTo({top:0});flair(celebrate);
@@ -909,7 +909,7 @@ try{
     }
     if(calm()){end();return;}
     try{
-    theme(null); // the winner's colors would give it away
+    theme(null);music('song','tense'); // the winner's colors would give it away
     box.classList.add('playing');$('count').hidden=false;$('skip').hidden=false;
     $('nextBtn').focus({preventScroll:true});
     // A tap anywhere is the same as Next: it moves on, or finishes what is still coming in.
@@ -924,29 +924,29 @@ try{
       step(quick?0:900,function(){
         cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
         $('count').textContent=(tied?'Tied for ':'')+(['1st','2nd','3rd'][r.place-1]||r.place+'th')+(tied?'':' place');
-        restart($('count'),'in');
+        restart($('count'),'in');music('play','place');
         c.classList.add('in');
       });
-      c.querySelectorAll('.rev>div').forEach(function(d,n,all){hide(d);step(quick?100:Infinity,function(){all.forEach(function(x){x.classList.toggle('on',x===d);});reveal(d);},!quick);});
-      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){if(!n){c.classList.add('team');window.scrollTo({top:0});tp.classList.remove('wait');}reveal(row);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
+      c.querySelectorAll('.rev>div').forEach(function(d,n,all){hide(d);step(quick?100:Infinity,function(){all.forEach(function(x){x.classList.toggle('on',x===d);});reveal(d);music('play','row',n*2);},!quick);});
+      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){if(!n){c.classList.add('team');window.scrollTo({top:0});tp.classList.remove('wait');}reveal(row);music('play','row',n);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
       var note=hide(grade.querySelector('p')),top=(grades[i]=gr.textContent)==='S'; // an S is rare, so it gets confetti and a longer look, even in a quick card
       // The letters flip past like a team roll, slowing down, up to the letter just before the real one.
       var spins=quick?6:16,LETTERS='SABCDF';grade.classList.remove('s');
       for(var k=0;k<spins;k++)(function(k){step(quick?50:50+k*k*1.1,function(){
         if(!k){grade.classList.remove('wait');gr.classList.remove('wait');reveal(grade);}
-        gr.textContent=LETTERS[(LETTERS.indexOf(grades[i])+k-spins+18)%6];restart(gr,'tick');
+        gr.textContent=LETTERS[(LETTERS.indexOf(grades[i])+k-spins+18)%6];restart(gr,'tick');music('play','tick');
       });})(k);
-      step(!quick?Infinity:top?3000:900,function(){gr.classList.remove('tick');land(i);restart(grade,'in');restart(gr,'in');reveal(note);if(top)flair(confetti);},true);
+      step(!quick?Infinity:top?3000:900,function(){gr.classList.remove('tick');land(i);music('play','grade',grades[i]);restart(grade,'in');restart(gr,'in');reveal(note);if(top)flair(confetti);},true);
     });
     // Then the winner box: photo, name, score counting up, margin.
     var stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));
     stars.forEach(hide);hide(score);
     step(1000,function(){
-      box.classList.add('finale');$('count').hidden=true;window.scrollTo({top:0});flair(celebrate);
+      box.classList.add('finale');$('count').hidden=true;window.scrollTo({top:0});flair(celebrate);music('song','main');music('play','win');
       cards.forEach(function(c){c.classList.remove('in');});stars.forEach(function(s){s.classList.remove('wait');s.classList.add('in');});
     });
     step(700,function(){reveal(name);});
-    for(var k=0;k<=20;k++)(function(k){step(40,function(){if(!k)reveal(score);score.textContent=fmt(st[0].points*k/20);});})(k);
+    for(var k=0;k<=20;k++)(function(k){step(40,function(){if(!k)reveal(score);music('play','tick');score.textContent=fmt(st[0].points*k/20);});})(k);
     step(700,function(){reveal(margin);});
     next();
     }catch(e){console.error(e);end();}
