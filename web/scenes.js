@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['axe', 'baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'hound', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'note', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sax', 'skull', 'snow', 'storm', 'strike1', 'strike2', 'sword', 'trumpet', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'hound', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'note', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sail', 'sax', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'trumpet', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1690, KC: 1530, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1050, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1690, KC: 1530, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -347,11 +347,28 @@
       });
       k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
-    // axes are thrown end over end through falling snow and stick by the logo
+    // a dragon ship drives out of a storm at sea with the logo on its sail, and rides the last wave right over you
     MIN: function (k) {
-      times(14, function (i) { var x = -0.95 + (i * 0.41) % 1.9; k.go('snow', 34 + (i % 3) * 14, [[x, -1.3, 1, 0], [x - 0.12, 1.4, 1, 180]], 1500, i * 20, { ease: 'linear' }); });
-      [[1, 100], [-1, 400]].forEach(function (a) { var s = a[0]; k.near('axe', 170, [[s * 7, -1.5, 1, s * 1080], [s * 1.05, 0, 1, s * 10, 1, 0.5], [s * 1.1, 0, 1, -s * 4, 1, 0.58], [s * 1.08, 0, 1, s * 4, 1, 0.66], [s * 1.08, 0, 1, 0, 1, 0.88], [s * 1.08, 0.6, 1, 0, 0]], 1100, a[1], { flip: s < 0, ease: 'linear' }); k.shake(a[1] + 540); });
-      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1]], 450, 850, POP);
+      var z = k.zoom, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, W = innerWidth / k.unit, sw = Math.max(innerWidth * 1.35, 1500 * z) / z, sh = sw / 3.42, y0 = low - sh * z / k.unit * 0.62;
+      k.near(k.box(1700, 1000, 'border-radius:50%;background:radial-gradient(closest-side,rgba(120,60,220,.6),rgba(50,20,110,.3) 55%,transparent)'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 0.9, 0, 0.8, 0.25], [0, -0.3, 1.2, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 1750, 0, { under: true });
+      [[-1, 0], [1, 50]].forEach(function (c) { var w = Math.max(innerWidth * 1.15, 900) / z, d = k.pic('storm', w, w * 0.4); d.style.filter = 'hue-rotate(35deg) saturate(1.5) brightness(.7)'; k.near(d, 0, [[c[0] * W, top, 1.1, 0], [c[0] * W * 0.24, top + 0.15, 1.1, 0, 1, 0.25], [c[0] * W * 0.1, top + 0.15, 1.2, 0, 1, 0.8], [c[0] * W, top - 0.4, 1.2, 0, 0]], 1850, c[1], { under: true, ease: 'ease-out' }); });
+      [[330, -0.33, 1], [820, 0.34, 2], [1230, -0.2, 2]].forEach(function (b) { var s = Math.min(520, innerHeight / z * 0.55), d = k.pic('strike' + b[2], s, s * 1.4); d.style.marginTop = 0; d.style.filter = 'hue-rotate(45deg) saturate(1.3)'; k.raw(d, b[1] * W, top + 0.4, [{ clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0)', opacity: 1, offset: 0.2 }, { clipPath: 'inset(0)', opacity: 0.2, offset: 0.35 }, { clipPath: 'inset(0)', opacity: 1, offset: 0.45 }, { clipPath: 'inset(0)', opacity: 0 }], 380, b[0], { under: true }); k.shake(b[0] + 60); });
+      function sea(y, s, amp, phase, dim, front) { // the same water at three distances, heaving
+        var d = k.pic('swell', sw, sh); d.style.marginTop = 0; d.style.transformOrigin = '50% 0'; d.style.filter = 'hue-rotate(38deg) saturate(.9) brightness(' + dim + ')';
+        k.near(d, 0, times2(12, function (i, t) { return [Math.sin(t * 5 + phase) * 0.25, y + Math.sin(t * 11 + phase) * amp + (t > 0.85 ? (t - 0.85) * 14 : 0), s, Math.sin(t * 11 + phase + 1) * 2.4, t < 0.05 || t > 0.98 ? 0 : 1]; }), 1700, 0, { under: !front, ease: 'linear' });
+      }
+      sea(y0 - 0.55, 1, 0.08, 0, 0.55);
+      // the ship: sail, logo and hull in one box, pitching as it comes
+      var ship = k.box(0, 0, ''), sail = k.pic('sail', 560, 516), mark = k.paint('../logos/MIN'), hull = k.pic('longship', 760, 858);
+      sail.style.cssText += ';position:absolute;top:' + -190 * z + 'px;left:' + 22 * z + 'px'; mark.style.cssText += ';position:absolute;width:' + 300 * z + 'px;height:' + 300 * z + 'px;margin:' + (-150 - 200) * z + 'px ' + (-150 + 22) * z + 'px;filter:drop-shadow(0 0 10px rgba(255,255,255,.7))'; hull.style.position = 'absolute';
+      ship.append(sail, mark, hull);
+      k.near(ship, 0, times2(16, function (i, t) { var g = 0.3 + Math.pow(t, 1.9) * 1.35; return [-0.9 * (1 - t) - 0.04, y0 + 0.1 - g * 0.55 - Math.sin(t * 12) * 0.16 * (0.5 + t) - Math.pow(Math.max(0, t - 0.75) * 4, 2) * 0.5, g, Math.sin(t * 12 + 1.2) * 6, i < 1 || i > 14 ? 0 : 1]; }), 1500, 60, { ease: 'linear' });
+      sea(y0 - 0.2, 1.35, 0.14, 1.6, 0.75, true); sea(y0 + 0.55, 1.9, 0.2, 3.4, 0.95, true);
+      times(44, function (i) { var x = -1.2 + (i * 0.618) % 2.6; k.go(k.box(3, 80 + i % 3 * 40, 'border-radius:9px;background:linear-gradient(transparent,rgba(190,180,255,.55))'), 0, [[x, -1.4, 1, 18], [x - 0.35, 1.4, 1, 18]], 360 + i % 4 * 50, 80 + (i * 57) % 1250, { ease: 'linear', gone: true }); });
+      // spray off the bow, then the whole wave
+      [500, 850, 1150].forEach(function (at, n) { times(7, function (i) { var a = -2.9 + i * 0.33, r = 0.7 + n * 0.45; k.near(k.sprite('powder', 2, 150 + n * 70, 137 + n * 64, 0, 'opacity:.8', i % 2), 0, [[-0.35 + n * 0.12, y0 + 0.45, 0.2, 0, 0], [-0.35 + Math.cos(a) * r, y0 + 0.4 + Math.sin(a) * r * 0.8, 1, 60, 0.6, 0.4], [-0.35 + Math.cos(a) * r * 1.5, y0 + 1, 1.4, 130, 0]], 560, at + i * 9, { ease: 'ease-out' }); }); k.shake(at); });
+      times(18, function (i) { var a = i * 2.4, r = i % 5 * 0.5; k.near(k.sprite('powder', 2, 600, 548, 0, 'filter:hue-rotate(20deg) saturate(2) brightness(.92)', i % 2), 0, [[Math.cos(a) * r, 3, 0.6, i * 50, 0], [Math.cos(a) * r * 1.5, Math.sin(a) * r, 1.3, i * 50 + 25, 0.95, 0.42], [Math.cos(a) * (r * 2.4 + 1.8), Math.sin(a) * (r * 1.8 + 1.4), 2, i * 50 + 80, 0]], 700, 1200 + i * 7); });
+      k.logo([[0, 0, 1.9, 0, 0], [0, 0, 1.7, -4, 1, 0.3], [0, 0, 0.93, 1, 1, 0.75], [0, 0]], 480, 1510, 'ease-in'); k.flash(1520); k.shake(1680); k.ring(1640, 14);
     },
     // fireworks over a waving American flag; the logo's shape burns out of the middle and the rest of the flag falls away
     NE: function (k) {
