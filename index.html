@@ -814,7 +814,7 @@ try{
   }
   // A CPU's card waits for Continue. Your own closes by itself, or sooner on a click. Enter, Space and Esc close either.
   function showPick(done){
-    var ai=G.log[G.log.length-1].participant.isAi,fast=ai&&setup.fast,box=$('pickBox'),timer,stay=ai,hands=G.participants.some(function(p){return !p.isAi;});
+    var ai=G.log[G.log.length-1].participant.isAi,fast=ai&&setup.fast,box=$('pickBox'),timer,stay=ai;
     flair(function(){
       var e=G.log[G.log.length-1],p=e.player,c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]);
       Object.keys(c).forEach(function(k){box.style.setProperty(k,c[k]);});
@@ -822,8 +822,8 @@ try{
       box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
       if(stay)box.querySelector('.btn').focus({preventScroll:true});
     });
-    // With no people in the draft nobody has to click along, and a card that failed to show can't be clicked.
-    if(!stay||!hands||box.hidden)timer=setTimeout(end,fast?1000:ai?2000:4500);
+    // A card that failed to show can't be clicked.
+    if(!stay||box.hidden)timer=setTimeout(end,ai?2000:4500);
     box.addEventListener('click',tap);document.addEventListener('keydown',key);
     function key(e){if(!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();if(!e.repeat)end();}
     function tap(e){if(!stay||e.target.closest('.btn'))end();}
