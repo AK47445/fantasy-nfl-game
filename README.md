@@ -17,6 +17,7 @@ Highest total fantasy points wins.
   - `web/players.js` — 2024 player data, same as `backend/app/data/players_2024.csv`
   - `web/logos/` — one cut-out team logo per team code, made from the drawings in the npm packages [react-native-nfl-logos](https://www.npmjs.com/package/react-native-nfl-logos) and [react-nfl-logos](https://www.npmjs.com/package/react-nfl-logos) (Ravens)
   - `web/scenes.js`, `web/props/` — the roll animation for each team, with pictures from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT)
+  - `web/music.js` — all the music and sound: two background songs, a tune and sound effects for each team's animation, and the results countdown. The browser plays it from notes in the code, so there are no recordings and nothing to license. The speaker button or M turns it off.
   - The results screen loads player photos from ESPN. For players ESPN has no picture of, `pipeline/data/photos.csv` says where to look: NFL.com, Wikipedia (with the author and license, credited under the results), or nowhere, in which case the game draws a card with their initials in team colors.
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
 - `backend/app/domain/` — core game logic in Python (players, rosters, turn engine)
@@ -30,7 +31,7 @@ The rules are done and the web game is playable. See [PLAN.md](PLAN.md) for what
 ## Run it locally
 ```bash
 python3 -m http.server 8000     # open http://localhost:8000
-open http://localhost:8000/?animations   # play any team's roll animation
+open http://localhost:8000/?animations   # play any team's roll animation, with its music
 open http://localhost:8000/?colors       # see the lobby and draft in any team's colors
 node web/tests/engine.test.js
 cd backend && pytest
