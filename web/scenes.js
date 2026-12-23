@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'boom', 'boot', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'raven', 'redbird', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'boom', 'boot', 'branch', 'breach', 'bricks', 'buffalo', 'cave', 'charge', 'cord', 'crow', 'dust', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'moon', 'nugget', 'oldglory', 'peaks', 'perch', 'pickaxe', 'plume', 'powder', 'puff', 'ram', 'redbird', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -47,16 +47,21 @@
       times(16, function (i) { var a = i * 0.3927; var s = 90 + i % 3 * 26; k.near(k.sprite('plume', 5, s * 0.275, s, 0, '', 1), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.7, Math.sin(a) * 1.2, 1, a * 90, 1, 0.4], [Math.cos(a) * 2, Math.sin(a) * 1.2 + 1, 1, a * 90 + 160, 0]], 750, 900, { ease: OUT }); });
     },
     // ravens stand in the moonlight until the logo slams down between them and the whole flock takes off
+    // ravens wait on a dead branch under the moon, the logo drops in, and the whole flock takes off
     BAL: function (k) {
-      k.near(k.box(620, 620, 'border-radius:50%;background:radial-gradient(circle at 30% 34%,rgba(110,100,170,.35) 0 7%,transparent 8%),radial-gradient(circle at 66% 28%,rgba(110,100,170,.3) 0 5%,transparent 6%),radial-gradient(circle at 60% 70%,rgba(110,100,170,.3) 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#f4f1ff,#b9aee6 70%,#8576c4);box-shadow:0 0 120px 20px rgba(170,150,255,.55)'), 0, [[0, 0.6, 0.9, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 0, 1, 0.75], [0, 0, 1.15, 0, 0]], 1350, 0, { under: true });
-      k.near(k.box(3000, 900, 'border-radius:50%/40%;background:#0a0618'), 0, [[0, 3.2, 1, 0, 1], [0, 3.2, 1, 0, 1, 0.8], [0, 3.6, 1, 0, 0]], 1300, 0, { under: true });
+      var z = k.zoom, W = innerWidth / 2 / k.unit, bw = Math.max(innerWidth * 1.12, 820) / z, m = bw * z / 4 / k.unit, by = 1.02;
+      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,120,255,.55),rgba(70,40,160,.25) 50%,transparent)'), 0, [[0, 0.2, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 0, 1, 0.75], [0, 0, 1.3, 0, 0]], 1350, 0, { under: true });
+      k.near(k.pic('moon', 680, 680), 0, [[0, 0.6, 0.9, -8, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 2, 1, 0.75], [0, 0, 1.15, 4, 0]], 1350, 0, { under: true });
+      times(5, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(205deg) saturate(1.6) brightness(.4)'), 620, [[s * 2.6, -0.5 + t * 1.1, 1, 0, 0], [s * 1.5, -0.5 + t * 1.1, 1.3, 10, 0.6, 0.4], [s * 0.6, -0.5 + t * 1.1, 1.5, 20, 0]], 1300, i * 30, { under: true, ease: 'linear' }); });
+      k.near(k.pic('branch', bw, bw * 0.323), 0, [[0, by, 1, 0, 0], [0, by, 1, 0, 1, 0.12], [0, by, 1, 0, 1, 0.6], [0, by + 0.09, 1, 0.6, 1, 0.68], [0, by, 1, 0, 1, 0.8], [0, by + 2.4, 1, 0, 0]], 1350, 0);
       k.logo([[0, -5, 1.2], [0, 0.05, 1, 0, 1, 0.62], [0, -0.2, 1, -4, 1, 0.78], [0, 0]], 560, 500, 'linear'); k.shake(850); k.shake(960); k.ring(850, 10);
-      times(11, function (i) {
-        var big = i % 3 === 1, x = [-2.9, -2.35, -1.8, -1.35, -0.95, -0.35, 0.4, 0.95, 1.45, 2, 2.7][i], s = i % 2 ? 1 : -1, y = big ? 0.66 : 0.5, size = big ? 170 : 115, go = 850 + Math.abs(x) * 40, out = x < 0 ? -1 : 1, d = aim(out, -0.7);
-        k.near(k.paint('raven', 'grayscale(1) brightness(.42) drop-shadow(0 0 5px rgba(190,170,255,.9))'), size, [[x, y, 1, 0, 0], [x, y, 1, 0, 1, 0.12], [x, y, 1, 0, 1, 0.3], [x, y + 0.05, 1, -s * 20, 1, 0.4], [x, y, 1, 0, 1, 0.5], [x, y + 0.04, 1, -s * 20, 1, 0.6], [x, y, 1, 0, 1, 0.7], [x, y - 0.05, 1, s * 8, 1, 0.99], [x, y - 0.05, 1, 0, 0]], go, 0, { flip: s < 0 });
-        k.near(k.paint('eagle', 'grayscale(1) brightness(.45) drop-shadow(0 0 6px rgba(190,170,255,.95))'), size * 1.75, [[x, y - 0.1, 0.7, d.turn, 0], [x, y - 0.1, 0.7, d.turn, 1, 0.01], [x + out * 0.35, y - 0.7, 1, d.turn, 1, 0.2], [x + out * (2.4 + i % 3 * 0.7), -3.4 - i % 3 * 0.5, big ? 1.5 : 0.8, d.turn]], 780, go - 8, { flip: d.flip, flap: 80, ease: 'ease-in' });
+      times(10, function (i) {
+        var f = [-0.9, -0.71, -0.55, -0.4, -0.26, 0.24, 0.39, 0.54, 0.7, 0.88][i], x = f * W, q = x / m, s = i % 3 ? 1 : -1, size = [235, 185, 260, 205, 225][i % 5] * Math.min(1, W / 2.6), h = size * z / k.unit;
+        var y = by - (0.1 * Math.sin(q * 2.3) + 0.05 * Math.sin(q * 5) + 0.13 + 0.05 * Math.abs(q) / 2.1) * m - h * 0.34, go = 850 + Math.abs(x) * 40, out = x < 0 ? -1 : 1, d = aim(out, -0.7);
+        [[0, 0, 0.36], [1, 0.36, 0.56], [0, 0.56, 0.86], [2, 0.86, 0.995]].forEach(function (p) { k.near(k.sprite('perch', 3, size, size, 0, '', p[0]), 0, [[x, y, 1, 0, p[1] ? 0 : 0], [x, y, 1, 0, p[1] ? 0 : 1, p[1] + 0.001 + (p[1] ? 0 : 0.12)], [x, y, 1, 0, 1, p[1] + 0.002 + (p[1] ? 0 : 0.12)], [x, y, 1, 0, 1, p[2] - 0.001], [x, y, 1, 0, 0, p[2]], [x, y, 1, 0, 0]], go, 0, { flip: s < 0, ease: 'linear' }); });
+        k.near(k.sprite('crow', 6, size * 2, size * 2.13, 210 + i % 3 * 25), 0, [[x, y - 0.1, 0.7, d.turn, 0], [x, y - 0.1, 0.7, d.turn, 1, 0.01], [x + out * 0.35, y - 0.7, 1, d.turn, 1, 0.2], [x + out * (2.4 + i % 3 * 0.7), -3.4 - i % 3 * 0.5, i % 3 ? 0.9 : 1.6, d.turn]], 780, go - 8, { flip: d.flip, ease: 'ease-in' });
       });
-      times(12, function (i, t, s) { k.near(k.paint('feather', 'grayscale(1) brightness(.5) drop-shadow(0 0 4px rgba(190,170,255,.9))'), 48, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.6, 1, 220, 0]], 850, 860 + i * 15); });
+      times(14, function (i, t, s) { var a = 80 + i % 3 * 30; k.near(k.sprite('plume', 5, a * 0.275, a, 0, '', 2), 0, [[s * 0.4, 0, 0.3, 0, 0], [s * (0.5 + t * 2.4), -0.8, 1, 90, 1, 0.35], [s * (0.6 + t * 2.6), 0.9, 1, 220, 0]], 900, 860 + i * 15); });
     },
     // a herd thunders through a blizzard, then one giant bull buffalo charges right across the screen with the logo in its wake
     BUF: function (k) {
