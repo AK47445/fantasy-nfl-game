@@ -356,13 +356,16 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pickbox{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
 .pickbox .panel{width:100%;max-width:430px;text-align:center;padding:24px 22px 18px;border:2px solid var(--turf);background:linear-gradient(170deg,var(--bg),var(--panel) 60%);box-shadow:0 0 90px color-mix(in srgb,var(--turf) 35%,transparent);animation:pick .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pick{from{opacity:0;transform:translateY(40px) scale(.85)}}
-.pickbox .star-pic{width:min(300px,64vw,42vh);margin:12px auto 0}
+.pickbox .star-pic{width:min(300px,64vw,32vh);margin:12px auto 0}
 .pickbox .ini{font-size:clamp(48px,12vw,72px)}
 .pickbox h2{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.05;margin:14px 0 10px;overflow-wrap:anywhere}
 .pick-team{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
 .pick-team img{width:28px;height:28px;object-fit:contain}
 .pick-pts{margin:12px 0 4px;color:var(--mute)}
 .pick-pts b{display:block;font:900 clamp(40px,10vw,56px)/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
+.pickbox .peek{margin-top:12px;gap:3px}.peek .now{border-color:var(--turf);background:var(--turf);animation:filled .5s .35s ease-in-out 3 both}.peek .now *{color:#06120B}
+@keyframes filled{50%{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.peek .now{animation:none}}
 .pick-tot{font-weight:600}.pick-tot b{color:var(--turf)}
 .pickbox p{color:var(--ink);font-size:14px;margin-top:10px}
 .pickbox .credits{font-size:11px;margin-top:8px}
@@ -852,6 +855,7 @@ try{
       box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);box.firstElementChild.insertAdjacentHTML('beforeend','<button class="btn" type="button">Continue</button>'+(hands||!ai||G.isComplete()?'':'<button class="ghost" type="button" id="skipDraft">Skip to results</button>'));box.classList.toggle('stay',stay);box.hidden=false;
       box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
       if(stay)box.querySelector('.btn').focus({preventScroll:true});
+      if(!fast&&setup.pts)countUp(box.querySelector('.pick-tot b'),e.participant.roster.totalPoints()-p.points,p.points);
     });
     // A card that failed to show can't be clicked.
     if(!stay||box.hidden)timer=setTimeout(end,ai?2000:4500);
@@ -861,6 +865,12 @@ try{
       if(e.target.id==='skipDraft'){while(!G.isComplete())G.makeAiPick();end();return;}
       if(!stay||e.target.closest('.btn'))end();}
     function end(){clearTimeout(timer);box.removeEventListener('click',tap);document.removeEventListener('keydown',key);box.hidden=true;done();}
+  }
+  // The new total climbs from the old one.
+  function countUp(el,from,add){
+    if(calm())return;
+    var t0=performance.now();
+    (function step(now){var x=Math.min(1,Math.max(0,(now-t0-350)/900));el.textContent=fmt(from+add*(1-Math.pow(1-x,3)));if(x<1&&el.isConnected)requestAnimationFrame(step);})(t0);
   }
   function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="web/logos/'+p.team+'.webp" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>';}
   // Drafting by name leaves the other player's name out: this team can come up again.
@@ -877,7 +887,7 @@ try{
     return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
       '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="web/logos/'+p.team+'.webp" alt="">'+esc(teamName(p.team))+'</div>'+
       '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
-      (setup.pts?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b>'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+
+      (setup.pts?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
       '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
       '<div class="credits">'+creditsHTML([p])+'</div>';
   }
