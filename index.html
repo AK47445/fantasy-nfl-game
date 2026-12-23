@@ -308,6 +308,23 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .pickbox.fast .big{display:block;width:120px;height:120px;object-fit:contain;margin:8px auto 0}
 @media(prefers-reduced-motion:reduce){.pickbox .panel{animation:none}}
 
+/* opening screen */
+.tap{position:fixed;inset:0;z-index:70;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,30px);padding:20px;border:0;background:#020405;color:#fff;overflow:hidden;transition:opacity .45s .3s}
+.tap:focus{outline:0}
+.tap img{display:block;width:min(560px,82vw,66vh);height:auto;aspect-ratio:989/690;animation:float 5s ease-in-out infinite alternate}
+.tap b,.tap span{transition:opacity .2s}
+.tap b{font:900 clamp(42px,9vw,84px)/.95 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.tap span{font:800 clamp(17px,2.4vw,22px) Archivo,Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;animation:pulse 1.1s ease-in-out infinite alternate}
+.tap:disabled{cursor:default}.tap:disabled span{visibility:hidden}
+/* tapped: the ball flies at you and the lobby shows behind it */
+.tap.go{opacity:0;pointer-events:none}.tap.go b,.tap.go span{opacity:0;animation:none}
+.tap.go img{animation:throw .75s cubic-bezier(.6,0,.9,.5) both}
+:root:has(.tap:not(.go)){overflow:hidden}
+@keyframes float{from{transform:translateY(-7px) rotate(-1.5deg)}to{transform:translateY(7px) rotate(1.5deg)}}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@keyframes throw{to{transform:scale(7) rotate(24deg)}}
+@media(prefers-reduced-motion:reduce){.tap *,.tap.go img{animation:none}}
+
 /* color tester */
 .tints{position:sticky;top:10px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .tints[hidden]{display:none}
@@ -373,7 +390,9 @@ try{
 </script>
 </head>
 <body>
-<div class="wrap">
+<!-- OPENING SCREEN: browsers block sound until the first tap, so this tap is what starts the music. It works once the page has loaded. -->
+<button class="tap" id="tap" type="button" disabled><img src="web/props/football.webp" alt=""><b>Roll &amp; Draft</b><span>Tap to play</span></button>
+<div class="wrap" inert>
   <header>
     <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
     <nav><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website"><span class="nl">arjitnayak.com</span><span class="ns">Arjit</span></a><a class="ghost" href="https://ayank.org/" title="Ayan Khan's website"><span class="nl">ayank.org</span><span class="ns">Ayan</span></a></nav>
@@ -1021,6 +1040,13 @@ try{
   flair(function(){$('soundBtn').hidden=!window.FNG_MUSIC.supported;window.FNG_MUSIC.onchange=function(){$('soundBtn').setAttribute('aria-pressed',window.FNG_MUSIC.on());};});
   $('soundBtn').addEventListener('click',toggleSound);
   document.addEventListener('keydown',function(e){if(/^m$/i.test(e.key)&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))toggleSound();});
+
+  /* ---------------- opening screen ---------------- */
+  // music.js hears the same tap and starts the song. The test pages skip this screen.
+  function enter(){document.querySelector('.wrap').inert=false;$('tap').classList.add('go');setTimeout(function(){$('tap').remove();},800);}
+  $('tap').disabled=false;$('tap').focus();
+  $('tap').addEventListener('click',enter,{once:true});
+  if(/[?&](animations|colors)\b/.test(location.search))enter();
 
   /* ---------------- how-to modal ---------------- */
   $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
