@@ -52,7 +52,7 @@
       var z = k.zoom, W = innerWidth / 2 / k.unit, bw = Math.max(innerWidth * 1.12, 820) / z, m = bw * z / 4 / k.unit, by = 1.02;
       k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,120,255,.55),rgba(70,40,160,.25) 50%,transparent)'), 0, [[0, 0.2, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 0, 1, 0.75], [0, 0, 1.3, 0, 0]], 1350, 0, { under: true });
       k.near(k.pic('moon', 680, 680), 0, [[0, 0.6, 0.9, -8, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1, 2, 1, 0.75], [0, 0, 1.15, 4, 0]], 1350, 0, { under: true });
-      times(5, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(205deg) saturate(1.6) brightness(.4)'), 620, [[s * 2.6, -0.5 + t * 1.1, 1, 0, 0], [s * 1.5, -0.5 + t * 1.1, 1.3, 10, 0.6, 0.4], [s * 0.6, -0.5 + t * 1.1, 1.5, 20, 0]], 1300, i * 30, { under: true, ease: 'linear' }); });
+      times(4, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(205deg) saturate(1.6) brightness(.4)'), 620, [[s * 2.6, -0.5 + t * 1.1, 1, 0, 0], [s * 1.5, -0.5 + t * 1.1, 1.3, 10, 0.7, 0.4], [s * 0.6, -0.5 + t * 1.1, 1.5, 20, 0]], 1300, i * 30, { under: true, ease: 'linear' }); });
       k.near(k.pic('branch', bw, bw * 0.323), 0, [[0, by, 1, 0, 0], [0, by, 1, 0, 1, 0.12], [0, by, 1, 0, 1, 0.6], [0, by + 0.09, 1, 0.6, 1, 0.68], [0, by, 1, 0, 1, 0.8], [0, by + 2.4, 1, 0, 0]], 1350, 0);
       k.logo([[0, -5, 1.2], [0, 0.05, 1, 0, 1, 0.62], [0, -0.2, 1, -4, 1, 0.78], [0, 0]], 560, 500, 'linear'); k.shake(850); k.shake(960); k.ring(850, 10);
       times(10, function (i) {
@@ -154,7 +154,7 @@
       var z = k.zoom, L = k.size * 1.3, me = 'url(web/logos/CLE.webp) 50% 50%/contain no-repeat', M = Math.min(820, innerWidth / z * 0.98), top = -k.top / k.unit, lipY = Math.max(top + 1.15, -1.5), m = z / k.unit, split = 1290;
       function shaped(css) { var d = document.createElement('div'); d.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';' + css; return d; }
       k.near(k.box(1500, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,10,.7),rgba(160,40,0,.3) 50%,transparent)'), 0, [[0, -1, 0.5, 0, 0], [0, -0.8, 0.7, 0, 0.5, 0.2], [0, -0.3, 1, 0, 0.8, 0.5], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.8, 0, 0]], 1650, 0, { under: true });
-      times(6, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-20deg) brightness(.38)'), 640, [[s * 2.2, 1.2 - t * 2, 1, i * 50, 0], [s * 1.9, 1 - t * 2, 1.2, i * 50 + 10, 0.8, 0.3], [s * 1.5, 0.7 - t * 2, 1.4, i * 50 + 25, 0]], 1450, i * 20, { under: true }); });
+      times(4, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-20deg) brightness(.38)'), 640, [[s * 2.2, 1.2 - t * 2, 1, i * 50, 0], [s * 1.9, 1 - t * 2, 1.2, i * 50 + 10, 0.9, 0.3], [s * 1.5, 0.7 - t * 2, 1.4, i * 50 + 25, 0]], 1450, i * 20, { under: true }); });
       // the mould, in two halves that will come apart
       [-1, 1].forEach(function (s) {
         var d = k.pic('flask', M, M * 0.8); d.style.clipPath = s < 0 ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)'; d.style.backgroundSize = '100% 100%';
@@ -163,8 +163,10 @@
       // the hollow, then the metal rising in it
       var hole = shaped('background:radial-gradient(#0a0503,#1c0f08)'); k.raw(hole, 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.13 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], split, 0);
       var steel = shaped('background:url(web/props/molten.webp) 0 0/' + 300 * z + 'px'), glow = document.createElement('div'); glow.style.cssText = 'width:0;height:0'; glow.appendChild(steel);
-      steel.animate([{ backgroundPosition: '0 0', clipPath: 'inset(92% 0 0 0)' }, { backgroundPosition: '20px 60px', clipPath: 'inset(8% 0 0 0)' }], { duration: 760, delay: 430, fill: 'both' });
-      glow.style.filter = 'drop-shadow(0 0 14px #ff8a1e) drop-shadow(0 0 44px rgba(255,90,0,.9))';
+      // A window slides up while the metal behind it stays put, so the browser paints it only once
+      var pane = document.createElement('div'), metal = document.createElement('div'); pane.style.cssText = 'position:absolute;overflow:hidden;width:' + L * 1.6 + 'px;height:' + L * 1.6 + 'px;margin:' + -L * 0.8 + 'px';
+      metal.style.cssText = 'position:absolute;left:50%;top:50%;filter:drop-shadow(0 0 14px #ff8a1e) drop-shadow(0 0 44px rgba(255,90,0,.9))'; metal.appendChild(steel); pane.appendChild(metal); glow.appendChild(pane);
+      [[pane, 1], [metal, -1]].forEach(function (p) { p[0].animate([1.22, 0.3].map(function (y) { return { transform: 'translateY(' + p[1] * y * L + 'px)' }; }), { duration: 760, delay: 430, fill: 'both' }); });
       k.raw(glow, 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], 1230, 420);
       // the ladle swings in, tips about its lip, pours, and leaves
       var S = 0.74, ld = k.pic('ladle', 640 * S, 700 * S); ld.style.margin = -302 * S * z + 'px 0 0 ' + -92 * S * z + 'px'; ld.style.transformOrigin = 92 / 6.4 + '% ' + 302 / 7 + '%';
@@ -177,7 +179,7 @@
       // it cracks open: steam, sparks, and the casting cooling from white to orange
       k.shake(split - 40); k.shake(split + 60); k.flash(split - 20);
       k.near(k.box(26, M * 0.8, 'background:linear-gradient(90deg,transparent,#fff6c8 45% 55%,transparent);box-shadow:0 0 50px 16px rgba(255,130,20,.8)'), 0, [[0, 0, 0.2, 0, 0], [0, 0, 1, 0, 1, 0.5], [0, 0, 1.5, 0, 0]], 260, split - 120);
-      times(16, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.25)'), 360, [[s * 0.2, 0.7 - t * 1.1, 0.3, i * 50, 0], [s * (0.9 + i % 4 * 0.35), 0.5 - t * 1.4, 1.1, i * 50 + 30, 0.7, 0.35], [s * (1.7 + i % 4 * 0.6), 0.1 - t * 2, 2, i * 50 + 70, 0]], 720, split - 10 + i * 9, { ease: OUT }); });
+      times(11, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.25)'), 360, [[s * 0.2, 0.7 - t * 1.1, 0.3, i * 50, 0], [s * (0.9 + i % 4 * 0.35), 0.5 - t * 1.4, 1.1, i * 50 + 30, 0.85, 0.35], [s * (1.7 + i % 4 * 0.6), 0.1 - t * 2, 2, i * 50 + 70, 0]], 720, split - 10 + i * 13, { ease: OUT }); });
       times(26, function (i) { var a = i * 0.2417, r = 1.5 + i % 4 * 0.5; k.near(k.box(5, 26, 'border-radius:9px;background:#ffe2a0;box-shadow:0 0 12px #ff7a10'), 0, [[0, 0, 1, a * 57.3 + 90], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, a * 57.3 + 90, 1, 0.5], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 0.7, 0.4, a * 57.3 + 160, 0]], 560, split, { gone: true, ease: OUT }); });
       k.logo([[0, 0, 1.3, 0, 0], [0, 0, 1.3, 0, 0, 0.1], [0, 0, 1.42, 0, 1, 0.45], [0, 0, 0.96, 0, 1, 0.8], [0, 0]], 520, split - 10); k.ring(split + 170, 14);
     },
@@ -289,11 +291,11 @@
       steps.forEach(function (p, i) {
         var q = steps[i + 1] || [0, 0], turn = Math.atan2((q[1] - p[1]), (q[0] - p[0]) * k.aspect) * 57.3 + 90, at = i * 125;
         k.go(k.pic('iron', p[2], p[2] * 1.067), 0, [[p[0], p[1] - 0.25, 2, turn - 25, 0], [p[0], p[1], 0.9, turn, 1, 0.12], [p[0], p[1], 1, turn, 1, 0.2], [p[0], p[1], 1, turn, 0.8, 0.6], [p[0], p[1], 1, turn, 0]], 1050, at, { ease: 'ease-out' });
-        times(3, function (j) { k.go(k.paint('puff', earth), p[2] * 1.3, [[p[0], p[1], 0.3, j * 90, 0], [p[0] + (j - 1) * 0.07, p[1] - 0.05, 1, j * 90 + 20, 0.9, 0.3], [p[0] + (j - 1) * 0.13, p[1] - 0.16, 1.6, j * 90 + 50, 0]], 560, at + 90); });
+        times(2, function (j) { k.go(k.paint('puff', earth), p[2] * 1.3, [[p[0], p[1], 0.3, j * 90, 0], [p[0] + (j - 0.5) * 0.07, p[1] - 0.05, 1, j * 90 + 20, 0.9, 0.3], [p[0] + (j - 0.5) * 0.13, p[1] - 0.16, 1.6, j * 90 + 50, 0]], 560, at + 90); });
         times(6, function (j) { var a = -3 + j * 0.57; k.go(k.box(4, 20, 'border-radius:9px;background:#ffe0a0;box-shadow:0 0 10px #ff9a2e'), 0, [[p[0], p[1], 1, a * 57 + 90], [p[0] + Math.cos(a) * 0.16, p[1] + Math.sin(a) * 0.26, 0.4, a * 57 + 90, 0]], 260, at + 110, { ease: OUT, gone: true }); });
       });
       k.logo([[0, 0, 5, 0, 0], [0, 0, 4, 0, 0.6, 0.25], [0, 0, 0.88, 0, 1, 0.55], [0, 0, 1.06, 0, 1, 0.75], [0, 0]], 620, 1240, 'ease-in'); k.shake(1570); k.shake(1700); k.ring(1570, 10);
-      times(14, function (i, t, s) { k.near(k.paint('puff', earth), 330, [[s * 0.4, 0.5, 0.3, i * 50, 0], [s * (0.9 + t * 1.5), 0.6 - i % 3 * 0.35, 1, i * 50 + 30, 0.95, 0.35], [s * (1.6 + t * 2.2), 0.3 - i % 3 * 0.5, 1.7, i * 50 + 70, 0]], 700, 1560, { ease: OUT }); });
+      times(10, function (i, t, s) { k.near(k.paint('puff', earth), 330, [[s * 0.4, 0.5, 0.3, i * 50, 0], [s * (0.9 + t * 1.5), 0.6 - i % 3 * 0.35, 1, i * 50 + 30, 1, 0.35], [s * (1.6 + t * 2.2), 0.3 - i % 3 * 0.5, 1.7, i * 50 + 70, 0]], 700, 1560, { ease: OUT }); });
     },
     // blue eyes open all over the dark; then one of them runs, left to right, and the logo is there behind it
     JAX: function (k) {
@@ -376,7 +378,7 @@
     // two swords swing in, clash twice in a shower of sparks, then drop away and leave the logo
     LV: function (k) {
       k.near(k.box(1200, 1200, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,160,180,.4),transparent)'), 0, [[0, 0.2, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.6], [0, 0, 1.4, 0, 0]], 1200, 0, { under: true });
-      times(8, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.4)'), 560, [[s * 2.6, 1.4 - t * 0.6, 1, i * 45, 0], [s * (0.6 + t * 1.6), 1.3 - t * 0.6, 1.3, i * 45 + 15, 0.7, 0.35], [s * (0.2 + t * 1.2), 1.2 - t * 0.6, 1.5, i * 45 + 30, 0]], 1450, i * 20, { under: true }); });
+      times(6, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.4)'), 560, [[s * 2.6, 1.4 - t * 0.6, 1, i * 45, 0], [s * (0.6 + t * 1.6), 1.3 - t * 0.6, 1.3, i * 45 + 15, 0.8, 0.35], [s * (0.2 + t * 1.2), 1.2 - t * 0.6, 1.5, i * 45 + 30, 0]], 1450, i * 20, { under: true }); });
       [1, -1].forEach(function (s) {
         k.near(k.pic('blade', 176, 548), 0, [[s * 4, 1.4, 1, s * 60], [s * 1.35, 0.4, 1, s * 28, 1, 0.2], [s * 0.62, 0.2, 1, -s * 26, 1, 0.31], [s * 1.25, 0.35, 1, s * 30, 1, 0.46], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.58], [s * 0.54, 0.15, 1.06, -s * 33, 1, 0.63], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.68], [s * 0.8, -0.1, 1, -s * 10, 1, 0.75], [s * 1.2, 5, 1, s * 130]], 1250, 0, { flip: s < 0, ease: 'linear' });
       });
@@ -441,8 +443,8 @@
       var z = k.zoom, low = (innerHeight - k.top) / k.unit, top = -k.top / k.unit, mid = (low + top) / 2, H = innerHeight / z * 1.0, gh = Math.min(H, innerWidth / z / 2 / 0.33), gw = gh * 430 / 940;
       k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fff8dc,#ffd97a 22%,rgba(211,188,141,.55) 48%,rgba(160,110,30,.2) 72%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.28, 0, 0.5, 0.3], [0, 0, 0.5, 0, 0.8, 0.5], [0, 0, 1.7, 0, 1, 0.85], [0, 0, 2.6, 0, 0]], 1650, 60, { under: true });
       k.near(k.box(2000, 2000, 'border-radius:50%;background:repeating-conic-gradient(rgba(255,220,140,.42) 0 4deg,transparent 7deg 13deg,rgba(255,220,140,.25) 16deg 18deg,transparent 22deg 30deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0, 0, 0.3, 0, 0], [0, 0, 0.6, 6, 0.3, 0.4], [0, 0, 1, 18, 1, 0.85], [0, 0, 1.3, 26, 0]], 1650, 60, { under: true });
-      function fog(n, front) { times(n, function (i) { var x = -2.6 + i * 5.2 / (n - 1), s = i % 2 ? 1 : -1; k.near(k.paint('puff', 'sepia(.55) brightness(' + (front ? 0.75 : 0.5) + ')'), 560, [[x, low * 0.8, 1, i * 47, 0], [x + s * 0.15, low * 0.74, 1.25, i * 47 + 12, 0.6, 0.25], [x + s * 0.4, low * 0.7, 1.4, i * 47 + 25, 0.55, 0.7], [x * 2, low * 0.9, 1.7, i * 47 + 40, 0]], 1700, i * 20, { under: !front }); }); }
-      fog(5, false);
+      function fog(n, front) { times(n, function (i) { var x = -2.6 + i * 5.2 / (n - 1), s = i % 2 ? 1 : -1; k.near(k.paint('puff', 'sepia(.55) brightness(' + (front ? 0.75 : 0.5) + ')'), 560, [[x, low * 0.8, 1, i * 47, 0], [x + s * 0.15, low * 0.74, 1.25, i * 47 + 12, 0.7, 0.25], [x + s * 0.4, low * 0.7, 1.4, i * 47 + 25, 0.65, 0.7], [x * 2, low * 0.9, 1.7, i * 47 + 40, 0]], 1700, i * 20, { under: !front }); }); }
+      fog(3, false);
       // each half hangs on its outer post; both swing towards you
       var wall = k.box(0, 0, 'perspective:' + 1100 * z + 'px;transform-style:preserve-3d');
       [1, -1].forEach(function (s) {
@@ -451,7 +453,7 @@
         hold.appendChild(g); wall.appendChild(hold);
       });
       k.near(wall, 0, [[0, mid, 0.94, 0, 0], [0, mid, 0.96, 0, 1, 0.16], [0, mid, 1, 0, 1, 0.5], [0, mid * 0.5, 1.5, 0, 1, 0.88], [0, 0, 2.1, 0, 0]], 1450, 0);
-      fog(6, true); k.shake(420); k.shake(520); k.shake(1180);
+      fog(4, true); k.shake(420); k.shake(520); k.shake(1180);
       times(40, function (i) { var a = i * 2.4, r = 1.1 + i % 6 * 0.4, s = 5 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff1c4;box-shadow:0 0 14px 4px #e2a93a'), 0, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.5, Math.sin(a) * r - 0.7, 0.3, 0, 0]], 1000, 900 + i * 14, { ease: 'ease-out' }); });
       k.near(k.paint('../logos/NO', 'brightness(0)'), k.size / z, [[0, 0, 0.1, 0, 0], [0, 0, 0.16, 0, 1, 0.3], [0, 0, 1.25, 0, 1, 0.95], [0, 0, 1.3, 0, 0]], 800, 640, { ease: 'ease-in', gone: true }); // first only its shadow, walking out of the light
       k.flash(1370); k.logo([[0, 0, 1.25, 0, 0], [0, 0, 1.32, 0, 1, 0.3], [0, 0]], 420, 1380); k.shake(1420); k.ring(1420, 14);
