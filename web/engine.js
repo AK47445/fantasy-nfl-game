@@ -98,6 +98,7 @@
     this.pickOrder = opts.pickOrder || buildTurnOrder(participants, { rng: this.rng, snake: opts.snake });
     this.pickNumber = 0;
     this.rolledTeam = null;
+    this.rolls = opts.rolls || []; // teams set ahead of time, one per pick
     this.oneTeam = !!opts.oneTeam; // each roster takes at most one player per NFL team
     this.log = [];
   }
@@ -118,7 +119,8 @@
     if (this.rolledTeam) return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam), repeat: true };
     var usable = this.usableTeams();
     if (!usable.length) throw new Error('No team has an undrafted player for an open slot');
-    this.rolledTeam = usable[Math.floor(this.rng() * usable.length)];
+    var set = this.rolls[this.pickNumber];
+    this.rolledTeam = usable.indexOf(set) >= 0 ? set : usable[Math.floor(this.rng() * usable.length)];
     return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam) };
   };
   GameEngine.prototype.makePick = function (player, slot) {
@@ -274,6 +276,25 @@
     }));
   }
 
+  /* ---------- Daily challenge ---------- */
+  // day is 'YYYY-MM-DD'. The same day always gives everyone the same finished season and the same 9 teams, all different.
+  // Only teams with someone at every position count, so a set roll always has someone who fits.
+  function dailyChallenge(day, players) {
+    var seed = 2166136261, years = [], teams = {};
+    day.split('').forEach(function (c) { seed = Math.imul(seed ^ c.charCodeAt(0), 16777619); });
+    function rng() { // mulberry32
+      seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    players.forEach(function (p) { p[1].forEach(function (s) { if (years.indexOf(s[0]) < 0) years.push(s[0]); }); });
+    var year = years.sort()[Math.floor(rng() * years.length)];
+    rowsForYears(players, [year]).forEach(function (r) { (teams[r[2]] = teams[r[2]] || {})[r[1]] = true; });
+    var full = Object.keys(teams).sort().filter(function (t) { return Object.keys(teams[t]).length === Object.keys(ELIGIBLE_SLOTS).length; });
+    return { day: day, year: year, rolls: shuffle(full, rng).slice(0, STARTING_SLOTS.length) };
+  }
+
   /* ---------- Search by name ---------- */
   // "Odell Beckham Jr." -> ['odell', 'beckham']. Accents, periods, apostrophes and suffixes don't count.
   function nameWords(s) {
@@ -352,7 +373,7 @@
     STARTING_SLOTS: STARTING_SLOTS, ELIGIBLE_SLOTS: ELIGIBLE_SLOTS,
     buildPlayerId: buildPlayerId, createPlayer: createPlayer, Roster: Roster,
     createParticipant: createParticipant, fillDefaultNames: fillDefaultNames, buildTurnOrder: buildTurnOrder,
-    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, rowsForMode: rowsForMode, mostPlayers: mostPlayers, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
+    GameEngine: GameEngine, loadPlayersByTeam: loadPlayersByTeam, rowsForYears: rowsForYears, rowsForMode: rowsForMode, mostPlayers: mostPlayers, dailyChallenge: dailyChallenge, searchNames: searchNames, suggestNames: suggestNames, contrast: contrast, teamTheme: teamTheme
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FNG = api;

@@ -300,6 +300,23 @@ test('one per team never gives anyone two players from a team', () => {
   }
 });
 
+// daily challenge
+test('a day always gives the same challenge, and every roll comes up as set', () => {
+  const seen = new Set(), years = new Set();
+  for (let i = 0; i < 400; i++) {
+    const day = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10), d = F.dailyChallenge(day, SEASONS);
+    if (i < 20) assert.deepStrictEqual(F.dailyChallenge(day, SEASONS), d);
+    assert.strictEqual(new Set(d.rolls).size, 9);
+    seen.add(d.year + d.rolls.join()); years.add(d.year);
+    if (i % 8) continue;
+    const e = new F.GameEngine([F.createParticipant('a', 'A', false)], from([d.year]), { rolls: d.rolls });
+    while (!e.isComplete()) { const o = e.rollTeam().options, p = o[Math.floor(Math.random() * o.length)]; e.makePick(p, e.currentParticipant().roster.eligibleSlotsFor(p)[0]); }
+    assert.deepStrictEqual(e.log.map(x => x.team), d.rolls);
+  }
+  assert.strictEqual(seen.size, 400);
+  assert.strictEqual(years.size, ALL.length);
+});
+
 // search by name
 test('search forgives spelling, accents, periods, suffixes and short first names', () => {
   const names = ['Amon-Ra St. Brown', 'Odell Beckham Jr.', "Ja'Marr Chase", 'Patrick Mahomes', 'A.J. Brown', 'José Núñez', 'Jaxon Smith-Njigba', 'Kansas City Chiefs D/ST'];
