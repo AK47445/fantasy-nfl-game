@@ -350,6 +350,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .byline{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--mute)}.byline a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line)}.byline a:hover{border-color:var(--turf)}.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 11px Archivo,Inter,sans-serif;background:var(--turf);color:#06120B;box-shadow:0 0 0 2px var(--panel)}.av2{margin-left:-14px;background:#7AB8FF}
 footer{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
 footer a{color:var(--ink)}
+.sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <script src="web/teams.js?v=2"></script>
@@ -492,12 +493,15 @@ try{
 
 <div class="modal pickbox" id="pickBox" aria-live="polite" hidden><div class="panel"></div></div>
 
+<button class="ghost sound" id="soundBtn" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+
 <!-- This file changes every day, so its address changes every hour; otherwise browsers can keep playing with an old saved copy. -->
 <script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
 <script>(function(){var d=window.FNG_DATA,n=(window.FNG_PLAYERS||[]).length;if(!d)return;var when=new Date(d.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});d.line=d.label+" · "+n+" players · updated "+when;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
 <script src="web/data/seasons.js?v=4"></script>
 <script src="web/scenes.js?v=12"></script>
+<script src="web/music.js?v=1"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -956,6 +960,14 @@ try{
     var ps=Array.from({length:140},function(){return{x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.3,s:4+Math.random()*5,c:COLORS[Math.floor(Math.random()*COLORS.length)]};});
     var t0=performance.now();(function f(now){x.clearRect(0,0,c.width,c.height);ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(now-t0<3500)requestAnimationFrame(f);else c.remove();})(t0);
   }
+
+  /* ---------------- sound ---------------- */
+  // Sits above everything, so it works during an animation without skipping it. M does the same.
+  function music(what,a,b,c){flair(function(){window.FNG_MUSIC[what](a,b,c);});}
+  function toggleSound(){music('mute',!window.FNG_MUSIC.muted());$('soundBtn').setAttribute('aria-pressed',!window.FNG_MUSIC.muted());}
+  flair(function(){$('soundBtn').hidden=!window.FNG_MUSIC.supported;$('soundBtn').setAttribute('aria-pressed',!window.FNG_MUSIC.muted());});
+  $('soundBtn').addEventListener('click',toggleSound);
+  document.addEventListener('keydown',function(e){if(/^m$/i.test(e.key)&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))toggleSound();});
 
   /* ---------------- how-to modal ---------------- */
   $('howBtn').addEventListener('click',function(){$('how').hidden=false;});
