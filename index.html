@@ -128,7 +128,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .reel.spin .helmet{animation:jig .12s linear infinite}
 @keyframes jig{50%{transform:translateY(-2px) rotate(-2deg)}}
 .reel .btn{position:relative}
-.hint{margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.hint{scroll-margin-top:10px;margin:14px 2px 10px;color:var(--mute);font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
 /* the clock and your roster stay on screen while the list scrolls */
 .deck{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--panel)}
 .deck .pick-clock{margin-bottom:8px}
@@ -911,7 +911,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
+    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();if(!setup.search&&innerWidth<=960)$('hint').scrollIntoView({behavior:calm()?'auto':'smooth'});if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -965,7 +965,7 @@ try{
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Rolled',false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
-    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Choose a player, then choose one of their open spots. Tap an open spot below to see only who fits it.';
+    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+TEAMS[team][1]+'?':'Choose a '+TEAMS[team][1]+' player, then one of their open spots. Tap an open spot below to see only who fits it.';
     only=null;if(!cur.isAi)renderSlots(cur);
     if(!setup.search)renderOptions(currentOptions,cur.isAi);
     else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
