@@ -6,6 +6,8 @@
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, n > 1 ? i / (n - 1) : 0); }
 
   /* ---------------- building blocks: o is where the sound goes, t when, v how loud ---------------- */
+  // o.over is when the last sound sent there can no longer be heard: one that fades out is as good as gone halfway.
+  function heardTo(o, t) { o.over = Math.max(o.over || 0, t); }
   // x: type of wave, a attack, hold (stay loud, then stop) or fade, to a pitch to slide to, det cents off, lp [from, to, time] low-pass, vib vibrato
   function note(o, t, f, d, v, x) {
     x = x || {};
@@ -17,7 +19,7 @@
     else g.gain.exponentialRampToValueAtTime(0.0001, Math.max(end, t + a + 0.02));
     if (x.vib) { var l = c.createOscillator(), lg = c.createGain(); l.frequency.value = x.vib[0]; lg.gain.value = f * x.vib[1]; l.connect(lg); lg.connect(s.frequency); l.start(t); l.stop(end + 0.1); }
     if (x.lp) { var q = c.createBiquadFilter(); q.frequency.setValueAtTime(x.lp[0], t); q.frequency.exponentialRampToValueAtTime(x.lp[1], t + (x.lp[2] || d)); s.connect(q); q.connect(g); } else s.connect(g);
-    g.connect(o); s.start(t); s.stop(end + 0.1);
+    g.connect(o); s.start(t); s.stop(end + 0.1); heardTo(o, x.hold ? end + 0.05 : t + a + d / 2);
   }
   var hiss; // two seconds of noise, made once
   function noise(o, t, d, v, type, from, to, x) {
@@ -29,7 +31,7 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, Math.max(end, t + a + 0.02));
     s.connect(q); q.connect(g);
     if (x.pan) { var p = c.createStereoPanner(); p.pan.setValueAtTime(x.pan[0], t); p.pan.linearRampToValueAtTime(x.pan[1], end); g.connect(p); p.connect(o); } else g.connect(o);
-    s.start(t, Math.random()); s.stop(end + 0.05);
+    s.start(t, Math.random()); s.stop(end + 0.05); heardTo(o, t + a + (d - a) / 2);
   }
 
   /* ---------------- instruments: (o, t, note, how long, how loud) ---------------- */
@@ -88,11 +90,11 @@
       return c.decodeAudioData(b.buffer).then(function (d) { clips[n] = d; });
     })).catch(function (e) { console.error(e); });
   }
-  function clip(o, name, t) {
+  function clip(o, name, t, over) { // over: how far in it has faded away
     if (!clips[name]) return;
-    var s = o.context.createBufferSource(); s.buffer = clips[name]; s.connect(o); s.start(Math.max(0, t - 0.03)); // an mp3 opens with a sliver of silence
+    var s = o.context.createBufferSource(); s.buffer = clips[name]; s.connect(o); heardTo(o, t + s.buffer.duration * (over || 1)); s.start(Math.max(0, t - 0.03)); // an mp3 opens with a sliver of silence
   }
-  function stomp(o, t) { clip(o, 'stomp', t); note(o, t, 80, 0.5, 0.35, { to: 30 }); }
+  function stomp(o, t) { clip(o, 'stomp', t, 0.6); note(o, t, 80, 0.5, 0.35, { to: 30 }); }
   function animal(o, name, t) {
     if (name === 'cardinal') return times(4, function (i) { note(o, t + i * 0.17, 4300, 0.14, 0.42, { type: 'triangle', to: 2000, a: 0.02, hold: 1 }); note(o, t + i * 0.17, 8600, 0.14, 0.07, { to: 4000, a: 0.02, hold: 1 }); });
     clip(o, name, t);
@@ -105,72 +107,69 @@
   function gallop(o, from, to, gap, v) { for (var t = from, i = 0; t < to; t += gap * [1, 0.7, 1.3][i++ % 3]) hoof(o, t, v * (0.35 + 0.65 * (t - from) / (to - from))); }
 
   /* ---------------- the 32 teams ---------------- */
-  // A tune leads up to the moment the logo lands, then its chord hits. key is the home note and chord is counted up from it.
-  // riff: notes up from the key, spread evenly from "from" (0 the start, 1 the landing) to the landing; . is a rest. tag: a few more notes after it.
-  // quiet: keep the tune down for the sounds, as it is for an animal.
-  // animal: which one, and when it calls (0 the start, 1 the landing). It calls once, and is the loudest thing in the animation.
-  // Each recording is cut to fit the time its animal is on screen, so a scene whose timing changes needs its recording checked.
+  // key is the home note, chord is counted up from it, and tag is a few more notes after the chord, . being a rest.
   // lead evens out how loud the sounds are from team to team, where there is no animal.
   // hit is played on every shake of the scene, so it stays on the beat if the scene changes. fx(o, at, land, hits, tune) adds what else is on screen; at(0.5) is halfway to the landing.
   var MAJ = [0, 4, 7, 12], MIN = [0, 3, 7, 12], SEV = [0, 4, 7, 10], FIVE = [0, 7, 12];
   var TEAMS = {
-    ARI: { key: 62, chord: MAJ, inst: 'flute', from: 0.15, riff: '0 2 4 7 9 7 9 12', tag: '. 16 19', animal: ['cardinal', 0.23], fx: function (o, at, L) { whoosh(o, at(0), L, 0.5, 250, 2600); flaps(o, at(0.3), 6, 0.08, 0.18); } },
-    ATL: { key: 41, chord: MIN, inst: 'sub', from: 0, riff: '0 . 0 3 . 0 5 6', tag: '. 0 . 3', top: 'brass', animal: ['falcon', 0.55], fx: function (o, at, L, hits, tune) { times(12, function (i) { hat(tune, at(i / 12), i % 3 ? 0.1 : 0.18); }); clap(tune, at(0.5), 0.5); whoosh(o, at(0.3), L * 0.7, 0.4, 400, 3000); } },
-    BAL: { key: 48, chord: MIN, inst: 'organ', from: 0, riff: '0 . 3 7 6 3', tag: '. 6 7', animal: ['raven', 0.45], fx: function (o, at) { flaps(o, at(1), 9, 0.075, 0.35); } },
-    BUF: { key: 43, chord: MAJ, inst: 'low', from: 0.35, riff: '0 0 4 0 5 7', tag: '. 7 12', hit: hoof, animal: ['buffalo', 0.45], fx: function (o, at, L) { rumble(o, at(0), L, 1.1); gallop(o, at(0.05), at(0.97), 0.075, 0.7); whoosh(o, at(0), L, 0.18, 700, 1500, [-0.8, 0.8]); } },
-    CAR: { key: 45, chord: MIN, inst: 'synth', from: 0.1, riff: '0 0 3 0 5 3 6 7', tag: '. 10 12', animal: ['panther', 0.23], fx: function (o, at, L, hits) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.08, 1, i ? -0.7 : 0.7); }); } },
-    CHI: { key: 38, chord: MIN, inst: 'low', from: 0, riff: '0 . . 1 . 0 3 6', tag: '. 3 0', hit: tom, animal: ['bear', 0.19], fx: function (o, at) { [0.79, 0.86].forEach(function (p) { clang(o, at(p), 0.3, 300); noise(o, at(p), 0.05, 0.9, 'bandpass', 1300); }); } },
-    CIN: { key: 45, chord: MIN, inst: 'mallet', from: 0.05, riff: '0 3 5 3 7 5 3 5 7 10', tag: '12 . 10 12', animal: ['tiger', 0.19], fx: function (o, at, L, hits, tune) { [0, 0.15, 0.3, 0.4, 0.5, 0.58, 0.65, 0.71].forEach(function (p, i) { tom(tune, at(p), 0.55, i % 2 ? 100 : 140); }); } },
-    CLE: { key: 40, chord: FIVE, inst: 'rock', lead: 1.91, from: 0.2, riff: '0 . 0 3 . 0 5 3', tag: '. 3 0', fx: function (o, at) { whoosh(o, at(0.24), 0.8, 0.5, 300, 900); sizzle(o, at(0.3), 0.8, 0.22); clang(o, at(0.86), 0.7, 480); clang(o, at(1), 0.8, 640); sizzle(o, at(1), 0.7, 0.3); } },
-    DAL: { key: 52, chord: MAJ, inst: 'twang', lead: 3.5, from: 0.05, riff: '0 4 7 9 7 4 0 . 0 4 7 9 12 9', tag: '. 9 12', hit: tom, fx: function (o, at) { [0.06, 0.17, 0.28, 0.38, 0.47].forEach(function (p) { whoosh(o, at(p), 0.22, 0.4, 500, 1900, [-0.7, 0.7]); }); gallop(o, at(0.03), at(0.44), 0.09, 0.45); whoosh(o, at(0.68), 0.6, 0.6, 400, 4200); sparkle(o, at(1), 7, 0.4, 0.5); } },
-    DEN: { key: 45, chord: MIN, inst: 'strings', from: 0.4, riff: '0 3 7 10 12 15', tag: '. 14 12', hit: step, animal: ['bronco', 0.13], fx: function (o, at, L) { rumble(o, at(0.4), L * 0.6, 1.3); noise(o, at(0.78), 0.3, 0.6, 'bandpass', 1100, 300); } },
-    DET: { key: 43, chord: MIN, inst: 'chip', from: 0, riff: '0 . 0 . 3 . 0 . 5 3 0 3 7 10', tag: '12 . 7 12', animal: ['lion', 0.41], fx: function (o, at, L, hits, tune) { times(8, function (i) { kick(tune, at(i / 8), 0.5); hat(tune, at((i + 0.5) / 8), 0.16, true); }); } },
-    GB: { key: 48, chord: MAJ, inst: 'squeeze', lead: 1.77, from: 0, riff: '0 7 4 7 0 7 4 7 9 7 4 2', tag: '. 7 12', fx: function (o, at, L, hits, tune) { [0, 2, 4, 6, 8, 10].forEach(function (i) { INST.bass(tune, at(i / 12), i % 4 ? 43 : 36, 0.12, 0.5); }); whoosh(o, at(0.1), 0.35, 0.4, 300, 1200); sizzle(o, at(0.345), 0.85, 0.5); } },
-    HOU: { key: 57, chord: MAJ, inst: 'trumpet', from: 0.2, riff: '7 7 7 . 4 5 7 8', tag: '. 11 12', hit: step, animal: ['bull', 0.26], fx: function (o, at) { glass(o, at(0.9), 1); glass(o, at(1), 0.5); } },
-    IND: { key: 55, chord: MAJ, inst: 'banjo', from: 0, riff: '0 4 7 4 9 7 4 7 0 4 7 9 12 9 7 4', tag: '12 . 7 12', animal: ['colt', 0.09], fx: function (o, at, L) { times(10, function (i) { var t = at((90 + i * 125) / 1580); hoof(o, t, 0.8); clang(o, t, 0.22 + i * 0.02, 900 + i % 3 * 130); }); clang(o, at(1), 0.7, 700); } },
-    JAX: { key: 50, chord: MIN, inst: 'keys', from: 0, riff: '0 6 . 3 . 7 6 . 3', tag: '. 7 10', animal: ['jaguar', 0.51], fx: function (o, at, L, hits, tune) { INST.strings(tune, at(0), 38, L * 0.5, 0.3); jet(o, at(0.5), L * 0.62, 0.7, [-1, 1]); gallop(o, at(0.55), at(1), 0.07, 0.5); } },
-    KC: { key: 40, chord: MIN, inst: 'low', lead: 2.87, from: 0.2, riff: '0 0 . 3 0 . 5 6', tag: '. 7 12', hit: tom, fx: function (o, at, L) { [0, 0.45, 0.9].forEach(function (p, i) { noise(o, at(p * 0.6), L * 0.45, 0.55, 'bandpass', 260 + i * 120, 900 + i * 260, { q: 3, a: L * 0.25, pan: [i % 2 ? 0.8 : -0.8, i % 2 ? -0.8 : 0.8] }); }); [0.163, 0.405, 0.667].forEach(function (p) { thunder(o, at(p), 0.8); }); rumble(o, at(0.1), L * 0.9, 0.9); } },
-    LA: { key: 50, chord: MAJ, inst: 'brass', from: 0.3, riff: '0 7 0 7', tag: '. 7 12', animal: ['ram', 0.06], fx: function (o, at, L) { gallop(o, at(0), at(0.95), 0.05, 0.8); whoosh(o, at(0), L, 0.6, 300, 2600); clang(o, at(1) - 0.18, 0.8, 260); blast(o, at(1) - 0.2, 0.9); } },
-    LAC: { key: 45, chord: FIVE, inst: 'rock', lead: 2.36, from: 0.25, riff: '0 3 5 0 3 6 5 7', tag: '. 10 12', fx: function (o, at, L) { [0.303, 0.569, 0.853].forEach(function (p, i) { thunder(o, at(p), 0.8 + i * 0.2); note(o, at(p), 2400, 0.12, 0.2, { type: 'sawtooth', to: 200, vib: [90, 0.3] }); }); noise(o, at(0), L, 0.12, 'highpass', 4000, 0, { a: L * 0.3 }); } },
-    LV: { key: 50, chord: MIN, inst: 'strings', lead: 1.57, from: 0.05, riff: '0 0 0 3 2 0 7 6', tag: '. 6 7', fx: function (o, at, L, hits, tune) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.16, 0.7); clang(o, h, 0.9, 1350 + i * 260); clang(o, h + 0.02, 0.5, 2100); }); [0, 0.5].forEach(function (p) { tom(tune, at(p), 0.6, 85); }); } },
-    MIA: { key: 65, chord: MAJ, inst: 'steel', from: 0, riff: '0 . 4 7 . 9 7 . 4 5 . 7 9 . 11', tag: '12 . 16 12', soft: true, animal: ['dolphin', 0.27], fx: function (o, at, L, hits, tune) { wave(o, at(0), L * 0.75, 0.4); wave(o, at(0.6), L * 0.7, 0.4); [0.17, 0.41, 0.6].forEach(function (p) { noise(o, at(p) + 0.1, 0.35, 0.25, 'bandpass', 2600, 700); }); [0, 0.2, 0.33, 0.53, 0.73, 0.86].forEach(function (p) { tom(tune, at(p), 0.35, 190); hat(tune, at(p + 0.07), 0.12); }); } },
+    ARI: { key: 62, chord: MAJ, inst: 'flute', tag: '. 16 19', animal: ['cardinal', 0.23], fx: function (o, at, L) { whoosh(o, at(0), L, 0.5, 250, 2600); flaps(o, at(0.3), 6, 0.08, 0.18); } },
+    ATL: { key: 41, chord: MIN, inst: 'sub', tag: '. 0 . 3', top: 'brass', animal: ['falcon', 0.55], fx: function (o, at, L, hits) { whoosh(o, at(0.3), L * 0.7, 0.4, 400, 3000); } },
+    BAL: { key: 48, chord: MIN, inst: 'organ', tag: '. 6 7', animal: ['raven', 0.45], fx: function (o, at) { flaps(o, at(1), 9, 0.075, 0.35); } },
+    BUF: { key: 43, chord: MAJ, inst: 'low', tag: '. 7 12', hit: hoof, animal: ['buffalo', 0.45], fx: function (o, at, L) { rumble(o, at(0), L, 1.1); gallop(o, at(0.05), at(0.97), 0.075, 0.7); whoosh(o, at(0), L, 0.18, 700, 1500, [-0.8, 0.8]); } },
+    CAR: { key: 45, chord: MIN, inst: 'synth', tag: '. 10 12', animal: ['panther', 0.23], fx: function (o, at, L, hits) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.08, 1, i ? -0.7 : 0.7); }); } },
+    CHI: { key: 38, chord: MIN, inst: 'low', tag: '. 3 0', hit: tom, animal: ['bear', 0.19], fx: function (o, at) { [0.79, 0.86].forEach(function (p) { clang(o, at(p), 0.3, 300); noise(o, at(p), 0.05, 0.9, 'bandpass', 1300); }); } },
+    CIN: { key: 45, chord: MIN, inst: 'mallet', tag: '12 . 10 12', animal: ['tiger', 0.19] },
+    CLE: { key: 40, chord: FIVE, inst: 'rock', lead: 1.91, tag: '. 3 0', fx: function (o, at) { whoosh(o, at(0.24), 0.8, 0.5, 300, 900); sizzle(o, at(0.3), 0.8, 0.22); clang(o, at(0.86), 0.7, 480); clang(o, at(1), 0.8, 640); sizzle(o, at(1), 0.7, 0.3); } },
+    DAL: { key: 52, chord: MAJ, inst: 'twang', lead: 3.5, tag: '. 9 12', hit: tom, fx: function (o, at) { [0.06, 0.17, 0.28, 0.38, 0.47].forEach(function (p) { whoosh(o, at(p), 0.22, 0.4, 500, 1900, [-0.7, 0.7]); }); gallop(o, at(0.03), at(0.44), 0.09, 0.45); whoosh(o, at(0.68), 0.6, 0.6, 400, 4200); sparkle(o, at(1), 7, 0.4, 0.5); } },
+    DEN: { key: 45, chord: MIN, inst: 'strings', tag: '. 14 12', hit: step, animal: ['bronco', 0.13], fx: function (o, at, L) { rumble(o, at(0.4), L * 0.6, 1.3); noise(o, at(0.78), 0.3, 0.6, 'bandpass', 1100, 300); } },
+    DET: { key: 43, chord: MIN, inst: 'chip', tag: '12 . 7 12', animal: ['lion', 0.41] },
+    GB: { key: 48, chord: MAJ, inst: 'squeeze', lead: 1.77, tag: '. 7 12', fx: function (o, at, L, hits) { whoosh(o, at(0.1), 0.35, 0.4, 300, 1200); sizzle(o, at(0.345), 0.85, 0.5); } },
+    HOU: { key: 57, chord: MAJ, inst: 'trumpet', tag: '. 11 12', hit: step, animal: ['bull', 0.26], fx: function (o, at) { glass(o, at(0.9), 1); glass(o, at(1), 0.5); } },
+    IND: { key: 55, chord: MAJ, inst: 'banjo', tag: '12 . 7 12', animal: ['colt', 0.09], fx: function (o, at, L) { times(10, function (i) { var t = at((90 + i * 125) / 1580); hoof(o, t, 0.8); clang(o, t, 0.22 + i * 0.02, 900 + i % 3 * 130); }); clang(o, at(1), 0.7, 700); } },
+    JAX: { key: 50, chord: MIN, inst: 'keys', tag: '. 7 10', animal: ['jaguar', 0.51], fx: function (o, at, L, hits) { jet(o, at(0.5), L * 0.62, 0.7, [-1, 1]); gallop(o, at(0.55), at(1), 0.07, 0.5); } },
+    KC: { key: 40, chord: MIN, inst: 'low', lead: 2.87, tag: '. 7 12', hit: tom, fx: function (o, at, L) { [0, 0.45, 0.9].forEach(function (p, i) { noise(o, at(p * 0.6), L * 0.45, 0.55, 'bandpass', 260 + i * 120, 900 + i * 260, { q: 3, a: L * 0.25, pan: [i % 2 ? 0.8 : -0.8, i % 2 ? -0.8 : 0.8] }); }); [0.163, 0.405, 0.667].forEach(function (p) { thunder(o, at(p), 0.8); }); rumble(o, at(0.1), L * 0.9, 0.9); } },
+    LA: { key: 50, chord: MAJ, inst: 'brass', tag: '. 7 12', animal: ['ram', 0.06], fx: function (o, at, L) { gallop(o, at(0), at(0.95), 0.05, 0.8); whoosh(o, at(0), L, 0.6, 300, 2600); clang(o, at(1) - 0.18, 0.8, 260); blast(o, at(1) - 0.2, 0.9); } },
+    LAC: { key: 45, chord: FIVE, inst: 'rock', lead: 2.36, tag: '. 10 12', fx: function (o, at, L) { [0.303, 0.569, 0.853].forEach(function (p, i) { thunder(o, at(p), 0.8 + i * 0.2); note(o, at(p), 2400, 0.12, 0.2, { type: 'sawtooth', to: 200, vib: [90, 0.3] }); }); noise(o, at(0), L, 0.12, 'highpass', 4000, 0, { a: L * 0.3 }); } },
+    LV: { key: 50, chord: MIN, inst: 'strings', lead: 1.57, tag: '. 6 7', fx: function (o, at, L, hits) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.16, 0.7); clang(o, h, 0.9, 1350 + i * 260); clang(o, h + 0.02, 0.5, 2100); }); } },
+    MIA: { key: 65, chord: MAJ, inst: 'steel', tag: '12 . 16 12', soft: true, animal: ['dolphin', 0.27], fx: function (o, at, L, hits) { wave(o, at(0), L * 0.75, 0.4); wave(o, at(0.6), L * 0.7, 0.4); [0.17, 0.41, 0.6].forEach(function (p) { noise(o, at(p) + 0.1, 0.35, 0.25, 'bandpass', 2600, 700); }); } },
     // Only the horn, one long note, and the chord it opens into
-    MIN: { key: 43, chord: FIVE, inst: 'low', lead: 1.24, from: 0, riff: '', soft: true, fx: function (o, at, L, hits) { var t = hits[0] || at(0.5), d = at(1) - t + 0.75; [[43, 1], [43.12, 0.8], [50, 0.5], [55, 0.35]].forEach(function (n) { note(o, t, hz(n[0]) * 0.94, 0.12, n[1] * 0.2, { type: 'sawtooth', a: 0.08, to: hz(n[0]), hold: 1, lp: [250, 700] }); note(o, t + 0.12, hz(n[0]), d - 0.12, n[1] * 0.42, { type: 'sawtooth', a: 0.05, hold: 1, lp: [500, 1500, 0.3] }); }); whoosh(o, at(0), t - at(0) + 0.05, 0.3, 200, 700); } },
-    NE: { key: 74, chord: MAJ, inst: 'fife', lead: 3.5, from: 0, riff: '0 4 7 4 0 4 7 9 7 4 5 7 9 11', tag: '12 . 7 12', fx: function (o, at, L, hits, tune) { times(24, function (i) { snare(tune, at(i / 24), i % 6 ? (i % 2 ? 0.13 : 0.22) : 0.45); }); [0.035, 0.27, 0.48, 0.69].forEach(function (p) { blast(o, at(p), 0.35); sparkle(o, at(p) + 0.05, 6, 0.3, 0.25); }); sizzle(o, at(0.77), 0.4, 0.25); } },
-    NO: { key: 58, chord: SEV, inst: 'trumpet', lead: 1.9, from: 0.36, riff: '0 3 4 7 9 7 10 9', tag: '. 9 12', quiet: true, fx: function (o, at) { clip(o, 'door', at(0.06 / 1.42)); } }, // three bangs as the gate jolts, then it groans open
-    NYG: { key: 36, chord: MAJ, inst: 'low', lead: 2.3, from: 0.06, riff: '0 . 4 . 7 . 5 .', tag: '. 7 12', hit: stomp, quiet: true, top: 'brass', fx: function (o, at) { stomp(o, at(1580 / 1320)); } }, // the last step comes down after the landing
-    NYJ: { key: 52, chord: MIN, inst: 'synth', lead: 2.58, from: 0, riff: '0 7 10 12 7 10 12 15', tag: '. 14 19', fx: function (o, at, L) { [[0, -1], [0.18, 1], [0.32, -0.6]].forEach(function (p) { jet(o, at(p[0]), L * 0.62, 0.65, [0, p[1]]); }); blast(o, at(0.84), 0.9); jet(o, at(0.95), 0.7, 0.6, [-1, 1]); } },
-    PHI: { key: 53, chord: MAJ, inst: 'brass', from: 0.6, riff: '0 4 7 9', tag: '. 9 12', animal: ['eagle', 0.87], fx: function (o, at) { [0.21, 0.387, 0.556].forEach(function (p, i) { bell(o, at(p), 0.9, 349 - i % 2 * 4); }); clang(o, at(0.84), 0.9, 330); noise(o, at(0.84), 0.25, 0.8, 'highpass', 2500); } },
-    PIT: { key: 40, chord: FIVE, inst: 'rock', lead: 1.41, from: 0.25, riff: '0 0 5 0 6 5 3 5', tag: '. 3 0', fx: function (o, at, L, hits) { whoosh(o, at(0), 0.32, 0.6, 1500, 250); [hits[0], at(0.504), at(0.876)].forEach(function (t, i) { if (t) { clang(o, t, 0.4 + i * 0.3, 520); boom(o, t, 0.7); } }); sizzle(o, at(0.876), 0.7, 0.35); } },
-    SEA: { key: 45, chord: MIN, inst: 'rock', from: 0.3, riff: '0 . 3 5 . 3 0 10', tag: '. 10 12', animal: ['hawk', 0.44], fx: function (o, at, L) { wave(o, at(0), L * 0.6, 0.6); noise(o, at(0.44), 0.5, 0.6, 'bandpass', 3000, 700); [0.09, 0.42].forEach(function (d) { flaps(o, at(1) + d, 1, 0.28, 0.6); }); } },
-    SF: { key: 60, chord: MAJ, inst: 'chime', lead: 3.5, from: 0.05, riff: '0 2 4 7 9 12 14 16 19 21 24', tag: '. 28 31', soft: true, fx: function (o, at, L) { noise(o, at(0), L * 0.9, 0.25, 'bandpass', 900, 2600, { a: L * 0.4, pan: [-0.6, 0.6] }); times(10, function (i) { note(o, at(0.1 + i * 0.075), 3100 + (i * 577) % 1500, 0.05, 0.1, { type: 'triangle' }); }); sparkle(o, at(0.87), 14, 0.7, 0.5); } },
-    TB: { key: 50, chord: MIN, inst: 'squeeze', lead: 1.56, from: 0, riff: '0 2 3 . 3 5 7 . 8 7 5 2', tag: '. 7 0', hit: tom, fx: function (o, at, L) { sizzle(o, at(0), L * 0.85, 0.22); [0.387, 0.528, 0.627].forEach(function (p) { blast(o, at(p), 0.7); }); blast(o, at(0.88), 1.2); blast(o, at(0.94), 0.7); } },
-    TEN: { key: 52, chord: SEV, inst: 'twang', lead: 1.9, from: 0, riff: '0 3 4 7 10 7 4 3', tag: '. 10 12', hit: function (o, t, v) { note(o, t - 0.4 > o.context.currentTime ? t - 0.4 : t, 1500, 0.4, 0.12, { to: 260, a: 0.2 }); blast(o, t, v * 0.6); }, fx: function (o, at) { note(o, at(0.56), 1100, 0.52, 0.25, { type: 'triangle', to: 130, a: 0.3 }); blast(o, at(1), 0.9); } },
-    WAS: { key: 53, chord: MAJ, inst: 'brass', lead: 2.24, from: 0.45, riff: '0 . 0 0 5 7 9 11', tag: '. 7 12', fx: function (o, at, L, hits, tune) { [0.1, 0.3, 0.4, 0.5].forEach(function (p) { ping(o, at(p), 0.6); }); times(12, function (i) { snare(tune, at(0.5 + i / 24), 0.08 + i * 0.025); }); [0.75, 0.81].forEach(function (p) { note(o, at(p), 1900, 0.06, 0.2, { type: 'square', hold: 1 }); }); glass(o, at(0.875), 1); } }
+    MIN: { key: 43, chord: FIVE, inst: 'low', lead: 1.24, soft: true, fx: function (o, at, L, hits) { var t = hits[0] || at(0.5), d = at(1) - t + 0.75; [[43, 1], [43.12, 0.8], [50, 0.5], [55, 0.35]].forEach(function (n) { note(o, t, hz(n[0]) * 0.94, 0.12, n[1] * 0.2, { type: 'sawtooth', a: 0.08, to: hz(n[0]), hold: 1, lp: [250, 700] }); note(o, t + 0.12, hz(n[0]), d - 0.12, n[1] * 0.42, { type: 'sawtooth', a: 0.05, hold: 1, lp: [500, 1500, 0.3] }); }); whoosh(o, at(0), t - at(0) + 0.05, 0.3, 200, 700); } },
+    NE: { key: 74, chord: MAJ, inst: 'fife', lead: 3.5, tag: '12 . 7 12', fx: function (o, at, L, hits) { [0.035, 0.27, 0.48, 0.69].forEach(function (p) { blast(o, at(p), 0.35); sparkle(o, at(p) + 0.05, 6, 0.3, 0.25); }); sizzle(o, at(0.77), 0.4, 0.25); } },
+    NO: { key: 58, chord: SEV, inst: 'trumpet', lead: 1.9, tag: '. 9 12', fx: function (o, at) { clip(o, 'door', at(0.06 / 1.42)); } }, // three bangs as the gate jolts, then it groans open
+    NYG: { key: 36, chord: MAJ, inst: 'low', lead: 2.3, tag: '. 7 12', hit: stomp, top: 'brass', fx: function (o, at) { stomp(o, at(1580 / 1320)); } }, // the last step comes down after the landing
+    NYJ: { key: 52, chord: MIN, inst: 'synth', lead: 2.58, tag: '. 14 19', fx: function (o, at, L) { [[0, -1], [0.18, 1], [0.32, -0.6]].forEach(function (p) { jet(o, at(p[0]), L * 0.62, 0.65, [0, p[1]]); }); blast(o, at(0.84), 0.9); jet(o, at(0.95), 0.7, 0.6, [-1, 1]); } },
+    PHI: { key: 53, chord: MAJ, inst: 'brass', tag: '. 9 12', animal: ['eagle', 0.87], fx: function (o, at) { [0.21, 0.387, 0.556].forEach(function (p, i) { bell(o, at(p), 0.9, 349 - i % 2 * 4); }); clang(o, at(0.84), 0.9, 330); noise(o, at(0.84), 0.25, 0.8, 'highpass', 2500); } },
+    PIT: { key: 40, chord: FIVE, inst: 'rock', lead: 1.41, tag: '. 3 0', fx: function (o, at, L, hits) { whoosh(o, at(0), 0.32, 0.6, 1500, 250); [hits[0], at(0.504), at(0.876)].forEach(function (t, i) { if (t) { clang(o, t, 0.4 + i * 0.3, 520); boom(o, t, 0.7); } }); sizzle(o, at(0.876), 0.7, 0.35); } },
+    SEA: { key: 45, chord: MIN, inst: 'rock', tag: '. 10 12', animal: ['hawk', 0.44], fx: function (o, at, L) { wave(o, at(0), L * 0.6, 0.6); noise(o, at(0.44), 0.5, 0.6, 'bandpass', 3000, 700); [0.09, 0.42].forEach(function (d) { flaps(o, at(1) + d, 1, 0.28, 0.6); }); } },
+    SF: { key: 60, chord: MAJ, inst: 'chime', lead: 3.5, tag: '. 28 31', soft: true, fx: function (o, at, L) { noise(o, at(0), L * 0.9, 0.25, 'bandpass', 900, 2600, { a: L * 0.4, pan: [-0.6, 0.6] }); times(10, function (i) { note(o, at(0.1 + i * 0.075), 3100 + (i * 577) % 1500, 0.05, 0.1, { type: 'triangle' }); }); sparkle(o, at(0.87), 14, 0.7, 0.5); } },
+    TB: { key: 50, chord: MIN, inst: 'squeeze', lead: 1.56, tag: '. 7 0', hit: tom, fx: function (o, at, L) { sizzle(o, at(0), L * 0.85, 0.22); [0.387, 0.528, 0.627].forEach(function (p) { blast(o, at(p), 0.7); }); blast(o, at(0.88), 1.2); blast(o, at(0.94), 0.7); } },
+    TEN: { key: 52, chord: SEV, inst: 'twang', lead: 1.9, tag: '. 10 12', hit: function (o, t, v) { note(o, t - 0.4 > o.context.currentTime ? t - 0.4 : t, 1500, 0.4, 0.12, { to: 260, a: 0.2 }); blast(o, t, v * 0.6); }, fx: function (o, at) { note(o, at(0.56), 1100, 0.52, 0.25, { type: 'triangle', to: 130, a: 0.3 }); blast(o, at(1), 0.9); } },
+    WAS: { key: 53, chord: MAJ, inst: 'brass', lead: 2.24, tag: '. 7 12', fx: function (o, at, L, hits) { [0.1, 0.3, 0.4, 0.5].forEach(function (p) { ping(o, at(p), 0.6); }); [0.75, 0.81].forEach(function (p) { note(o, at(p), 1900, 0.06, 0.2, { type: 'square', hold: 1 }); }); glass(o, at(0.875), 1); } }
   };
 
-  // How loud each part is. What is on screen leads and the tune stays under it, most of all where there is an animal to hear.
-  var MIX = { tune: 0.5, tuneUnderAnimal: 0.36, fx: 1.05, fxUnderAnimal: 1.1, animal: 2.2 };
+  // How loud each part is.
+  var MIX = { tune: 0.5, fx: 1.05, animal: 2.2 };
   // land: seconds until the logo lands, or 0 for only the landing. hits: when the scene shakes, in seconds.
+  // What is on screen sounds alone. The team's tune follows once that is quiet, but not before the logo lands. Returns when the tune starts.
   function team(o, t0, name, land, hits) {
-    var T = TEAMS[name], inst = INST[T.inst], high = INST[T.top || T.inst], end = t0 + land, up = T.top ? T.key + 24 : T.key;
+    var T = TEAMS[name], inst = INST[T.inst], high = INST[T.top || T.inst], end = t0 + land, up = T.top ? T.key + 24 : T.key, last = -1;
     function part(v) { var g = o.context.createGain(); g.gain.value = v; g.connect(o); return g; }
-    var tune = part(T.animal || T.quiet ? MIX.tuneUnderAnimal : MIX.tune), fx = part(T.animal ? MIX.fxUnderAnimal : MIX.fx * (T.lead || 1));
+    var tune = part(MIX.tune), fx = part(MIX.fx * (T.lead || 1)), call = part(MIX.animal);
     function at(p) { return t0 + p * land; }
-    function line(text, from, gap, v, play) { text.split(' ').forEach(function (n, i) { if (n && n !== '.') play(tune, from + i * gap, T.key + +n, gap * 0.92, v); }); }
     if (land) {
-      var gap = (1 - T.from) * land / T.riff.split(' ').length, last = -1;
-      line(T.riff, at(T.from), gap, 0.5, inst);
       // hits that come right on top of each other, or right on the landing, would only be a blur
       hits = hits.slice().sort(function (a, b) { return a - b; }).filter(function (h) { if (h - last < 0.12) return false; last = h; return h < land - 0.1; }).map(function (h) { return t0 + h; });
       if (!T.soft) hits.forEach(function (h) { (T.hit || boom)(fx, h, 0.6); });
-      T.fx(fx, at, land, hits, tune);
-      if (T.animal) animal(part(MIX.animal), T.animal[0], at(T.animal[1]));
+      if (T.fx) T.fx(fx, at, land, hits);
+      if (T.animal) animal(call, T.animal[0], at(T.animal[1]));
     }
-    if (!T.soft) { kick(tune, end, 0.8); boom(fx, end, 0.6); crash(tune, end, 0.28); } else crash(tune, end, 0.1);
-    T.chord.forEach(function (n) { high(tune, end, up + n, 0.62, 0.42); });
-    INST.bass(tune, end, 36 + T.key % 12, 0.7, 0.55);
-    if (T.tag) line(T.tag, end, 0.15, 0.4, T.top ? function (o, t, m, d, v) { high(o, t, m + 24, d, v); } : inst);
+    if (!T.soft) boom(fx, end, 0.6);
+    var go = Math.max(end, fx.over || 0, call.over || 0);
+    if (!T.soft) kick(tune, go, 0.8); crash(tune, go, T.soft ? 0.1 : 0.28);
+    T.chord.forEach(function (n) { high(tune, go, up + n, 0.62, 0.42); });
+    INST.bass(tune, go, 36 + T.key % 12, 0.7, 0.55);
+    (T.tag || '').split(' ').forEach(function (n, i) { if (n && n !== '.') (T.top ? high : inst)(tune, go + i * 0.15, T.key + +n + (T.top ? 24 : 0), 0.14, 0.4); });
+    return go;
   }
 
   /* ---------------- the background music ---------------- */

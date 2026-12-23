@@ -284,8 +284,8 @@ test('every team has music it can play', () => {
   assert.deepStrictEqual(Object.keys(MUSIC.TEAMS).sort(), Object.keys(TEAMS).sort());
   Object.entries(MUSIC.TEAMS).forEach(([t, m]) => {
     assert.ok(MUSIC.INST[m.inst] && (!m.top || MUSIC.INST[m.top]), t);
-    `${m.riff} ${m.tag || ''}`.split(' ').forEach(n => assert.ok(n === '' || n === '.' || Number.isInteger(+n), t + ' ' + n));
-    assert.ok(m.key > 0 && m.chord.length && typeof m.fx === 'function' && m.from >= 0 && m.from < 1, t);
+    (m.tag || '').split(' ').forEach(n => assert.ok(n === '' || n === '.' || Number.isInteger(+n), t + ' ' + n));
+    assert.ok(m.key > 0 && m.chord.length && (m.fx || m.animal), t);
   });
 });
 test('teams with an animal have its sound', () => {
