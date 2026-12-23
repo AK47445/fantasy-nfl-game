@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'fleur', 'flint', 'football', 'goldleaf', 'hammer', 'hole', 'hound', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'note', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sail', 'sax', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'trumpet', 'twister', 'whitestar'];
+  var PROPS = ['baldeagle', 'bear', 'bell', 'bomb', 'bone', 'boom', 'boot', 'breach', 'buffalo', 'cave', 'charge', 'cord', 'dig', 'drop', 'dust', 'eagle', 'falcon', 'feather', 'fighter', 'fireball', 'flint', 'football', 'gate', 'goldleaf', 'hammer', 'hole', 'hound', 'jaguar', 'jaw', 'jettop', 'lasso', 'lava', 'lion', 'longship', 'nugget', 'oldglory', 'peaks', 'pickaxe', 'powder', 'puff', 'ram', 'raven', 'roar', 'rock', 'sail', 'skull', 'storm', 'strike1', 'strike2', 'swell', 'sword', 'twister', 'whitestar'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1690, KC: 1530, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1000, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1230, CHI: 1500, CIN: 930, CLE: 1650, DAL: 2060, DEN: 1430, DET: 1800, GB: 1250, HOU: 1440, IND: 1580, JAX: 1690, KC: 1530, LA: 1050, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1650, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1370, TB: 1420, TEN: 1180, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -396,12 +396,25 @@
       times(26, function (i, t) { var x = -0.72 + t * 1.45, y = Math.sin(i * 2.3) * 0.25; k.near(k.box(5, 22, 'background:#fff3c4;box-shadow:0 0 10px #ffb84d;border-radius:9px'), 0, [[x, y, 0.8, i * 47, 0], [x, y, 1, i * 47, 1, 0.1], [x + Math.sin(i * 1.7) * 0.5, y - 0.45, 1, i * 47 + 60, 1, 0.45], [x + Math.sin(i * 1.7) * 0.8, y + 0.7, 0.3, i * 47 + 120, 0]], 480, 860 + t * 380, { ease: 'ease-out' }); });
       k.shake(1420); k.logo([[0, 0, 1, 0, 0], [0, 0, 1.02, 0, 1, 0.2], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 660, 1310); k.ring(1700, 12);
     },
-    // a brass band plays the logo in, notes float up
+    // French Quarter at midnight: the iron gates creak open in the fog and the gold pours through
     NO: function (k) {
-      [['trumpet', -1], ['sax', 1]].forEach(function (b) { var s = b[1]; k.near(b[0], 180, [[s * 6, 0.6, 1, 0], [s * 1.9, 0.2, 1, -14, 1, 0.25], [s * 1.9, 0, 1.08, 14, 1, 0.4], [s * 1.9, 0.2, 1, -14, 1, 0.55], [s * 1.9, 0, 1.08, 14, 1, 0.7], [s * 1.9, 0.2, 1, 0, 1, 0.82], [s * 6, 0.6]], 1550, 0); });
-      times(9, function (i, t, s) { k.near(k.tint('note'), 50, [[s * 1.7, -0.3, 0.3, 0, 0], [s * (1.4 + t), -1, 1, -15, 1, 0.3], [s * (1.8 + t), -1.7, 1, 15, 1, 0.65], [s * (1.5 + t), -2.5, 0.8, -15, 0]], 850, 280 + i * 85); });
-      times(6, function (i, t) { k.go('fleur', 60, [[-0.85 + t * 1.7, -1.5, 1, -40], [-0.85 + t * 1.7, 1.6, 1, 40]], 1300, i * 70, { ease: 'linear' }); });
-      k.logo([[0, 0, 0.4, 0, 0], [0, 0, 1, -10], [0, -0.15, 1, 10], [0, 0, 1, -8], [0, -0.1, 1, 6], [0, 0]], 900, 700);
+      var z = k.zoom, low = (innerHeight - k.top) / k.unit, top = -k.top / k.unit, mid = (low + top) / 2, H = innerHeight / z * 1.0, gh = Math.min(H, innerWidth / z / 2 / 0.33), gw = gh * 430 / 940;
+      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fff8dc,#ffd97a 22%,rgba(211,188,141,.55) 48%,rgba(160,110,30,.2) 72%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.28, 0, 0.5, 0.3], [0, 0, 0.5, 0, 0.8, 0.5], [0, 0, 1.7, 0, 1, 0.85], [0, 0, 2.6, 0, 0]], 1650, 60, { under: true });
+      k.near(k.box(2000, 2000, 'border-radius:50%;background:repeating-conic-gradient(rgba(255,220,140,.42) 0 4deg,transparent 7deg 13deg,rgba(255,220,140,.25) 16deg 18deg,transparent 22deg 30deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0, 0, 0.3, 0, 0], [0, 0, 0.6, 6, 0.3, 0.4], [0, 0, 1, 18, 1, 0.85], [0, 0, 1.3, 26, 0]], 1650, 60, { under: true });
+      function fog(n, front) { times(n, function (i) { var x = -2.6 + i * 5.2 / (n - 1), s = i % 2 ? 1 : -1; k.near(k.paint('puff', 'sepia(.55) brightness(' + (front ? 0.75 : 0.5) + ')'), 560, [[x, low * 0.8, 1, i * 47, 0], [x + s * 0.15, low * 0.74, 1.25, i * 47 + 12, 0.6, 0.25], [x + s * 0.4, low * 0.7, 1.4, i * 47 + 25, 0.55, 0.7], [x * 2, low * 0.9, 1.7, i * 47 + 40, 0]], 1700, i * 20, { under: !front }); }); }
+      fog(5, false);
+      // each half hangs on its outer post; both swing towards you
+      var wall = k.box(0, 0, 'perspective:' + 1100 * z + 'px;transform-style:preserve-3d');
+      [1, -1].forEach(function (s) {
+        var g = k.pic('gate', gw, gh), hold = k.box(0, 0, 'position:absolute;transform-style:preserve-3d;transform:scaleX(' + s + ')'); g.style.cssText += ';position:absolute;left:0;margin:' + -gh * z / 2 + 'px 0 0 ' + -gw * z * 0.867 + 'px;transform-origin:14.7% 50%';
+        g.animate([{ transform: 'rotateY(0)', offset: 0 }, { transform: 'rotateY(0)', offset: 0.27 }, { transform: 'rotateY(4deg)', offset: 0.31 }, { transform: 'rotateY(1deg)', offset: 0.36 }, { transform: 'rotateY(7deg)', offset: 0.42, easing: 'cubic-bezier(.5,0,.4,1)' }, { transform: 'rotateY(88deg)', offset: 0.92 }, { transform: 'rotateY(92deg)', offset: 1 }], { duration: 1450, fill: 'both' });
+        hold.appendChild(g); wall.appendChild(hold);
+      });
+      k.near(wall, 0, [[0, mid, 0.94, 0, 0], [0, mid, 0.96, 0, 1, 0.16], [0, mid, 1, 0, 1, 0.5], [0, mid * 0.5, 1.5, 0, 1, 0.88], [0, 0, 2.1, 0, 0]], 1450, 0);
+      fog(6, true); k.shake(420); k.shake(520); k.shake(1180);
+      times(40, function (i) { var a = i * 2.4, r = 1.1 + i % 6 * 0.4, s = 5 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff1c4;box-shadow:0 0 14px 4px #e2a93a'), 0, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.5, Math.sin(a) * r - 0.7, 0.3, 0, 0]], 1000, 900 + i * 14, { ease: 'ease-out' }); });
+      k.near(k.paint('../logos/NO', 'brightness(0)'), k.size / z, [[0, 0, 0.1, 0, 0], [0, 0, 0.16, 0, 1, 0.3], [0, 0, 1.25, 0, 1, 0.95], [0, 0, 1.3, 0, 0]], 800, 640, { ease: 'ease-in', gone: true }); // first only its shadow, walking out of the light
+      k.flash(1370); k.logo([[0, 0, 1.25, 0, 0], [0, 0, 1.32, 0, 1, 0.3], [0, 0]], 420, 1380); k.shake(1420); k.ring(1420, 14);
     },
     // a giant walks through from left to right: only the legs fit on screen, every step shakes it, and the logo drops in behind
     NYG: function (k) {
