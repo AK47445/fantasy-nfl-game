@@ -342,15 +342,16 @@
     },
     // the sun comes up out of a rising sea and a pod of dolphins breaches across it
     MIA: function (k) {
-      k.near(k.box(430, 430, 'border-radius:50%;background:radial-gradient(#FFE08A,#FF9A3D 55%,#FC4C02)'), 0, [[0, 4, 0.7, 0, 0.9], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.02, 0, 1, 0.72], [0, 0, 1.6, 0, 0]], 2150, 0, { under: true });
-      k.near(k.box(1300, 1300, 'background:repeating-conic-gradient(rgba(255,170,70,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)'), 0, [[0, 4, 0.5, 0, 0], [0, 0, 1, 20, 0.9, 0.42], [0, 0, 1, 34, 0.9, 0.72], [0, 0, 1.2, 46, 0]], 2150, 0, { under: true });
-      k.sea('#063F4A', 0.3, 240, 60, 2200); k.sea('#00737C', 0.36, -240, 0, 2250); k.sea('#1D9AA3', 0.42, 300, 40, 2150);
+      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,60,.75),rgba(252,76,2,.3) 45%,transparent)'), 0, [[0, 3.4, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.05, 0, 1, 0.72], [0, 0, 1.5, 0, 0]], 2150, 0, { under: true });
+      k.near(k.box(1300, 1300, 'background:repeating-conic-gradient(transparent 0deg,rgba(255,170,70,.42) 6deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)'), 0, [[0, 4, 0.5, 0, 0], [0, 0, 1, 20, 0.9, 0.42], [0, 0, 1, 34, 0.9, 0.72], [0, 0, 1.2, 46, 0]], 2150, 0, { under: true });
+      k.near(k.box(430, 430, 'border-radius:50%;background:radial-gradient(#fff6cf,#FFD873 40%,#FF9A3D 72%,#f4600f);box-shadow:0 0 90px 24px rgba(255,140,50,.75)'), 0, [[0, 4, 0.7, 0, 0.9], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.02, 0, 1, 0.72], [0, 0, 1.6, 0, 0]], 2150, 0, { under: true });
+      var y = k.swell([[0.35, 1, 0.9, false], [0.62, 1.4, 1.25, true], [1.1, 1.9, 1.6, true]], 'hue-rotate(-32deg) saturate(1.7)', 60, 2150);
       // which way, when, how big, how high, how far back
-      [[-1, 260, 400, 0.72, 0.15], [1, 470, 620, 1, 0], [1, 640, 440, 0.78, -0.2], [-1, 790, 700, 0.95, 0.05]].forEach(function (d) {
+      [[-1, 260, 440, 0.72, 0.15], [1, 470, 680, 1, 0], [1, 640, 480, 0.78, -0.2], [-1, 790, 760, 0.95, 0.05]].forEach(function (d) {
         var s = d[0], f = [];
         times(15, function (i, t) { f.push([s * (0.8 - t * 1.6) + d[4] * s, 1.15 - Math.sin(t * 3.14) * 1.75 * d[3], 1, s * (52 - t * 104), i === 0 || i === 14 ? 0 : 1]); });
         k.go(k.sprite('breach', 5, d[2], d[2] * 0.658, 1000, '', d[1]), 0, f, 1000, d[1], { flip: s < 0, ease: 'linear' });
-        [[0.72, 60], [-0.72, 880]].forEach(function (w) { times(12, function (i, t) { var a = -2.8 + t * 2.5, x = s * w[0] + d[4] * s; k.go('drop', 20 + i % 4 * 9, [[x, 0.72, 0.3, 0, 0], [x + Math.cos(a) * 0.13, 0.72 + Math.sin(a) * (0.35 + i % 3 * 0.12), 1, 0, 1, 0.45], [x + Math.cos(a) * 0.22, 1, 0.8, 0, 0]], 600, d[1] + w[1], { ease: 'ease-out' }); }); });
+        [[0.72, 60], [-0.72, 880]].forEach(function (w) { k.spray((s * w[0] + d[4] * s) * innerWidth / 2 / k.unit, y + 0.15, d[2] / 560, d[1] + w[1]); });
       });
       k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
@@ -672,6 +673,27 @@
         if (ms) i.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: ms, delay: start || 0, easing: 'steps(' + n + ')', iterations: start === undefined ? 40 : 1, fill: start === undefined ? 'none' : 'backwards' });
         if (start !== undefined && ms) { win.style.opacity = 0; win.animate([{ opacity: 1 }, { opacity: 1 }], { duration: ms, delay: start }); }
         return out;
+      },
+      // The same, but it plays once and stays on the last frame.
+      hold: function (name, n, w, h, ms, start) {
+        var out = k.sprite(name, n, w, h, 0, '', 0);
+        out.firstChild.firstChild.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -100 * (n - 1) / n + '%)' }], { duration: ms, delay: start, easing: 'steps(' + (n - 1) + ')', fill: 'both' });
+        return out;
+      },
+      // A heaving sea that rises, stays and drains away. Each layer is [how far down, size, brightness, in front of the logo]. Returns where its surface is.
+      swell: function (layers, tint, delay, ms) {
+        var low = (innerHeight - k.top) / U, w = Math.max(innerWidth * 1.35, 1500 * zoom) / zoom, h = w / 3.42, y0 = low - h * zoom / U * 0.72;
+        layers.forEach(function (l, n) {
+          var d = k.pic('swell', w, h), f = []; d.style.marginTop = 0; d.style.transformOrigin = '50% 0'; d.style.filter = tint + ' brightness(' + l[2] + ')';
+          times(15, function (i, t) { var up = Math.min(1, t / 0.26, Math.max(0, (1 - t) / 0.28)); f.push([Math.sin(t * 5 + n * 2) * 0.3, y0 + l[0] + (1 - up * up * (3 - 2 * up)) * 4 + Math.sin(t * 10 + n * 1.7) * 0.1 * (n + 1), l[1], Math.sin(t * 10 + n * 1.7 + 1) * 2, i && i < 14 ? 1 : 0]); });
+          k.near(d, 0, f, ms, delay, { under: !l[3], ease: 'linear' });
+        });
+        return y0 + 0.5;
+      },
+      // Water thrown up from a point
+      spray: function (x, y, size, delay) {
+        times(8, function (i, t) { var a = -2.6 + t * 2.06, r = size * (0.7 + i % 3 * 0.35), w = 120 * size; k.near(k.sprite('powder', 2, w, w * 0.91, 0, 'opacity:.7', i % 2), 0, [[x, y + 0.3, 0.2, i * 50, 0], [x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.9, 1, i * 50 + 40, 0.75, 0.4], [x + Math.cos(a) * r, y + 0.4, 1.4, i * 50 + 90, 0]], 560, delay + i % 3 * 20, { ease: 'ease-out' }); });
+        times(18, function (i, t) { var a = -2.75 + t * 2.36, r = size * (1 + i % 4 * 0.35), s = 7 + i % 3 * 5; k.near(k.box(s, s * 1.5, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(170,225,245,.75) 45%,rgba(40,110,150,.5))'), 0, [[x, y + 0.2, 0.5, a * 57 + 90], [x + Math.cos(a) * r * 0.65, y + Math.sin(a) * r * 1.6, 1, a * 57 + 90, 1, 0.42], [x + Math.cos(a) * r * 1.1, y + 0.8, 0.8, 180, 0.6]], 800, delay + i % 4 * 20, { ease: 'ease-out', gone: true }); });
       },
       // For what frames can't say: any element with plain browser keyframes. x and y are in near() units.
       raw: function (el, x, y, list, ms, delay, o) {
