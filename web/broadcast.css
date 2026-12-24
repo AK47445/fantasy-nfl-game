@@ -721,3 +721,13 @@ html.webkit,html.webkit.drift{transition:none!important}
 html.webkit .sound{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(10,14,16,.9)!important}
 @media(pointer:coarse){input,select,textarea{font-size:16px!important}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* Get the app: how to add it to the home screen, iPhone or Android */
+.ig-sub{color:color-mix(in srgb,var(--ink) 75%,transparent);font-size:15px;margin:6px 0 12px}
+.ig-tabs button{min-height:46px;font-size:16px}
+.ig-now{width:100%;margin-top:14px}
+.modal ol.ig-steps{list-style:none;counter-reset:ig;display:grid;gap:8px;margin:14px 0;padding:0}
+.ig-steps li{counter-increment:ig;display:flex;align-items:center;gap:12px;margin:0;padding:12px;background:rgba(255,255,255,.05);border-radius:6px;font-size:16px;line-height:1.4}
+.ig-steps li::before{content:counter(ig);flex:none;font:italic 900 22px/1 Archivo,sans-serif;color:var(--turf)}
+.ig-steps i{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:var(--turf)}
+.ig-steps svg{width:22px;height:22px;fill:none;stroke:#07130C;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

@@ -312,7 +312,7 @@
   function ios() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function renderInstall() {
     var t = $('installTile');
-    if (t) t.hidden = standalone() || !(deferred || ios());
+    if (t) t.hidden = !!standalone(); // always offered, unless this already is the app
   }
   function extra(id, title, sub, btn) {
     var d = document.createElement('div');
@@ -321,12 +321,33 @@
     $('extras').appendChild(d);
     return d;
   }
-  var tile = extra('installTile', 'Get the app', 'Put Roll & Draft on your home screen. It opens full screen, like any other app.', 'Install');
-  tile.querySelector('button').addEventListener('click', function () {
-    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; renderInstall(); }); return; }
-    $('acctIn').innerHTML = '<h2 id="acctT">Add to your home screen</h2><ol><li>Tap the <b>Share</b> button at the bottom of Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Roll & Draft is now an app on your phone.</li></ol><button class="btn" type="button" data-close>Got it</button>';
+  var tile = extra('installTile', 'Get the app', 'Put Roll & Draft on your home screen. It opens full screen, like any other app.', 'How to');
+  // The steps for each kind of phone. It opens on the one you're holding, and you can switch to the other.
+  var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5v10h13v-10H17"/></svg>', DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke-width:4.5" d="M12 5v.01M12 12v.01M12 19v.01"/></svg>', PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>', OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var GUIDE = {
+    ios: { steps: [[SHARE, 'Open this page in <b>Safari</b> and tap <b>Share</b>. Don&rsquo;t see it? Tap the <b>&bull;&bull;&bull;</b> button first.'], [PLUS, 'Scroll down and tap <b>Add to Home Screen</b>.'], [OK, 'Tap <b>Add</b>.']] },
+    android: { steps: [[DOTS, 'Open this page in <b>Chrome</b> and tap the <b>three dots</b> at the top right.'], [PLUS, 'Tap <b>Add to Home screen</b> or <b>Install app</b>.'], [OK, 'Tap <b>Install</b>.']] }
+  };
+  function showGuide(k, focus) {
+    var can = k === 'android' && deferred; // Chrome can install it with one tap
+    $('acctIn').innerHTML = '<h2 id="acctT">Get the app</h2><p class="ig-sub">It&rsquo;s free and there&rsquo;s no app store. Pick your phone:</p>' +
+      '<div class="qseg ig-tabs" role="group" aria-label="Your phone">' + [['ios', 'iPhone'], ['android', 'Android']].map(function (o) { return '<button type="button" data-os="' + o[0] + '" aria-pressed="' + (o[0] === k) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (can ? '<button class="btn ig-now" type="button" id="igNow">Install now</button><p class="ig-sub">Or do it yourself:</p>' : '') +
+      '<ol class="ig-steps">' + GUIDE[k].steps.map(function (s) { return '<li><i>' + s[0] + '</i><span>' + s[1] + '</span></li>'; }).join('') + '</ol>' +
+      '<p class="ig-sub">Roll &amp; Draft is then on your home screen. If you opened this link inside Instagram, Snapchat or another app, open it in ' + (k === 'ios' ? 'Safari' : 'Chrome') + ' first.</p>' +
+      '<button class="btn" type="button" data-close>Got it</button>';
     $('acctBox').hidden = false;
+    if (focus) $('acctIn').querySelector('[data-os="' + k + '"]').focus();
+  }
+  $('acctIn').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-os]');
+    if (b) showGuide(b.getAttribute('data-os'), true);
+    else if (e.target.id === 'igNow' && deferred) {
+      var d = deferred; deferred = null; // the browser lets each offer be used once
+      d.prompt(); d.userChoice.then(function (c) { if (c.outcome === 'accepted') $('acctBox').hidden = true; else showGuide('android'); });
+    }
   });
+  tile.querySelector('button').addEventListener('click', function () { showGuide(/android/i.test(navigator.userAgent) || (deferred && !ios()) ? 'android' : 'ios'); });
   renderInstall();
 
   // for online.js and weekly.js
