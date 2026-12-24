@@ -401,3 +401,44 @@ body.sheet-open .sound{display:none}
 .sport-switch button[aria-checked="true"] span{filter:none;opacity:1}
 .sport-switch button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(max-width:900px){.sport-switch{max-width:none}}
+/* What the numbers mean: a diagram in three steps */
+.dg{display:grid;gap:0;counter-reset:dg}
+.dg-step{position:relative;padding:16px 16px 16px 56px;border-radius:var(--r);background:var(--panel2,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08)}
+.dg-n{position:absolute;left:14px;top:14px;width:30px;height:30px;display:grid;place-items:center;background:var(--turf);color:#000;font:italic 900 18px/1 Archivo,sans-serif;transform:skewX(-10deg)}
+.dg-step h3{font:italic 900 20px/1.1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:3px 0 2px}
+.dg-sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.dg-arrow{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding-left:28px;color:var(--turf);font:800 12px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.dg-arrow::before{content:"";position:absolute;left:28px;top:0;bottom:8px;width:3px;background:var(--turf)}
+.dg-arrow::after{content:"";position:absolute;left:23px;bottom:0;border:6.5px solid transparent;border-top:9px solid var(--turf);border-bottom:0}
+.dg-arrow{padding-left:46px}
+.dg-math{display:grid;gap:7px}
+.dg-row{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(40px,1fr) 4.2em;align-items:center;gap:10px;font-size:14px}
+.dg-stat b{font:italic 900 17px Archivo,sans-serif}
+.dg-rule{color:var(--mute);font-size:12px;white-space:nowrap}
+.dg-bar{height:10px;background:rgba(255,255,255,.07)}.dg-bar i{display:block;height:100%;background:var(--turf)}
+.dg-row.neg .dg-bar i{background:#E5484D}.dg-row.neg .dg-pts{color:#FF7A7A}
+.dg-pts{text-align:right;font:900 16px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.dg-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:9px;border-top:2px solid var(--turf);font:800 13px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.dg-sum b{font:italic 900 28px Archivo,sans-serif;color:var(--turf);letter-spacing:0}
+.dg-games{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.dg-games i{width:16px;height:22px;background:var(--turf);opacity:.85}
+.dg-games.many i{width:9px;height:16px;gap:3px}
+.dg-eq{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px}
+.dg-eq span{display:grid;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.dg-eq span b{color:var(--ink);font:italic 900 26px/1 Archivo,sans-serif;letter-spacing:0;text-transform:none}
+.dg-eq span.big b{color:var(--turf);font-size:34px}
+.dg-eq em{font:900 22px/1.2 Archivo,sans-serif;font-style:normal;color:var(--mute)}
+.dg-note{color:var(--mute);font-size:13px;margin:12px 0 0}
+.dg-stack{display:flex;height:58px;gap:2px;overflow:hidden}
+.dg-stack span{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 5px;color:#fff;overflow:hidden;white-space:nowrap}
+.dg-stack small{font:800 10px Archivo,sans-serif;letter-spacing:.06em;opacity:.85}
+.dg-stack b{font:800 12px Archivo,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.dg-vs{display:grid;gap:7px;margin-top:12px}
+.dg-vs div{display:grid;grid-template-columns:4.2em 1fr auto auto;align-items:center;gap:10px;font:800 13px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.dg-vs i{height:14px;background:var(--turf)}.dg-vs .lose i{background:rgba(255,255,255,.25)}
+.dg-vs b{font:italic 900 18px Archivo,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+.dg-vs em{font-style:normal;background:var(--turf);color:#000;padding:2px 7px;font-size:11px}
+.dg-vs .lose{color:var(--mute)}.dg-vs .lose::after{content:"";}
+.dg-vs div{grid-template-columns:4.2em 1fr 6.5em 3.6em}
+@media(max-width:480px){.dg-step{padding:14px 12px 14px 50px}.dg-n{left:11px}.dg-row{grid-template-columns:minmax(0,1fr) 3.8em;row-gap:3px}.dg-rule{display:none}.dg-bar{grid-column:1/-1;grid-row:2}.dg-stack span{padding:0 3px}.dg-stack b{font-size:10px}}
+.dg{grid-template-columns:minmax(0,1fr)}.dg-step{min-width:0}.nums{min-width:0}
+@media(max-width:480px){.dg-vs div{grid-template-columns:3.6em 1fr 5.6em}.dg-vs em{display:none}.dg-eq span b{font-size:22px}.dg-eq span.big b{font-size:28px}}
