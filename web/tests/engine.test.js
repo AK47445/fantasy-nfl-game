@@ -376,6 +376,34 @@ test('no re-rolls when the game gives none', () => {
   g.rollTeam();
   assert.strictEqual(g.rerollsLeft(g.currentParticipant()), 0);
 });
+test('coming back to a draft keeps a used re-roll used, however often you refresh', () => {
+  const store = {}, code = fs.readFileSync(__dirname + '/../resume.js', 'utf8');
+  // a fresh page: loads resume.js, starts the draft (or goes back to the saved one) and returns its engine
+  const open = back => {
+    const H = {}, R = { hooks: H, addLog() {}, toast() {}, setup: { players: [1, 2] } };
+    R.startGame = () => { R.G = new F.GameEngine(two(), load(), { rng: H.rng(), pickOrder: null }); H.start(R.G); };
+    const localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+    new Function('window', 'localStorage', 'RND_KEY', code)({ RND: R, RND_SPORT: 'nfl' }, localStorage, k => k);
+    if (back) R.resume.go(); else R.startGame();
+    while (R.G.currentParticipant().isAi) R.G.makeAiPick();
+    return R;
+  };
+  const roll = R => { const t = R.G.rollTeam().team; R.hooks.roll(t, R.G.currentParticipant()); return t; };
+  let R = open(false);
+  const me = R.G.currentParticipant(), first = roll(R);
+  R.G.reroll(); R.hooks.reroll(me);
+  const second = R.G.rollTeam().team;
+  assert.notStrictEqual(second, first);
+  for (let i = 0; i < 3; i++) {
+    R = open(true);
+    assert.strictEqual(R.G.rerollsLeft(R.G.currentParticipant()), 0);
+    if (i) assert.strictEqual(roll(R), second); // the first time, refresh again before rolling
+  }
+  const p = R.G.optionsFor(second)[0], cur = R.G.currentParticipant();
+  R.G.makePick(p, cur.roster.eligibleSlotsFor(p)[0]);
+  R.hooks.pick(R.G.log[R.G.log.length - 1], cur);
+  assert.ok(open(true).G.draftedIds.has(p.id)); // and the finished pick still replays
+});
 test('every CPU level finishes a legal draft', () => {
   ['easy', 'normal', 'hard'].forEach(cpu => {
     const ps = [F.createParticipant('a', 'A', true), F.createParticipant('b', 'B', true), F.createParticipant('c', 'C', true)];

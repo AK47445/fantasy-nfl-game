@@ -52,7 +52,11 @@
       var cur = G.currentParticipant(), n = G.pickNumber;
       if (cur.isAi) { G.makeAiPick(); continue; }
       var m = done[n];
-      if (!m || !m.id) break;
+      if (!m || !m.id) {
+        // your own unfinished turn, with the re-roll already used: the next roll is the re-rolled team again
+        if (m && m.reroll) { G.rollTeam(); G.reroll(); kept.push(m); }
+        break;
+      }
       G.rollTeam();
       if (m.reroll) { G.reroll(); G.rollTeam(); }
       var p = G.rolledTeam === m.team && (G.playersByTeam[G.rolledTeam] || []).filter(function (x) { return x.id === m.id; })[0];
