@@ -8,6 +8,7 @@
   var H = R.hooks;
   var $ = function (id) { return document.getElementById(id); };
   var esc = R.esc, fmt = R.fmt;
+  function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
 
   /* ---------- Firebase (project roll-and-draft). This config is public on purpose: the database rules guard the data. ---------- */
   var CONFIG = {
@@ -216,10 +217,10 @@
     }).then(function () { try { localStorage.removeItem(PKEY); } catch (e) {} }).catch(function () { /* already on the board today: the first try is the one that counts */ });
   }
   function submitPending() {
-    try { var s = JSON.parse(localStorage.getItem(PKEY)); if (s && s.day === R.today()) submitScore(s); else localStorage.removeItem(PKEY); } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(PKEY)); if (s && s.day === todayDay()) submitScore(s); else localStorage.removeItem(PKEY); } catch (e) {}
   }
   function openBoard(day) {
-    day = day || R.today();
+    day = day || todayDay();
     $('boardT').textContent = 'Daily leaderboard · ' + R.dayText(day);
     $('boardIn').innerHTML = '<p class="muted">Loading…</p>';
     $('boardBox').hidden = false;
