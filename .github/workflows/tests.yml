@@ -21,3 +21,5 @@ jobs:
           node-version: "20"
       - name: Web engine tests
         run: node web/tests/engine.test.js
+      - name: NBA engine tests
+        run: node web/tests/nba.test.js
