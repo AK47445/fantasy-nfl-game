@@ -1,0 +1,14 @@
+{
+  "name": "Roll & Draft",
+  "short_name": "Roll & Draft",
+  "description": "Fantasy NFL draft game by Arjit Nayak and Ayan Khan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B0F0D",
+  "theme_color": "#0B0F0D",
+  "icons": [
+    {"src": "web/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "web/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "web/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
