@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'falcon', 'fireball', 'grizzly', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'staff', 'storm', 'strike1', 'strike2', 'subdoor', 'subway', 'swell', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'falcon', 'fireball', 'grizzly', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'staff', 'storm', 'strike1', 'strike2', 'subdoor', 'subway', 'sunrays', 'swell', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -463,7 +463,7 @@
     var land = 1330, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, dw = px(k, Math.max(W * 2.1, 8)), dh = dw * 520 / 1800, dy = low - dh * k.zoom / k.unit / 2 + 0.1, rise = low - 0.4, far = 2.4 * Math.max(innerWidth, innerHeight) / k.zoom;
     // the sky warms up
     k.near(k.box(far * 0.6, far * 0.6, 'background:linear-gradient(#1d1160 25%,#7a1f6b 42%,#e5562a 58%,#f9a01b 70%)'), 0, [[0, 1.6, 1, 0, 0], [0, 0.9, 1, 0, 0.75, 0.35], [0, 0, 1, 0, 1, 0.9], [0, 0, 1, 0, 1, 0.99], [0, 0, 1, 0, 0]], land + 130, 0, { under: true });
-    k.near(k.box(far * 0.62, far * 0.62, 'border-radius:50%;background:repeating-conic-gradient(rgba(255,210,90,.55) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 85%);mask:radial-gradient(closest-side,#000,transparent 85%)'), 0, [[0, rise + 1.4, 0.2, 0, 0], [0, 0.6, 0.6, 30, 0.9, 0.45], [0, 0, 1, 75, 1, 0.92], [0, 0, 1.5, 110, 0]], land + 260, 0, { under: true, ease: 'linear' });
+    k.near(k.pic('sunrays', far * 0.62, far * 0.62), 0, [[0, rise + 1.4, 0.2, 0, 0], [0, 0.6, 0.6, 30, 0.9, 0.45], [0, 0, 1, 75, 1, 0.92], [0, 0, 1.5, 110, 0]], land + 260, 0, { under: true, ease: 'linear' });
     k.near(k.box(px(k, 2.3), px(k, 2.3), 'border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffd34d 45%,#f9861b 75%,#e5562a);box-shadow:0 0 90px 30px rgba(255,150,40,.8)'), 0, [[0, rise + 1.6, 0.85], [0, rise * 0.45, 0.95, 0, 1, 0.33], [0, 0.1, 1, 0, 1, 0.62], [0, 0, 1, 0, 1, 0.78], [0, 0, 0.72, 0, 1, 0.9], [0, 0, 1.5, 0, 1, 0.96], [0, 0, 2, 0, 0]], land + 60, 0, { under: true, ease: 'linear' });
     k.near(k.pic('desert', dw, dh), 0, [[0, dy + 0.5, 1, 0, 0], [0, dy, 1, 0, 1, 0.12], [0, dy, 1, 0, 1, 0.8], [0, dy + 3.4, 1.1, 0]], land + 260, 0);
     // heat rising
