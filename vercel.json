@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo skip",
-  "buildCommand": "rm -rf dist && mkdir dist && cp index.html favicon.ico site.webmanifest dist/ && cp -r web dist/web && rm -rf dist/web/tests",
+  "buildCommand": "rm -rf dist && mkdir dist && cp index.html favicon.ico site.webmanifest sw.js dist/ && cp -r web dist/web && rm -rf dist/web/tests",
   "outputDirectory": "dist"
 }

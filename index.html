@@ -475,7 +475,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=4">
+<link rel="stylesheet" href="web/broadcast.css?v=5">
 <script src="web/teams.js?v=2"></script>
 <script src="web/engine.js?v=13"></script>
 <script>
@@ -492,7 +492,7 @@ try{
 <div class="wrap" inert>
   <header>
     <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
-    <nav><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website"><span class="nl">arjitnayak.com</span><span class="ns">Arjit</span></a><a class="ghost" href="https://ayank.org/" title="Ayan Khan's website"><span class="nl">ayank.org</span><span class="ns">Ayan</span></a></nav>
+    <nav><button class="ghost acct" id="acctBtn" type="button" hidden>Sign in</button><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website"><span class="nl">arjitnayak.com</span><span class="ns">Arjit</span></a><a class="ghost" href="https://ayank.org/" title="Ayan Khan's website"><span class="nl">ayank.org</span><span class="ns">Ayan</span></a></nav>
   </header>
 
   <!-- COLOR TESTER: only shows at index.html?colors, above the lobby or a sample draft, and nothing links to it -->
@@ -510,7 +510,8 @@ try{
         <h1>Build a nine-player fantasy roster, one random NFL team at a time.</h1>
         <p>Add 2 to 12 players, then start the draft. On your turn you roll a team and draft one of its players. Most fantasy points at the end wins. <button type="button" id="rulesBtn">Full rules</button></p>
       </div>
-      <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button></div>
+      <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button><button class="ghost board-link" id="boardBtn" type="button">Leaderboard</button></div>
+      <div class="extras" id="extras"></div>
       <div class="panel setup">
         <h2>Who's playing?</h2>
         <div class="plist" id="plist"></div>
@@ -533,6 +534,7 @@ try{
           <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
           <div class="opt"><div><b>Show hints</b><small>Marks the best player for each open spot. Not with Draft by name.</small></div><button class="switch" id="optHint" role="switch" aria-checked="false" aria-label="Show hints"></button></div>
           <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
+          <div class="opt"><div><b>CPU skill</b><small>Easy CPUs miss good players. Hard ones plan around the spots they still need.</small></div><div class="seg" id="optCpu" role="group" aria-label="CPU skill"><button type="button" data-cpu="easy">Easy</button><button type="button" data-cpu="normal">Normal</button><button type="button" data-cpu="hard">Hard</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
         </details>
@@ -553,6 +555,7 @@ try{
         </div>
         </details>
       </section>
+      <section class="mystats" id="myStats" aria-labelledby="statsT"></section>
     </div>
   </section>
 
@@ -570,7 +573,7 @@ try{
           <div class="reel-t"><small id="reelSmall">Your turn</small><b id="reelTeam">Roll a team</b></div>
           <button class="btn" id="rollBtn" type="button">Roll</button>
         </div>
-        <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div>
+        <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div><button type="button" class="reroll" id="rerollBtn" hidden>Re-roll (1 left)</button>
         <div class="deck" id="deck">
         <div class="slots" id="slots" role="group" aria-label="Your roster" hidden></div>
         <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><button type="button" id="pauseBtn">Pause</button><i id="clockBar"></i></div>
@@ -589,6 +592,7 @@ try{
   </section>
 
   <!-- ANIMATION TESTER: only shows at index.html?animations, and nothing links to it -->
+  <section class="view" id="weekly" hidden></section>
   <section class="view" id="anims" hidden>
     <div class="panel anims">
       <h1>Team animations</h1>
@@ -646,6 +650,9 @@ try{
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
+<div class="modal" id="boardBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="boardT"><h2 id="boardT">Daily leaderboard</h2><div id="boardIn"></div><button class="btn" type="button" data-close>Close</button></div></div>
+<div class="modal" id="roomBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="roomT"><div id="roomIn"></div></div></div>
+<div class="modal" id="acctBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="acctT"><div id="acctIn"></div></div></div>
 <div class="modal" id="whyBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="whyT"><h2 id="whyT"></h2><div id="whyIn"></div><button class="btn" type="button" data-close>Got it</button></div></div>
 
 <div class="modal sharebox" id="shareBox" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shareT">
@@ -711,7 +718,7 @@ try{
   };
   if(!GAMES[setup.game])setup.game='classic';
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
-  function poolRows(){return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
+  function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
   function decade(y){return Math.floor(y/10)*10;}
   // [1999,2005,2006,2007] -> "1999, 2005–2007"
   function yearText(ys){
@@ -790,14 +797,14 @@ try{
   /* ---------------- draft ---------------- */
   var G=null,view='me',busy=false,lastSlot=null;
   function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
-  function show(id){['lobby','draft','results','anims'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
+  function show(id){['lobby','draft','results','anims','weekly'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily?0:1});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
-    $('log').innerHTML='<div><span></span>No picks yet.</div>';
+    $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
     flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
   }
   function renderBar(){
@@ -824,7 +831,8 @@ try{
   // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
   // After a roll, tapping an open spot lists only the players who fit it. only is that spot.
   var only=null;
-  function pickable(p){return !setup.search&&!p.isAi&&G.rolledTeam&&p===G.currentParticipant();}
+  function pickable(p){return !setup.search&&!p.isAi&&!away(p)&&G.rolledTeam&&p===G.currentParticipant();}
+  function away(p){return !!hook('away',p);}
   function anyFit(s){return currentOptions.some(function(o){return fits(o,s);});}
   function filterAttrs(s,fit){return 'data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"';}
   function renderSlots(p){
@@ -889,7 +897,7 @@ try{
   }
   // After any pick: fill in the board, show the card, then go to the next turn.
   function picked(cur,slot){
-    stopClock();
+    stopClock();$('rerollBtn').hidden=true;hook('pick',G.log[G.log.length-1],cur);
     busy=true;music('play','pick');lastSlot={p:cur,s:slot};addLog(G.log[G.log.length-1]);renderRoster();renderSlots(cur);
     showPick(turn);
   }
@@ -1046,7 +1054,10 @@ try{
     renderBar();renderTabs();renderRoster();
     var cur=G.currentParticipant();
     $('draft').classList.remove('choosing','listing');$('optsList').innerHTML='';renderSlots(cur);
-    if(cur.isAi){
+    if(away(cur)){
+      busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent='Waiting for '+cur.name+' to roll…';$('hint').lastElementChild.textContent='';
+      setReel(null,cur.name+'\'s turn',false);$('turnBox').hidden=true;hook('waiting',cur);
+    } else if(cur.isAi){
       busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent=setup.fast?'':cur.name+' is rolling…';$('hint').lastElementChild.textContent='';
       if(G.participants.every(function(p){return p.isAi;}))view=cur.id;
       // Fast CPUs skip the animation and leave the colors alone: a full-screen change every second would strobe.
@@ -1072,7 +1083,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
+    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();showReroll();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});hook('roll',G.rolledTeam,G.currentParticipant());
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -1128,10 +1139,11 @@ try{
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Round '+G.round()+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length,false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
-    $('hint').firstElementChild.textContent=cur.isAi?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
-    only=null;if(!cur.isAi){renderSlots(cur);renderRoster();}
-    if(!setup.search)renderOptions(currentOptions,cur.isAi);
-    else if(!cur.isAi)renderSearch(); // a CPU's list would give away names for later
+    var aw=cur.isAi||away(cur);
+    $('hint').firstElementChild.textContent=aw?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
+    only=null;if(!aw){renderSlots(cur);renderRoster();}
+    if(!setup.search)renderOptions(currentOptions,aw);
+    else if(!aw)renderSearch(); // a CPU's list would give away names for later
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
     // a plain timer, not the animation's own finish event, so the picks always unlock
     setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;done();},ms);
@@ -1154,8 +1166,38 @@ try{
   });
   // On a phone the keyboard covers the bottom half, so the box moves to the top of the screen once it's up.
   $('optsList').addEventListener('focusin',function(e){if(e.target.id!=='findBox')return;e.target.select();if(touch())setTimeout(function(){e.target.scrollIntoView({block:'start',behavior:'smooth'});},300);});
+
+  /* ---------------- add-ons: re-roll, online moves, and the bridge web/app.js talks through ---------------- */
+  // Each person gets one re-roll a game (none in the daily challenge): a fresh team, never the same one.
+  function showReroll(){
+    var b=$('rerollBtn'),cur=G.currentParticipant();if(!b)return;
+    var left=G.rerollsLeft(cur);
+    b.hidden=!(left>0&&!cur.isAi&&!away(cur)&&G.rolledTeam);b.textContent='Re-roll ('+left+' left)';
+  }
+  function reroll(remote){
+    var cur=G.currentParticipant();
+    if(busy||!G.rolledTeam||cur.isAi||(!remote&&away(cur))||G.rerollsLeft(cur)<1)return;
+    stopClock();$('rerollBtn').hidden=true;G.reroll();
+    if(!remote)hook('reroll',cur);
+    roll(function(){if(remote){return;}busy=false;startClock();showReroll();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
+  }
+  // Moves made on someone else's phone, replayed here in the same order.
+  function remoteRoll(done){var cur=G.currentParticipant();if(!away(cur)||G.rolledTeam)return false;roll(function(){if(done)done();});return true;}
+  function remoteReroll(done){var cur=G.currentParticipant();if(!away(cur)||!G.rolledTeam)return false;G.reroll();roll(function(){if(done)done();});return true;}
+  function remotePick(id,slot){
+    var cur=G.currentParticipant();if(!away(cur)||!G.rolledTeam)return false;
+    var p=(G.playersByTeam[G.rolledTeam]||[]).filter(function(x){return x.id===id;})[0];if(!p)return false;
+    G.makePick(p,slot);picked(cur,slot);return true;
+  }
+  function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
+  window.RND={hooks:(window.RND&&window.RND.hooks)||{},
+    get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
+    startGame:startGame,show:show,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
+    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone};
+  $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
-    if(busy)return;
+    if(busy||away(G.currentParticipant()))return;
     if(e.target.id==='allBtn'){filterBy(null);return;}
     if(e.target.classList.contains('sug')){choose(e.target.getAttribute('data-name'));return;}
     var cur=G.currentParticipant(),b=e.target.closest('button[data-slot]'),p,slot;
@@ -1273,6 +1315,7 @@ try{
     show('results');
     var party=youWon||humans.length!==1;
     playResults(st,function(){theme(mvps[0].team);if(party)confetti();party=false;});
+    hook('finish',st);
   }
   // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
   // The finished page is already built underneath. Ending early or breaking just takes the covers off.
@@ -1446,5 +1489,9 @@ try{
   }
 })();
 </script>
+<script src="web/data/statlines.js?v=1"></script>
+<script src="web/app.js?v=1"></script>
+<script src="web/online.js?v=1"></script>
+<script src="web/weekly.js?v=1"></script>
 </body>
 </html>

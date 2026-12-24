@@ -221,3 +221,89 @@ footer{font-size:12.5px}
 @media(max-width:700px){.num-tiles,.score-grid{grid-template-columns:minmax(0,1fr)}.num-tiles>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.num-tiles b{grid-row:1/3;font-size:26px}.num-tiles small{grid-column:2}}
 #howNums{scroll-margin-top:6px}
 .num-tiles>div b{min-width:0}
+
+/* ---------- add-ons: account, tiles, stats, sharing, leaderboard, rooms, weekly ---------- */
+.muted{color:var(--mute)}
+.linkish{background:none;border:0;padding:0;color:var(--turf);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acct{display:inline-flex;align-items:center;gap:7px}
+.acct img{width:22px;height:22px;border-radius:50%;margin:-3px 0 -3px -4px}
+.acct.in{border-color:var(--turf)}
+.acct-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.acct-top img{width:56px;height:56px;border-radius:50%}
+.acct-top h2{margin:0}
+.daily .board-link{background:none;border:0;clip-path:none;color:var(--ink);font:700 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
+.daily .board-link:hover{filter:none;color:var(--turf)}
+@media(max-width:560px){.daily{flex-wrap:wrap}.daily>div{flex:1 1 100%}}
+/* extra ways to play */
+.extras{display:grid;gap:10px;align-self:start}
+.extras:empty{display:none}
+.extra{display:flex;align-items:center;gap:10px;padding:14px 16px 14px 20px;border-radius:var(--r);background:var(--panel);box-shadow:inset 4px 0 0 var(--turf),var(--shadow)}
+.extra[hidden]{display:none}
+.extra>div{flex:1;min-width:0}
+.extra b{display:block;font:italic 900 19px/1.1 Archivo,sans-serif;text-transform:uppercase}
+.extra small{display:block;margin-top:3px;color:var(--mute);font-size:13.5px;line-height:1.35}
+.extra .ghost{flex:none}
+.extra .ghost:first-of-type{background:var(--turf);border-color:var(--turf);color:#07130C}
+@media(max-width:560px){.extra{flex-wrap:wrap}.extra>div{flex:1 1 100%}.extra .ghost{flex:1}}
+/* your stats */
+.mystats{align-self:start;max-width:36em;padding:16px 20px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 3px 0 var(--turf),var(--shadow)}
+.mystats:empty{display:none}
+.mystats h2{display:flex;align-items:center;gap:10px;font:italic 900 22px/1.1 Archivo,sans-serif;margin-bottom:10px}
+.mystats h2::before{content:"";width:8px;height:.9em;background:var(--turf);transform:skewX(-14deg)}
+.mystats p{margin-top:10px;color:var(--mute);font-size:14px}
+.stat-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stat-tiles>div{padding:9px 6px;border-radius:4px;background:var(--panel2);text-align:center}
+.stat-tiles b{display:block;font:italic 900 24px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.stat-tiles span{display:block;margin-top:4px;font:800 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:460px){.stat-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* the result to share, under the winner */
+.sharebar{margin:22px auto 0;max-width:420px}
+.sharebar p{color:var(--mute);font-size:15px}
+.sharebar pre{margin:0 auto;padding:12px 14px;border-radius:4px;background:var(--panel2);font:600 15px/1.5 Inter,sans-serif;white-space:pre-wrap;text-align:left;user-select:all}
+.sharebar .again{position:static;margin-top:12px;box-shadow:none;border:0;background:none;padding:0}
+/* leaderboard */
+.board{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-direction:column;gap:4px;color:var(--ink)!important}
+.board li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:4px;background:var(--panel2)}
+.board li.me{box-shadow:inset 0 0 0 2px var(--turf)}
+.board .rk{width:24px;font:italic 900 18px Archivo,sans-serif;color:var(--mute)}
+.board li:nth-child(1) .rk{color:var(--gold)}
+.board img,.board i{width:30px;height:30px;border-radius:50%;background:var(--line);flex:none}
+.board b{flex:1;min-width:0;font:700 16px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .gd{font:italic 900 18px Archivo,sans-serif;color:var(--turf);width:22px;text-align:center}
+.board .pt{font:italic 900 19px Archivo,sans-serif;min-width:68px;text-align:right;font-variant-numeric:tabular-nums}
+/* rooms */
+.field{display:block;margin-top:12px}
+.field span{display:block;font:800 13px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.field input,.roomlink input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:4px;outline:0;color:var(--ink);font:600 18px Archivo,sans-serif;letter-spacing:.03em;padding:11px 13px}
+.field input:focus,.roomlink input:focus{border-color:var(--turf)}
+#roomCode{text-transform:uppercase;letter-spacing:.3em;font-size:22px}
+.roomlink{display:flex;gap:8px;margin:12px 0}
+.roomlink input{font:500 14px Inter,sans-serif;letter-spacing:0}
+.seats{list-style:none;padding:0;margin:4px 0 10px;display:flex;flex-direction:column;gap:4px;color:var(--ink)!important}
+.seats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:4px;background:var(--panel2)}
+.seats i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.seats b{flex:1;font:700 17px Archivo,sans-serif}
+.seats small{font:800 11px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--turf);border:1px solid currentColor;border-radius:3px;padding:1px 6px}
+#roomBox .again,#acctBox .again,#boardBox .again{justify-content:flex-end}
+/* re-roll, and the host's nudge for someone who wandered off */
+.reroll{display:block;margin:0 2px 10px;background:none;border:1px dashed var(--turf);border-radius:4px;padding:8px 14px;color:var(--turf);font:italic 800 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.reroll[hidden]{display:none}
+.reroll:hover{background:var(--turf-soft)}
+/* stat lines */
+.pl{cursor:pointer;flex-wrap:wrap}
+.pl .line{flex:1 1 100%;order:9;margin:2px 0 0 68px;padding:6px 10px;border-radius:3px;background:var(--bg);color:var(--ink);font:600 13.5px Inter,sans-serif;animation:up .2s ease both}
+@media(max-width:560px){.pl .line{grid-column:1/-1;margin:4px 0 0}}
+.pick-line{margin:6px 0 2px;color:var(--ink);font:600 14px Inter,sans-serif}
+/* weekly league */
+.wk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.wk-head h1{font:italic 900 clamp(34px,6vw,56px)/1 Archivo,sans-serif;margin-top:4px}
+.wk-head .again{margin:0;position:static}
+#weekly{max-width:900px;margin:0 auto}
+.wk-team{margin-top:10px}
+.wk-rows{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.wk-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:3px;background:var(--panel2)}
+.wk-row .sl{width:44px;font:italic 900 14px Archivo,sans-serif;color:var(--mute)}
+.wk-row .who{flex:1;min-width:0}
+.wk-row .who b{display:block;font:700 16.5px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-row .who small{display:block;color:var(--mute);font-size:12.5px}
+.wk-row .p{font:italic 900 20px Archivo,sans-serif;min-width:54px;text-align:right;font-variant-numeric:tabular-nums}

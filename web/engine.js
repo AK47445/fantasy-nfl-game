@@ -100,6 +100,10 @@
     this.rolledTeam = null;
     this.rolls = opts.rolls || []; // teams set ahead of time, one per pick
     this.oneTeam = !!opts.oneTeam; // each roster takes at most one player per NFL team
+    this.cpu = opts.cpu || 'normal'; // easy, normal or hard
+    this.rerolls = opts.rerolls == null ? 1 : opts.rerolls; // re-rolls each person gets per game
+    this.rerollsUsed = {};
+    this.skipTeam = null; // the team a re-roll just threw back
     this.log = [];
   }
   GameEngine.prototype.currentParticipant = function () { return this.pickOrder[this.pickNumber]; };
@@ -119,6 +123,9 @@
     if (this.rolledTeam) return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam), repeat: true };
     var usable = this.usableTeams();
     if (!usable.length) throw new Error('No team has an undrafted player for an open slot');
+    var skip = this.skipTeam;
+    if (skip && usable.length > 1) usable = usable.filter(function (t) { return t !== skip; });
+    this.skipTeam = null;
     var set = this.rolls[this.pickNumber];
     this.rolledTeam = usable.indexOf(set) >= 0 ? set : usable[Math.floor(this.rng() * usable.length)];
     return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam) };
@@ -134,10 +141,38 @@
     this.log.push({ pick: this.pickNumber + 1, round: this.round(), participant: who, player: player, slot: slot, team: this.rolledTeam, next: next }); // next is the best of the others who could have filled this slot, or null
     this.advanceTurn();
   };
-  // Roll, then take the highest-scoring option into its first open slot.
+  // One re-roll a game: throw the team back and roll again, never landing on the same team.
+  GameEngine.prototype.rerollsLeft = function (who) { return Math.max(0, this.rerolls - (this.rerollsUsed[who.id] || 0)); };
+  GameEngine.prototype.reroll = function () {
+    var who = this.currentParticipant();
+    if (this.rolledTeam === null) throw new Error('Roll a team before re-rolling');
+    if (this.rerollsLeft(who) < 1) throw new Error(who.name + ' has no re-rolls left');
+    this.rerollsUsed[who.id] = (this.rerollsUsed[who.id] || 0) + 1;
+    this.skipTeam = this.rolledTeam;
+    this.rolledTeam = null;
+  };
+  // Roll, then pick. Normal takes the highest scorer into its first open slot. Easy sometimes settles for one of the
+  // next best. Hard takes whoever is furthest above what's typically left at that position, so it fills scarce spots first.
+  GameEngine.prototype.aiChoice = function (options) {
+    var byPts = options.slice().sort(function (a, b) { return b.points - a.points; });
+    if (this.cpu === 'easy') return byPts[Math.min(byPts.length - 1, Math.floor(this.rng() * Math.min(3, byPts.length)))];
+    if (this.cpu !== 'hard') return byPts[0];
+    var roster = this.currentParticipant().roster, drafted = this.draftedIds, pool = this.playersByTeam, avg = {};
+    Object.keys(ELIGIBLE_SLOTS).forEach(function (pos) {
+      var left = [];
+      Object.keys(pool).forEach(function (t) { pool[t].forEach(function (p) { if (p.position === pos && !drafted.has(p.id)) left.push(p.points); }); });
+      left.sort(function (a, b) { return b - a; });
+      var top = left.slice(0, 12);
+      avg[pos] = top.length ? top.reduce(function (a, b) { return a + b; }, 0) / top.length : 0;
+    });
+    return byPts.reduce(function (a, b) {
+      var va = a.points - avg[a.position] + (roster.eligibleSlotsFor(a).length === 1 ? 0 : 5), vb = b.points - avg[b.position] + (roster.eligibleSlotsFor(b).length === 1 ? 0 : 5);
+      return vb > va ? b : a;
+    });
+  };
   GameEngine.prototype.makeAiPick = function () {
     var roll = this.rollTeam();
-    var best = roll.options.reduce(function (a, b) { return b.points > a.points ? b : a; });
+    var best = this.aiChoice(roll.options);
     var slot = this.currentParticipant().roster.eligibleSlotsFor(best)[0];
     var team = roll.team;
     this.makePick(best, slot);

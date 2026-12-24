@@ -1,0 +1,324 @@
+/* Roll & Draft online rooms: everyone plays on their own phone.
+   How it stays in sync: the host picks a random seed when the draft starts, and every phone builds the same game from
+   it, so the turn order, every roll and every CPU pick come out the same everywhere. The only things sent between
+   phones are each person's own moves (roll, re-roll, pick), stored in order under rooms/{code}/moves and replayed
+   on every other phone. Refreshing the page replays the moves so far and picks up where the room is. */
+(function () {
+  'use strict';
+  var R = window.RND;
+  if (!R || !R.app) return;
+  var H = R.hooks, A = R.app, esc = R.esc;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var room = null, code = null, myUid = null, online = false, unsubRoom = null, unsubMoves = null;
+  var moves = {}, landed = false, waitingFor = -1, applying = false, lobbySetup = null, startedRound = -1, replay = false;
+  var waitSince = 0, forceFor = -1;
+  var LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', NKEY = 'rnd-online-name', RKEY = 'rnd-room';
+
+  function mulberry(seed) {
+    return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function pad(n) { return ('00' + n).slice(-3); }
+  function key(n, k) { return room.round + '-' + pad(n) + '-' + k; }
+  function link(c) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + c; }
+  function seat(p) { var i = Number(String(p.id).slice(1)); return room && room.players[i]; }
+  function isHost() { return room && room.host === myUid; }
+
+  /* ---------- hooks into the game ---------- */
+  var prevRng = H.rng;
+  H.rng = function () { return online && room && room.seed != null ? mulberry(room.seed + room.round * 7919) : prevRng && prevRng(); };
+  H.away = function (p) { if (!online || !room) return false; var s = seat(p); return !!(s && !s.ai && s.uid !== myUid); };
+  function send(n, k, data) {
+    if (!online) return;
+    data.n = n; data.k = k; data.uid = myUid; data.round = room.round;
+    A.fb().then(function (F) {
+      data.at = F.FieldValue.serverTimestamp();
+      return F.db.collection('rooms').doc(code).collection('moves').doc(key(n, k)).set(data);
+    }).catch(function (e) { console.warn('move not sent', e); });
+  }
+  var prevRoll = H.roll;
+  H.roll = function (team, cur) { if (prevRoll) prevRoll(team, cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 0, { type: 'roll', team: team }); };
+  var prevReroll = H.reroll;
+  H.reroll = function (cur) { if (prevReroll) prevReroll(cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 1, { type: 'reroll' }); };
+  var prevPick = H.pick;
+  H.pick = function (e, cur) {
+    if (prevPick) prevPick(e, cur);
+    if (online && !cur.isAi && !H.away(cur)) send(e.pick - 1, 9, { type: 'pick', id: e.player.id, slot: e.slot });
+    waitingFor = -1; landed = false; hideNudge();
+  };
+  var prevWaiting = H.waiting;
+  H.waiting = function (cur) { if (prevWaiting) prevWaiting(cur); waitingFor = R.G.pickNumber; landed = false; waitSince = Date.now(); pump(); };
+  var prevStart = H.start;
+  H.start = function (G) {
+    if (prevStart) prevStart(G);
+    if (!online || !replay) return;
+    replay = false;
+    // catch up after a refresh: run every finished pick through the engine, quietly
+    while (!G.isComplete()) {
+      var cur = G.currentParticipant(), n = G.pickNumber;
+      if (cur.isAi) { G.makeAiPick(); continue; }
+      var pk = moves[key(n, 9)];
+      if (!pk || !moves[key(n, 0)]) break;
+      G.rollTeam();
+      if (moves[key(n, 1)]) { G.reroll(); G.rollTeam(); }
+      var p = (G.playersByTeam[G.rolledTeam] || []).filter(function (x) { return x.id === pk.id; })[0];
+      if (!p) break;
+      G.makePick(p, pk.slot);
+    }
+  };
+  var prevFinish = H.finish;
+  H.finish = function (st) {
+    if (prevFinish) prevFinish(st);
+    if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
+  };
+
+  // Moves from other phones, applied one at a time, in order, once this phone has caught up to that turn.
+  function pump() {
+    if (!online || applying || !R.G || R.G.isComplete()) return;
+    var G = R.G, cur = G.currentParticipant(), n = G.pickNumber;
+    if (!H.away(cur) || waitingFor !== n) return;
+    if (!G.rolledTeam) {
+      if (!moves[key(n, 0)]) { maybeNudge(cur); return; }
+      applying = true;
+      if (!R.remoteRoll(function () { landed = true; applying = false; pump(); })) applying = false;
+      return;
+    }
+    if (!landed) return;
+    if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) {
+      applying = true; landed = false;
+      if (!R.remoteReroll(function () { landed = true; applying = false; pump(); })) applying = false;
+      return;
+    }
+    var pk = moves[key(n, 9)];
+    if (pk) { landed = false; R.remotePick(pk.id, pk.slot); return; }
+    if (forceFor === n && isHost()) pickFor(cur);
+    else maybeNudge(cur);
+  }
+  setInterval(pump, 700);
+
+  /* ---------- someone stopped playing: the host can pick for them ---------- */
+  function maybeNudge(cur) {
+    if (!isHost() || Date.now() - waitSince < 60000 || $('nudge')) return;
+    var b = document.createElement('button');
+    b.id = 'nudge'; b.type = 'button'; b.className = 'reroll';
+    b.textContent = cur.name + ' seems away. Pick for them';
+    b.addEventListener('click', function () {
+      var G = R.G, n = G.pickNumber;
+      forceFor = n; b.remove();
+      if (!G.rolledTeam && !moves[key(n, 0)]) send(n, 0, { type: 'roll', forced: true });
+      pump();
+    });
+    $('hint').insertAdjacentElement('afterend', b);
+  }
+  function hideNudge() { var b = $('nudge'); if (b) b.remove(); }
+  function pickFor(cur) {
+    var G = R.G, n = G.pickNumber, opts = G.optionsFor(G.rolledTeam);
+    if (!opts.length) return;
+    var best = G.aiChoice(opts);
+    forceFor = -1;
+    send(n, 9, { type: 'pick', id: best.id, slot: cur.roster.eligibleSlotsFor(best)[0], forced: true });
+  }
+
+  /* ---------- the room: create, join, wait, start ---------- */
+  function myName() {
+    try { var n = localStorage.getItem(NKEY); if (n) return n; } catch (e) {}
+    return A.signedIn() ? A.firstName(A.user) : '';
+  }
+  function show(html) { $('roomIn').innerHTML = html; $('roomBox').hidden = false; }
+  function close() { $('roomBox').hidden = true; }
+  function nameForm(next, title) {
+    show('<h2 id="roomT">' + title + '</h2><label class="field"><span>Your name</span><input id="roomName" maxlength="16" autocomplete="nickname" value="' + esc(myName()) + '" placeholder="What friends call you"></label>' +
+      (next === 'join' ? '<label class="field"><span>Room code</span><input id="roomCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="' + esc(code || '') + '"></label>' : '') +
+      '<p class="muted" id="roomErr" aria-live="polite"></p><div class="again"><button class="ghost" type="button" data-room="cancel">Cancel</button><button class="btn" type="button" data-room="' + next + '">' + (next === 'join' ? 'Join room' : 'Start room') + '</button></div>');
+    var f = $(next === 'join' && !code ? 'roomCode' : 'roomName'); if (f) f.focus();
+  }
+  function err(t) { var e = $('roomErr'); if (e) e.textContent = t; }
+  function readName() {
+    var n = ($('roomName').value || '').trim().slice(0, 16);
+    if (!n) { err('Add your name so everyone knows who\'s who.'); return null; }
+    try { localStorage.setItem(NKEY, n); } catch (e) {}
+    return n;
+  }
+  function newCode() { var c = ''; for (var i = 0; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; return c; }
+
+  function create() {
+    var name = readName(); if (!name) return;
+    err('Starting…');
+    A.ensureUser().then(function (u) {
+      myUid = u.uid;
+      return A.fb().then(function (F) {
+        var tries = 0;
+        function attempt() {
+          var c = newCode(), ref = F.db.collection('rooms').doc(c);
+          return F.db.runTransaction(function (tx) {
+            return tx.get(ref).then(function (d) {
+              if (d.exists) throw new Error('taken');
+              tx.set(ref, { code: c, host: myUid, status: 'lobby', round: 0, seed: null, players: [{ uid: myUid, name: name, ai: false }], uids: [myUid], created: F.FieldValue.serverTimestamp(), data: (window.FNG_DATA || {}).updated || '' });
+            });
+          }).then(function () { return c; }, function (e) { if (e.message === 'taken' && ++tries < 6) return attempt(); throw e; });
+        }
+        return attempt();
+      });
+    }).then(function (c) { listen(c); }).catch(function (e) { console.error(e); err('Couldn\'t start a room. Check your connection and try again.'); });
+  }
+
+  function join() {
+    var name = readName(); if (!name) return;
+    var c = (($('roomCode') && $('roomCode').value) || code || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(c)) { err('Room codes are 4 letters.'); return; }
+    err('Joining…');
+    A.ensureUser().then(function (u) {
+      myUid = u.uid;
+      return A.fb().then(function (F) {
+        var ref = F.db.collection('rooms').doc(c);
+        return F.db.runTransaction(function (tx) {
+          return tx.get(ref).then(function (d) {
+            if (!d.exists) throw new Error('No room with that code.');
+            var r = d.data();
+            if (r.uids.indexOf(myUid) >= 0) return; // already in: just reconnect
+            if (r.status !== 'lobby') throw new Error('That draft already started.');
+            if (r.players.length >= 12) throw new Error('That room is full.');
+            tx.update(ref, { players: r.players.concat({ uid: myUid, name: name, ai: false }), uids: r.uids.concat(myUid) });
+          });
+        });
+      });
+    }).then(function () { listen(c); }).catch(function (e) { err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
+  }
+
+  function listen(c) {
+    code = c;
+    try { sessionStorage.setItem(RKEY, c); } catch (e) {}
+    history.replaceState(null, '', location.pathname + '?room=' + c);
+    A.fb().then(function (F) {
+      if (unsubRoom) unsubRoom();
+      unsubRoom = F.db.collection('rooms').doc(c).onSnapshot(function (d) {
+        if (!d.exists) { leave('The room closed.'); return; }
+        var was = room; room = d.data();
+        if (room.uids.indexOf(myUid) < 0) { leave('You\'re not in this room anymore.'); return; }
+        if (room.status === 'lobby') renderRoom();
+        else if (room.round !== startedRound) begin(F, !was);
+      }, function () { leave('Lost the connection to the room.'); });
+    });
+  }
+
+  function renderRoom() {
+    var host = isHost(), ps = room.players;
+    show('<h2 id="roomT">Room ' + esc(room.code) + '</h2>' +
+      '<p class="muted">Friends open the link, or go to the game and tap <b>Join</b> with code <b>' + esc(room.code) + '</b>.</p>' +
+      '<div class="roomlink"><input readonly value="' + esc(link(room.code)) + '" aria-label="Room link"><button class="ghost" type="button" data-room="copy">' + (navigator.share && matchMedia('(pointer: coarse)').matches ? 'Share' : 'Copy') + '</button></div>' +
+      '<ul class="seats">' + ps.map(function (p, i) {
+        return '<li><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i><b>' + esc(p.name) + '</b>' +
+          (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
+          (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      (host ? '<button class="add" type="button" data-room="cpu"' + (ps.length >= 12 ? ' disabled' : '') + '>Add a CPU</button><p class="muted">The draft uses your game settings. Start when everyone\'s in.</p>' : '<p class="muted">Waiting for the host to start the draft…</p>') +
+      '<div class="again"><button class="ghost" type="button" data-room="leave">Leave</button>' + (host ? '<button class="btn" type="button" data-room="go"' + (ps.length < 2 ? ' disabled' : '') + '>Start draft</button>' : '') + '</div>');
+  }
+
+  function update(fields) { return A.fb().then(function (F) { return F.db.collection('rooms').doc(code).update(fields); }); }
+  function hostStart() {
+    var s = R.setup, keep = {};
+    ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { keep[k] = s[k]; });
+    keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
+    update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function () { R.toast('Couldn\'t start. Try again.'); });
+  }
+
+  // Build the game from the room. fresh is true when this phone is (re)joining a draft already under way.
+  function begin(F, fresh) {
+    startedRound = room.round;
+    if (!lobbySetup) lobbySetup = R.setup;
+    var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
+    Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });
+    s.players = room.players.map(function (p) { return { name: p.name, ai: !!p.ai }; });
+    s.daily = null; s.weekly = null;
+    moves = {}; landed = false; waitingFor = -1; applying = false; forceFor = -1;
+    if (unsubMoves) unsubMoves();
+    var first = true;
+    unsubMoves = F.db.collection('rooms').doc(code).collection('moves').where('round', '==', room.round).onSnapshot(function (q) {
+      q.docChanges().forEach(function (ch) { if (ch.type === 'added') moves[ch.doc.id] = ch.doc.data(); });
+      if (first) {
+        first = false;
+        online = true; replay = fresh; R.setup = s; close();
+        R.startGame();
+      }
+      pump();
+    });
+  }
+
+  function leave(msg) {
+    if (unsubRoom) unsubRoom(); if (unsubMoves) unsubMoves();
+    unsubRoom = unsubMoves = null;
+    var wasHost = isHost(), c = code, uid = myUid, r = room;
+    online = false; room = null; code = null; startedRound = -1; moves = {};
+    try { sessionStorage.removeItem(RKEY); } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+    if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
+    close();
+    if (msg) R.toast(msg);
+    // take my seat back out of a room that hasn't started
+    if (c && r && r.status === 'lobby' && uid) A.fb().then(function (F) {
+      var ref = F.db.collection('rooms').doc(c);
+      if (wasHost) return ref.delete();
+      var i = r.uids.indexOf(uid);
+      if (i < 0) return;
+      return ref.update({ players: r.players.filter(function (p) { return p.uid !== uid; }), uids: r.uids.filter(function (x) { return x !== uid; }) });
+    }).catch(function () {});
+  }
+
+  $('roomIn').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-room]'); if (!b) return;
+    var what = b.getAttribute('data-room');
+    if (what === 'cancel') { code = null; close(); }
+    else if (what === 'create') create();
+    else if (what === 'join') join();
+    else if (what === 'leave') leave();
+    else if (what === 'go') hostStart();
+    else if (what === 'cpu') {
+      var n = room.players.filter(function (p) { return p.ai; }).length + 1;
+      update({ players: room.players.concat({ uid: 'cpu' + Date.now(), name: 'CPU ' + n, ai: true }) });
+    } else if (what === 'kick') {
+      var i = +b.getAttribute('data-i'), gone = room.players[i];
+      update({ players: room.players.filter(function (_, j) { return j !== i; }), uids: room.uids.filter(function (u) { return u !== gone.uid; }) });
+    } else if (what === 'copy') {
+      var url = link(room.code);
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'Roll & Draft', text: 'Join my Roll & Draft room (' + room.code + ')', url: url }).catch(function () {});
+      else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { R.toast('Link copied'); }, function () { R.toast('Copy the link from the box'); });
+    }
+  });
+  $('roomIn').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    var b = $('roomIn').querySelector('.btn[data-room]'); if (b) b.click();
+  });
+  $('roomBox').addEventListener('click', function (e) { if (e.target === $('roomBox') && (!room || room.status !== 'lobby')) close(); });
+
+  // Rematch and Change players, during an online game
+  document.addEventListener('click', function (e) {
+    if (!online) return;
+    var again = e.target.closest('#againBtn'), lobby = e.target.closest('#lobbyBtn');
+    if (!again && !lobby) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (lobby) { leave(); R.show('lobby'); R.renderLobby(); return; }
+    if (isHost()) hostStart(); else R.toast('Waiting for the host to start the rematch');
+  }, true);
+
+  /* ---------- the tile on the main screen ---------- */
+  var t = A.extra('onlineTile', 'Play online with friends', 'Everyone drafts on their own phone. Start a room and send the link.', 'Start a room');
+  var joinBtn = document.createElement('button');
+  joinBtn.type = 'button'; joinBtn.className = 'ghost'; joinBtn.textContent = 'Join';
+  t.appendChild(joinBtn);
+  t.querySelector('button').addEventListener('click', function () { code = null; nameForm('create', 'Start a room'); });
+  joinBtn.addEventListener('click', function () { code = null; nameForm('join', 'Join a room'); });
+
+  // a room link, or a refresh in the middle of a draft
+  var fromLink = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+  var saved = null; try { saved = sessionStorage.getItem(RKEY); } catch (e) {}
+  var c0 = /^[A-Z]{4}$/.test(fromLink) ? fromLink : saved;
+  if (c0) A.fb().then(function (F) {
+    var tap = $('tap'); if (tap) tap.click(); // skip the title screen for a room link
+    return new Promise(function (ok) { var off = F.auth.onAuthStateChanged(function (u) { off(); ok(u); }); }).then(function (u) {
+      if (u) return F.db.collection('rooms').doc(c0).get().then(function (d) {
+        if (d.exists && d.data().uids.indexOf(u.uid) >= 0) { myUid = u.uid; listen(c0); return true; }
+      }).catch(function () {});
+    }).then(function (back) { if (!back) { code = c0; nameForm('join', 'Join room ' + c0); } });
+  });
+})();

@@ -357,4 +357,37 @@ test('teams with an animal have its sound', () => {
   const used = animals.map(t => MUSIC.TEAMS[t].animal[0]);
   assert.deepStrictEqual(used.slice().sort(), clips.filter(n => !['door', 'stomp', 'fist'].includes(n)).concat('cardinal').sort()); // each team has its own, and only the cardinal is made in code
 });
+
+test('a re-roll never lands on the same team and is used up', () => {
+  for (let i = 0; i < 25; i++) {
+    const g = new F.GameEngine(two(), load(), { shuffle: false, rng: Math.random });
+    while (g.currentParticipant().isAi) g.makeAiPick();
+    const first = g.rollTeam().team, who = g.currentParticipant();
+    assert.strictEqual(g.rerollsLeft(who), 1);
+    g.reroll();
+    assert.notStrictEqual(g.rollTeam().team, first);
+    assert.strictEqual(g.rerollsLeft(who), 0);
+    assert.throws(() => g.reroll(), /no re-rolls left/);
+  }
+});
+test('no re-rolls when the game gives none', () => {
+  const g = new F.GameEngine(two(), load(), { rerolls: 0 });
+  while (g.currentParticipant().isAi) g.makeAiPick();
+  g.rollTeam();
+  assert.strictEqual(g.rerollsLeft(g.currentParticipant()), 0);
+});
+test('every CPU level finishes a legal draft', () => {
+  ['easy', 'normal', 'hard'].forEach(cpu => {
+    const ps = [F.createParticipant('a', 'A', true), F.createParticipant('b', 'B', true), F.createParticipant('c', 'C', true)];
+    const g = new F.GameEngine(ps, load(), { cpu });
+    while (!g.isComplete()) g.makeAiPick();
+    ps.forEach(p => assert.ok(p.roster.isFull(), cpu));
+    assert.strictEqual(new Set(g.log.map(e => e.player.id)).size, 27, cpu);
+  });
+});
+test('the same seed gives every phone the same draft', () => {
+  const seeded = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const run = () => { const ps = [F.createParticipant('a', 'A', true), F.createParticipant('b', 'B', true)]; const g = new F.GameEngine(ps, load(), { rng: seeded(42), cpu: 'easy' }); while (!g.isComplete()) g.makeAiPick(); return g.log.map(e => e.player.id).join(); };
+  assert.strictEqual(run(), run());
+});
 console.log(`\n${passed} passed`);

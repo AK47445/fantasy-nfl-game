@@ -1,0 +1,326 @@
+/* Roll & Draft add-ons, loaded after the game: Google sign-in, saved stats, the daily leaderboard, sharing results,
+   CPU skill, player stat lines and installing the game as an app. Everything here is optional: if Firebase or this
+   file fails to load, the game plays exactly as before. It talks to the game only through window.RND (end of index.html). */
+(function () {
+  'use strict';
+  var R = window.RND;
+  if (!R) return;
+  var H = R.hooks;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = R.esc, fmt = R.fmt;
+
+  /* ---------- Firebase (project roll-and-draft). This config is public on purpose: the database rules guard the data. ---------- */
+  var CONFIG = {
+    apiKey: 'AIzaSyAWaPWAyPY6G0NIukqz9TCny-wljYU8oJM',
+    authDomain: 'roll-and-draft.firebaseapp.com',
+    projectId: 'roll-and-draft',
+    storageBucket: 'roll-and-draft.firebasestorage.app',
+    messagingSenderId: '896557055256',
+    appId: '1:896557055256:web:790cbe9c6fe4c256eab26d'
+  };
+  var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  function script(src) {
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  var fbReady = null;
+  function fb() {
+    if (!fbReady) fbReady = script(SDK + 'firebase-app-compat.js')
+      .then(function () { return Promise.all([script(SDK + 'firebase-auth-compat.js'), script(SDK + 'firebase-firestore-compat.js')]); })
+      .then(function () {
+        var app = firebase.initializeApp(CONFIG);
+        return { auth: firebase.auth(), db: firebase.firestore(), FieldValue: firebase.firestore.FieldValue, firebase: firebase, app: app };
+      });
+    return fbReady;
+  }
+
+  /* ---------- who's signed in ---------- */
+  var user = null, listeners = [];
+  function signedIn() { return !!(user && !user.isAnonymous); }
+  function firstName(u) { return ((u && u.displayName) || 'Player').split(' ')[0]; }
+  function onUser(fn) { listeners.push(fn); if (fbReady) fn(user); }
+  fb().then(function (F) {
+    F.auth.getRedirectResult().catch(function () {});
+    F.auth.onAuthStateChanged(function (u) {
+      user = u;
+      renderAcct();
+      if (signedIn()) syncStats(F).then(submitPending);
+      listeners.forEach(function (fn) { try { fn(u); } catch (e) { console.error(e); } });
+    });
+  }).catch(function (e) { console.warn('Sign-in is unavailable right now', e); });
+
+  function signIn() {
+    return fb().then(function (F) {
+      var provider = new F.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      var cur = F.auth.currentUser;
+      // a guest who signs in keeps their seat in an online room: link the Google account to the guest account
+      var go = cur && cur.isAnonymous ? cur.linkWithPopup(provider).catch(function (e) {
+        if (e.code === 'auth/credential-already-in-use' && e.credential) return F.auth.signInWithCredential(e.credential);
+        throw e;
+      }) : F.auth.signInWithPopup(provider);
+      return go.catch(function (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return F.auth.signInWithRedirect(provider);
+        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') R.toast('Sign-in didn\'t work. Try again.');
+        throw e;
+      });
+    });
+  }
+  function signOut() { return fb().then(function (F) { return F.auth.signOut(); }); }
+  // Online rooms need an account, but not a Google one: guests get a quiet anonymous one.
+  function ensureUser() {
+    return fb().then(function (F) { return F.auth.currentUser || F.auth.signInAnonymously().then(function (c) { return c.user; }); });
+  }
+
+  /* ---------- header button and account box ---------- */
+  var acct = $('acctBtn');
+  function renderAcct() {
+    acct.hidden = false;
+    if (signedIn()) {
+      acct.classList.add('in');
+      acct.innerHTML = (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span class="nl">' + esc(firstName(user)) + '</span><span class="ns">Me</span>';
+      acct.title = 'Signed in as ' + (user.displayName || '');
+    } else {
+      acct.classList.remove('in');
+      acct.innerHTML = '<span class="nl">Sign in</span><span class="ns">Sign in</span>';
+      acct.title = 'Sign in with Google';
+    }
+  }
+  acct.addEventListener('click', function () {
+    if (!signedIn()) { signIn().catch(function () {}); return; }
+    var s = stats;
+    $('acctIn').innerHTML = '<div class="acct-top">' + (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '') +
+      '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account.</small></div></div>' +
+      statTiles(s) + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
+    $('acctBox').hidden = false;
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.id === 'signOutBtn') { signOut().then(function () { $('acctBox').hidden = true; R.toast('Signed out'); }); return; }
+    var m = e.target.closest('.modal');
+    if (!m || !/^(acctBox|boardBox)$/.test(m.id)) return;
+    if (e.target === m || e.target.closest('[data-close]')) m.hidden = true;
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['acctBox', 'boardBox'].forEach(function (id) { $(id).hidden = true; }); });
+
+  /* ---------- stats: on this device, and in the account when signed in ---------- */
+  var SKEY = 'rnd-stats-v1', ORDER = 'SABCDF';
+  function blank() { return { games: 0, wins: 0, best: 0, bestGrade: '', grades: {}, daily: { played: 0, streak: 0, bestStreak: 0, last: '', best: 0 } }; }
+  var stats = (function () { try { var s = JSON.parse(localStorage.getItem(SKEY)); return s && s.daily ? s : blank(); } catch (e) { return blank(); } })();
+  function better(a, b) { if (!a) return b || ''; if (!b) return a; return ORDER.indexOf(a) <= ORDER.indexOf(b) ? a : b; }
+  function merge(a, b) {
+    var m = blank();
+    m.games = Math.max(a.games, b.games); m.wins = Math.max(a.wins, b.wins); m.best = Math.max(a.best, b.best);
+    m.bestGrade = better(a.bestGrade, b.bestGrade);
+    ORDER.split('').forEach(function (g) { var n = Math.max((a.grades || {})[g] || 0, (b.grades || {})[g] || 0); if (n) m.grades[g] = n; });
+    var da = a.daily || blank().daily, db = b.daily || blank().daily, late = (da.last || '') >= (db.last || '') ? da : db;
+    m.daily = { played: Math.max(da.played, db.played), streak: late.streak, last: late.last, bestStreak: Math.max(da.bestStreak, db.bestStreak), best: Math.max(da.best, db.best) };
+    return m;
+  }
+  function saveStats() {
+    try { localStorage.setItem(SKEY, JSON.stringify(stats)); } catch (e) {}
+    renderStats();
+    if (signedIn()) fb().then(function (F) {
+      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', stats: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { console.warn(e); });
+    });
+  }
+  function syncStats(F) {
+    return F.db.collection('users').doc(user.uid).get().then(function (d) {
+      if (d.exists && d.data().stats) stats = merge(stats, d.data().stats);
+      saveStats();
+    }).catch(function (e) { console.warn(e); });
+  }
+  function dayBefore(day) { var d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+  function statTiles(s) {
+    var tiles = [[s.games, 'Drafts'], [s.wins, 'Wins'], [s.best ? fmt(s.best) : '–', 'Best score'], [s.bestGrade || '–', 'Best grade'], [s.daily.streak, 'Daily streak']];
+    return '<div class="stat-tiles">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
+  }
+  function renderStats() {
+    var box = $('myStats');
+    if (!box) return;
+    box.innerHTML = '<h2 id="statsT">Your stats</h2>' + statTiles(stats) +
+      (stats.games ? '' : '<p>Finish a draft to start your stats.</p>') +
+      (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep them on every device and get on the daily leaderboard.</p>');
+  }
+  document.addEventListener('click', function (e) { if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });
+  renderStats();
+  onUser(renderStats);
+
+  /* ---------- who "me" is on this device: the one person playing, or my seat online ---------- */
+  function me(G) {
+    var mine = G.participants.filter(function (p) { return !p.isAi && !(H.away && H.away(p)); });
+    return mine.length === 1 ? mine[0] : null;
+  }
+
+  var firstDaily = false;
+  var prevStart = H.start;
+  H.start = function (G) {
+    firstDaily = !!(R.setup.daily && !R.dailyDone(R.setup.daily.day));
+    if (prevStart) prevStart(G);
+  };
+
+  /* ---------- after every draft: stats, the daily leaderboard, a result to share ---------- */
+  var prevFinish = H.finish;
+  H.finish = function (st) {
+    if (prevFinish) prevFinish(st);
+    var G = R.G, who = me(G), row = who && st.filter(function (r) { return r.participant === who; })[0];
+    if (!row) return;
+    var rev = G.review(who), share = Math.floor(rev.share * 100);
+    if (!R.setup.weekly) {
+      stats.games++;
+      if (G.participants.length > 1 && row.place === 1 && !st.tie) stats.wins++;
+      stats.best = Math.max(stats.best, row.points);
+      stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
+      stats.bestGrade = better(stats.bestGrade, rev.grade);
+      if (firstDaily) {
+        var d = stats.daily, day = R.setup.daily.day;
+        d.played++; d.streak = d.last === dayBefore(day) ? d.streak + 1 : 1; d.last = day;
+        d.bestStreak = Math.max(d.bestStreak, d.streak); d.best = Math.max(d.best, row.points);
+        submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
+      }
+      saveStats();
+    }
+    addShareBar(G, who, row, rev, share, st);
+  };
+
+  // squares for the share text: green = the best pick that roll offered, yellow = close, red = a miss
+  function squares(G, who) {
+    return G.log.filter(function (e) { return e.participant === who; }).map(function (e) {
+      if (!e.next || e.player.points >= e.next.points) return '🟩';
+      return e.player.points >= e.next.points * 0.8 ? '🟨' : '🟥';
+    }).join('');
+  }
+  function link() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+  function addShareBar(G, who, row, rev, share, st) {
+    var daily = R.setup.daily, won = G.participants.length > 1 && row.place === 1 && !st.tie;
+    var text = daily
+      ? 'Roll & Draft daily · ' + R.dayText(daily.day) + '\n' + rev.grade + ' grade · ' + fmt(row.points) + ' pts (' + share + '%)\n' + squares(G, who) + '\n' + link()
+      : 'Roll & Draft · ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
+    var bar = document.createElement('div');
+    bar.className = 'sharebar';
+    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
+    $('winner').appendChild(bar);
+    $('shareText').addEventListener('click', function () {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { R.toast('Copied. Paste it anywhere.'); }, function () { R.toast('Couldn\'t copy. Select the text above instead.'); });
+    });
+    if (daily) $('shareBoard').addEventListener('click', function () { openBoard(daily.day); });
+  }
+
+  /* ---------- daily leaderboard: everyone's first try, top 50 ---------- */
+  var PKEY = 'rnd-daily-pending';
+  function submitScore(s) {
+    if (!signedIn()) { try { localStorage.setItem(PKEY, JSON.stringify(s)); } catch (e) {} return; }
+    fb().then(function (F) {
+      return F.db.collection('daily').doc(s.day).collection('scores').doc(user.uid).set({
+        name: user.displayName || 'Player', photo: user.photoURL || '', points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
+      });
+    }).then(function () { try { localStorage.removeItem(PKEY); } catch (e) {} }).catch(function () { /* already on the board today: the first try is the one that counts */ });
+  }
+  function submitPending() {
+    try { var s = JSON.parse(localStorage.getItem(PKEY)); if (s && s.day === R.today()) submitScore(s); else localStorage.removeItem(PKEY); } catch (e) {}
+  }
+  function openBoard(day) {
+    day = day || R.today();
+    $('boardT').textContent = 'Daily leaderboard · ' + R.dayText(day);
+    $('boardIn').innerHTML = '<p class="muted">Loading…</p>';
+    $('boardBox').hidden = false;
+    fb().then(function (F) {
+      return F.db.collection('daily').doc(day).collection('scores').orderBy('points', 'desc').limit(50).get();
+    }).then(function (q) {
+      var rows = q.docs.map(function (d) { var x = d.data(); x.uid = d.id; return x; });
+      var mine = user && rows.filter(function (r) { return r.uid === user.uid; })[0];
+      $('boardIn').innerHTML = (rows.length ? '<ol class="board">' + rows.map(function (r, i) {
+        return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>') +
+          '<b>' + esc((r.name || 'Player').split(' ')[0] + ((r.name || '').split(' ')[1] ? ' ' + r.name.split(' ')[1][0] + '.' : '')) + '</b><span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
+      }).join('') + '</ol>' : '<p class="muted">Nobody\'s on the board yet today. Be the first.</p>') +
+        (signedIn() ? (mine ? '' : '<p class="muted">Play today\'s challenge to get on the board. Your first try is the one that counts.</p>')
+          : '<p class="muted"><button type="button" class="linkish" id="boardSign">Sign in with Google</button> to put your score on the board.</p>');
+    }).catch(function () { $('boardIn').innerHTML = '<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'; });
+  }
+  $('boardBtn').addEventListener('click', function () { openBoard(); });
+
+  /* ---------- CPU skill ---------- */
+  function renderCpu() {
+    var cur = R.setup.cpu || 'normal';
+    [].forEach.call($('optCpu').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cpu') === cur)); });
+  }
+  $('optCpu').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    R.setup.cpu = b.getAttribute('data-cpu'); R.saveSetup(); renderCpu();
+  });
+  renderCpu();
+
+  /* ---------- stat lines: tap a player to see the numbers behind his points ---------- */
+  var LINES = window.FNG_LINES || {};
+  function lineFor(p) {
+    if (p.season && p.season !== (window.FNG_DATA || {}).season) return null;
+    var v = LINES[p.name + '|' + p.team];
+    if (!v) return null;
+    var n = function (x) { return Number(x).toLocaleString('en-US'); };
+    var parts;
+    switch (p.position) {
+      case 'QB': parts = [n(v[0]) + ' pass yds', v[1] + ' pass TD', v[2] + ' INT', n(v[3]) + ' rush yds', v[4] + ' rush TD']; break;
+      case 'RB': parts = [n(v[0]) + ' rush yds', v[1] + ' rush TD', v[2] + ' catches', n(v[3]) + ' rec yds', v[4] + ' rec TD']; break;
+      case 'WR': case 'TE': parts = [v[0] + ' catches', n(v[1]) + ' yds', v[2] + ' TD'].concat(v[3] ? [n(v[3]) + ' rush yds'] : [], v[4] ? [v[4] + ' rush TD'] : []); break;
+      case 'K': parts = [v[0] + '/' + v[1] + ' field goals', 'long ' + v[2], v[3] + '/' + v[4] + ' extra points']; break;
+      case 'DST': parts = [v[0] + ' sacks', v[1] + ' INT', v[2] + ' fumble recoveries', v[3] + ' TD']; break;
+      default: return null;
+    }
+    return parts.join(' · ');
+  }
+  function playerById(id) {
+    var G = R.G; if (!G) return null;
+    for (var t in G.playersByTeam) { var hit = G.playersByTeam[t].filter(function (p) { return p.id === id; })[0]; if (hit) return hit; }
+    return null;
+  }
+  $('optsList').addEventListener('click', function (e) {
+    var row = e.target.closest('.pl');
+    if (!row || e.target.closest('button')) return;
+    var open = row.querySelector('.line');
+    if (open) { open.remove(); return; }
+    var p = playerById(row.getAttribute('data-id')); if (!p) return;
+    var line = lineFor(p) || (p.games ? fmt(p.points) + ' points in ' + p.games + ' games, ' + fmt(p.points / p.games) + ' a game' : null);
+    if (!line) return;
+    var d = document.createElement('div'); d.className = 'line'; d.textContent = line;
+    row.appendChild(d);
+  });
+  // the pick card gets the stat line too
+  new MutationObserver(function () {
+    var box = $('pickBox'), pts = box && box.querySelector('.pick-pts');
+    if (!pts || box.querySelector('.pick-line') || !R.G || !R.G.log.length) return;
+    var p = R.G.log[R.G.log.length - 1].player, line = lineFor(p);
+    if (!line) return;
+    var d = document.createElement('div'); d.className = 'pick-line'; d.textContent = line;
+    pts.insertAdjacentElement('afterend', d);
+  }).observe($('pickBox'), { childList: true, subtree: true });
+
+  /* ---------- install as an app ---------- */
+  var deferred = null;
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; renderInstall(); });
+  addEventListener('appinstalled', function () { deferred = null; renderInstall(); R.toast('Installed. Find Roll & Draft on your home screen.'); });
+  function standalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  function ios() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function renderInstall() {
+    var t = $('installTile');
+    if (t) t.hidden = standalone() || !(deferred || ios());
+  }
+  function extra(id, title, sub, btn) {
+    var d = document.createElement('div');
+    d.className = 'extra'; d.id = id;
+    d.innerHTML = '<div><b>' + title + '</b><small>' + sub + '</small></div><button class="ghost" type="button">' + btn + '</button>';
+    $('extras').appendChild(d);
+    return d;
+  }
+  var tile = extra('installTile', 'Get the app', 'Put Roll & Draft on your home screen. It opens full screen, like any other app.', 'Install');
+  tile.querySelector('button').addEventListener('click', function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; renderInstall(); }); return; }
+    $('acctIn').innerHTML = '<h2 id="acctT">Add to your home screen</h2><ol><li>Tap the <b>Share</b> button at the bottom of Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Roll & Draft is now an app on your phone.</li></ol><button class="btn" type="button" data-close>Got it</button>';
+    $('acctBox').hidden = false;
+  });
+  renderInstall();
+
+  // for online.js and weekly.js
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard };
+})();

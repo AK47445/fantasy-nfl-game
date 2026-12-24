@@ -1,0 +1,52 @@
+rules_version = '2';
+// Roll & Draft database rules (Firebase project roll-and-draft). Paste into Firestore > Rules after any change here.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function google() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+
+    // Each person's saved stats and weekly leagues: only they can see or change them.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /weekly/{id} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Daily leaderboard: anyone can look. Google accounts post their own score once a day; it can't be changed after.
+    match /daily/{day}/scores/{uid} {
+      allow read: if true;
+      allow create: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'points', 'grade', 'share', 'at'])
+        && request.resource.data.points is number && request.resource.data.points >= -100 && request.resource.data.points <= 4000
+        && request.resource.data.grade in ['S', 'A', 'B', 'C', 'D', 'F']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow update, delete: if false;
+    }
+
+    // Online rooms. Anyone signed in (a guest account is fine) can look up a room by its code.
+    match /rooms/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == request.auth.uid
+        && request.resource.data.uids == [request.auth.uid] && request.resource.data.status == 'lobby';
+      // The host runs the room. Anyone else may only add or remove themselves while it's still in the lobby.
+      allow update: if signedIn() && (
+        resource.data.host == request.auth.uid
+        || (resource.data.status == 'lobby'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'uids'])
+            && request.resource.data.players.size() <= 12
+            && (request.resource.data.uids.toSet().difference(resource.data.uids.toSet()) == [request.auth.uid].toSet()
+                || resource.data.uids.toSet().difference(request.resource.data.uids.toSet()) == [request.auth.uid].toSet()))
+      );
+      allow delete: if signedIn() && resource.data.host == request.auth.uid;
+
+      // Moves: written once by someone in the room, never changed.
+      match /moves/{move} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids;
+        allow create: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
