@@ -2,7 +2,9 @@
    How it stays in sync: the host picks a random seed when the draft starts, and every phone builds the same game from
    it, so the turn order, every roll and every CPU pick come out the same everywhere. The only things sent between
    phones are each person's own moves (roll, re-roll, pick), stored in order under rooms/{code}/moves and replayed
-   on every other phone. Refreshing the page replays the moves so far and picks up where the room is. */
+   on every other phone. Refreshing the page replays the moves so far and picks up where the room is.
+   The moves in the room are the truth: a move that fails to send is sent again, every phone drafts from the host's
+   player list, and a phone that finds its draft doesn't match the moves rebuilds it from them (catchUp). */
 (function () {
   'use strict';
   var R = window.RND;
@@ -12,7 +14,7 @@
 
   var room = null, code = null, myUid = null, online = false, unsubRoom = null, unsubMoves = null;
   var moves = {}, landed = false, waitingFor = -1, applying = false, lobbySetup = null, startedRound = -1, replay = false;
-  var waitSince = 0, forceFor = -1;
+  var waitSince = 0, forceFor = -1, behind = false, rebuilds = {}, poolFrom = null, poolRows = null;
   var LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', NKEY = 'rnd-online-name', RKEY = 'rnd-room';
 
   function mulberry(seed) {
@@ -31,14 +33,54 @@
   /* ---------- hooks into the game ---------- */
   var prevRng = H.rng;
   H.rng = function () { return online && room && room.seed != null ? mulberry(room.seed + room.round * 7919) : prevRng && prevRng(); };
+  // Every turn (and every re-roll) gets its own random numbers, so one phone using an extra one can't change later rolls.
+  function turnRng(G) {
+    var at = null, next = null, seed = room.seed + room.round * 7919;
+    return function () {
+      var k = G.pickNumber * 16 + (G.rerollsUsed[G.currentParticipant().id] || 0);
+      if (k !== at) { at = k; next = mulberry((seed + Math.imul(k + 1, 0x9E3779B1)) | 0); }
+      return next();
+    };
+  }
+  // The host's copy of this season's players, sent with the room. Phones that opened the game before and after a daily
+  // update would otherwise draft from different lists. Past seasons don't change.
+  var prevPool = H.pool;
+  H.pool = function () {
+    if (!online || !room || !room.pool) return prevPool && prevPool();
+    if (poolFrom !== room.pool) { poolRows = JSON.parse(room.pool); poolFrom = room.pool; }
+    var s = R.setup, F = window.FNG, live = room.live, past = window.FNG_SEASONS || [], years = s.years;
+    if (s.mode === 'now') return F.rowsForMode(poolRows, s.game);
+    var done = {};
+    past.forEach(function (p) { p[1].forEach(function (y) { done[y[0]] = 1; }); });
+    if (s.mode === 'all') years = Object.keys(done).map(Number).concat(live && !done[live] ? live : []);
+    if (live && !done[live]) past = past.concat(poolRows.map(function (p) { return [p[0], [[live, p[1], p[2], p[3], p[4]]], p[5], p[7] ? live : 0]; }));
+    return F.rowsForMode(F.rowsForYears(past, years), s.game);
+  };
   H.away = function (p) { if (!online || !room) return false; var s = seat(p); return !!(s && !s.ai && s.uid !== myUid); };
   function send(n, k, data) {
     if (!online) return;
     data.n = n; data.k = k; data.uid = myUid; data.round = room.round;
-    A.fb().then(function (F) {
-      data.at = F.FieldValue.serverTimestamp();
-      return F.db.collection('rooms').doc(code).collection('moves').doc(key(n, k)).set(data);
-    }).catch(function (e) { console.warn('move not sent', e); });
+    var id = key(n, k), inRoom = code, round = room.round, tries = 0;
+    if (moves[id]) return; // already made, by this phone before a refresh or by the host
+    (function go() {
+      if (!online || code !== inRoom || room.round !== round) return;
+      var ref;
+      A.fb().then(function (F) {
+        data.at = F.FieldValue.serverTimestamp();
+        ref = F.db.collection('rooms').doc(inRoom).collection('moves').doc(id);
+        return ref.set(data);
+      }).catch(function (e) {
+        // Moves can't be overwritten, so a refusal can mean one is already there. If so that one counts. If not, try again.
+        return (ref ? ref.get() : Promise.reject(e)).then(function (d) {
+          if (!d.exists) throw e;
+          if (online && code === inRoom && room.round === round) { moves[id] = d.data(); pump(); }
+        }).catch(function () {
+          console.warn('move not sent, trying again', e);
+          if (++tries === 4) R.toast('Trouble reaching the room. Still trying…');
+          setTimeout(go, Math.min(1000 * Math.pow(2, tries - 1), 15000));
+        });
+      });
+    })();
   }
   var prevRoll = H.roll;
   H.roll = function (team, cur) { if (prevRoll) prevRoll(team, cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 0, { type: 'roll', team: team }); };
@@ -55,19 +97,25 @@
   var prevStart = H.start;
   H.start = function (G) {
     if (prevStart) prevStart(G);
-    if (!online || !replay) return;
+    if (!online) return;
+    G.rng = turnRng(G);
+    if (!replay) return;
     replay = false;
-    // catch up after a refresh: run every finished pick through the engine, quietly
+    // catch up: run every finished pick through the engine, quietly
     while (!G.isComplete()) {
-      var cur = G.currentParticipant(), n = G.pickNumber;
+      var cur = G.currentParticipant(), n = G.pickNumber, pk = moves[key(n, 9)];
       if (cur.isAi) { G.makeAiPick(); continue; }
-      var pk = moves[key(n, 9)];
-      if (!pk || !moves[key(n, 0)]) break;
+      if (!pk) {
+        // my own turn, and I'd already used my re-roll: the next roll is the re-rolled team
+        if (!H.away(cur) && moves[key(n, 1)]) { G.rollTeam(); G.reroll(); }
+        break;
+      }
       G.rollTeam();
-      if (moves[key(n, 1)]) { G.reroll(); G.rollTeam(); }
-      var p = (G.playersByTeam[G.rolledTeam] || []).filter(function (x) { return x.id === pk.id; })[0];
+      if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) { G.reroll(); G.rollTeam(); }
+      var p = findPlayer(G, pk.id);
       if (!p) break;
-      G.makePick(p, pk.slot);
+      G.rolledTeam = p.team; // what was picked wins over what this phone would have rolled
+      try { G.makePick(p, pk.slot); } catch (e) { console.warn(e); break; }
     }
     var log = G.log.slice(); G.log = []; // the draft log, filled back in for the picks just replayed
     log.forEach(function (e) { G.log.push(e); R.addLog(e); });
@@ -78,27 +126,63 @@
     if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
   };
 
+  function findPlayer(G, id) {
+    var hit = null;
+    Object.keys(G.playersByTeam).some(function (t) { return (hit = G.playersByTeam[t].filter(function (x) { return x.id === id; })[0]); });
+    return hit;
+  }
+  // Does this phone's draft disagree with the moves in the room? That's a finished pick that isn't the one recorded, or a
+  // pick recorded for a turn that's still open here (the host picked for me while I was away).
+  function mismatch(G) {
+    if (!H.away(G.currentParticipant()) && !G.currentParticipant().isAi && moves[key(G.pickNumber, 9)]) return true;
+    return G.log.some(function (e) {
+      var m = !e.participant.isAi && moves[key(e.pick - 1, 9)];
+      return m && (m.id !== e.player.id || m.slot !== e.slot);
+    });
+  }
+  // Rebuild the draft from the moves. Only between animations, when nothing on screen is about to act on the old one.
+  function catchUp() {
+    var G = R.G, n = G.pickNumber;
+    if (R.busy && waitingFor !== n) return;
+    behind = false;
+    rebuilds[n] = (rebuilds[n] || 0) + 1;
+    if (rebuilds[n] > 3) { if (rebuilds[n] === 4) R.toast('This phone lost track of the draft. Refresh the page to rejoin.'); return; }
+    hideNudge(); landed = false; waitingFor = -1; forceFor = -1; replay = true;
+    R.startGame();
+  }
+
   // Moves from other phones, applied one at a time, in order, once this phone has caught up to that turn.
   function pump() {
     if (!online || applying || !R.G || R.G.isComplete()) return;
+    if (behind || mismatch(R.G)) { catchUp(); return; }
     var G = R.G, cur = G.currentParticipant(), n = G.pickNumber;
     if (!H.away(cur) || waitingFor !== n) return;
     if (!G.rolledTeam) {
       if (!moves[key(n, 0)]) { maybeNudge(cur); return; }
-      applying = true;
-      if (!R.remoteRoll(function () { landed = true; applying = false; pump(); })) applying = false;
+      play(R.remoteRoll);
       return;
     }
     if (!landed) return;
     if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) {
-      applying = true; landed = false;
-      if (!R.remoteReroll(function () { landed = true; applying = false; pump(); })) applying = false;
+      landed = false; play(R.remoteReroll);
       return;
     }
     var pk = moves[key(n, 9)];
-    if (pk) { landed = false; R.remotePick(pk.id, pk.slot); return; }
+    if (pk) {
+      landed = false;
+      var ok = false;
+      try { ok = R.remotePick(pk.id, pk.slot); } catch (e) { console.warn(e); }
+      if (!ok) { behind = true; catchUp(); } // that player isn't on the team this phone rolled
+      return;
+    }
     if (forceFor === n && isHost()) pickFor(cur);
     else maybeNudge(cur);
+  }
+  function play(move) {
+    applying = true;
+    var ok = false;
+    try { ok = move(function () { landed = true; applying = false; pump(); }); } catch (e) { console.warn(e); behind = true; }
+    if (!ok) applying = false;
   }
   setInterval(pump, 700);
 
@@ -228,7 +312,7 @@
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
-    update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
+    update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, pool: JSON.stringify(window.FNG_PLAYERS || []), live: (window.FNG_DATA || {}).season || 0, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
   }
 
   // Build the game from the room. fresh is true when this phone is (re)joining a draft already under way.
@@ -239,18 +323,23 @@
     Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });
     s.players = room.players.map(function (p) { return { name: p.name, ai: !!p.ai }; });
     s.daily = null; s.weekly = null;
-    moves = {}; landed = false; waitingFor = -1; applying = false; forceFor = -1;
+    moves = {}; landed = false; waitingFor = -1; applying = false; forceFor = -1; behind = false; rebuilds = {};
+    var first = true, round = room.round;
+    (function watch() {
     if (unsubMoves) unsubMoves();
-    var first = true;
     unsubMoves = F.db.collection('rooms').doc(code).collection('moves').where('round', '==', room.round).onSnapshot(function (q) {
-      q.docChanges().forEach(function (ch) { if (ch.type === 'added') moves[ch.doc.id] = ch.doc.data(); });
+      q.docChanges().forEach(function (ch) { if (ch.type === 'removed') delete moves[ch.doc.id]; else moves[ch.doc.id] = ch.doc.data(); });
       if (first) {
         first = false;
         online = true; replay = fresh; R.setup = s; close();
         R.startGame();
       }
       pump();
+    }, function (e) { // the connection gave up: open it again, or this phone would wait forever
+      console.warn('lost the moves, reconnecting', e);
+      setTimeout(function () { if (room && room.round === round) watch(); }, 3000);
     });
+    })();
   }
 
   function leave(msg) {

@@ -834,6 +834,7 @@ try{
   function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
   function show(id){['lobby','draft','results','anims','weekly'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
+    stopClock();$('rerollBtn').hidden=true;$('turnBox').hidden=true; // an online draft can be rebuilt in the middle of a turn
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily?0:1});
@@ -1528,7 +1529,7 @@ try{
 <script>RND_LOAD('lines',true);</script>
 <script src="web/app.js?v=7"></script>
 <script src="web/resume.js?v=1"></script>
-<script src="web/online.js?v=6"></script>
+<script src="web/online.js?v=7"></script>
 <script src="web/weekly.js?v=3"></script>
 <script src="web/nba/nba.js?v=3"></script>
 <script src="web/nums.js?v=5"></script>
