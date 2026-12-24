@@ -475,7 +475,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=5">
+<link rel="stylesheet" href="web/broadcast.css?v=6">
 <script src="web/teams.js?v=2"></script>
 <script src="web/engine.js?v=13"></script>
 <script>
@@ -837,7 +837,7 @@ try{
   function filterAttrs(s,fit){return 'data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"';}
   function renderSlots(p){
     var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length;
-    $('slots').hidden=p.isAi;$('deck').classList.toggle('loose',!!setup.search);
+    $('slots').hidden=p.isAi||away(p);$('deck').classList.toggle('loose',!!setup.search);
     $('slots').innerHTML=slots.map(function(s){var pl=p.roster.slots[s];
       if(!pl&&pickable(p)){var fit=anyFit(s);
         return '<button type="button" class="slot free'+(fit?'':' none')+'" '+filterAttrs(s,fit)+'><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
@@ -1192,7 +1192,7 @@ try{
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
-    startGame:startGame,show:show,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    startGame:startGame,show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
     esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
@@ -1490,8 +1490,8 @@ try{
 })();
 </script>
 <script src="web/data/statlines.js?v=1"></script>
-<script src="web/app.js?v=1"></script>
-<script src="web/online.js?v=2"></script>
+<script src="web/app.js?v=2"></script>
+<script src="web/online.js?v=3"></script>
 <script src="web/weekly.js?v=1"></script>
 </body>
 </html>

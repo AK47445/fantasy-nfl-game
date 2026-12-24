@@ -228,7 +228,7 @@
     }).then(function (q) {
       var rows = q.docs.map(function (d) { var x = d.data(); x.uid = d.id; return x; });
       var mine = user && rows.filter(function (r) { return r.uid === user.uid; })[0];
-      $('boardIn').innerHTML = (rows.length ? '<ol class="board">' + rows.map(function (r, i) {
+      $('boardIn').innerHTML = (rows.length ? '<ol class="lboard">' + rows.map(function (r, i) {
         return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>') +
           '<b>' + esc((r.name || 'Player').split(' ')[0] + ((r.name || '').split(' ')[1] ? ' ' + r.name.split(' ')[1][0] + '.' : '')) + '</b><span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
       }).join('') + '</ol>' : '<p class="muted">Nobody\'s on the board yet today. Be the first.</p>') +

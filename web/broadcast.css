@@ -262,15 +262,15 @@ footer{font-size:12.5px}
 .sharebar pre{margin:0 auto;padding:12px 14px;border-radius:4px;background:var(--panel2);font:600 15px/1.5 Inter,sans-serif;white-space:pre-wrap;text-align:left;user-select:all}
 .sharebar .again{position:static;margin-top:12px;box-shadow:none;border:0;background:none;padding:0}
 /* leaderboard */
-.board{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-direction:column;gap:4px;color:var(--ink)!important}
-.board li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:4px;background:var(--panel2)}
-.board li.me{box-shadow:inset 0 0 0 2px var(--turf)}
-.board .rk{width:24px;font:italic 900 18px Archivo,sans-serif;color:var(--mute)}
-.board li:nth-child(1) .rk{color:var(--gold)}
-.board img,.board i{width:30px;height:30px;border-radius:50%;background:var(--line);flex:none}
-.board b{flex:1;min-width:0;font:700 16px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.board .gd{font:italic 900 18px Archivo,sans-serif;color:var(--turf);width:22px;text-align:center}
-.board .pt{font:italic 900 19px Archivo,sans-serif;min-width:68px;text-align:right;font-variant-numeric:tabular-nums}
+.lboard{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-direction:column;gap:4px;color:var(--ink)!important}
+.lboard li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:4px;background:var(--panel2)}
+.lboard li.me{box-shadow:inset 0 0 0 2px var(--turf)}
+.lboard .rk{width:24px;font:italic 900 18px Archivo,sans-serif;color:var(--mute)}
+.lboard li:nth-child(1) .rk{color:var(--gold)}
+.lboard img,.lboard i{width:30px;height:30px;border-radius:50%;background:var(--line);flex:none}
+.lboard b{flex:1;min-width:0;font:700 16px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lboard .gd{font:italic 900 18px Archivo,sans-serif;color:var(--turf);width:22px;text-align:center}
+.lboard .pt{font:italic 900 19px Archivo,sans-serif;min-width:68px;text-align:right;font-variant-numeric:tabular-nums}
 /* rooms */
 .field{display:block;margin-top:12px}
 .field span{display:block;font:800 13px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}

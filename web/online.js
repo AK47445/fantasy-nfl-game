@@ -65,6 +65,8 @@
       if (!p) break;
       G.makePick(p, pk.slot);
     }
+    var log = G.log.slice(); G.log = []; // the draft log, filled back in for the picks just replayed
+    log.forEach(function (e) { G.log.push(e); R.addLog(e); });
   };
   var prevFinish = H.finish;
   H.finish = function (st) {
