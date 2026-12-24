@@ -52,6 +52,10 @@ After a roll, each player's card has a button for every open spot they fit, and 
 
 Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
+## Leaving a draft
+
+**Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
+
 ## Friends
 
 Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other, and the daily leaderboard has a Friends tab. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
@@ -95,7 +99,7 @@ The game drafts from current NFL rosters, refreshed every day.
 
 - `.github/workflows/update-players.yml` runs every morning (about 6 AM Eastern) and can be run by hand from the Actions tab.
 - It calls `pipeline/update_players.py`, which pulls rosters and stats from [nflverse](https://github.com/nflverse) with `nflreadpy`, then writes `web/players.js` (for the site) and `backend/app/data/players_current.csv` (for the Python engine).
-- A player's team is his team on the latest weekly roster, so trades, signings and cuts show up the next day. Only players on an active roster can be drafted (injured reserve, practice squad, cut and free agents drop out).
+- A player's team is his team on the latest weekly roster, so trades, signings and cuts show up the next day. Someone his team's newest roster doesn't list is out, even if no cut was recorded. Only players on an active roster can be drafted (injured reserve, practice squad, cut and free agents drop out).
 - Points are season-to-date PPR, counting every team he played for. Kickers: FG under 40 yds = 3, 40–49 = 4, 50+ = 5, PAT = 1, misses −1. D/ST: sack 1, INT 2, fumble recovery 2, safety 2, blocked kick 2, TD 6, plus points-allowed tiers (0 = 10 down to 35+ = −4).
 - In the offseason it keeps last season's points but uses the newest rosters, so free-agent moves still count.
 - If something looks wrong it keeps yesterday's file instead of publishing it. The 2024 file lives in `web/data/players_2024.js` for the tests.
@@ -105,7 +109,7 @@ The game drafts from current NFL rosters, refreshed every day.
 These live in their own files and only talk to the game through `window.RND` (the end of the main script in `index.html`), so the game still plays if any of them fails to load.
 
 - **`web/app.js`** – Google sign-in (optional), your stats (drafts, wins, best score, best grade, daily streak) saved on the device and synced to your account, the daily leaderboard, the *Share result* text after every draft, the CPU skill setting, tap-a-player stat lines, and installing the game as an app.
-- **`web/online.js`** – online rooms. The host starts a room and sends the link or 4-letter code; everyone drafts on their own phone. The host's random seed makes every phone build the same game, so only each person's own roll, re-roll and pick are sent (`rooms/{code}/moves`). A refresh replays the moves so far. If someone wanders off for a minute, the host gets a button to pick for them.
+- **`web/online.js`** – online rooms. The host starts a room and sends the link or 4-letter code; everyone drafts on their own phone. The host's random seed makes every phone build the same game, so only each person's own roll, re-roll and pick are sent (`rooms/{code}/moves`). A refresh replays the moves so far. If someone wanders off for a minute, the host gets a button to pick for them; if it's the host who's gone, everyone else gets it. A room won't start with settings that can't seat everyone.
 - **`web/weekly.js`** – the weekly league: draft from the teams that haven't kicked off yet this week (numbers are points a game), then follow live scores from ESPN's public box scores.
 - **Engine** – one re-roll per person per game (none in the daily challenge), and CPU skill: easy sometimes settles for one of the next best, normal takes the top scorer, hard takes whoever is furthest above what's typically left at that position.
 - **`sw.js`** and `site.webmanifest` – the installable app; it always tries the network first, so updates show right away.

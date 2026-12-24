@@ -127,6 +127,15 @@ def defense_rows(season: int, team_stats: pl.DataFrame, player_stats: pl.DataFra
     ]
 
 
+def current_rows(r: pl.DataFrame) -> pl.DataFrame:
+    """Each player's newest weekly row, if his team still lists him. Someone who just stops appearing (cut without a
+    "cut" row) would otherwise stay draftable for the rest of the season. Compared team by team, because a team on
+    its bye has no row that week."""
+    newest = r.group_by("team").agg(pl.col("week").max().alias("team_week"))
+    last = r.sort("week").group_by("gsis_id").agg(pl.all().last()).join(newest, on="team", how="left")
+    return last.filter(pl.col("week") == pl.col("team_week")).drop("team_week")
+
+
 def latest_roster(season: int) -> tuple[pl.DataFrame, str]:
     """Each player's newest row: weekly rosters in season, the season roster in the offseason."""
     for loader, label in ((nfl.load_rosters_weekly, "weekly"), (nfl.load_rosters, "season")):
@@ -137,8 +146,8 @@ def latest_roster(season: int) -> tuple[pl.DataFrame, str]:
         if r.height == 0:
             continue
         if "week" in r.columns:
-            r = r.sort("week").group_by("gsis_id").agg(pl.all().last())
             label = f"week {int(r['week'].max())}"
+            r = current_rows(r)
         return r, label
     raise RuntimeError(f"No roster data for {season}")
 
