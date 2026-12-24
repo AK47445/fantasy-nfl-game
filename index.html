@@ -507,7 +507,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
   setTimeout(check,15000); // even if the page never finishes loading
 })();
 </script>
-<script src="web/sport.js?v=7"></script>
+<script src="web/sport.js?v=8"></script>
 <script>RND_LOAD('teams');</script>
 <script src="web/engine.js?v=16"></script>
 <script>
@@ -635,7 +635,8 @@ try{
     <div class="panel anims">
       <h1>Team animations</h1>
       <p id="animNote">Click a team to play its roll animation. While one plays, click to skip it. Esc stops Play all.</p>
-      <button class="btn" id="animAll" type="button">Play all 32</button>
+      <button class="btn" id="animAll" type="button">Play all</button>
+      <button class="ghost" id="animSport" type="button"></button>
       <div class="anim-grid" id="animGrid"></div>
     </div>
   </section>
@@ -717,8 +718,11 @@ try{
 <script>RND_LOAD('players',true);</script>
 <script>(function(){var d=window.FNG_DATA;if(!d)return;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+(RND_SPORT==="nba"?", fantasy points":" (rosters as of "+d.roster+"), PPR scoring");})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
-<script>RND_LOAD('seasons');if(RND_SPORT!=='nba')document.write('<script src="web/scenes.js?v=23"><\/script><script src="web/animals.js?v=8"><\/script>');</script>
-<script src="web/music.js?v=19"></script>
+<script>RND_LOAD('seasons');</script>
+<script src="web/scenes.js?v=24"></script>
+<script src="web/animals.js?v=8"></script>
+<script src="web/music.js?v=20"></script>
+<script>if(RND_SPORT==='nba')document.write('<script src="web/nba/scenes.js?v=1"><\/script>');</script>
 <script src="web/share.js?v=1"></script>
 <script>
 (function(){
@@ -1526,6 +1530,8 @@ try{
     if(calm())$('animNote').textContent='Your device is set to reduce motion, so the game skips these animations. Turn that setting off to see them.';
     $('animGrid').innerHTML=teams.map(function(t){return '<button type="button" data-t="'+t+'"><img src="'+RND_LOGO(t)+'" alt="">'+teamName(t)+'</button>';}).join('');
     $('animGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!busy){queue=[b.getAttribute('data-t')];playNext();}});
+    $('animSport').textContent=NBA?'NFL teams':'NBA teams';
+    $('animSport').addEventListener('click',function(){RND_SPORT_SWITCH(NBA?'nfl':'nba');});
     $('animAll').addEventListener('click',function(){if(!busy){queue=teams.slice();playNext();}});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&busy){queue=[];$('turnBox').click();}});
     show('anims');
@@ -1559,7 +1565,7 @@ try{
 <script src="web/resume.js?v=2"></script>
 <script src="web/online.js?v=11"></script>
 <script src="web/weekly.js?v=5"></script>
-<script src="web/nba/nba.js?v=3"></script>
+<script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=5"></script>
 <script src="web/home.js?v=10"></script>
 <script src="web/friends.js?v=2"></script>
