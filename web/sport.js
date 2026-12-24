@@ -90,7 +90,7 @@
   window.addEventListener('load', function () {
     setTimeout(function () {
       var other = NBA ? 0 : 1, list = Object.keys(FILES).map(function (k) { return src(k, other); });
-      if (NBA) list.push('web/scenes.js?v=22', 'web/animals.js?v=8');
+      if (NBA) list.push('web/scenes.js?v=23', 'web/animals.js?v=8');
       list.forEach(function (u) { try { fetch(u, { credentials: 'same-origin' }).catch(function () {}); } catch (e) {} });
     }, 2000);
   });
