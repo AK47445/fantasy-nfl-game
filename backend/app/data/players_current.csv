@@ -141,7 +141,6 @@ J.J. McCarthy,QB,112.6,NYG,10
 Rashee Rice,WR,112.0,KC,11
 RJ Harvey,RB,111.8,DEN,9
 Caleb Douglas,WR,110.6,MIA,11
-Saquon Barkley,RB,110.4,PHI,12
 Juwan Johnson,TE,109.5,NO,13
 Dalton Schultz,TE,109.4,HOU,14
 Woody Marks,RB,108.2,HOU,13
@@ -201,7 +200,6 @@ Los Angeles Rams D/ST,DST,86.0,LA,14
 Zach Charbonnet,RB,86.0,SEA,7
 Tyler Higbee,TE,85.2,LA,13
 Josh Cameron,WR,85.1,JAX,14
-Joe Milton III,QB,84.8,PHI,6
 Kenyon Sadiq,TE,84.2,NYJ,14
 New England Patriots D/ST,DST,83.0,NE,14
 New York Giants D/ST,DST,83.0,NYG,14
@@ -274,7 +272,6 @@ Oronde Gadsden II,TE,56.1,LAC,13
 Keaton Mitchell,RB,55.8,LAC,13
 Isaac TeSlaa,WR,55.3,DET,13
 Riley Patterson,K,55.0,WAS,9
-Jake Ferguson,TE,54.6,DAL,8
 Marcus Mariota,QB,54.6,WAS,6
 Kyle McCord,QB,54.4,MIA,5
 Tennessee Titans D/ST,DST,54.0,TEN,14
@@ -427,6 +424,7 @@ Tyrell Shavers,WR,10.0,BUF,5
 Josh Johnson,QB,9.8,ARI,3
 Hunter Long,TE,9.3,ARI,9
 Jonathan Mingo,WR,9.3,DAL,7
+AJ Dillon,RB,9.2,PHI,5
 LeQuint Allen Jr.,RB,9.1,JAX,11
 DJ Giddens,RB,8.9,IND,4
 DJ Uiagalelei,QB,8.7,LAC,2
@@ -490,11 +488,11 @@ Jalen Reagor,WR,1.6,MIA,3
 Jalin Hyatt,WR,1.4,NYG,4
 Joe Flacco,QB,1.4,CIN,2
 Stetson Bennett,QB,1.4,LA,1
-Kameron Johnson,WR,1.3,TB,12
 Cedric Tillman,WR,1.2,NO,1
 Nikko Remigio,WR,1.2,HOU,13
 Sam Howell,QB,0.8,DAL,1
 Greg Dortch,WR,0.7,BUF,14
+Craig Reynolds,RB,0.4,TB,1
 Jarrett Stidham,QB,0.4,DEN,1
 Robert Henry Jr.,RB,0.4,WAS,1
 Tyrod Taylor,QB,0.4,GB,3
