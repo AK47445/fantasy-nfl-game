@@ -210,4 +210,6 @@
     h.addEventListener('click', toggle);
     h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   }
+
+  if (window.RND_MENU_READY) window.RND_MENU_READY(); // just switched sports: the menu is built, lift the curtain
 })();

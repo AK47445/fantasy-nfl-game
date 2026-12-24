@@ -449,11 +449,14 @@ body.sheet-open .sound{display:none}
 .tap .balls .bb{right:1%;bottom:3%;width:44%;aspect-ratio:1;z-index:1;animation-delay:-2.5s;animation-duration:4.2s}
 .tap.go .balls .bb{animation:throw .75s .06s cubic-bezier(.6,0,.9,.5) both}
 @media(max-width:600px){.tap .balls{width:94vw}}
-/* switching sports: a quick fade instead of the title screen */
+/* switching sports: a curtain with a spinning ball covers the reload (web/sport.js). Only opacity and transform move, so it stays smooth on phones. */
 html.skip-intro .tap{display:none}
-html.skip-intro body{animation:sportIn .15s ease-out}
-html.switching body{opacity:.4;transition:opacity .06s}
-@keyframes sportIn{from{opacity:0}to{opacity:1}}
+.curtain{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;opacity:0;transition:opacity .2s ease-out;will-change:opacity}
+.curtain.up{opacity:1}
+.curtain.lift{opacity:0;pointer-events:none;transition:opacity .32s ease-in-out}
+.curtain svg{width:92px;height:92px;animation:ballSpin .9s linear infinite;will-change:transform}
+@keyframes ballSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.curtain svg{animation:none}}
 /* Resume draft tile */
 .mtile.main.resume{background:var(--turf);color:#000;box-shadow:0 0 0 2px rgba(0,0,0,.25) inset}.mtile.main.resume i{background:rgba(0,0,0,.18);color:#000}.mtile.main.resume small{color:rgba(0,0,0,.72)}
 /* Every scoring rule, as charts */
