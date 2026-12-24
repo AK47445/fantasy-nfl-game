@@ -54,7 +54,42 @@
     '<div class="dg-vs"><div><span>You</span><i style="width:100%"></i><b>' + fmt(teamTotal) + '</b><em>Wins</em></div><div class="lose"><span>Friend</span><i style="width:88%"></i><b>' + fmt(teamTotal * 0.88) + '</b></div></div>' +
     '<p class="dg-note">Your ' + team.length + ' players\u2019 points add up to your team total. Highest total wins.</p></div>';
 
+  /* ---------- every scoring rule, drawn ---------- */
+  // what one of each stat is worth: bars grow right from zero for points, left for points lost
+  var RATES = NBA
+    ? [['1 point scored', 1], ['1 rebound', 1.2], ['1 assist', 1.5], ['1 steal', 3], ['1 block', 3], ['1 turnover', -1]]
+    : [['25 passing yards', 1], ['10 rushing or receiving yards', 1], ['1 catch (the \u201cPPR\u201d)', 1], ['1 two-point conversion', 2], ['1 passing TD', 4], ['1 rushing or receiving TD', 6], ['1 interception thrown', -2], ['1 fumble lost', -2]];
+  var top = Math.max.apply(null, RATES.map(function (r) { return Math.abs(r[1]); }));
+  function rateChart(title, list) {
+    return '<div class="rl"><h4>' + title + '</h4><div class="rl-rates">' + list.map(function (r) {
+      var w = Math.abs(r[1]) / top * 100, neg = r[1] < 0;
+      return '<div class="rr' + (neg ? ' neg' : '') + '"><span class="rr-what">' + esc(r[0]) + '</span><span class="rr-axis"><i style="width:' + w * 0.75 + '%"></i></span><b>' + (neg ? '\u2212' : '+') + Math.abs(r[1]) + '</b></div>';
+    }).join('') + '</div></div>';
+  }
+  var rulesHTML;
+  if (NBA) {
+    rulesHTML = rateChart('What each stat is worth', RATES);
+  } else {
+    var PA = [['0', 10], ['1\u20136', 7], ['7\u201313', 4], ['14\u201320', 1], ['21\u201327', 0], ['28\u201334', -1], ['35+', -4]];
+    rulesHTML = rateChart('Players: what each stat is worth', RATES) +
+      '<div class="rl"><h4>Kickers: longer kicks pay more</h4>' +
+        '<div class="kick"><div class="kick-field"><span style="flex:40"><b>+3</b><small>under 40 yds</small></span><span style="flex:10"><b>+4</b><small>40\u201349</small></span><span style="flex:14"><b>+5</b><small>50+</small></span></div>' +
+        '<div class="kick-yds"><i>0</i><i style="left:62.5%">40</i><i style="left:78.1%">50</i><i style="left:100%">64</i></div></div>' +
+        '<div class="chips"><span class="up">Extra point <b>+1</b></span><span class="down">Missed kick <b>\u22121</b></span></div></div>' +
+      '<div class="rl"><h4>Defense &amp; special teams</h4>' +
+        '<div class="chips"><span class="up">Sack <b>+1</b></span><span class="up">Interception, fumble recovery, safety or blocked kick <b>+2</b></span><span class="up">Defensive or return TD <b>+6</b></span></div>' +
+        '<p class="rl-sub">Plus points for how few the other team scores, every game:</p>' +
+        '<div class="pa">' + PA.map(function (x) {
+          var h = Math.abs(x[1]) / 10 * 100;
+          return '<div class="pa-col' + (x[1] < 0 ? ' neg' : x[1] === 0 ? ' zero' : '') + '"><div class="pa-up">' + (x[1] > 0 ? '<b>+' + x[1] + '</b><i style="height:' + x[1] * 8.4 + 'px"></i>' : '') + '</div>' +
+            '<div class="pa-down">' + (x[1] < 0 ? '<i style="height:' + -x[1] * 8.4 + 'px"></i><b>\u2212' + Math.abs(x[1]) + '</b>' : x[1] === 0 ? '<b>0</b>' : '') + '</div><small>' + x[0] + '</small></div>';
+        }).join('') + '</div><p class="rl-sub center">Points allowed in the game</p></div>';
+  }
+  function swap(grid) { if (!grid) return; var d = document.createElement('div'); d.className = 'rules'; d.innerHTML = rulesHTML; grid.replaceWith(d); }
+  swap(document.querySelector('#how .score-grid'));
+
   var rules = sec.querySelector('details');
+  if (rules) swap(rules.querySelector('.score-grid'));
   Array.prototype.slice.call(sec.children).forEach(function (c) { if (c.tagName !== 'H2' && c !== rules) c.remove(); });
   var dg = document.createElement('div');
   dg.className = 'dg';
