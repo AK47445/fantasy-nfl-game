@@ -307,3 +307,10 @@ footer{font-size:12.5px}
 .wk-row .who b{display:block;font:700 16.5px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk-row .who small{display:block;color:var(--mute);font-size:12.5px}
 .wk-row .p{font:italic 900 20px Archivo,sans-serif;min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
+/* phones: the logo on one row, the buttons on the next */
+@media(max-width:560px){
+  header{flex-wrap:wrap;row-gap:10px}
+  header nav{margin-left:0;width:100%;justify-content:space-between}
+  header nav .ghost{flex:1 1 auto;text-align:center;justify-content:center}
+  .logo b{display:block!important}
+}
