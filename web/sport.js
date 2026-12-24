@@ -25,8 +25,7 @@
   };
   // Writes the script tag for one of FILES. The players file changes daily, so its address changes every hour.
   window.RND_LOAD = function (name, hourly) {
-    var src = FILES[name][NBA ? 1 : 0] + (hourly ? '&h=' + Math.floor(Date.now() / 36e5) : '');
-    document.write('<script src="' + src + '"><\/script>');
+    document.write('<script src="' + src(name, NBA ? 1 : 0) + '"><\/script>');
   };
 
   window.RND_SPORT_SWITCH = function (to) {
@@ -38,17 +37,19 @@
     setTimeout(function () { location.href = u.pathname + u.search + u.hash; }, 60);
   };
   // Saved things that mean something different in each sport (daily results, stats) get their own names in the NBA.
-  // Once the menu is up, quietly fetch the other sport's files, so switching doesn't wait on them.
+  function src(k, i) { return FILES[k][i] + ((k === 'players' || k === 'lines') ? '&h=' + Math.floor(Date.now() / 36e5) : ''); }
+  // This sport's data files start downloading together right now, instead of one after another as the page reaches them.
+  Object.keys(FILES).forEach(function (k) {
+    var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src(k, NBA ? 1 : 0);
+    document.head.appendChild(l);
+  });
+  // Once the menu is up, quietly download the other sport's files into the cache, so switching doesn't wait on them.
   window.addEventListener('load', function () {
     setTimeout(function () {
-      var other = NBA ? 0 : 1;
-      Object.keys(FILES).forEach(function (k) {
-        var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script';
-        l.href = FILES[k][other] + ((k === 'players' || k === 'lines') ? '&h=' + Math.floor(Date.now() / 36e5) : '');
-        document.head.appendChild(l);
-      });
-      if (NBA) ['web/scenes.js?v=22', 'web/animals.js?v=8'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = h; document.head.appendChild(l); });
-    }, 2500);
+      var other = NBA ? 0 : 1, list = Object.keys(FILES).map(function (k) { return src(k, other); });
+      if (NBA) list.push('web/scenes.js?v=22', 'web/animals.js?v=8');
+      list.forEach(function (u) { try { fetch(u, { credentials: 'same-origin' }).catch(function () {}); } catch (e) {} });
+    }, 2000);
   });
   window.RND_KEY = function (k) { return NBA ? k.replace(/^rnd-/, 'rnd-nba-') : k; };
   window.RND_LOGO = function (t) { return NBA ? 'web/nba/logos/' + t + '.webp' : 'web/logos/' + t + '.webp'; };
