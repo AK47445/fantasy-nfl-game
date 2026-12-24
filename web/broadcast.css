@@ -1,0 +1,188 @@
+/* Roll & Draft broadcast look.
+   Loaded after the main styles in index.html and only changes how things look, never how they work.
+   Fonts: Barlow Condensed for headlines, numbers and labels, Barlow for reading text, both self-hosted
+   (SIL Open Font License, see fonts/OFL-barlow.txt). They are registered under the names the rest of the
+   code already asks for (Archivo and Inter), so every existing rule and the share picture pick them up. */
+
+@font-face{font-family:Archivo;font-style:normal;font-weight:500;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:600;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:700;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:800;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:normal;font-weight:900;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:italic;font-weight:600;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:italic;font-weight:700;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-700-italic.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:italic;font-weight:800;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:italic;font-weight:900;font-display:swap;size-adjust:108%;src:url(fonts/barlow-condensed-latin-900-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;size-adjust:103%;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;size-adjust:103%;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;size-adjust:103%;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;size-adjust:103%;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+
+:root{--r:5px;--cut:14px;--ink:#F4F6F5;--shadow:0 14px 34px rgba(0,0,0,.38)}
+
+/* ---------- field ---------- */
+/* stadium light from the top, yard lines across, the team's color underneath */
+body{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--turf) 16%,transparent),transparent 360px),
+  repeating-linear-gradient(0deg,transparent 0 95px,rgba(255,255,255,.035) 95px 97px),
+  linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35)),
+  var(--bg);background-attachment:fixed}
+h1,h2,h3{font-style:italic;text-transform:uppercase;letter-spacing:.005em}
+
+/* ---------- header ---------- */
+header{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo-mark{width:42px;height:46px;border-radius:0;transform:none;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);font:italic 900 17px Archivo,sans-serif;padding-bottom:6px;letter-spacing:-.02em}
+.logo b{font:italic 900 25px/1 Archivo,sans-serif;letter-spacing:.01em}
+.logo small{margin-top:2px;font:700 11.5px Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.ghost{border-radius:3px;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px}
+.ghost:hover{border-color:var(--turf);color:var(--turf)}
+
+/* ---------- buttons: angled, like a broadcast graphic ---------- */
+.btn{border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);padding:13px 34px;font:italic 900 19px/1.1 Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.btn:hover{transform:none;filter:brightness(1.1)}
+.btn:active{filter:brightness(.92)}
+.lobby .btn{text-transform:uppercase}
+.start{font-size:23px;padding:17px}
+
+/* ---------- panels: square corners, a team-color stripe on top ---------- */
+.panel{border-radius:var(--r);box-shadow:inset 0 3px 0 var(--turf),var(--shadow)}
+.modal h2{font-family:Archivo,sans-serif;font-weight:900}
+.setup h2,.card h3,.recap h2{display:flex;align-items:center;gap:10px;font:italic 900 24px/1.1 Archivo,sans-serif}
+.setup h2::before,.card h3::before,.recap h2::before{content:"";flex:none;width:8px;height:.9em;background:var(--turf);transform:skewX(-14deg)}
+.card h3{font-size:20px}
+.eyebrow{font:800 13px Archivo,sans-serif;letter-spacing:.16em}
+
+/* ---------- lobby ---------- */
+.intro h1{font:italic 900 clamp(34px,4.4vw,56px)/.98 Archivo,sans-serif;letter-spacing:.005em}
+.intro p{font-size:17px}
+.plist{border-radius:4px}
+.prow input{font:600 18px Archivo,sans-serif;letter-spacing:.02em}
+.seg{border-radius:3px}
+.seg button{font:800 14px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px}
+.seg button[aria-pressed="true"]{background:var(--turf);color:#07130C}
+.add,.more{border-radius:4px;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.switch{border-radius:3px}.switch::after{border-radius:2px}
+.settings summary,.opt b,.pool>b{font:800 16px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.pool button,.yearbox,.decade,.pool .years button{border-radius:3px}
+.pool button{font:800 15px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.pool button[aria-pressed="true"]{background:var(--turf);color:#07130C}
+.pool button[aria-pressed="true"] small{color:#07130C;opacity:.75}
+/* daily challenge: a promo tile */
+.daily{position:relative;overflow:hidden;border:0;border-radius:var(--r);padding:20px 22px 20px 28px;background:
+  repeating-linear-gradient(-60deg,transparent 0 14px,rgba(255,255,255,.035) 14px 28px),
+  linear-gradient(100deg,color-mix(in srgb,var(--turf) 30%,var(--panel)),var(--panel) 75%);box-shadow:var(--shadow)}
+.daily::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--turf)}
+.daily b{font:italic 900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.daily .ghost{border:0;border-radius:0;background:var(--turf);color:#07130C;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding:11px 26px;font:italic 900 18px Archivo,sans-serif}
+.daily .ghost:hover{filter:brightness(1.1);color:#07130C}
+.note{font-size:15.5px;font-style:italic}
+
+/* ---------- draft: scoreboard ---------- */
+.bar{padding:0;overflow:hidden;gap:0}
+.clock{align-self:stretch;padding:12px 26px 12px 18px;background:var(--turf);color:#07130C;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.clock small{color:#07130C;opacity:.75;font:800 12px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.clock b{font:italic 900 28px/1 Archivo,sans-serif;text-transform:uppercase}
+.clock .dot{box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.prog{padding:0 18px}
+.prog-t{font:800 13px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.prog-b,.prog-b i{border-radius:0;height:7px}
+.next{padding-right:14px}
+.next span{border-radius:3px;font:800 13px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+@media(max-width:800px){.clock{flex:1 0 100%;clip-path:none}.prog{padding:10px 16px 12px}}
+.roll,.card{border-radius:var(--r)}
+.reel{border-radius:4px;border:0;background:var(--panel2)}
+.reel::before{background:linear-gradient(110deg,var(--tc,var(--turf)) 0 34%,transparent 34.2%);opacity:.9}
+.reel-t b{font:italic 900 34px/1 Archivo,sans-serif;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.reel-t small{font:800 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.8}
+.choosing .reel-t b{font-size:25px}
+.hint{font-size:14px}
+.pick-clock{border-radius:4px;font:800 15px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pick-clock b{font:italic 900 30px/1 Archivo,sans-serif;letter-spacing:.02em}
+.pick-clock button{border-radius:3px;font:800 13px Archivo,sans-serif;letter-spacing:.08em}
+.pick-clock i{height:5px}
+/* player rows: a stripe in the position's color, numbers like a stat line */
+.pl{border-radius:4px;border-left-width:5px;padding:10px 14px 10px 12px}
+.pl:has(.pos.QB){border-left-color:#E5484D}.pl:has(.pos.RB){border-left-color:#13A86E}.pl:has(.pos.WR){border-left-color:#2F80ED}
+.pl:has(.pos.TE){border-left-color:#E8930C}.pl:has(.pos.DST){border-left-color:#7B5CE6}.pl:has(.pos.K){border-left-color:#7C8A83}
+.pos{border-radius:2px;color:#fff;font:italic 900 14px Archivo,sans-serif;letter-spacing:.04em;padding:4px 0}
+.pos.QB{background:#E5484D}.pos.RB{background:#13A86E}.pos.WR{background:#2F80ED}.pos.TE{background:#E8930C}.pos.DST{background:#7B5CE6}.pos.K{background:#6B7A73}
+.pl .nm b{font:700 18px/1.2 Archivo,sans-serif;letter-spacing:.02em}
+.pl .nm small{font-size:13px}
+.pts{font:italic 900 25px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.pl .best{border-radius:2px;font:italic 800 12.5px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.slotbtns button{border-radius:0;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:8px 14px;font:italic 900 16px Archivo,sans-serif;letter-spacing:.04em}
+.find,#findList:has(.sug){border-radius:4px}
+.find{font:600 19px Archivo,sans-serif;letter-spacing:.03em}
+.find-note.bad,.cpu-note{border-radius:4px}
+.slot,.peek span{border-radius:3px}
+.slot small,.peek small{letter-spacing:.08em}
+.tabs button{border-radius:3px;font:800 13.5px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs button[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:#07130C}
+.tabs button[aria-pressed="true"] i{box-shadow:0 0 0 2px #07130C}
+.rs{border-radius:3px}
+.rs .sl{font:italic 900 14px Archivo,sans-serif}
+.rs .who{font:700 16.5px Archivo,sans-serif;letter-spacing:.02em}
+.rs .p{font:italic 800 16px Archivo,sans-serif}
+.card h3 .tot{font:italic 900 24px Archivo,sans-serif}
+.log{font-size:14px}
+
+/* ---------- turn and pick cards ---------- */
+.modal{background:rgba(2,4,5,.72)}
+.modal .panel{border-radius:6px}
+.turnbox .panel{border:0;border-radius:6px;box-shadow:inset 0 5px 0 var(--c),0 30px 80px rgba(0,0,0,.55);background:
+  repeating-linear-gradient(-60deg,transparent 0 16px,rgba(255,255,255,.03) 16px 32px),var(--panel)}
+.turnbox h2{font:italic 900 clamp(44px,8vw,78px)/.95 Archivo,sans-serif}
+.turnbox .btn{font-size:22px;padding:18px 50px}
+.pickbox .panel{border:0;border-radius:6px;box-shadow:inset 0 5px 0 var(--turf),0 30px 80px rgba(0,0,0,.55);background:
+  linear-gradient(172deg,color-mix(in srgb,var(--turf) 26%,var(--bg)) 0 34%,var(--panel) 34.3%)}
+.pickbox h2{font:italic 900 clamp(32px,7vw,46px)/1 Archivo,sans-serif}
+.pick-team{font:800 16px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pick-pts{font:800 14px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pick-pts b{font:italic 900 clamp(52px,12vw,72px)/1 Archivo,sans-serif;letter-spacing:0}
+.pick-tot{font:700 16px Archivo,sans-serif;letter-spacing:.04em}
+.star-pic .card-bg{border-radius:6px}
+.star-pic.framed .photo{border-radius:6px}
+
+/* ---------- results ---------- */
+.winner{padding-top:30px}
+.winner h1{font:italic 900 clamp(46px,8vw,86px)/.92 Archivo,sans-serif}
+.winner .score{font:italic 900 clamp(40px,6vw,62px)/1 Archivo,sans-serif}
+.star figcaption b{font:italic 900 26px Archivo,sans-serif;text-transform:uppercase}
+.count{font-style:italic}
+.st{border-radius:var(--r)}
+.place{font:italic 900 34px Archivo,sans-serif}
+.st-top b{font:italic 900 24px Archivo,sans-serif;text-transform:uppercase}
+.st-top .tp{font:italic 900 30px Archivo,sans-serif}
+.rev>div,.grade,.ladder div{border-radius:4px}
+.rev span{font:800 12.5px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.rev b{font:700 17px Archivo,sans-serif;letter-spacing:.02em}
+.gr,.whysum b{font-style:italic}
+.grade span{font:800 14px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.spots td,.spots th{border-radius:2px}
+.spots td b{font:italic 800 17px Archivo,sans-serif}
+.spots thead th,.spots tfoot td{font:italic 900 18px Archivo,sans-serif;text-transform:uppercase}
+.results .again,.skip{border-radius:6px}
+.results .again small{font:600 12px Inter,sans-serif}
+.sharebox img{border-radius:4px}
+.anim-grid button{border-radius:4px}
+
+/* ---------- intro, small things ---------- */
+.tap{background:radial-gradient(70% 60% at 50% 40%,#0d1a14,#020405)}
+.tap b{font:italic 900 clamp(52px,11vw,104px)/.9 Archivo,sans-serif;letter-spacing:.005em}
+.tap span{font:italic 800 clamp(18px,2.4vw,24px) Archivo,sans-serif;letter-spacing:.24em}
+.sound{border-radius:4px}
+.toast{border-radius:4px;font-family:Archivo,sans-serif;letter-spacing:.04em}
+.tints select{border-radius:4px}
+footer{font-size:12.5px}
+
+@media(max-width:560px){
+  .logo b{font-size:18px;white-space:nowrap}.logo-mark{width:32px;height:36px;font-size:13px}header{gap:8px}.logo{gap:8px}
+  header nav{gap:5px}header nav .ghost{padding:6px 8px;font-size:13px;letter-spacing:.04em}
+  .btn{padding:12px 26px}
+  .intro h1{font-size:34px}
+  .clock{padding:10px 16px}
+  .pl{border-left-width:4px;padding:8px 10px}
+  .pts{font-size:22px}
+  .reel-t b{font-size:27px}
+}
+@media(max-width:350px){.logo b{display:none}}
