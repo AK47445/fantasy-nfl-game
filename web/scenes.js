@@ -686,7 +686,6 @@
 
   // Plays a team's scene around its logo. Everything it adds sits in layer, so emptying layer cleans up.
   function play(team, layer, logo, panel) {
-    if (!SCENES[team]) return null;
     var box = logo.getBoundingClientRect(), W = innerWidth / 2, H = innerHeight / 2, L = box.width, U = L * 0.68;
     var zoom = Math.max(0.5, Math.min(1, innerWidth / 900));
     var stage = document.createElement('div'); stage.className = 'stage';
