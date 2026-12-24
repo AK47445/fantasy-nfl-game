@@ -200,11 +200,11 @@
     var p = pick.player, s = pick.slot, usual = r1(later[s]), lbl = function (x) { return x.replace(/\d$/, ''); };
     if (this.cpu === 'easy') return 'Went with a big name.';
     if (roster.openSlots().length === 1) return 'Last open spot, so it took the best ' + lbl(s) + ' left.';
+    if (pick.gain < 0) return 'A later ' + lbl(s) + ' usually gets more (' + usual + '), but ' + p.name + ' was one of the best fits here.';
     if (top && top.id !== p.id) {
       var ts = roster.eligibleSlotsFor(top).reduce(function (a, x) { return a === null || later[x] < later[a] ? x : a; }, null);
       return 'Passed on ' + top.name + ' (' + r1(top.points) + '): ' + lbl(ts) + ' is easy to fill later. ' + p.name + ' is ' + r1(pick.gain) + ' better than the ' + usual + ' a later ' + lbl(s) + ' usually gets.';
     }
-    if (pick.gain < 0) return 'Nobody here beats what a later roll usually gets, so it took the least bad fit at ' + lbl(s) + '.';
     return p.name + ' is ' + r1(pick.gain) + ' better than the ' + usual + ' a later ' + lbl(s) + ' usually gets.';
   };
   // kept for older callers: the player the CPU would take from these options

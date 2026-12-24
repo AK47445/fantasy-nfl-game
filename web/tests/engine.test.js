@@ -413,6 +413,15 @@ test('every CPU level finishes a legal draft', () => {
     assert.strictEqual(new Set(g.log.map(e => e.player.id)).size, 27, cpu);
   });
 });
+test('the CPU never calls a pick a negative number better', () => {
+  let below = 0;
+  for (let i = 0; i < 20; i++) {
+    const g = new F.GameEngine([0, 1, 2, 3].map(n => F.createParticipant('p' + n, 'P' + n, true)), load(), { cpu: i % 2 ? 'hard' : 'normal' });
+    while (!g.isComplete()) g.makeAiPick();
+    g.log.forEach(e => { assert.ok(!/-[\d.]+ better/.test(e.why), e.why); if (/usually gets more/.test(e.why)) below++; });
+  }
+  assert.ok(below > 0, 'no pick was below the usual, so nothing was checked');
+});
 test('the same seed gives every phone the same draft', () => {
   const seeded = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const run = () => { const ps = [F.createParticipant('a', 'A', true), F.createParticipant('b', 'B', true)]; const g = new F.GameEngine(ps, load(), { rng: seeded(42), cpu: 'easy' }); while (!g.isComplete()) g.makeAiPick(); return g.log.map(e => e.player.id).join(); };
