@@ -457,7 +457,10 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .helmet{--glow:10px}
 .turnbox{transition:opacity .5s,background .6s}
 .turnbox.rolling .panel{background:none;border-color:transparent;box-shadow:none;overflow:visible;pointer-events:none} /* no box: only the team shows */
-.turnbox.rolling .turnlogo{display:block}
+.turnbox.rolling .turnlogo{display:flow-root}
+/* While logos flip past, the picture's own box is made big enough to hold its glow (the size on screen stays the same). Safari only redraws
+   that box when the picture changes, so any glow outside it was left behind from earlier teams and showed as a square around the logo. */
+.turnbox.rolling:not(.landed) .turnlogo img{box-sizing:content-box;padding:90px;margin:-90px;max-width:none;will-change:transform}
 .turnbox.rolling .btn,.turnbox.rolling p{display:none}
 .turnbox.rolling h2{display:grid;place-items:center;min-height:2em;font-size:clamp(28px,5vw,44px);color:var(--ink);margin:18px 0 0}
 /* the roll sinks into the black screen each team's animation opens on: scenes.js starts fully black */
