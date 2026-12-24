@@ -197,7 +197,7 @@
     var daily = R.setup.daily, won = G.participants.length > 1 && row.place === 1 && !st.tie;
     var text = daily
       ? 'Roll & Draft ' + (NBA ? '🏀 ' : '') + 'daily · ' + R.dayText(daily.day) + '\n' + rev.grade + ' grade · ' + fmt(row.points) + ' pts (' + share + '%)\n' + squares(G, who) + '\n' + link()
-      : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
+      : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (R.setup.hard ? ' on hard mode' : '') + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
     bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
@@ -282,7 +282,7 @@
   }
   $('optsList').addEventListener('click', function (e) {
     var row = e.target.closest('.pl');
-    if (!row || e.target.closest('button')) return;
+    if (!row || e.target.closest('button') || R.statsHidden()) return;
     var open = row.querySelector('.line');
     if (open) { open.remove(); return; }
     var p = playerById(row.getAttribute('data-id')); if (!p) return;
@@ -294,7 +294,7 @@
   // the pick card gets the stat line too
   new MutationObserver(function () {
     var box = $('pickBox'), pts = box && box.querySelector('.pick-pts');
-    if (!pts || box.querySelector('.pick-line') || !R.G || !R.G.log.length) return;
+    if (!pts || R.statsHidden() || box.querySelector('.pick-line') || !R.G || !R.G.log.length) return;
     var p = R.G.log[R.G.log.length - 1].player, line = lineFor(p);
     if (!line) return;
     var d = document.createElement('div'); d.className = 'pick-line'; d.textContent = line;

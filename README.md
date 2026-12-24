@@ -52,6 +52,10 @@ After a roll, each player's card has a button for every open spot they fit, and 
 
 Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
+## Hard mode
+
+Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. Players are listed by position and name, since best-first order would give it away. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.
+
 ## Draft by name
 
 A lobby switch that hides the player list. It works like the answer box in Football Krillion. After a roll you type at least 3 letters of a first or last name and up to five matching names appear. Tapping one, or pressing Enter for the marked one, enters it right away. The names come from every team in the chosen years, so you still have to know who played where. A right player is drafted at once, at their best season that's left and in the first open spot they fit, with FLEX last. A wrong one shakes, says why, clears the box and costs nothing but time. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.

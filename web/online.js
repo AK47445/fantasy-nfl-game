@@ -243,7 +243,7 @@
           return F.db.runTransaction(function (tx) {
             return tx.get(ref).then(function (d) {
               if (d.exists) throw new Error('taken');
-              tx.set(ref, { code: c, host: myUid, status: 'lobby', sport: window.RND_SPORT, round: 0, seed: null, players: [{ uid: myUid, name: name, ai: false }], uids: [myUid], created: F.FieldValue.serverTimestamp(), data: (window.FNG_DATA || {}).updated || '' });
+              tx.set(ref, { code: c, host: myUid, status: 'lobby', sport: window.RND_SPORT, round: 0, seed: null, hard: !!R.setup.hard, players: [{ uid: myUid, name: name, ai: false }], uids: [myUid], created: F.FieldValue.serverTimestamp(), data: (window.FNG_DATA || {}).updated || '' });
             });
           }).then(function () { return c; }, function (e) { if (e.message === 'taken' && ++tries < 6) return attempt(); throw e; });
         }
@@ -302,6 +302,8 @@
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
       }).join('') + '</ul>' +
+      (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>No stats for anyone until the draft is over.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div>'
+        : room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> No stats for anyone until the draft is over.</p>' : '') +
       (host ? '<button class="add" type="button" data-room="cpu"' + (ps.length >= 12 ? ' disabled' : '') + '>Add a CPU</button><p class="muted">The draft uses your game settings. Start when everyone\'s in.</p>' : '<p class="muted">Waiting for the host to start the draft…</p>') +
       '<div class="again"><button class="ghost" type="button" data-room="leave">Leave</button>' + (host ? '<button class="btn" type="button" data-room="go"' + (ps.length < 2 ? ' disabled' : '') + '>Start draft</button>' : '') + '</div>');
   }
@@ -311,6 +313,7 @@
     var s = R.setup, keep = {};
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
+    keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; }
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
     update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, pool: JSON.stringify(window.FNG_PLAYERS || []), live: (window.FNG_DATA || {}).season || 0, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
   }
@@ -370,6 +373,10 @@
     else if (what === 'join') join();
     else if (what === 'leave') leave();
     else if (what === 'go') hostStart();
+    else if (what === 'hard') {
+      R.setup.hard = !room.hard; R.saveSetup(); if (R.home) R.home();
+      update({ hard: R.setup.hard }).catch(function () { R.toast('Couldn\'t change that. Try again.'); });
+    }
     else if (what === 'cpu') {
       var n = room.players.filter(function (p) { return p.ai; }).length + 1;
       update({ players: room.players.concat({ uid: 'cpu' + Date.now(), name: 'CPU ' + n, ai: true }) });

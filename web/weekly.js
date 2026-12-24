@@ -54,7 +54,7 @@
     if (open < 6) { R.toast('Too many of this week\'s games have started. Come back for next week.'); return; }
     lobbySetup = R.setup;
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
-    s.weekly = { id: week.id, label: week.label, season: week.season }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true;
+    s.weekly = { id: week.id, label: week.label, season: week.season }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true; s.hard = false;
     R.setup = s;
     R.startGame();
   }

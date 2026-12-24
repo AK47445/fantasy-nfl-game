@@ -35,7 +35,8 @@
       '<button type="button" class="mtile main resume" id="mResume" hidden><i>' + ICON.play + '</i><span><b>Resume draft</b><small id="mResumeSub"></small></span></button>' +
       '<div class="play-card"><button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
       '<div class="quick" id="mQuick"><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
-      '<div><span>Difficulty</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div></div></div>' +
+      '<div><span>CPU level</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
+      '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats. Pick from what you know.</small></span><i class="qh-s" aria-hidden="true"></i></button></div></div>' +
       '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
       '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
       '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small></span><em id="mDailyTag"></em></button>' +
@@ -74,6 +75,7 @@
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     var qc = $('qCpu').parentNode; if (qc.hidden !== !cpuN) qc.hidden = !cpuN; // setting it again, even to the same value, sets off the observer below forever
+    var hard = String(!!R.setup.hard); if ($('qHard').getAttribute('aria-checked') !== hard) $('qHard').setAttribute('aria-checked', hard);
     var sv = R.resume && R.resume.saved();
     hide('mResume', !sv);
     if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
@@ -117,6 +119,8 @@
     if (o) o.click(); else { R.setup.cpu = b.getAttribute('data-cpu'); R.saveSetup(); }
     render();
   });
+
+  $('qHard').addEventListener('click', function () { $('optHard').click(); render(); });
 
   /* ---------- sound, next to the sport switch ---------- */
   var M = window.FNG_MUSIC;
