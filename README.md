@@ -54,7 +54,7 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 
 ## Friends
 
-Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. It's all in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
+Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other, and the daily leaderboard has a Friends tab. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
 
 ## Hard mode
 

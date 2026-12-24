@@ -3,7 +3,9 @@
    Database (rules in firestore.rules):
      usernames/{name}      {uid}                      who has a name; made together with the profile, so names are unique
      profiles/{uid}        {username}                 all that other players can see
-     friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts
+     friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts.
+                           {w0, w1, ties, last}       their record: wins for uids[0], for uids[1], ties, and the last game counted
+       /games/{game}       {winner, sport, hard}      one per online draft they both played, so no draft counts twice
      invites/{from_to}     {from, to, room, sport}    one per pair, so inviting again replaces the last one
    Until those rules are published the reads are refused, and everything here stays hidden. */
 (function () {
@@ -25,6 +27,12 @@
   function asking() { return list(function (p) { return p.status === 'pending' && p.from !== uid; }); }
   function asked() { return list(function (p) { return p.status === 'pending' && p.from === uid; }); }
   function known(u) { return !!pairs[pairId(uid, u)]; }
+  // Your record against a friend, from every online draft you've both finished.
+  function record(u) {
+    var p = pairs[pairId(uid, u)] || {}, first = p.uids && p.uids[0] === uid, a = (first ? p.w0 : p.w1) || 0, b = (first ? p.w1 : p.w0) || 0, t = p.ties || 0;
+    return a + b + t ? { a: a, b: b, score: a + '–' + b + (t ? ', ' + t + (t === 1 ? ' tie' : ' ties') : '') } : null;
+  }
+  function recordText(u) { var r = record(u); return r ? (r.a > r.b ? 'You lead ' : r.a < r.b ? 'They lead ' : 'Even at ') + (r.a < r.b ? r.b + '–' + r.a + r.score.slice((r.a + '–' + r.b).length) : r.score) : ''; }
   function at(u) { return '@' + esc(names[u] || '…'); }
   function played() { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch (e) { return []; } }
   // Redraw only when it's really different, so a button never disappears from under a finger.
@@ -152,7 +160,7 @@
   document.body.appendChild(box);
   function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li><span class="ava">' + esc((names[u] || '?')[0].toUpperCase()) + '</span><b>' + at(u) + '</b>' + buttons + '</li>'; }
+  function row(u, buttons) { return '<li><span class="ava">' + esc((names[u] || '?')[0].toUpperCase()) + '</span><b>' + at(u) + (recordText(u) ? '<small>' + recordText(u) + '</small>' : '') + '</b>' + buttons + '</li>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
@@ -235,7 +243,30 @@
     if ($('mPalsSub').textContent !== sub) $('mPalsSub').textContent = sub;
     if ($('mPalsTag').textContent !== tag) $('mPalsTag').textContent = tag;
   }
-  function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); }
+  /* ---------- after an online draft: count it toward your record with each friend who played ---------- */
+  var ended = null;
+  function count(u, game) {
+    var id = pairId(uid, u), p = pairs[id];
+    if (!p || p.status !== 'friends' || p.last === game.id) return;
+    var mine = game.points[uid], theirs = game.points[u], win = mine > theirs ? uid : mine < theirs ? u : 'tie';
+    A.fb().then(function (F) {
+      var ref = F.db.collection('friendships').doc(id), b = F.db.batch(), up = { last: game.id };
+      up[win === 'tie' ? 'ties' : win === p.uids[0] ? 'w0' : 'w1'] = F.FieldValue.increment(1);
+      b.set(ref.collection('games').doc(game.id), { winner: win, sport: game.sport, hard: game.hard, at: F.FieldValue.serverTimestamp() });
+      b.update(ref, up);
+      return b.commit();
+    }).catch(function () { /* the other phone counted it first */ });
+  }
+  function renderRecord() {
+    if (!ended || $('results').hidden) return;
+    var el = $('h2h');
+    if (!el) { el = document.createElement('div'); el.id = 'h2h'; }
+    var share = $('winner').querySelector('.sharebar'); // it's added after this first runs
+    if (!el.parentNode || (share && el.nextElementSibling !== share && !(el.nextElementSibling || {}).id)) $('winner').insertBefore(el, share);
+    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join(''));
+  }
+
+  function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); renderRecord(); }
 
   /* ---------- taps ---------- */
   function submit(b) {
@@ -277,6 +308,23 @@
 
   /* ---------- what online.js tells us ---------- */
   R.friends = {
+    finished: function (room, rows) {
+      ended = null;
+      if (!on || !uid || !me || room.uids.indexOf(uid) < 0) return;
+      var game = { id: room.code + '-' + room.round + '-' + room.seed, sport: window.RND_SPORT, hard: !!R.setup.hard, points: {} };
+      rows.forEach(function (r) { game.points[r.uid] = r.points; });
+      ended = { uids: room.uids.filter(function (u) { return u !== uid; }) };
+      // Both phones know the result. One counts it right away; the other waits, and only steps in if that didn't happen.
+      friends().filter(function (u) { return ended.uids.indexOf(u) >= 0; }).forEach(function (u) { if (uid < u) count(u, game); else setTimeout(function () { count(u, game); }, 5000); });
+      renderRecord();
+    },
+    // for the daily leaderboard: you and your friends, by username
+    names: function () {
+      if (!on || !uid || !me) return null;
+      var all = {}; all[uid] = me;
+      friends().slice(0, 50).forEach(function (u) { if (names[u]) all[u] = names[u]; });
+      return all;
+    },
     room: renderRoom,
     // the lobby closed or the draft started: take back invites nobody can use any more
     over: function (code) { Object.keys(sent).forEach(function (u) { if (sent[u] === code) clearInvite(uid, u); }); sent = {}; },

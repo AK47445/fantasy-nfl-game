@@ -222,23 +222,47 @@
   function submitPending() {
     try { var s = JSON.parse(localStorage.getItem(PKEY)); if (s && s.day === todayDay()) submitScore(s); else localStorage.removeItem(PKEY); } catch (e) {}
   }
+  // Friends: the same scores, for just the people you've added, and who still has to play.
+  var boardOf = null, boardFor = null;
+  function friendsBoard(day, pals) {
+    return fb().then(function (F) {
+      var col = F.db.collection('daily').doc(boardDay(day)).collection('scores');
+      return Promise.all(Object.keys(pals).map(function (u) { return col.doc(u).get().then(function (d) { return { uid: u, name: pals[u], x: d.exists ? d.data() : null }; }); }));
+    }).then(function (all) {
+      var rows = all.filter(function (r) { return r.x; }).sort(function (a, b) { return b.x.points - a.x.points; }), rest = all.filter(function (r) { return !r.x; });
+      return '<ol class="lboard">' + rows.map(function (r, i) {
+        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span><b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
+      }).join('') + rest.map(function (r) {
+        return '<li class="wait"><span class="rk">–</span><b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
+      }).join('') + '</ol>' + (all.length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you stack up.</p>' : '');
+    });
+  }
+  $('boardIn').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-board]');
+    if (e.target.closest('[data-fr]')) $('boardBox').hidden = true;
+    if (b) { boardOf = b.getAttribute('data-board'); openBoard(boardFor); }
+  });
   function openBoard(day) {
-    day = day || todayDay();
+    day = boardFor = day || todayDay();
+    var pals = R.friends && R.friends.names(), of = pals ? boardOf || (Object.keys(pals).length > 1 ? 'friends' : 'all') : 'all';
+    var tabs = pals ? '<div class="qseg board-tabs">' + [['friends', 'Friends'], ['all', 'Everyone']].map(function (t) { return '<button type="button" data-board="' + t[0] + '" aria-pressed="' + (t[0] === of) + '">' + t[1] + '</button>'; }).join('') + '</div>' : '';
+    var ask = openBoard.n = (openBoard.n || 0) + 1; // a slow answer never replaces a newer one
+    function put(html) { if (ask === openBoard.n) $('boardIn').innerHTML = tabs + html; }
     $('boardT').textContent = 'Daily leaderboard · ' + R.dayText(day);
-    $('boardIn').innerHTML = '<p class="muted">Loading…</p>';
+    put('<p class="muted">Loading…</p>');
     $('boardBox').hidden = false;
-    fb().then(function (F) {
+    (of === 'friends' ? friendsBoard(day, pals).then(put) : fb().then(function (F) {
       return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(50).get();
     }).then(function (q) {
       var rows = q.docs.map(function (d) { var x = d.data(); x.uid = d.id; return x; });
       var mine = user && rows.filter(function (r) { return r.uid === user.uid; })[0];
-      $('boardIn').innerHTML = (rows.length ? '<ol class="lboard">' + rows.map(function (r, i) {
+      put((rows.length ? '<ol class="lboard">' + rows.map(function (r, i) {
         return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>') +
           '<b>' + esc((r.name || 'Player').split(' ')[0] + ((r.name || '').split(' ')[1] ? ' ' + r.name.split(' ')[1][0] + '.' : '')) + '</b><span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
       }).join('') + '</ol>' : '<p class="muted">Nobody\'s on the board yet today. Be the first.</p>') +
         (signedIn() ? (mine ? '' : '<p class="muted">Play today\'s challenge to get on the board. Your first try is the one that counts.</p>')
-          : '<p class="muted"><button type="button" class="linkish" id="boardSign">Sign in with Google</button> to put your score on the board.</p>');
-    }).catch(function () { $('boardIn').innerHTML = '<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'; });
+          : '<p class="muted"><button type="button" class="linkish" id="boardSign">Sign in with Google</button> to put your score on the board.</p>'));
+    })).catch(function () { put('<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'); });
   }
   $('boardBtn').addEventListener('click', function () { openBoard(); });
 

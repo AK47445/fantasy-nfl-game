@@ -70,6 +70,28 @@ service cloud.firestore {
         && request.resource.data.status == 'friends'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'at']);
       allow delete: if signedIn() && request.auth.uid in resource.data.uids;
+
+      // Their record. It can only go up by the one result being saved with it, and only for a draft not counted before.
+      function n(d, k) { return d.get(k, 0); }
+      function game(id) { return /databases/$(database)/documents/friendships/$(pair)/games/$(id); }
+      allow update: if signedIn() && request.auth.uid in resource.data.uids && resource.data.status == 'friends'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['w0', 'w1', 'ties', 'last'])
+        && request.resource.data.last is string && !exists(game(request.resource.data.last))
+        && n(request.resource.data, 'w0') == n(resource.data, 'w0') + (getAfter(game(request.resource.data.last)).data.winner == resource.data.uids[0] ? 1 : 0)
+        && n(request.resource.data, 'w1') == n(resource.data, 'w1') + (getAfter(game(request.resource.data.last)).data.winner == resource.data.uids[1] ? 1 : 0)
+        && n(request.resource.data, 'ties') == n(resource.data, 'ties') + (getAfter(game(request.resource.data.last)).data.winner == 'tie' ? 1 : 0);
+
+      // One per online draft both of them were in. Its name comes from the room, so it can't be made up or counted twice.
+      match /games/{id} {
+        function both() { return get(/databases/$(database)/documents/friendships/$(pair)).data; }
+        function room() { return get(/databases/$(database)/documents/rooms/$(id[0:4])).data; }
+        allow create: if signedIn() && request.auth.uid in both().uids && both().status == 'friends'
+          && request.resource.data.keys().hasOnly(['winner', 'sport', 'hard', 'at'])
+          && (request.resource.data.winner in both().uids || request.resource.data.winner == 'tie')
+          && room().uids.hasAll(both().uids) && room().status in ['playing', 'done']
+          && id == room().code + '-' + string(room().round) + '-' + string(room().seed)
+          && getAfter(/databases/$(database)/documents/friendships/$(pair)).data.last == id;
+      }
     }
 
     // Invites to a room: only between friends, and one at a time from each friend.
@@ -108,6 +130,15 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids
           && request.resource.data.uid == request.auth.uid;
         allow update, delete: if false;
+      }
+
+      // Emoji reactions: one document per person, written over each time.
+      match /reactions/{uid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids
+          && request.resource.data.keys().hasOnly(['e', 'n']) && request.resource.data.n is number
+          && request.resource.data.e in ['🔥', '😂', '🗑️', '😱', '👏'];
       }
     }
   }

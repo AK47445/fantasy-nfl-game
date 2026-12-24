@@ -123,6 +123,7 @@
   var prevFinish = H.finish;
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
+    if (online && R.friends) R.friends.finished(room, st.map(function (r) { var s = seat(r.participant); return { uid: s.uid, points: r.points }; }));
     if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
   };
 
@@ -329,6 +330,7 @@
   function begin(F, fresh) {
     startedRound = room.round;
     if (R.friends) { R.friends.over(code); R.friends.played(room.uids.filter(function (u) { return u !== myUid; })); }
+    if (R.reactions) R.reactions.start(F, code, myUid);
     if (!lobbySetup) lobbySetup = R.setup;
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
     Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });
@@ -358,6 +360,7 @@
     unsubRoom = unsubMoves = null;
     var wasHost = isHost(), c = code, uid = myUid, r = room;
     if (c && R.friends) R.friends.over(c);
+    if (R.reactions) R.reactions.stop();
     online = false; room = null; code = null; startedRound = -1; moves = {};
     try { sessionStorage.removeItem(RKEY); } catch (e) {}
     history.replaceState(null, '', location.pathname);
