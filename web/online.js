@@ -218,9 +218,10 @@
   function update(fields) { return A.fb().then(function (F) { return F.db.collection('rooms').doc(code).update(fields); }); }
   function hostStart() {
     var s = R.setup, keep = {};
-    ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { keep[k] = s[k]; });
+    ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
+    if (!keep.cpu) keep.cpu = 'normal';
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
-    update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function () { R.toast('Couldn\'t start. Try again.'); });
+    update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
   }
 
   // Build the game from the room. fresh is true when this phone is (re)joining a draft already under way.
