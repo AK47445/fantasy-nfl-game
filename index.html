@@ -475,7 +475,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=3">
+<link rel="stylesheet" href="web/broadcast.css?v=4">
 <script src="web/teams.js?v=2"></script>
 <script src="web/engine.js?v=13"></script>
 <script>
@@ -538,6 +538,21 @@ try{
         </details>
       </div>
       <p class="note">I used to play this with a TikTok filter and add up the points by hand. I made this so it's easier to play, and so more people can enjoy it. – Arjit</p>
+      <section class="nums" aria-labelledby="numsT">
+        <h2 id="numsT">What the numbers mean</h2>
+        <div class="num-tiles">
+          <div><b>354.8</b><span>Fantasy points</span><small>Everything the player scored in that season&rsquo;s regular season, added up. Bigger is better.</small></div>
+          <div><b>14</b><span>Games played</span><small>How many games those points came from. A low number usually means he was hurt or new.</small></div>
+          <div><b>1,839.7</b><span>Team total</span><small>Your 9 players&rsquo; points added together. The highest team total wins.</small></div>
+        </div>
+        <details><summary>How a player earns points</summary>
+        <div class="score-grid">
+          <div><b>Players</b><ul><li>1 per 25 passing yards</li><li>4 per passing TD</li><li>&minus;2 per interception thrown</li><li>1 per 10 rushing or receiving yards</li><li>6 per rushing or receiving TD</li><li>1 per catch (that&rsquo;s the &ldquo;PPR&rdquo;)</li><li>2 per two-point conversion</li><li>&minus;2 per fumble lost</li></ul></div>
+          <div><b>Kickers</b><ul><li>3 per field goal under 40 yards</li><li>4 from 40&ndash;49 yards</li><li>5 from 50+ yards</li><li>1 per extra point</li><li>&minus;1 per missed kick</li></ul></div>
+          <div><b>Defense &amp; special teams</b><ul><li>1 per sack</li><li>2 per interception, fumble recovery, safety or blocked kick</li><li>6 per defensive or return TD</li><li>Points allowed each game: 0 = +10, 1&ndash;6 = +7, 7&ndash;13 = +4, 14&ndash;20 = +1, 21&ndash;27 = 0, 28&ndash;34 = &minus;1, 35+ = &minus;4</li></ul></div>
+        </div>
+        </details>
+      </section>
     </div>
   </section>
 
@@ -566,7 +581,7 @@ try{
         <div class="panel card">
           <div class="tabs" id="tabs"></div>
           <h3 id="rosterTitle"></h3>
-          <div class="roster" id="roster"></div>
+          <div class="roster" id="roster"></div><button type="button" class="numslink" id="numsBtn">What do these numbers mean?</button>
         </div>
         <div class="panel card"><h3>Draft log</h3><div class="log" id="log"><div><span></span>No picks yet.</div></div></div>
       </div>
@@ -608,6 +623,13 @@ try{
     <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
     <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
   </ol>
+  <h3 id="howNums">What the numbers mean</h3>
+  <p class="how-p">The big number next to each player is his <b>fantasy points</b> for that season: every yard, catch, touchdown and kick turned into points and added up. The small &ldquo;games&rdquo; number is how many games he played. Your <b>team total</b> is your 9 players added together.</p>
+  <div class="score-grid">
+          <div><b>Players</b><ul><li>1 per 25 passing yards</li><li>4 per passing TD</li><li>&minus;2 per interception thrown</li><li>1 per 10 rushing or receiving yards</li><li>6 per rushing or receiving TD</li><li>1 per catch (that&rsquo;s the &ldquo;PPR&rdquo;)</li><li>2 per two-point conversion</li><li>&minus;2 per fumble lost</li></ul></div>
+          <div><b>Kickers</b><ul><li>3 per field goal under 40 yards</li><li>4 from 40&ndash;49 yards</li><li>5 from 50+ yards</li><li>1 per extra point</li><li>&minus;1 per missed kick</li></ul></div>
+          <div><b>Defense &amp; special teams</b><ul><li>1 per sack</li><li>2 per interception, fumble recovery, safety or blocked kick</li><li>6 per defensive or return TD</li><li>Points allowed each game: 0 = +10, 1&ndash;6 = +7, 7&ndash;13 = +4, 14&ndash;20 = +1, 21&ndash;27 = 0, 28&ndash;34 = &minus;1, 35+ = &minus;4</li></ul></div>
+        </div>
   <h3>Draft grades</h3>
   <div id="howGrades"></div>
   <h3>Game settings</h3>
@@ -1378,6 +1400,7 @@ try{
 
   /* ---------------- how-to modal ---------------- */
   ['howBtn','rulesBtn'].forEach(function(b){$(b).addEventListener('click',function(){$('how').hidden=false;});});
+  $('numsBtn').addEventListener('click',function(){$('how').hidden=false;$('howNums').scrollIntoView({block:'start'});});
   $('how').addEventListener('click',function(e){if(e.target===$('how')||e.target.hasAttribute('data-close'))$('how').hidden=true;});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('how').hidden=true;closeTurn();closeShare();closeWhy();}});
 
