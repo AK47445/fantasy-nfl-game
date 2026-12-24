@@ -72,7 +72,7 @@ header{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px
   repeating-linear-gradient(-60deg,transparent 0 14px,rgba(255,255,255,.035) 14px 28px),
   linear-gradient(100deg,color-mix(in srgb,var(--turf) 30%,var(--panel)),var(--panel) 75%);box-shadow:var(--shadow)}
 .daily::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--turf)}
-.daily b{font:italic 900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.daily b{text-wrap:balance;font:italic 900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .daily .ghost{border:0;border-radius:0;background:var(--turf);color:#07130C;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding:11px 26px;font:italic 900 18px Archivo,sans-serif}
 .daily .ghost:hover{filter:brightness(1.1);color:#07130C}
 .note{font-size:15.5px;font-style:italic}
