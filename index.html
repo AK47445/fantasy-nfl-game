@@ -482,8 +482,8 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=12">
-<script src="web/sport.js?v=1"></script>
+<link rel="stylesheet" href="web/broadcast.css?v=13">
+<script src="web/sport.js?v=2"></script>
 <script>RND_LOAD('teams');</script>
 <script src="web/engine.js?v=14"></script>
 <script>
@@ -496,7 +496,7 @@ try{
 </head>
 <body>
 <!-- OPENING SCREEN: browsers block sound until the first tap, so this tap is what starts the music. It works once the page has loaded. -->
-<button class="tap" id="tap" type="button" disabled><img src="web/props/football.webp" alt=""><b>Roll &amp; Draft</b><span>Tap to play</span></button>
+<button class="tap" id="tap" type="button" disabled><i class="balls" aria-hidden="true"><img class="fb" src="web/props/football.webp" alt=""><img class="bb" src="web/props/basketball.webp" alt=""></i><b>Roll &amp; Draft</b><span>Tap to play</span></button>
 <div class="wrap" inert>
   <header>
     <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
@@ -623,7 +623,7 @@ try{
     </div>
   </section>
 
-  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a> · <span id="dataFoot">Player data: current NFL rosters, PPR scoring</span>, updated daily from nflverse · <a href="web/animals.txt" target="_blank" rel="noopener">Sound credits</a> · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
+  <footer>Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener">Arjit Nayak</a> and <a href="https://ayank.org/" target="_blank" rel="noopener">Ayan Khan</a> · <span id="dataFoot">Player data: current NFL rosters, PPR scoring</span>, updated daily from nflverse · <a href="privacy.html">Terms &amp; privacy</a> · <a href="web/animals.txt" target="_blank" rel="noopener">Sound credits</a> · <a href="https://github.com/AK47445/fantasy-nfl-game" target="_blank" rel="noopener">Source</a></footer>
 </div>
 
 <div class="modal" id="how" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="howT">
@@ -655,6 +655,7 @@ try{
   <h3>Daily challenge</h3>
   <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day. You always draft by name with 30 seconds a pick and no pausing, whatever your game settings are, and your first try is the one that counts.</p>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>. Arjit designed the game and built the original engine.</p>
+  <p style="color:var(--mute);font-size:14px"><a href="privacy.html" style="color:var(--ink)">Terms &amp; privacy</a>: what the game saves (and doesn&rsquo;t).</p>
   <button class="btn" type="button" data-close>Got it</button>
 </div></div>
 
@@ -1445,7 +1446,7 @@ try{
   // music.js hears the same tap and starts the song. The test pages skip this screen.
   function enter(){document.querySelector('.wrap').inert=false;$('tap').classList.add('go');setTimeout(function(){$('tap').remove();},800);}
   $('tap').disabled=false;$('tap').focus();
-  $('tap').addEventListener('click',enter,{once:true});
+  $('tap').addEventListener('click',enter,{once:true});if(window.RND_SKIP_INTRO)$('tap').click();
   if(/[?&](animations|colors)\b/.test(location.search))enter();
 
   /* ---------------- how-to modal ---------------- */
@@ -1497,11 +1498,12 @@ try{
 })();
 </script>
 <script>RND_LOAD('lines');</script>
-<script src="web/app.js?v=4"></script>
-<script src="web/online.js?v=4"></script>
+<script src="web/app.js?v=5"></script>
+<script src="web/resume.js?v=1"></script>
+<script src="web/online.js?v=5"></script>
 <script src="web/weekly.js?v=3"></script>
-<script src="web/nba/nba.js?v=1"></script>
+<script src="web/nba/nba.js?v=2"></script>
 <script src="web/nums.js?v=1"></script>
-<script src="web/home.js?v=3"></script>
+<script src="web/home.js?v=4"></script>
 </body>
 </html>

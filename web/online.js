@@ -27,6 +27,7 @@
   function seat(p) { var i = Number(String(p.id).slice(1)); return room && room.players[i]; }
   function isHost() { return room && room.host === myUid; }
 
+  R.isOnline = function () { return online; };
   /* ---------- hooks into the game ---------- */
   var prevRng = H.rng;
   H.rng = function () { return online && room && room.seed != null ? mulberry(room.seed + room.round * 7919) : prevRng && prevRng(); };

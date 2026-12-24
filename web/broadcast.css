@@ -442,3 +442,17 @@ body.sheet-open .sound{display:none}
 @media(max-width:480px){.dg-step{padding:14px 12px 14px 50px}.dg-n{left:11px}.dg-row{grid-template-columns:minmax(0,1fr) 3.8em;row-gap:3px}.dg-rule{display:none}.dg-bar{grid-column:1/-1;grid-row:2}.dg-stack span{padding:0 3px}.dg-stack b{font-size:10px}}
 .dg{grid-template-columns:minmax(0,1fr)}.dg-step{min-width:0}.nums{min-width:0}
 @media(max-width:480px){.dg-vs div{grid-template-columns:3.6em 1fr 5.6em}.dg-vs em{display:none}.dg-eq span b{font-size:22px}.dg-eq span.big b{font-size:28px}}
+/* Title screen: both balls */
+.tap .balls{position:relative;display:block;width:min(640px,90vw,80vh);aspect-ratio:1.62;font-style:normal}
+.tap .balls img{position:absolute;height:auto;aspect-ratio:auto;filter:drop-shadow(0 28px 34px rgba(0,0,0,.7))}
+.tap .balls .fb{left:0;top:4%;width:76%;aspect-ratio:989/690;transform-origin:60% 50%}
+.tap .balls .bb{right:1%;bottom:3%;width:44%;aspect-ratio:1;z-index:1;animation-delay:-2.5s;animation-duration:4.2s}
+.tap.go .balls .bb{animation:throw .75s .06s cubic-bezier(.6,0,.9,.5) both}
+@media(max-width:600px){.tap .balls{width:94vw}}
+/* switching sports: a quick fade instead of the title screen */
+html.skip-intro .tap{display:none}
+html.skip-intro body{animation:sportIn .28s ease-out}
+html.switching body{opacity:0;transition:opacity .18s ease-in}
+@keyframes sportIn{from{opacity:0}to{opacity:1}}
+/* Resume draft tile */
+.mtile.main.resume{background:var(--turf);color:#000;box-shadow:0 0 0 2px rgba(0,0,0,.25) inset}.mtile.main.resume i{background:rgba(0,0,0,.18);color:#000}.mtile.main.resume small{color:rgba(0,0,0,.72)}

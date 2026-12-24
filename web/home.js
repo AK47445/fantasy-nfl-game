@@ -32,6 +32,7 @@
     '</div>' +
     '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random ' + (NBA ? 'NBA' : 'NFL') + ' team and pick one of its players. Fill ' + R.slots + ' spots. Most fantasy points wins.</p></div>' +
     '<div class="home-menu">' +
+      '<button type="button" class="mtile main resume" id="mResume" hidden><i>' + ICON.play + '</i><span><b>Resume draft</b><small id="mResumeSub"></small></span></button>' +
       '<button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
       '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
       '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
@@ -64,7 +65,11 @@
   // only touch what changed, so watching the lobby for changes can't set itself off
   function text(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
   function hide(id, h) { var e = $(id); if (e.hidden !== h) e.hidden = h; }
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' days ago'; }
   function render() {
+    var sv = R.resume && R.resume.saved();
+    hide('mResume', !sv);
+    if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
     text('mPlaySub', playSub());
     var done = R.dailyDone(todayDay());
     text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today. New teams tomorrow.' : ($('dailyS') && $('dailyS').textContent) || 'The same ' + R.slots + ' teams for everyone today.');
@@ -83,6 +88,8 @@
     hide('mApp', !app || app.hidden);
   }
   render();
+  R.home = render;
+  $('mResume').addEventListener('click', function () { R.resume.go(); });
   // keep in step with the lobby: the player list, the settings, the daily card, and tiles that appear later
   new MutationObserver(render).observe(lobby, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
   setupPanel.addEventListener('input', render);

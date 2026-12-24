@@ -90,7 +90,7 @@
     if (!signedIn()) { signIn().catch(function () {}); return; }
     var s = stats;
     $('acctIn').innerHTML = '<div class="acct-top">' + (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '') +
-      '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account.</small></div></div>' +
+      '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small></div></div>' +
       statTiles(s) + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
   });

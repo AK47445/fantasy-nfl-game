@@ -10,7 +10,6 @@
   document.title = 'Roll & Draft · Fantasy NBA Draft';
   set(q('.logo small'), 'Fantasy NBA draft game');
   set(q('#lobby h1'), 'Build an eight-player fantasy lineup, one random NBA team at a time.');
-  var tapImg = q('#tap img'); if (tapImg) tapImg.src = 'web/nba/ball.svg';
   document.querySelectorAll('.opt small').forEach(function (s) { s.innerHTML = s.innerHTML.replace('NFL knowledge', 'NBA knowledge'); });
 
   var SCORING = '<div class="score-grid"><div><b>Every player</b><ul><li>1 per point scored</li><li>1.2 per rebound</li><li>1.5 per assist</li><li>3 per steal</li><li>3 per block</li><li>&minus;1 per turnover</li></ul></div>' +

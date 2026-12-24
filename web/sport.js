@@ -13,6 +13,8 @@
   window.RND_SPORT = sport;
   var NBA = sport === 'nba';
   document.documentElement.setAttribute('data-sport', sport);
+  // Just switched sports: no title screen again, straight back to the menu.
+  try { if (sessionStorage.getItem('rnd-skip-intro')) { sessionStorage.removeItem('rnd-skip-intro'); document.documentElement.classList.add('skip-intro'); window.RND_SKIP_INTRO = true; } } catch (e) {}
 
   // Every file the game loads that belongs to one sport: [NFL path, NBA path]
   var FILES = {
@@ -29,10 +31,11 @@
 
   window.RND_SPORT_SWITCH = function (to) {
     if (to === sport) return;
-    try { localStorage.setItem('rnd-sport', to); } catch (e) {}
+    try { localStorage.setItem('rnd-sport', to); sessionStorage.setItem('rnd-skip-intro', '1'); } catch (e) {}
     var u = new URL(location.href);
     u.searchParams.delete('sport');
-    location.href = u.pathname + u.search + u.hash;
+    document.documentElement.classList.add('switching');
+    setTimeout(function () { location.href = u.pathname + u.search + u.hash; }, 180);
   };
   // Saved things that mean something different in each sport (daily results, stats) get their own names in the NBA.
   window.RND_KEY = function (k) { return NBA ? k.replace(/^rnd-/, 'rnd-nba-') : k; };
