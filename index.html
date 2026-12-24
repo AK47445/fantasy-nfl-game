@@ -482,7 +482,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=16">
+<link rel="stylesheet" href="web/broadcast.css?v=17">
 <script src="web/sport.js?v=2"></script>
 <script>RND_LOAD('teams');</script>
 <script src="web/engine.js?v=14"></script>
@@ -500,7 +500,11 @@ try{
 <div class="wrap" inert>
   <header>
     <a class="logo" href="./"><span class="logo-mark">R&amp;D</span><span><b>Roll &amp; Draft</b><small>Fantasy NFL draft game</small></span></a>
-    <nav><button class="ghost acct" id="acctBtn" type="button" hidden>Sign in</button><button class="ghost" id="howBtn" type="button">How to play</button><a class="ghost" href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website"><span class="nl">arjitnayak.com</span><span class="ns">Arjit</span></a><a class="ghost" href="https://ayank.org/" title="Ayan Khan's website"><span class="nl">ayank.org</span><span class="ns">Ayan</span></a></nav>
+    <nav class="topnav">
+      <span class="credit">Made by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" title="Arjit Nayak's website">Arjit Nayak<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a> <i>&amp;</i> <a href="https://ayank.org/" title="Ayan Khan's website">Ayan Khan<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></span>
+      <button class="navbtn" id="howBtn" type="button" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg><span>How to play</span></button>
+      <button class="acct" id="acctBtn" type="button" hidden><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><span>Sign in</span></button>
+    </nav>
   </header>
 
   <!-- COLOR TESTER: only shows at index.html?colors, above the lobby or a sample draft, and nothing links to it -->
@@ -1498,7 +1502,7 @@ try{
 })();
 </script>
 <script>RND_LOAD('lines');</script>
-<script src="web/app.js?v=5"></script>
+<script src="web/app.js?v=6"></script>
 <script src="web/resume.js?v=1"></script>
 <script src="web/online.js?v=5"></script>
 <script src="web/weekly.js?v=3"></script>
