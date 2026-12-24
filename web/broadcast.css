@@ -700,3 +700,11 @@ body:has(#lobby:not([hidden])) .sound{display:none}
 .nx-lv[aria-pressed="true"]{border-color:var(--turf);box-shadow:inset 0 0 0 1px var(--turf);background:color-mix(in srgb,var(--turf) 10%,transparent)}
 @media(max-width:700px){.nx-levels{grid-template-columns:1fr}}
 @media(max-width:480px){.nx-tabs{grid-template-columns:repeat(2,1fr)}.nx-ex-h{display:none}.nx-ex-r{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nx-ex-r>span:nth-child(2)::after{content:" pts"}.nx-ex-r>span:nth-child(3){grid-column:1;font-size:13px}.nx-ex-r>span:nth-child(3)::before{content:"Later: "}.nx-ex-r .g{grid-column:2;grid-row:1/3}}
+/* player photos in the explainer rows */
+.nx-tr{grid-template-columns:3.6em 44px minmax(0,1fr) minmax(60px,.8fr) 4.6em}
+.nx-tr .face,.nx-who .face{position:relative;flex:none;width:44px;height:44px}
+.nx-tr .face .mug,.nx-who .face .mug{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--bg);box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.nx-tr .face .mug .ini,.nx-who .face .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:italic 900 15px Archivo,sans-serif;color:var(--ca)}
+.nx-who{display:flex!important;align-items:center;gap:10px;min-width:0}.nx-who>span:last-child{min-width:0}
+.nx-who .face{width:40px;height:40px}
+@media(max-width:480px){.nx-tr{grid-template-columns:3.2em 40px minmax(0,1fr) 4.2em}.nx-tr .face{width:40px;height:40px}}

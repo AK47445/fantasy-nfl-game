@@ -48,7 +48,7 @@
   var maxP = Math.max.apply(null, team.map(function (x) { return x.p[3]; }));
   var teamHTML = '<div class="nx-pane" data-pane="2" hidden><p class="nx-lead">You fill ' + team.length + ' spots, one player each. Your players\u2019 points add up to your team total, and the highest total wins.</p>' +
     '<div class="nx-team">' + team.map(function (x) {
-      return '<div class="nx-tr"><span class="nx-slot" style="background:' + COLOR[x.p[1]] + '">' + esc(sl(x.slot)) + '</span><span class="nx-nm">' + esc(x.p[0]) + '<small>' + esc(R.teamName(x.p[2])) + '</small></span>' +
+      return '<div class="nx-tr"><span class="nx-slot" style="background:' + COLOR[x.p[1]] + '">' + esc(sl(x.slot)) + '</span><span class="face">' + R.mug({ name: x.p[0], position: x.p[1], team: x.p[2], points: x.p[3], photo: x.p[5] }) + '</span><span class="nx-nm">' + esc(x.p[0]) + '<small>' + esc(R.teamName(x.p[2])) + '</small></span>' +
         '<span class="nx-tb"><i style="width:' + (x.p[3] / maxP * 100) + '%;background:' + COLOR[x.p[1]] + '"></i></span><b>' + fmt(x.p[3]) + '</b></div>';
     }).join('') + '</div>' +
     '<div class="nx-total"><span>Team total<small>the best possible team this season</small></span><b data-count="' + teamTotal + '">' + fmt(teamTotal) + '</b></div></div>';
@@ -78,7 +78,7 @@
       '<div class="nx-ex-t"><div class="nx-ex-h"><span>Player</span><span>Points</span><span>A later roll usually gets</span><span>Gain</span></div>' +
       ex.rows.map(function (p) {
         var s2 = slotOf(p), later = ex.lat[s2], gain = p.points - later, chosen = p.id === ex.plan.player.id;
-        return '<div class="nx-ex-r' + (chosen ? ' pick' : '') + '"><span><b>' + esc(p.name) + '</b><small>' + esc(sl(p.position)) + '</small></span><span>' + fmt(p.points) + '</span><span>' + fmt(later) + ' <small>at ' + esc(sl(s2)) + '</small></span><span class="g">' + (gain >= 0 ? '+' : '\u2212') + fmt(Math.abs(gain)) + (chosen ? '<em>Pick</em>' : '') + '</span></div>';
+        return '<div class="nx-ex-r' + (chosen ? ' pick' : '') + '"><span class="nx-who"><span class="face">' + R.mug(p) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(sl(p.position)) + '</small></span></span><span>' + fmt(p.points) + '</span><span>' + fmt(later) + ' <small>at ' + esc(sl(s2)) + '</small></span><span class="g">' + (gain >= 0 ? '+' : '\u2212') + fmt(Math.abs(gain)) + (chosen ? '<em>Pick</em>' : '') + '</span></div>';
       }).join('') + '</div>' +
       '<p class="nx-tip">' + esc(ex.rows[0].name) + ' scores the most, but good ' + esc(sl(ex.rows[0].position)) + 's come up on most rolls. ' + esc(ex.plan.player.name) + ' is much better than what a later ' + esc(sl(ex.plan.slot).replace(/\d$/, '')) + ' usually gets, so that\u2019s the pick.</p></div>';
   }
