@@ -18,16 +18,22 @@ jobs:
         run: pip install -r pipeline/requirements.txt
       - name: Pull the latest rosters and stats
         run: python pipeline/update_players.py
+      - name: Pull the latest NBA rosters and stats
+        continue-on-error: true   # an NBA problem never stops the NFL update
+        run: python pipeline/update_nba.py
+      - name: Check the NBA side still works
+        continue-on-error: true
+        run: node -e 'require("./web/nba/players.js");const p=globalThis.FNG_PLAYERS;const t={};p.forEach(r=>{(t[r[2]]=t[r[2]]||new Set()).add(r[1])});if(Object.keys(t).length<30)throw new Error("only "+Object.keys(t).length+" NBA teams");for(const k in t)for(const pos of ["G","F","C"])if(!t[k].has(pos))console.log(k+" has no "+pos);console.log(p.length+" NBA players ok")'
       - name: Check the game still works with the new players
         run: node -e 'require("./web/players.js");const p=globalThis.FNG_PLAYERS;const t={};p.forEach(r=>{(t[r[2]]=t[r[2]]||new Set()).add(r[1])});for(const k in t)for(const pos of ["QB","RB","WR","TE","K","DST"])if(!t[k].has(pos))throw new Error(k+" has no "+pos);console.log(p.length+" players ok")'
       - name: Save if anything changed
         run: |
-          if git diff --quiet -- web/players.js web/data/statlines.js backend/app/data/players_current.csv; then
+          if git diff --quiet -- web/players.js web/data/statlines.js backend/app/data/players_current.csv web/nba && [ -z "$(git ls-files --others --exclude-standard web/nba)" ]; then
             echo "No roster or points changes today."
             exit 0
           fi
           git config user.name "AK47445"
           git config user.email "108087540+AK47445@users.noreply.github.com"
-          git add web/players.js web/data/statlines.js backend/app/data/players_current.csv
+          git add web/players.js web/data/statlines.js backend/app/data/players_current.csv web/nba
           git commit -m "Daily player update: $(node -e 'require("./web/players.js");const d=globalThis.FNG_DATA;console.log(d.label+", rosters "+d.roster)')"
           git push

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var R = window.RND;
-  if (!R || !R.app) return;
+  if (!R || !R.app || window.RND_SPORT === 'nba') return; // football only for now
   var H = R.hooks, A = R.app, esc = R.esc, fmt = R.fmt;
   var $ = function (id) { return document.getElementById(id); };
   var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/';

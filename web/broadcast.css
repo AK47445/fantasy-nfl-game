@@ -390,3 +390,14 @@ body.sheet-open .sound{display:none}
 .mtile:has(em:not(:empty)) b{padding-right:92px}
 .mtile em{white-space:nowrap}
 @media(max-width:400px){.mtile:has(em:not(:empty)) b{padding-right:84px}}
+/* NBA positions */
+.pos.G{background:#E5484D}.pos.F{background:#2F80ED}.pos.C{background:#13A86E}
+.pl:has(.pos.G){border-left-color:#E5484D}.pl:has(.pos.F){border-left-color:#2F80ED}.pl:has(.pos.C){border-left-color:#13A86E}
+/* NFL / NBA switch at the top of the main menu */
+.sport-switch{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 18px;padding:4px;background:var(--panel2,#11161a);border:1px solid rgba(255,255,255,.1);border-radius:999px;max-width:340px}
+.sport-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:900 italic 20px/1 "Archivo",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+.sport-switch button span{font-size:20px;font-style:normal;filter:grayscale(1);opacity:.6;transition:filter .2s,opacity .2s}
+.sport-switch button[aria-checked="true"]{background:var(--turf);color:var(--bg,#000)}
+.sport-switch button[aria-checked="true"] span{filter:none;opacity:1}
+.sport-switch button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:900px){.sport-switch{max-width:none}}

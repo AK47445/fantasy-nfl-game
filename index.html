@@ -482,9 +482,10 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=10">
-<script src="web/teams.js?v=2"></script>
-<script src="web/engine.js?v=13"></script>
+<link rel="stylesheet" href="web/broadcast.css?v=11">
+<script src="web/sport.js?v=1"></script>
+<script>RND_LOAD('teams');</script>
+<script src="web/engine.js?v=14"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -681,12 +682,10 @@ try{
 <button class="ghost sound" id="soundBtn" type="button" aria-label="Sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 
 <!-- This file changes every day, so its address changes every hour; otherwise browsers can keep playing with an old saved copy. -->
-<script>document.write('<script src="web/players.js?v=2&h='+Math.floor(Date.now()/36e5)+'"><\/script>');</script>
-<script>(function(){var d=window.FNG_DATA;if(!d)return;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+" (rosters as of "+d.roster+"), PPR scoring";})();</script>
+<script>RND_LOAD('players',true);</script>
+<script>(function(){var d=window.FNG_DATA;if(!d)return;var b=document.getElementById("dataFoot");if(b)b.textContent="Player data: "+d.label+(RND_SPORT==="nba"?", fantasy points":" (rosters as of "+d.roster+"), PPR scoring");})();</script>
 <!-- Raise v whenever one of these files changes, or browsers can pair the new page with an old saved copy. -->
-<script src="web/data/seasons.js?v=5"></script>
-<script src="web/scenes.js?v=22"></script>
-<script src="web/animals.js?v=8"></script>
+<script>RND_LOAD('seasons');if(RND_SPORT!=='nba')document.write('<script src="web/scenes.js?v=22"><\/script><script src="web/animals.js?v=8"><\/script>');</script>
 <script src="web/music.js?v=17"></script>
 <script src="web/share.js?v=1"></script>
 <script>
@@ -698,15 +697,15 @@ try{
   else LIVE=0;
   ALL.sort();
   var COLORS=['#2BD67B','#7AB8FF','#FF8A7A','#F5C451','#B9A7FF','#4FD1C5','#F472B6','#FB923C','#A3E635','#60A5FA','#E879F9','#FACC15'];
-  var SLOT_LABEL={DST:'D/ST'};
+  var NBA=window.RND_SPORT==='nba',SLOT_LABEL=Object.assign({DST:'D/ST'},(window.FNG_RULES||{}).labels),NSLOT=F.STARTING_SLOTS.length,LEAGUE=NBA?'NBA':'NFL';
   // loaded up front so the roll can flip through them without flicker
-  var LOGOS={};Object.keys(TEAMS).forEach(function(t){var i=new Image();i.alt=t;i.src='web/logos/'+t+'.webp';LOGOS[t]=i;});
+  var LOGOS={};Object.keys(TEAMS).forEach(function(t){var i=new Image();i.alt=t;i.src=RND_LOGO(t);LOGOS[t]=i;});
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}).replace(/^-0\.0$/,'0.0');}
   function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
   function sl(s){return SLOT_LABEL[s]||s;}
-  function full(p){return (p.season?p.season+' ':'')+p.name;} // 1999 Kurt Warner
+  function full(p){return (p.season?(NBA?p.season+'-'+String(p.season+1).slice(2):p.season)+' ':'')+p.name;} // 1999 Kurt Warner
   function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
 
   /* ---------------- lobby ---------------- */
@@ -719,9 +718,9 @@ try{
   // Each game mode: name, what's under it, what it does, and what to call one of its players.
   var GAMES={
     classic:['Classic','Everyone','Anyone can be drafted.',''],
-    rookies:['Rookie gamble','First-year players','Only players in their first NFL year. Any defense counts.','rookie '],
+    rookies:['Rookie gamble','First-year players','Only players in their first '+LEAGUE+' year.'+(NBA?'':' Any defense counts.'),'rookie '],
     stars:['All stars','Top scorers','Only each season\'s top 12 at a position, or top 24 at RB and WR.','all-star '],
-    teams:['One per team','9 picks, 9 teams','You never roll the same team twice, so all 9 of your players come from different teams.','']
+    teams:['One per team',NSLOT+' picks, '+NSLOT+' teams','You never roll the same team twice, so all '+NSLOT+' of your players come from different teams.','']
   };
   if(!GAMES[setup.game])setup.game='classic';
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
@@ -747,12 +746,12 @@ try{
     $('startBtn').disabled=none||few;if(none||few)$('more').open=true; // so the reason shows
     $('moreNow').textContent=[m==='now'?'This season':m==='all'?'All time':none?'No years picked':yearText(ys),setup.game!=='classic'&&GAMES[setup.game][0],setup.timer?setup.timer+' second timer':'No timer',!setup.snake&&'Same order every round',setup.search&&'Draft by name',!setup.pts&&'Points hidden',setup.hint&&'Hints on',setup.fast&&'Fast CPUs'].filter(Boolean).join(', ');
     $('gameHelp').textContent=GAMES[setup.game][2]+(few?' There '+(most<2?'aren\'t enough of them':'are only enough of them for '+most+' people')+(m==='all'?'. Remove a player.':m==='now'?' this season. Pick more years'+(most<2?'.':' or remove a player.'):' in those years. Pick more years'+(most<2?'.':' or remove a player.')):'');
-    $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current NFL rosters and this season\'s points.':n.toLocaleString()+' picks, counting defenses.'+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through week '+window.FNG_DATA.throughWeek+'.':'');
+    $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current '+LEAGUE+' rosters and this season\'s points.':n.toLocaleString()+' picks'+(NBA?'.':', counting defenses.')+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through '+(NBA?window.FNG_DATA.roster:'week '+window.FNG_DATA.throughWeek)+'.':'');
   }
   // Daily challenge: 9 rolls on your own, the same for everyone that day. The first finished try is the score that counts.
   // Everyone plays it by name on a 30-second timer. Change the number in DAILY if the rules change, so old scores don't count.
   // While it's being played, setup holds its settings and lobby keeps the ones to go back to.
-  var DAILY='rnd-daily-v2',lobby=null,daily=null;
+  var DAILY=RND_KEY('rnd-daily-v2'),lobby=null,daily=null;
   function today(){
     var d=new Date(),day=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
     return daily&&daily.day===day?daily:daily=F.dailyChallenge(day,window.FNG_SEASONS);
@@ -762,7 +761,7 @@ try{
   function renderDaily(){
     var d=today(),s=dailyDone(d.day);
     $('dailyT').textContent='Daily challenge for '+dayText(d.day);
-    $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+d.year+' season. Name a player from each of 9 teams, with 30 seconds a pick. Everyone gets the same teams today.';
+    $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+(NBA?d.year+'-'+String(d.year+1).slice(2):d.year)+' season. Name a player from each of '+NSLOT+' teams, with 30 seconds a pick. Everyone gets the same teams today.';
     $('dailyBtn').textContent=s?'Try again':'Play';
   }
   function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
@@ -855,7 +854,7 @@ try{
   function peekHTML(p,now){
     return '<div class="peek">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<span class="'+(pl?'':'free')+(s===now?' now':'')+'"><small>'+sl(s)+'</small><b>'+(!pl?'–':setup.pts?fmt(pl.points):'✓')+'</b></span>';}).join('')+'</div>';
   }
-  function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of 9 · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(setup.pts?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
+  function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of '+NSLOT+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(setup.pts?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
   function fits(player,slot){return F.ELIGIBLE_SLOTS[player.position].indexOf(slot)>=0;}
   function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
   // The strip on a phone, the roster card on a wider screen.
@@ -934,7 +933,7 @@ try{
     var t0=performance.now();
     (function step(now){var x=Math.min(1,Math.max(0,(now-t0-350)/900));el.textContent=fmt(from+add*(1-Math.pow(1-x,3)));if(x<1&&el.isConnected)requestAnimationFrame(step);})(t0);
   }
-  function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="web/logos/'+p.team+'.webp" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>';}
+  function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="'+RND_LOGO(p.team)+'" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>';}
   // Drafting by name leaves the other player's name out: this team can come up again.
   function nextHTML(e,p){
     var n=e.next,d=n?p.points-n.points:0,slot=sl(e.slot),name=n&&!setup.search?esc(full(n)):'';
@@ -947,7 +946,7 @@ try{
   function pickHTML(e,p){
     var after=e.participant.roster.totalPoints();
     return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
-      '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="web/logos/'+p.team+'.webp" alt="">'+esc(teamName(p.team))+'</div>'+
+      '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="'+RND_LOGO(p.team)+'" alt="">'+esc(teamName(p.team))+'</div>'+
       '<div class="pick-pts">'+(setup.pts?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
       (setup.pts?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
       '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
@@ -979,12 +978,13 @@ try{
       requestAnimationFrame(step);})(t0);
   }
   // Best few at each position first; one button shows everyone else, down to players who barely scored.
-  var DEPTH={QB:5,RB:8,WR:8,TE:5,K:4,DST:1};
+  var DEPTH={QB:5,RB:8,WR:8,TE:5,K:4,DST:1,G:8,F:8,C:4};
   function relevant(options){
     var n={};
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
   function rowHTML(p,i,cls,name,note,pts,slots,best){
+    slots=slots.filter(function(x,j,all){for(var k=0;k<j;k++)if(sl(all[k])===sl(x))return false;return true;}); // NBA: one G button, not three
     var who='<span class="face">'+mug(p)+'<span class="pos '+p.position+'">'+sl(p.position)+'</span></span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small>'+(best?'<em class="best">Best for '+best.join(', ')+'</em>':'')+'</span>';
     return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+who+(slots.length?'<div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'" aria-label="Draft '+esc(name)+' at '+sl(s)+'">'+sl(s)+'</button>';}).join('')+'</div>':'')+pts+'</div>';
   }
@@ -1004,7 +1004,7 @@ try{
     if(only)options=options.filter(function(p){return fits(p,only);});
     var list=showAll?options.slice():relevant(options);
     if(setup.pts)list.sort(function(a,b){return b.points-a.points;});
-    else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
+    else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5,G:0,F:1,C:2};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
     $('optsList').innerHTML=(only?'<button type="button" class="more" id="allBtn">Showing players for '+sl(only)+'. Show everyone</button>':'')+list.map(function(p,i){
       return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(setup.pts?'':' hid')+'">'+(setup.pts?fmt(p.points):'?')+'</span>',cpu?[]:cur.roster.eligibleSlotsFor(p),best[p.id]);}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
@@ -1201,7 +1201,7 @@ try{
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
-    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone};
+    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy||away(G.currentParticipant()))return;
@@ -1219,13 +1219,13 @@ try{
   function picHTML(p,cls,src){
     var c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]),words=p.name.replace(/ (Jr|Sr|II|III|IV|V)\.?$/,'').split(' ');
     var card=p.position==='DST'?'':'<span class="card-bg"></span><span class="ini" aria-hidden="true">'+esc(words[0][0]+words[words.length-1][0])+'</span>';
-    return '<div class="'+cls+(card?'':' def')+'" style="--cb:'+c['--bg']+';--ca:'+c['--turf']+'">'+card+'<img class="logo-img" src="web/logos/'+p.team+'.webp" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="photo" src="'+src+'" alt="'+esc(p.name)+'">':'')+'</div>';
+    return '<div class="'+cls+(card?'':' def')+'" style="--cb:'+c['--bg']+';--ca:'+c['--turf']+'">'+card+'<img class="logo-img" src="'+RND_LOGO(p.team)+'" alt="'+esc(teamName(p.team))+' logo">'+(p.photo?'<img class="photo" src="'+src+'" alt="'+esc(p.name)+'">':'')+'</div>';
   }
   // photo is an ESPN id, an NFL.com image path, or a Wikipedia [file, author, license, license link]
   function photoSrc(p,small){
     if(Array.isArray(p.photo))return 'https://en.wikipedia.org/wiki/Special:FilePath/'+encodeURIComponent(p.photo[0])+'?width='+(small?250:500);
     if(typeof p.photo==='string')return 'https://static.www.nfl.com/image/'+p.photo.replace('/','/f_auto,q_auto,w_'+(small?400:600)+'/league/');
-    var path='/i/headshots/nfl/players/full/'+p.photo+'.png';
+    var path='/i/headshots/'+RND_SPORT+'/players/full/'+p.photo+'.png';
     return 'https://a.espncdn.com'+(small?'/combiner/i?img='+path+'&amp;w=350&amp;h=254':path);
   }
   function mug(p){return picHTML(p,'mug',photoSrc(p,true));}
@@ -1253,7 +1253,7 @@ try{
   function ladderHTML(mine){
     function pct(n){return Math.round(n*100)+'%';}
     var rows=[['S',pct(F.S_SHARE)+' or more, with no weak picks']].concat(F.GRADES.map(function(g){return [g[1],pct(g[0])+' or more'];}),[['F','Below '+pct(F.GRADES[F.GRADES.length-1][0])]]);
-    return (mine?'':'<p class="how-p">Your grade is how close you got to the best team your 9 rolls could have made. Winning doesn\'t change it.</p>')+'<div class="ladder">'
+    return (mine?'':'<p class="how-p">Your grade is how close you got to the best team your '+NSLOT+' rolls could have made. Winning doesn\'t change it.</p>')+'<div class="ladder">'
       +rows.map(function(r){return '<div'+(r[0]===mine?' class="you" aria-current="true"':'')+'><b>'+r[0]+'</b>'+r[1]+'</div>';}).join('')
       +'</div><p class="how-p"><b>No weak picks</b> means each player outscored the best one left at their position on at least two thirds of the teams.</p>';
   }
@@ -1266,7 +1266,7 @@ try{
     var tip=r.grade==='S'?'Nearly every point, and no weak picks.':up?fmt(Math.ceil((up[0]*r.bestTotal-pts)*10-1e-6)/10)+' more points would have made it '+(up[1]==='A'?'an ':'a ')+up[1]+'.'
       :r.share<F.S_SHARE?'An S takes '+Math.round(F.S_SHARE*100)+'% and no weak picks.':'Enough points for an S, but with a weak pick: '+esc(full(r.weak.player))+' at '+sl(r.weak.player.position)+' beat only '+r.weak.beat+' of '+r.weak.of+' teams. It takes '+r.weak.need+'.';
     $('whyT').textContent='Why '+(/^you$/i.test(p.name.trim())?'you':p.name)+' got '+(/[SAF]/.test(r.grade)?'an ':'a ')+r.grade;
-    $('whyIn').innerHTML='<div class="whysum"><b>'+Math.floor(r.share*100)+'%</b><span>'+fmt(pts)+' points, out of '+fmt(r.bestTotal)+' for the best team from the same 9 rolls</span></div><p class="whytip">'+tip+'</p>'+ladderHTML(r.grade);
+    $('whyIn').innerHTML='<div class="whysum"><b>'+Math.floor(r.share*100)+'%</b><span>'+fmt(pts)+' points, out of '+fmt(r.bestTotal)+' for the best team from the same '+NSLOT+' rolls</span></div><p class="whytip">'+tip+'</p>'+ladderHTML(r.grade);
     $('whyBox').hidden=false;$('whyBox').querySelector('.panel').scrollTop=0;$('whyBox').querySelector('[data-close]').focus({preventScroll:true});
   }
   function closeWhy(){if($('whyBox').hidden)return;$('whyBox').hidden=true;whyFrom.focus({preventScroll:true});}
@@ -1314,7 +1314,7 @@ try{
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by <b>'+fmt(top[0].points-st[1].points)+'</b> over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
-    $('againBtn').innerHTML=setup.daily?'Try again<small>Same 9 rolls</small>':'Rematch<small>Same names and settings</small>';
+    $('againBtn').innerHTML=setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
     $('lobbyBtn').textContent=setup.daily?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.steal.player,v.worst.player,v.missed?v.missed.player:[]);},[]));
@@ -1466,7 +1466,7 @@ try{
     };
     window.FNG_SCENES.preload();
     if(calm())$('animNote').textContent='Your device is set to reduce motion, so the game skips these animations. Turn that setting off to see them.';
-    $('animGrid').innerHTML=teams.map(function(t){return '<button type="button" data-t="'+t+'"><img src="web/logos/'+t+'.webp" alt="">'+teamName(t)+'</button>';}).join('');
+    $('animGrid').innerHTML=teams.map(function(t){return '<button type="button" data-t="'+t+'"><img src="'+RND_LOGO(t)+'" alt="">'+teamName(t)+'</button>';}).join('');
     $('animGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!busy){queue=[b.getAttribute('data-t')];playNext();}});
     $('animAll').addEventListener('click',function(){if(!busy){queue=teams.slice();playNext();}});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&busy){queue=[];$('turnBox').click();}});
@@ -1496,10 +1496,11 @@ try{
   }
 })();
 </script>
-<script src="web/data/statlines.js?v=1"></script>
-<script src="web/app.js?v=3"></script>
-<script src="web/online.js?v=3"></script>
-<script src="web/weekly.js?v=2"></script>
-<script src="web/home.js?v=2"></script>
+<script>RND_LOAD('lines');</script>
+<script src="web/app.js?v=4"></script>
+<script src="web/online.js?v=4"></script>
+<script src="web/weekly.js?v=3"></script>
+<script src="web/nba/nba.js?v=1"></script>
+<script src="web/home.js?v=3"></script>
 </body>
 </html>

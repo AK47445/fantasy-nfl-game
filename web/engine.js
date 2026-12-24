@@ -14,6 +14,9 @@
     DST: ['DST'],
     K: ['K']
   };
+  // Another sport's lineup (web/sport.js sets it for the NBA) replaces the football one. It must keep a FLEX slot.
+  var RULES = root.FNG_RULES;
+  if (RULES) { STARTING_SLOTS = RULES.slots; ELIGIBLE_SLOTS = RULES.eligible; }
 
   /* ---------- Player ---------- */
   function buildPlayerId(name, position, team, season) {
@@ -294,7 +297,7 @@
 
   /* ---------- Game modes ---------- */
   // Who a mode lets you draft. rookies keeps first-year players, plus every defense. stars keeps each season's top scorers.
-  var STARS = { QB: 12, RB: 24, WR: 24, TE: 12, DST: 12, K: 12 };
+  var STARS = RULES && RULES.stars || { QB: 12, RB: 24, WR: 24, TE: 12, DST: 12, K: 12 };
   function rowsForMode(rows, mode) {
     if (mode === 'rookies') return rows.filter(function (r) { return r[7] || r[1] === 'DST'; });
     if (mode !== 'stars') return rows;

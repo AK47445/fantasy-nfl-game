@@ -22,10 +22,15 @@
     app: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 18h3"/></svg>'
   };
 
+  var NBA = window.RND_SPORT === 'nba';
   var menu = document.createElement('div');
   menu.className = 'home';
   menu.innerHTML =
-    '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random NFL team and pick one of its players. Fill 9 spots. Most fantasy points wins.</p></div>' +
+    '<div class="sport-switch" role="radiogroup" aria-label="Sport">' +
+      '<button type="button" role="radio" data-sport="nfl" aria-checked="' + !NBA + '"><span aria-hidden="true">🏈</span>NFL</button>' +
+      '<button type="button" role="radio" data-sport="nba" aria-checked="' + NBA + '"><span aria-hidden="true">🏀</span>NBA</button>' +
+    '</div>' +
+    '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random ' + (NBA ? 'NBA' : 'NFL') + ' team and pick one of its players. Fill ' + R.slots + ' spots. Most fantasy points wins.</p></div>' +
     '<div class="home-menu">' +
       '<button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
       '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
@@ -40,6 +45,12 @@
       '<button type="button" id="mApp" hidden>' + ICON.app + '<span>Get the app</span></button>' +
     '</div>';
   lobby.insertBefore(menu, lobby.firstChild);
+  menu.querySelector('.sport-switch').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sport]'); if (!b) return;
+    var to = b.getAttribute('data-sport'); if (to === window.RND_SPORT) return;
+    menu.querySelectorAll('.sport-switch button').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+    window.RND_SPORT_SWITCH(to);
+  });
   document.body.classList.add('has-home');
 
   /* ---------- what each choice says ---------- */
@@ -56,7 +67,7 @@
   function render() {
     text('mPlaySub', playSub());
     var done = R.dailyDone(todayDay());
-    text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today. New teams tomorrow.' : ($('dailyS') && $('dailyS').textContent) || 'The same 9 teams for everyone today.');
+    text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today. New teams tomorrow.' : ($('dailyS') && $('dailyS').textContent) || 'The same ' + R.slots + ' teams for everyone today.');
     text('mDailyTag', done ? (done.grade || 'Done') : 'New');
     if ($('mDailyTag').className !== (done ? 'done' : '')) $('mDailyTag').className = done ? 'done' : '';
     var wk = $('weeklyTile');

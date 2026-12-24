@@ -20,7 +20,10 @@
   }
   function pad(n) { return ('00' + n).slice(-3); }
   function key(n, k) { return room.round + '-' + pad(n) + '-' + k; }
-  function link(c) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + c; }
+  function link(c, sport) { sport = sport || window.RND_SPORT; return location.origin + location.pathname.replace(/index\.html$/, '') + '?room=' + c + (sport === 'nba' ? '&sport=nba' : ''); }
+  // A room is one sport. Opening it from the other sport's page reloads into the right one.
+  function sportOf(r) { return r && r.sport === 'nba' ? 'nba' : 'nfl'; }
+  function goSport(c, sport) { try { localStorage.setItem('rnd-sport', sport); } catch (e) {} location.href = link(c, sport); }
   function seat(p) { var i = Number(String(p.id).slice(1)); return room && room.players[i]; }
   function isHost() { return room && room.host === myUid; }
 
@@ -155,7 +158,7 @@
           return F.db.runTransaction(function (tx) {
             return tx.get(ref).then(function (d) {
               if (d.exists) throw new Error('taken');
-              tx.set(ref, { code: c, host: myUid, status: 'lobby', round: 0, seed: null, players: [{ uid: myUid, name: name, ai: false }], uids: [myUid], created: F.FieldValue.serverTimestamp(), data: (window.FNG_DATA || {}).updated || '' });
+              tx.set(ref, { code: c, host: myUid, status: 'lobby', sport: window.RND_SPORT, round: 0, seed: null, players: [{ uid: myUid, name: name, ai: false }], uids: [myUid], created: F.FieldValue.serverTimestamp(), data: (window.FNG_DATA || {}).updated || '' });
             });
           }).then(function () { return c; }, function (e) { if (e.message === 'taken' && ++tries < 6) return attempt(); throw e; });
         }
@@ -177,6 +180,7 @@
           return tx.get(ref).then(function (d) {
             if (!d.exists) throw new Error('No room with that code.');
             var r = d.data();
+            if (sportOf(r) !== window.RND_SPORT) throw new Error('SPORT:' + sportOf(r));
             if (r.uids.indexOf(myUid) >= 0) return; // already in: just reconnect
             if (r.status !== 'lobby') throw new Error('That draft already started.');
             if (r.players.length >= 12) throw new Error('That room is full.');
@@ -184,13 +188,13 @@
           });
         });
       });
-    }).then(function () { listen(c); }).catch(function (e) { err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
+    }).then(function () { listen(c); }).catch(function (e) { if (/^SPORT:/.test(e.message)) { goSport(c, e.message.slice(6)); return; } err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
   }
 
   function listen(c) {
     code = c;
     try { sessionStorage.setItem(RKEY, c); } catch (e) {}
-    history.replaceState(null, '', location.pathname + '?room=' + c);
+    history.replaceState(null, '', location.pathname + '?room=' + c + (window.RND_SPORT === 'nba' ? '&sport=nba' : ''));
     A.fb().then(function (F) {
       if (unsubRoom) unsubRoom();
       unsubRoom = F.db.collection('rooms').doc(c).onSnapshot(function (d) {
@@ -320,6 +324,7 @@
     var tap = $('tap'); if (tap) tap.click(); // skip the title screen for a room link
     return new Promise(function (ok) { var off = F.auth.onAuthStateChanged(function (u) { off(); ok(u); }); }).then(function (u) {
       if (u) return F.db.collection('rooms').doc(c0).get().then(function (d) {
+        if (d.exists && sportOf(d.data()) !== window.RND_SPORT) { goSport(c0, sportOf(d.data())); return true; }
         if (d.exists && d.data().uids.indexOf(u.uid) >= 0) { myUid = u.uid; listen(c0); return true; }
       }).catch(function () {});
     }).then(function (back) { if (!back) { code = c0; nameForm('join', 'Join room ' + c0); } });

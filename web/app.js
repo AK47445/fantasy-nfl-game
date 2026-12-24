@@ -103,7 +103,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ['acctBox', 'boardBox'].forEach(function (id) { $(id).hidden = true; }); });
 
   /* ---------- stats: on this device, and in the account when signed in ---------- */
-  var SKEY = 'rnd-stats-v1', ORDER = 'SABCDF';
+  // each sport keeps its own stats and leaderboard: NBA ones are saved as statsNba and daily/<day>-nba
+  var NBA = window.RND_SPORT === 'nba', SKEY = RND_KEY('rnd-stats-v1'), SFIELD = NBA ? 'statsNba' : 'stats', ORDER = 'SABCDF';
+  function boardDay(day) { return NBA ? day + '-nba' : day; }
   function blank() { return { games: 0, wins: 0, best: 0, bestGrade: '', grades: {}, daily: { played: 0, streak: 0, bestStreak: 0, last: '', best: 0 } }; }
   var stats = (function () { try { var s = JSON.parse(localStorage.getItem(SKEY)); return s && s.daily ? s : blank(); } catch (e) { return blank(); } })();
   function better(a, b) { if (!a) return b || ''; if (!b) return a; return ORDER.indexOf(a) <= ORDER.indexOf(b) ? a : b; }
@@ -120,12 +122,12 @@
     try { localStorage.setItem(SKEY, JSON.stringify(stats)); } catch (e) {}
     renderStats();
     if (signedIn()) fb().then(function (F) {
-      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', stats: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { console.warn(e); });
+      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { console.warn(e); });
     });
   }
   function syncStats(F) {
     return F.db.collection('users').doc(user.uid).get().then(function (d) {
-      if (d.exists && d.data().stats) stats = merge(stats, d.data().stats);
+      if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
     }).catch(function (e) { console.warn(e); });
   }
@@ -189,12 +191,12 @@
       return e.player.points >= e.next.points * 0.8 ? '🟨' : '🟥';
     }).join('');
   }
-  function link() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+  function link() { return location.origin + location.pathname.replace(/index\.html$/, '') + (NBA ? '?sport=nba' : ''); }
   function addShareBar(G, who, row, rev, share, st) {
     var daily = R.setup.daily, won = G.participants.length > 1 && row.place === 1 && !st.tie;
     var text = daily
-      ? 'Roll & Draft daily · ' + R.dayText(daily.day) + '\n' + rev.grade + ' grade · ' + fmt(row.points) + ' pts (' + share + '%)\n' + squares(G, who) + '\n' + link()
-      : 'Roll & Draft · ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
+      ? 'Roll & Draft ' + (NBA ? '🏀 ' : '') + 'daily · ' + R.dayText(daily.day) + '\n' + rev.grade + ' grade · ' + fmt(row.points) + ' pts (' + share + '%)\n' + squares(G, who) + '\n' + link()
+      : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
     bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
@@ -207,11 +209,11 @@
   }
 
   /* ---------- daily leaderboard: everyone's first try, top 50 ---------- */
-  var PKEY = 'rnd-daily-pending';
+  var PKEY = RND_KEY('rnd-daily-pending');
   function submitScore(s) {
     if (!signedIn()) { try { localStorage.setItem(PKEY, JSON.stringify(s)); } catch (e) {} return; }
     fb().then(function (F) {
-      return F.db.collection('daily').doc(s.day).collection('scores').doc(user.uid).set({
+      return F.db.collection('daily').doc(boardDay(s.day)).collection('scores').doc(user.uid).set({
         name: user.displayName || 'Player', photo: user.photoURL || '', points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
       });
     }).then(function () { try { localStorage.removeItem(PKEY); } catch (e) {} }).catch(function () { /* already on the board today: the first try is the one that counts */ });
@@ -225,7 +227,7 @@
     $('boardIn').innerHTML = '<p class="muted">Loading…</p>';
     $('boardBox').hidden = false;
     fb().then(function (F) {
-      return F.db.collection('daily').doc(day).collection('scores').orderBy('points', 'desc').limit(50).get();
+      return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(50).get();
     }).then(function (q) {
       var rows = q.docs.map(function (d) { var x = d.data(); x.uid = d.id; return x; });
       var mine = user && rows.filter(function (r) { return r.uid === user.uid; })[0];
@@ -264,6 +266,10 @@
       case 'WR': case 'TE': parts = [v[0] + ' catches', n(v[1]) + ' yds', v[2] + ' TD'].concat(v[3] ? [n(v[3]) + ' rush yds'] : [], v[4] ? [v[4] + ' rush TD'] : []); break;
       case 'K': parts = [v[0] + '/' + v[1] + ' field goals', 'long ' + v[2], v[3] + '/' + v[4] + ' extra points']; break;
       case 'DST': parts = [v[0] + ' sacks', v[1] + ' INT', v[2] + ' fumble recoveries', v[3] + ' TD']; break;
+      // NBA: [games, points, rebounds, assists, steals, blocks, turnovers], shown a game at a time
+      case 'G': case 'F': case 'C':
+        var g = v[0] || 1, a = function (x) { return (x / g).toFixed(1); };
+        parts = [a(v[1]) + ' pts', a(v[2]) + ' reb', a(v[3]) + ' ast', a(v[4]) + ' stl', a(v[5]) + ' blk', 'in ' + v[0] + ' games']; break;
       default: return null;
     }
     return parts.join(' · ');
