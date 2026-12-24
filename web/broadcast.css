@@ -451,8 +451,8 @@ body.sheet-open .sound{display:none}
 @media(max-width:600px){.tap .balls{width:94vw}}
 /* switching sports: a quick fade instead of the title screen */
 html.skip-intro .tap{display:none}
-html.skip-intro body{animation:sportIn .28s ease-out}
-html.switching body{opacity:0;transition:opacity .18s ease-in}
+html.skip-intro body{animation:sportIn .15s ease-out}
+html.switching body{opacity:.4;transition:opacity .06s}
 @keyframes sportIn{from{opacity:0}to{opacity:1}}
 /* Resume draft tile */
 .mtile.main.resume{background:var(--turf);color:#000;box-shadow:0 0 0 2px rgba(0,0,0,.25) inset}.mtile.main.resume i{background:rgba(0,0,0,.18);color:#000}.mtile.main.resume small{color:rgba(0,0,0,.72)}

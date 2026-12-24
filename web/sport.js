@@ -35,9 +35,21 @@
     var u = new URL(location.href);
     u.searchParams.delete('sport');
     document.documentElement.classList.add('switching');
-    setTimeout(function () { location.href = u.pathname + u.search + u.hash; }, 180);
+    setTimeout(function () { location.href = u.pathname + u.search + u.hash; }, 60);
   };
   // Saved things that mean something different in each sport (daily results, stats) get their own names in the NBA.
+  // Once the menu is up, quietly fetch the other sport's files, so switching doesn't wait on them.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var other = NBA ? 0 : 1;
+      Object.keys(FILES).forEach(function (k) {
+        var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script';
+        l.href = FILES[k][other] + ((k === 'players' || k === 'lines') ? '&h=' + Math.floor(Date.now() / 36e5) : '');
+        document.head.appendChild(l);
+      });
+      if (NBA) ['web/scenes.js?v=22', 'web/animals.js?v=8'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = h; document.head.appendChild(l); });
+    }, 2500);
+  });
   window.RND_KEY = function (k) { return NBA ? k.replace(/^rnd-/, 'rnd-nba-') : k; };
   window.RND_LOGO = function (t) { return NBA ? 'web/nba/logos/' + t + '.webp' : 'web/logos/' + t + '.webp'; };
 
