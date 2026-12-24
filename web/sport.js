@@ -13,6 +13,10 @@
   window.RND_SPORT = sport;
   var NBA = sport === 'nba';
   document.documentElement.setAttribute('data-sport', sport);
+  // Safari (and every browser on iPhone) redraws the whole page on each frame of the color fade, which makes it stutter,
+  // so there colors switch instantly and the slow drift between team colors is off.
+  window.RND_WEBKIT = navigator.vendor === 'Apple Computer, Inc.' || /iP(hone|ad|od)/.test(navigator.userAgent);
+  if (window.RND_WEBKIT) document.documentElement.classList.add('webkit');
   // Just switched sports: no title screen again, straight back to the menu.
   try { if (sessionStorage.getItem('rnd-skip-intro')) { sessionStorage.removeItem('rnd-skip-intro'); document.documentElement.classList.add('skip-intro'); window.RND_SKIP_INTRO = true; } } catch (e) {}
 
