@@ -91,3 +91,16 @@ The game drafts from current NFL rosters, refreshed every day.
 - Points are season-to-date PPR, counting every team he played for. Kickers: FG under 40 yds = 3, 40–49 = 4, 50+ = 5, PAT = 1, misses −1. D/ST: sack 1, INT 2, fumble recovery 2, safety 2, blocked kick 2, TD 6, plus points-allowed tiers (0 = 10 down to 35+ = −4).
 - In the offseason it keeps last season's points but uses the newest rosters, so free-agent moves still count.
 - If something looks wrong it keeps yesterday's file instead of publishing it. The 2024 file lives in `web/data/players_2024.js` for the tests.
+
+## Accounts, online play and the extras
+
+These live in their own files and only talk to the game through `window.RND` (the end of the main script in `index.html`), so the game still plays if any of them fails to load.
+
+- **`web/app.js`** – Google sign-in (optional), your stats (drafts, wins, best score, best grade, daily streak) saved on the device and synced to your account, the daily leaderboard, the *Share result* text after every draft, the CPU skill setting, tap-a-player stat lines, and installing the game as an app.
+- **`web/online.js`** – online rooms. The host starts a room and sends the link or 4-letter code; everyone drafts on their own phone. The host's random seed makes every phone build the same game, so only each person's own roll, re-roll and pick are sent (`rooms/{code}/moves`). A refresh replays the moves so far. If someone wanders off for a minute, the host gets a button to pick for them.
+- **`web/weekly.js`** – the weekly league: draft from the teams that haven't kicked off yet this week (numbers are points a game), then follow live scores from ESPN's public box scores.
+- **Engine** – one re-roll per person per game (none in the daily challenge), and CPU skill: easy sometimes settles for one of the next best, normal takes the top scorer, hard takes whoever is furthest above what's typically left at that position.
+- **`sw.js`** and `site.webmanifest` – the installable app; it always tries the network first, so updates show right away.
+- **`web/data/statlines.js`** – season stat lines, written by the daily pipeline next to `players.js`.
+
+Firebase project: **roll-and-draft** (Google and guest sign-in, Firestore). The database rules are in `firestore.rules`; paste them into Firestore → Rules after changing them. The web config in `app.js` is meant to be public: the rules are what protect the data.
