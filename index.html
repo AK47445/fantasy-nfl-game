@@ -482,7 +482,28 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=21">
+<link rel="stylesheet" href="web/broadcast.css?v=22">
+<script>
+/* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
+   show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
+(function(){
+  var errs=[];window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href)){if(t.tagName==='SCRIPT')errs.push('couldn\'t download '+(t.src||'').split('/').pop().split('?')[0]);return;}errs.push((e.message||'script error')+' in '+((e.filename||'').split('/').pop().split('?')[0]||'the page')+(e.lineno?' line '+e.lineno:''));},true);
+  function check(){
+    var t=document.getElementById('tap');if(!t||!t.disabled)return;
+    var box=document.createElement('div');box.className='stuck';
+    box.innerHTML='<b>The game didn&rsquo;t finish loading.</b><span>'+(errs.length?'Error: '+errs[0].replace(/[<>&]/g,''):'Your connection may be slow, or this phone has an old copy saved.')+'</span><button type="button">Reload fresh</button>';
+    box.querySelector('button').onclick=function(){
+      var go=function(){location.replace(location.pathname+'?fresh='+Date.now());};
+      try{var jobs=[];if(window.caches)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n);}));}));
+        if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));
+        Promise.all(jobs).then(go,go);setTimeout(go,1500);}catch(e){go();}
+    };
+    document.body.appendChild(box);
+  }
+  window.addEventListener('load',function(){setTimeout(check,8000);});
+  setTimeout(check,15000); // even if the page never finishes loading
+})();
+</script>
 <script src="web/sport.js?v=4"></script>
 <script>RND_LOAD('teams');</script>
 <script src="web/engine.js?v=15"></script>
