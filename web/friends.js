@@ -1,0 +1,288 @@
+/* Roll & Draft friends: a username, friend requests, and one-tap invites to an online room.
+   Needs a Google sign-in, so a username follows its owner between devices and can't be lost with a guest account.
+   Database (rules in firestore.rules):
+     usernames/{name}      {uid}                      who has a name; made together with the profile, so names are unique
+     profiles/{uid}        {username}                 all that other players can see
+     friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts
+     invites/{from_to}     {from, to, room, sport}    one per pair, so inviting again replaces the last one
+   Until those rules are published the reads are refused, and everything here stays hidden. */
+(function () {
+  'use strict';
+  var R = window.RND;
+  if (!R || !R.app || !R.online) return;
+  var A = R.app, O = R.online, esc = R.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
+  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null;
+  // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
+
+  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
+  function clean(s) { return String(s || '').trim().toLowerCase().replace(/^@/, ''); }
+  function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+  function other(p) { return p.uids[0] === uid ? p.uids[1] : p.uids[0]; }
+  function list(fn) { return Object.keys(pairs).map(function (k) { return pairs[k]; }).filter(fn).map(other).sort(function (a, b) { return (names[a] || '').localeCompare(names[b] || ''); }); }
+  function friends() { return list(function (p) { return p.status === 'friends'; }); }
+  function asking() { return list(function (p) { return p.status === 'pending' && p.from !== uid; }); }
+  function asked() { return list(function (p) { return p.status === 'pending' && p.from === uid; }); }
+  function known(u) { return !!pairs[pairId(uid, u)]; }
+  function at(u) { return '@' + esc(names[u] || '…'); }
+  function played() { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch (e) { return []; } }
+  // Redraw only when it's really different, so a button never disappears from under a finger.
+  function draw(el, html) { if (el.drawn !== html) { el.innerHTML = html; el.drawn = html; } }
+  function fail(e) { console.warn(e); R.toast('That didn\'t work. Check your connection and try again.'); }
+
+  // Usernames come from each person's profile, looked up once, or again with fresh in case someone changed theirs.
+  function learn(uids, fresh) {
+    var need = uids.filter(function (u) { return u && (fresh || names[u] === undefined); });
+    need.forEach(function (u) { names[u] = names[u] || ''; });
+    if (!need.length) return Promise.resolve();
+    return A.fb().then(function (F) {
+      return Promise.all(need.map(function (u) {
+        return F.db.collection('profiles').doc(u).get().then(function (d) { names[u] = d.exists ? d.data().username : ''; }, function () { if (!names[u]) delete names[u]; });
+      }));
+    }).then(refresh);
+  }
+
+  /* ---------- start: are the rules in place, and who's signed in ---------- */
+  A.fb().then(function (F) {
+    return F.db.collection('config').doc('friends').get().then(function () {
+      on = true;
+      var add = clean(new URLSearchParams(location.search).get('add'));
+      if (NAME.test(add)) {
+        store(AKEY, add);
+        var u = new URL(location.href); u.searchParams.delete('add'); history.replaceState(null, '', u.pathname + u.search);
+        var tap = $('tap'); if (tap) tap.click();
+        open();
+      }
+      A.onUser(function () { follow(F); });
+      follow(F);
+      refresh();
+    });
+  }).catch(function () { /* rules not published yet, or offline: no friends for now */ });
+
+  function follow(F) {
+    var id = A.signedIn() ? A.user.uid : null;
+    if (id === uid) { refresh(); return; }
+    off.forEach(function (fn) { fn(); }); off = [];
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {};
+    refresh();
+    if (!uid) return;
+    function keep(into) {
+      return function (q) {
+        if (uid !== id) return;
+        q.docChanges().forEach(function (c) { if (c.type === 'removed') delete into[c.doc.id]; else into[c.doc.id] = c.doc.data(); });
+        learn(Object.keys(into).map(function (k) { return into === pairs ? other(into[k]) : into[k].from; }), into === invites);
+        refresh();
+      };
+    }
+    function lost(e) { console.warn('friends stopped updating', e); }
+    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; refresh(); }, lost));
+    off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
+    off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
+  }
+
+  /* ---------- the things you can do ---------- */
+  function saveName(name) {
+    name = clean(name);
+    if (!NAME.test(name)) return Promise.reject(new Error('Use 3 to 16 letters, numbers or underscores.'));
+    if (name === me) return Promise.resolve();
+    return A.fb().then(function (F) {
+      var ref = F.db.collection('usernames').doc(name);
+      return ref.get().then(function (d) {
+        if (d.exists) throw new Error('@' + name + ' is taken. Try another.');
+        var b = F.db.batch();
+        if (me) b.delete(F.db.collection('usernames').doc(me));
+        b.set(ref, { uid: uid });
+        b.set(F.db.collection('profiles').doc(uid), { username: name });
+        return b.commit();
+      });
+    });
+  }
+  function request(to) {
+    var p = pairs[pairId(uid, to)];
+    if (to === uid) return Promise.reject(new Error('That\'s you!'));
+    if (p && p.status === 'friends') return Promise.reject(new Error('You\'re already friends.'));
+    if (p && p.from === uid) return Promise.reject(new Error('You already asked. They just need to accept.'));
+    if (p) return accept(to).then(function () { return 'You\'re now friends with @' + names[to] + '.'; });
+    return A.fb().then(function (F) {
+      return F.db.collection('friendships').doc(pairId(uid, to)).set({ uids: [uid, to].sort(), from: uid, status: 'pending', at: F.FieldValue.serverTimestamp() });
+    }).then(function () { return 'Request sent to @' + names[to] + '.'; });
+  }
+  function addByName(name) {
+    name = clean(name);
+    if (!NAME.test(name)) return Promise.reject(new Error('Type their whole username, like @sam_23.'));
+    return A.fb().then(function (F) { return F.db.collection('usernames').doc(name).get(); }).then(function (d) {
+      if (!d.exists) throw new Error('Nobody has the username @' + name + '. Check the spelling.');
+      names[d.data().uid] = name;
+      return request(d.data().uid);
+    });
+  }
+  function accept(u) { return A.fb().then(function (F) { return F.db.collection('friendships').doc(pairId(uid, u)).update({ status: 'friends', at: F.FieldValue.serverTimestamp() }); }); }
+  function drop(u) { return A.fb().then(function (F) { return F.db.collection('friendships').doc(pairId(uid, u)).delete(); }); }
+  function clearInvite(from, to) { return A.fb().then(function (F) { return F.db.collection('invites').doc(from + '_' + to).delete(); }).catch(function () {}); }
+
+  // Invite: into the room you're in, or a new one if you aren't in any.
+  function invite(u) {
+    if (sent[u]) return;
+    sent[u] = 'busy'; refresh();
+    var room = O.room(), go = room && room.status === 'lobby' ? Promise.resolve(room.code) : O.create(O.name() || me);
+    go.then(function (code) {
+      $('friendsBox').hidden = true;
+      return A.fb().then(function (F) {
+        return F.db.collection('invites').doc(uid + '_' + u).set({ from: uid, to: u, room: code, sport: window.RND_SPORT, hard: !!R.setup.hard, at: F.FieldValue.serverTimestamp() });
+      }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); });
+    }).catch(function (e) { delete sent[u]; refresh(); fail(e); });
+  }
+  function joinFrom(from) {
+    var v = invites[from + '_' + uid]; if (!v) return;
+    delete invites[from + '_' + uid]; clearInvite(from, uid); refresh();
+    $('friendsBox').hidden = true;
+    O.join(v.room, O.name() || me, v.sport);
+  }
+  function share() {
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + '?add=' + me;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'Roll & Draft', text: 'Add me on Roll & Draft, I\'m @' + me, url: url }).catch(function () {});
+    else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { R.toast('Link copied. Send it to a friend'); }, function () { R.toast('Your username is @' + me); });
+  }
+
+  /* ---------- the Friends screen ---------- */
+  var box = document.createElement('div');
+  box.className = 'modal'; box.id = 'friendsBox'; box.hidden = true;
+  box.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="friendsT"><button type="button" class="x fr-x" data-fr="close" aria-label="Close">×</button><h2 id="friendsT">Friends</h2><div id="friendsIn"></div></div>';
+  document.body.appendChild(box);
+  function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); } refresh(); }
+  function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
+  function row(u, buttons) { return '<li><span class="ava">' + esc((names[u] || '?')[0].toUpperCase()) + '</span><b>' + at(u) + '</b>' + buttons + '</li>'; }
+  function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
+  function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
+  function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
+
+  // The frame (with its text boxes) is only redrawn when the screen changes; the lists under it redraw on every update.
+  function renderPanel() {
+    if (box.hidden) return;
+    var now = !uid ? 'out' : me === undefined ? 'wait' : !me || view === 'name' ? 'name' : 'main';
+    var el = $('friendsIn');
+    if (el.dataset.view !== now + me) {
+      el.dataset.view = now + me;
+      if (now === 'out') el.innerHTML = '<p>Pick a username, add your friends, and invite them to a draft in one tap.</p><div class="again">' + btn('signin', '', 'Sign in with Google', 'btn') + '</div><p class="fr-note">Friends only see your username, never your Google name or email.</p>';
+      else if (now === 'wait') el.innerHTML = '<p>Loading…</p>';
+      else if (now === 'name') {
+        var idea = me || clean(A.firstName(A.user)).replace(/[^a-z0-9_]/g, '').slice(0, 16);
+        el.innerHTML = '<label class="field"><span>' + (me ? 'New username' : 'Pick a username') + '</span><input id="frName" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(idea) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends use it to find you.</p><p id="frMsg" class="fr-msg" aria-live="polite"></p><div class="again">' + (me ? btn('back', '', 'Cancel') : '') + btn('save', '', 'Save', 'btn') + '</div>';
+      } else {
+        el.innerHTML = '<div class="fr-me"><div><b>@' + esc(me) + '</b>' + btn('rename', '', 'Change', 'linkish') + '</div>' + btn('share', '', 'Share my link') + '</div>' +
+          '<label class="field" for="frAdd"><span>Add a friend</span></label><div class="fr-add"><input id="frAdd" maxlength="17" placeholder="Their username" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="' + esc(store(AKEY) || '') + '">' + btn('add', '', 'Add', 'btn') + '</div><p id="frMsg" class="fr-msg" aria-live="polite"></p><div id="frLists"></div>';
+        if (store(AKEY)) { say('Tap Add to send @' + store(AKEY) + ' a friend request.'); store(AKEY, null); }
+      }
+    }
+    if (now !== 'main') return;
+    var pals = friends(), met = played().filter(function (u) { return u !== uid && names[u] && !known(u); });
+    var html = group('Wants to be friends', asking(), function (u) { return btn('accept', u, 'Accept', 'btn', 'Accept @' + names[u]) + btn('drop', u, '×', 'x', 'Decline @' + names[u]); }) +
+      group('Your friends', pals, function (u) { return sure === u ? btn('drop', u, 'Remove?', 'ghost pal-sure') : inviteBtn(u) + btn('sure', u, '×', 'x', 'Remove @' + names[u]); }) +
+      (pals.length ? '' : '<p class="fr-empty">No friends yet. Type a username above, or tap <b>Share my link</b> and send it to someone.</p>') +
+      group('Played with', met, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
+      group('Waiting for them to accept', asked(), function (u) { return btn('drop', u, 'Cancel', 'ghost', 'Cancel request to @' + names[u]); });
+    draw($('frLists'), html);
+  }
+
+  /* ---------- inside a room: invite friends, add the people you're playing with ---------- */
+  function renderRoom() {
+    var el = $('roomFriends'), room = O.room();
+    if (!el || !room || !on) return;
+    var html = '';
+    // no sign-in button here: signing in can change who you are, and the seat in this room belongs to the guest
+    if (!uid) html = '<p class="muted">Sign in on the main menu next time to invite friends by username.</p>';
+    else if (!me) html = '<p class="muted">' + btn('open', '', 'Pick a username', 'linkish') + ' to invite friends without sending a link.</p>';
+    else {
+      var pals = friends().filter(function (u) { return room.uids.indexOf(u) < 0; }), others = room.uids.filter(function (u) { return u !== uid && names[u] && !known(u); });
+      learn(room.uids);
+      html = group('Invite a friend', pals, inviteBtn) + group('Add as a friend', others, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
+        (pals.length || others.length ? '' : '<p class="muted">' + btn('open', '', 'Add friends', 'linkish') + ' to invite them in one tap.</p>');
+    }
+    draw(el, html);
+  }
+
+  /* ---------- a bar at the top when a friend invites you, or someone asks to be friends ---------- */
+  var bar = document.createElement('div');
+  bar.id = 'palBar'; bar.hidden = true; bar.setAttribute('role', 'status');
+  document.body.appendChild(bar);
+  function when(v) { return v.at && v.at.toMillis ? v.at.toMillis() : Date.now(); }
+  function renderBar() {
+    var html = '', busy = !$('draft').hidden || !!O.room();
+    if (uid && me && !busy) {
+      var inv = Object.keys(invites).map(function (k) { return invites[k]; }).filter(function (v) { return Date.now() - when(v) < FRESH && names[v.from] && !hiddenBars[v.from + v.room]; }).sort(function (a, b) { return when(b) - when(a); })[0];
+      var ask = asking().filter(function (u) { return names[u] && !hiddenBars[u]; })[0];
+      if (inv) html = '<div><b>' + at(inv.from) + ' invited you to play</b><small>' + (inv.sport === 'nba' ? 'NBA' : 'NFL') + ' draft' + (inv.hard ? ' · Hard mode' : '') + '</small></div>' + btn('join', inv.from, 'Join', 'btn') + btn('later', inv.from + inv.room, '×', 'x', 'Not now');
+      else if (ask && box.hidden) html = '<div><b>' + at(ask) + ' wants to be friends</b></div>' + btn('accept', ask, 'Accept', 'btn') + btn('later', ask, '×', 'x', 'Not now');
+    }
+    draw(bar, html);
+    if (bar.hidden !== !html) bar.hidden = !html;
+  }
+  setInterval(function () { if (on) renderBar(); }, 1000); // the bar waits for a draft to end, and old invites run out
+
+  /* ---------- the tile on the main menu ---------- */
+  var tile = document.createElement('button');
+  tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mPals'; tile.hidden = true; tile.setAttribute('data-fr', 'open');
+  tile.innerHTML = '<i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6M19 6v6M16 9h6"/></svg></i><span><b>Friends</b><small id="mPalsSub"></small></span><em id="mPalsTag"></em>';
+  var after = $('mJoin') && $('mJoin').parentNode;
+  if (after) after.parentNode.insertBefore(tile, after.nextSibling);
+  function renderTile() {
+    if (tile.hidden !== !on) tile.hidden = !on;
+    if (!on) return;
+    var n = friends().length, a = asking().length;
+    var sub = uid && me ? (n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap to invite one to a draft.' : 'You\'re @' + me + '. Add friends and invite them in one tap.') : 'Pick a username, add friends, and invite them in one tap.';
+    var tag = a ? a + ' new' : '';
+    if ($('mPalsSub').textContent !== sub) $('mPalsSub').textContent = sub;
+    if ($('mPalsTag').textContent !== tag) $('mPalsTag').textContent = tag;
+  }
+  function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); }
+
+  /* ---------- taps ---------- */
+  function submit(b) {
+    var field = $(view === 'name' || !me ? 'frName' : 'frAdd'), naming = field.id === 'frName';
+    if (b) b.disabled = true;
+    say(naming ? 'Saving…' : 'Looking…');
+    (naming ? saveName(field.value) : addByName(field.value)).then(function (t) {
+      if (naming) { view = ''; refresh(); return; }
+      field.value = ''; say(t);
+    }).catch(function (e) {
+      var plain = !e.code && e.message; // ours are written to be read; the database's aren't
+      if (!plain) console.warn(e);
+      say(plain || (naming ? 'Couldn\'t save that name. Someone may have just taken it.' : 'That didn\'t work. Check your connection and try again.'), true);
+    }).then(function () { if (b) b.disabled = false; });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target === box) { box.hidden = true; return; }
+    var b = e.target.closest('[data-fr]'); if (!b) return;
+    var what = b.getAttribute('data-fr'), u = b.getAttribute('data-u');
+    if (what === 'open') open();
+    else if (what === 'close') { box.hidden = true; refresh(); }
+    else if (what === 'signin') A.signIn().catch(function () {});
+    else if (what === 'save' || what === 'add') submit(b);
+    else if (what === 'rename') { view = 'name'; refresh(); $('frName').focus(); }
+    else if (what === 'back') { view = ''; refresh(); }
+    else if (what === 'share') share();
+    else if (what === 'accept') accept(u).then(function () { R.toast('You\'re now friends with @' + names[u]); }).catch(fail);
+    else if (what === 'ask') request(u).then(R.toast).catch(fail);
+    else if (what === 'sure') { sure = u; refresh(); setTimeout(function () { if (sure === u) { sure = null; refresh(); } }, 4000); }
+    else if (what === 'drop') { sure = null; drop(u).catch(fail); }
+    else if (what === 'invite') invite(u);
+    else if (what === 'join') joinFrom(u);
+    else if (what === 'later') { hiddenBars[u] = 1; renderBar(); }
+  });
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; refresh(); } });
+
+  /* ---------- what online.js tells us ---------- */
+  R.friends = {
+    room: renderRoom,
+    // the lobby closed or the draft started: take back invites nobody can use any more
+    over: function (code) { Object.keys(sent).forEach(function (u) { if (sent[u] === code) clearInvite(uid, u); }); sent = {}; },
+    played: function (uids) {
+      var all = uids.filter(function (u) { return !/^cpu/.test(u); }).concat(played()).filter(function (u, i, a) { return a.indexOf(u) === i; }).slice(0, 12);
+      try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
+    }
+  };
+})();

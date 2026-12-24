@@ -52,6 +52,10 @@ After a roll, each player's card has a button for every open spot they fit, and 
 
 Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
+## Friends
+
+Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. It's all in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
+
 ## Hard mode
 
 Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. Players are listed by position and name, since best-first order would give it away. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.

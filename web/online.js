@@ -234,7 +234,10 @@
   function create() {
     var name = readName(); if (!name) return;
     err('Starting…');
-    A.ensureUser().then(function (u) {
+    start(name).catch(function (e) { console.error(e); err('Couldn\'t start a room. Check your connection and try again.'); });
+  }
+  function start(name) {
+    return A.ensureUser().then(function (u) {
       myUid = u.uid;
       return A.fb().then(function (F) {
         var tries = 0;
@@ -249,7 +252,7 @@
         }
         return attempt();
       });
-    }).then(function (c) { listen(c); }).catch(function (e) { console.error(e); err('Couldn\'t start a room. Check your connection and try again.'); });
+    }).then(function (c) { listen(c); return c; });
   }
 
   function join() {
@@ -257,6 +260,9 @@
     var c = (($('roomCode') && $('roomCode').value) || code || '').trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(c)) { err('Room codes are 4 letters.'); return; }
     err('Joining…');
+    enter(c, name);
+  }
+  function enter(c, name) {
     A.ensureUser().then(function (u) {
       myUid = u.uid;
       return A.fb().then(function (F) {
@@ -301,11 +307,12 @@
         return '<li><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i><b>' + esc(p.name) + '</b>' +
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
-      }).join('') + '</ul>' +
+      }).join('') + '</ul><div id="roomFriends"></div>' +
       (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>No stats for anyone until the draft is over.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div>'
         : room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> No stats for anyone until the draft is over.</p>' : '') +
       (host ? '<button class="add" type="button" data-room="cpu"' + (ps.length >= 12 ? ' disabled' : '') + '>Add a CPU</button><p class="muted">The draft uses your game settings. Start when everyone\'s in.</p>' : '<p class="muted">Waiting for the host to start the draft…</p>') +
       '<div class="again"><button class="ghost" type="button" data-room="leave">Leave</button>' + (host ? '<button class="btn" type="button" data-room="go"' + (ps.length < 2 ? ' disabled' : '') + '>Start draft</button>' : '') + '</div>');
+    if (R.friends) R.friends.room();
   }
 
   function update(fields) { return A.fb().then(function (F) { return F.db.collection('rooms').doc(code).update(fields); }); }
@@ -321,6 +328,7 @@
   // Build the game from the room. fresh is true when this phone is (re)joining a draft already under way.
   function begin(F, fresh) {
     startedRound = room.round;
+    if (R.friends) { R.friends.over(code); R.friends.played(room.uids.filter(function (u) { return u !== myUid; })); }
     if (!lobbySetup) lobbySetup = R.setup;
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
     Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });
@@ -349,6 +357,7 @@
     if (unsubRoom) unsubRoom(); if (unsubMoves) unsubMoves();
     unsubRoom = unsubMoves = null;
     var wasHost = isHost(), c = code, uid = myUid, r = room;
+    if (c && R.friends) R.friends.over(c);
     online = false; room = null; code = null; startedRound = -1; moves = {};
     try { sessionStorage.removeItem(RKEY); } catch (e) {}
     history.replaceState(null, '', location.pathname);
@@ -413,6 +422,16 @@
   t.querySelector('button').addEventListener('click', function () { code = null; nameForm('create', 'Start a room'); });
   joinBtn.addEventListener('click', function () { code = null; nameForm('join', 'Join a room'); });
 
+  // for friends.js: make a room, or go into one, without the form
+  var AUTO = 'rnd-autojoin';
+  R.online = {
+    room: function () { return room; }, name: myName, create: start,
+    join: function (c, name, sport) {
+      if (sport !== window.RND_SPORT) { try { sessionStorage.setItem(AUTO, c); } catch (e) {} goSport(c, sport); return; }
+      code = c; nameForm('join', 'Join room ' + c); $('roomName').value = name; err('Joining…'); enter(c, name);
+    }
+  };
+
   // a room link, or a refresh in the middle of a draft
   var fromLink = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   var saved = null; try { saved = sessionStorage.getItem(RKEY); } catch (e) {}
@@ -424,6 +443,11 @@
         if (d.exists && sportOf(d.data()) !== window.RND_SPORT) { goSport(c0, sportOf(d.data())); return true; }
         if (d.exists && d.data().uids.indexOf(u.uid) >= 0) { myUid = u.uid; listen(c0); return true; }
       }).catch(function () {});
-    }).then(function (back) { if (!back) { code = c0; nameForm('join', 'Join room ' + c0); } });
+    }).then(function (back) { 
+      if (back) return;
+      var auto = null; try { auto = sessionStorage.getItem(AUTO); sessionStorage.removeItem(AUTO); } catch (e) {}
+      if (auto === c0 && myName()) { R.online.join(c0, myName(), window.RND_SPORT); return; } // came from a friend's invite in the other sport
+      code = c0; nameForm('join', 'Join room ' + c0);
+    });
   });
 })();

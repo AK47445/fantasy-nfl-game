@@ -740,3 +740,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .qh-s::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .qhard[aria-checked="true"] .qh-s{background:var(--turf)}.qhard[aria-checked="true"] .qh-s::after{transform:translateX(18px)}
 .room-hard{margin-top:12px}.switch:disabled{opacity:.4;cursor:not-allowed}
+/* Friends: the screen, the lists in a room, and the bar when a friend invites you */
+#friendsBox .panel{position:relative}
+.fr-x{position:absolute;right:10px;top:10px;width:40px;height:40px;font-size:26px}
+.fr-me{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:6px;background:var(--panel2)}
+.fr-me b{display:block;font:800 21px Archivo,sans-serif;color:var(--ink)}
+.fr-add{display:flex;gap:8px}.fr-add input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:4px;outline:0;color:var(--ink);font:600 18px Archivo,sans-serif;padding:11px 13px}.fr-add input:focus{border-color:var(--turf)}
+.fr-add .btn,.pals .btn,#palBar .btn{min-height:42px;padding:8px 18px;font-size:16px;margin:0}
+.fr-msg{min-height:1.4em;margin-top:8px;font-size:15px;color:var(--ink)}.fr-msg.bad{color:#FF8F86}
+.fr-note,.fr-empty{margin-top:10px;font-size:14px;color:var(--mute)}
+.pals{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.pals li{display:flex;align-items:center;gap:10px;min-height:54px;margin:0;padding:6px 8px 6px 10px;border-radius:5px;background:var(--panel2)}
+.pals b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px Archivo,sans-serif;color:var(--ink)}
+.pals .ava{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--turf);color:#07130C;font:900 16px Archivo,sans-serif}
+.pals .x{width:40px;height:40px}.pal-ok{font:800 14px Archivo,sans-serif;color:var(--turf);padding:0 8px}.pal-sure{color:#FF8F86;border-color:currentColor}
+#roomFriends .pals{max-height:190px;overflow:auto}
+#palBar{position:fixed;z-index:95;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(460px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-radius:8px;background:#10181A;color:#EEF3EF;box-shadow:inset 5px 0 0 var(--turf),0 14px 40px rgba(0,0,0,.6)}
+#palBar[hidden]{display:none}#palBar>div{flex:1;min-width:0}#palBar b{display:block;font:800 17px/1.2 Archivo,sans-serif;overflow-wrap:anywhere}#palBar small{color:#B4BEB8;font-size:14px}#palBar .x{width:40px;height:40px;color:#EEF3EF}
+#friendsBox .panel{width:min(480px,100%)}.modal ul.pals{padding:0;gap:5px}
