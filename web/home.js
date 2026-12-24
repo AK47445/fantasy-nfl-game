@@ -73,7 +73,7 @@
     var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.setup.cpu || 'normal';
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
-    $('qCpu').parentNode.hidden = !cpuN;
+    var qc = $('qCpu').parentNode; if (qc.hidden !== !cpuN) qc.hidden = !cpuN; // setting it again, even to the same value, sets off the observer below forever
     var sv = R.resume && R.resume.saved();
     hide('mResume', !sv);
     if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
