@@ -40,11 +40,16 @@
   // Each team gets its own short tune when it lands (football teams have animals and effects; these are music only).
   var M = window.FNG_MUSIC;
   if (M && M.TEAMS) {
-    var MAJ = [0, 4, 7, 12], MIN = [0, 3, 7, 12], SEV = [0, 4, 7, 10], FIVE = [0, 7, 12];
-    var INST = ['brass', 'synth', 'keys', 'organ', 'rock', 'strings', 'trumpet', 'mallet'], CH = [MAJ, MIN, SEV, FIVE], TAGS = ['. 7 12', '12 . 7 12', '. 10 12', '. 9 12', '. 3 0'];
+    // each chord comes with its own endings, so the last notes always belong to it
+    var KINDS = [
+      { chord: [0, 4, 7, 12], tags: ['. 7 12', '. 9 12', '12 . 16 12'] },
+      { chord: [0, 3, 7, 12], tags: ['. 10 12', '12 . 7 12', '. 3 0'] },
+      { chord: [0, 7, 12], tags: ['. 7 12', '12 . 7 12'] }
+    ], INST = ['brass', 'synth', 'keys', 'organ', 'strings', 'trumpet', 'mallet', 'rock'];
     Object.keys(M.TEAMS).forEach(function (k) { delete M.TEAMS[k]; });
     Object.keys(window.FNG_TEAMS).forEach(function (t, i) {
-      M.TEAMS[t] = { key: 40 + (i * 5) % 22, chord: CH[i % 4], inst: INST[i % INST.length], tag: TAGS[i % TAGS.length] };
+      var k = KINDS[i % 3];
+      M.TEAMS[t] = { key: 50 + (i * 5) % 12, chord: k.chord, inst: INST[i % INST.length], tag: k.tags[Math.floor(i / 3) % k.tags.length] };
     });
   }
 })();

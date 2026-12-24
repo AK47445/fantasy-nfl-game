@@ -57,6 +57,11 @@
     mallet: function (o, t, m, d, v) { note(o, t, hz(m), 0.4, v * 0.8); note(o, t, hz(m) * 4, 0.07, v * 0.35); },
     chime: function (o, t, m, d, v) { note(o, t, hz(m), 1.1, v * 0.5); note(o, t, hz(m) * 2.76, 0.6, v * 0.18); note(o, t, hz(m) * 5.4, 0.25, v * 0.09); },
     keys: function (o, t, m, d, v) { note(o, t, hz(m), d, v * 0.6, { type: 'triangle', a: 0.006 }); note(o, t, hz(m) * 2, d * 0.5, v * 0.15); note(o, t, hz(m) * 7, 0.05, v * 0.06); }, // electric piano
+    // the background song's own four: soft and round, so they can loop for an hour without wearing on you
+    epiano: function (o, t, m, d, v) { [-4, 4].forEach(function (x) { note(o, t, hz(m), d, v * 0.42, { a: 0.008, det: x }); }); note(o, t, hz(m) * 2, d * 0.6, v * 0.16, { a: 0.006 }); note(o, t, hz(m) * 4, 0.18, v * 0.08); },
+    lead: function (o, t, m, d, v) { d = Math.max(d, 0.3) + 0.25; [-5, 5].forEach(function (x) { note(o, t, hz(m), d, v * 0.42, { type: 'triangle', a: 0.012, det: x, lp: [3400, 1100] }); }); note(o, t, hz(m) * 2, d * 0.4, v * 0.12, { a: 0.008 }); },
+    pad: function (o, t, m, d, v) { [-8, 8].forEach(function (x) { note(o, t, hz(m), d, v * 0.5, { type: 'triangle', a: 0.5, hold: 1, det: x, lp: [500, 1100, 1.2] }); }); },
+    round: function (o, t, m, d, v) { note(o, t, hz(m), d, v * 0.8, { a: 0.008, hold: 1 }); note(o, t, hz(m + 12), d, v * 0.22, { type: 'triangle', a: 0.008, lp: [900, 300] }); }, // the octave above lets a phone speaker carry it
     bass: function (o, t, m, d, v) { note(o, t, hz(m), d, v * 0.7, { type: 'triangle', hold: 1 }); note(o, t, hz(m), d, v * 0.35, { type: 'sawtooth', lp: [900, 180] }); },
     sub: function (o, t, m, d, v) { note(o, t, hz(m) * 1.5, Math.max(d, 0.35), v, { to: hz(m) }); note(o, t, hz(m + 12), 0.2, v * 0.3, { type: 'triangle' }); }
   };
@@ -153,7 +158,9 @@
   // land: seconds until the logo lands, or 0 for only the landing. hits: when the scene shakes, in seconds.
   // What is on screen sounds alone. The team's tune follows once that is quiet, but not before the logo lands. Returns when the tune starts.
   function team(o, t0, name, land, hits) {
-    var T = TEAMS[name], inst = INST[T.inst], high = INST[T.top || T.inst], end = t0 + land, up = T.top ? T.key + 24 : T.key, last = -1;
+    var T = TEAMS[name], inst = INST[T.inst], high = INST[T.top || T.inst], end = t0 + land, last = -1;
+    // Chords written very low turn to mud, so those move up an octave. A distorted guitar only gets the home note (it adds the fifth itself): full chords through it are just noise.
+    var home = T.top ? T.key + 24 : T.key, up = home < 50 && !T.soft ? home + 12 : home, chord = T.inst === 'rock' ? [0, 12] : T.chord;
     function part(v) { var g = o.context.createGain(); g.gain.value = v; g.connect(o); return g; }
     var tune = part(MIX.tune), fx = part(MIX.fx * (T.lead || 1)), call = part(MIX.animal);
     function at(p) { return t0 + p * land; }
@@ -167,32 +174,36 @@
     if (!T.soft) boom(fx, end, 0.6);
     var go = Math.max(end, fx.over || 0, call.over || 0);
     if (!T.soft) kick(tune, go, 0.8); crash(tune, go, T.soft ? 0.1 : 0.28);
-    T.chord.forEach(function (n) { high(tune, go, up + n, 0.62, 0.42); });
+    chord.forEach(function (n) { high(tune, go, up + n, 0.62, 0.42); });
     INST.bass(tune, go, 36 + T.key % 12, 0.7, 0.55);
-    (T.tag || '').split(' ').forEach(function (n, i) { if (n && n !== '.') (T.top ? high : inst)(tune, go + i * 0.15, T.key + +n + (T.top ? 24 : 0), 0.14, 0.4); });
+    (T.tag || '').split(' ').forEach(function (n, i) { if (n && n !== '.') (T.top ? high : inst)(tune, go + i * 0.15, up + +n, 0.14, 0.4); });
     return go;
   }
 
   /* ---------------- the background music ---------------- */
   // Each song is [how many bars, a function that plays one of them]. It is recorded in memory once and looped, which costs almost nothing while animations run.
   var S = 60 / 100 / 4, BAR = 16 * S; // one sixteenth note at 100 beats a minute
-  var CHORDS = { D: [50, 53, 57, 60], B: [46, 53, 57, 62], F: [53, 57, 60, 64], C: [48, 55, 58, 64], G: [43, 53, 58, 62], A: [45, 55, 61, 64] };
-  var TUNE = [[[0, 69, 3], [3, 67, 1], [4, 65, 4], [10, 62, 2], [12, 65, 4]], [[0, 62, 3], [4, 65, 2], [6, 67, 2], [8, 70, 6]], [[0, 69, 3], [3, 72, 3], [6, 69, 2], [8, 67, 2], [10, 65, 5]], [[0, 64, 3], [3, 67, 3], [6, 64, 2], [8, 60, 3], [12, 64, 2], [14, 67, 2]]];
+  // [bass note, then the chord]. The upper notes barely move from one chord to the next, and every bass note below comes from the chord.
+  var CHORDS = { D: [38, 57, 60, 65], B: [34, 57, 62, 65], F: [41, 57, 60, 64], C: [36, 55, 60, 64], G: [43, 58, 62, 65], A: [45, 55, 61, 64] };
+  // [sixteenth it starts on, note, how many sixteenths]. No note sits a half step from a note of the chord under it.
+  var TUNE = {
+    D: [[0, 69, 3], [3, 72, 3], [6, 69, 4], [10, 67, 2], [12, 65, 4]], B: [[2, 65, 2], [4, 67, 2], [6, 69, 8]],
+    F: [[0, 72, 3], [3, 69, 3], [6, 67, 2], [8, 69, 2], [10, 72, 5]], C: [[0, 67, 6], [8, 64, 2], [10, 67, 2], [12, 62, 4]]
+  };
   var SONGS = {
-    // sixteen bars: a groove, the tune over it, a quieter middle with a marching snare, and the tune again with harmony
+    // sixteen bars: a laid-back groove, the tune over it, a quieter middle, and the tune again with a bell on top
     main: [16, function (o, bar) {
-      var name = 'DBFCDBFCGDGADBFC'[bar], ch = CHORDS[name], part = bar >> 2, root = ch[0] > 47 ? ch[0] - 12 : ch[0];
-      function at(s) { return s * S + (s % 2 ? 0.022 : 0); } // a little swing
-      if (part !== 2) [0, 7, 10].forEach(function (s) { kick(o, at(s), 0.5); }); else [0, 8].forEach(function (s) { kick(o, at(s), 0.35); });
-      if (part !== 2) [4, 12].forEach(function (s) { clap(o, at(s), 0.42); snare(o, at(s), 0.16); });
-      else [4, 6, 7, 10, 12, 13, 14, 15].forEach(function (s) { snare(o, at(s), s % 4 ? 0.1 : 0.2); });
-      times(8, function (i) { hat(o, at(i * 2), i % 2 ? 0.09 : 0.055, part !== 2 && i === 7); }); [3, 11].forEach(function (s) { hat(o, at(s), 0.04); });
-      [[0, 0, 3], [3, 0, 1], [6, 12, 1.5], [8, 0, 2], [11, 7, 1], [14, 10, 1.5]].forEach(function (b) { INST.bass(o, at(b[0]), root + b[1] - (name === 'F' && b[1] === 10 ? 1 : 0), b[2] * S * 0.9, 0.5); });
-      (part === 2 ? [0, 8] : [2, 5, 10]).forEach(function (s) { ch.slice(1).forEach(function (m) { INST.keys(o, at(s), m + 12, part === 2 ? 1 : 0.32, 0.17); }); });
-      if (part === 2) [0, 3, 6, 9, 12].forEach(function (s, i) { INST.mallet(o, at(s), ch[1 + i % 3] + 24, 0.3, 0.14); });
-      else ch.slice(1).forEach(function (m) { INST.strings(o, at(0), m, 15 * S, 0.035); });
-      if (part % 2) TUNE[bar % 4].forEach(function (n) { INST.brass(o, at(n[0]), n[1], n[2] * S * 0.9, 0.24); if (part === 3) INST.chime(o, at(n[0]), n[1] + 12, 1, 0.08); });
-      if (bar === 7 || bar === 15) [12, 13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.35, 190 - i * 28); });
+      var name = 'DBFCDBFCGDGADBFC'[bar], ch = CHORDS[name], part = bar >> 2, calm = part === 2, up = ch.slice(1);
+      function at(s) { return s * S + (s % 2 ? 0.02 : 0); } // a little swing
+      (calm ? [0] : bar % 2 ? [0, 7, 10] : [0, 10]).forEach(function (s) { kick(o, at(s), 0.3); });
+      if (!calm) [4, 12].forEach(function (s) { snare(o, at(s), 0.13); clap(o, at(s), 0.12); });
+      times(8, function (i) { hat(o, at(i * 2), calm ? 0.022 : i % 2 ? 0.055 : 0.03); });
+      (calm ? [[0, 0, 7], [8, 0, 7]] : [[0, 0, 5], [6, 12, 1.5], [8, 0, 2], [10, 0, 3], [14, 7, 1.5]]).forEach(function (b) { INST.round(o, at(b[0]), ch[0] + b[1], b[2] * S * 0.9, 0.23); });
+      (calm ? [0] : [0, 6, 11]).forEach(function (s, k) { up.forEach(function (m, i) { INST.epiano(o, at(s) + i * 0.012, m, calm ? 2.2 : k ? 0.6 : 1, k ? 0.17 : 0.22); }); });
+      up.forEach(function (m) { INST.pad(o, 0, m, 15.5 * S, 0.05); });
+      if (calm) [2, 5, 8, 11, 14].forEach(function (s, i) { INST.epiano(o, at(s), up[[0, 1, 2, 1, 2][i]] + 12, 0.7, 0.19); });
+      if (part % 2) TUNE[name].forEach(function (n) { INST.lead(o, at(n[0]), n[1], n[2] * S, 0.36); if (part === 3) INST.epiano(o, at(n[0]), n[1] + 12, 0.6, 0.09); });
+      if (bar === 7 || bar === 15) [13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.14, 170 - i * 28); });
     }],
     // eight bars under the results countdown: a heartbeat, a ticking hat and strings that keep climbing
     tense: [8, function (o, bar) {
