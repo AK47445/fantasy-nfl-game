@@ -26,14 +26,16 @@
   var menu = document.createElement('div');
   menu.className = 'home';
   menu.innerHTML =
-    '<div class="sport-switch" role="radiogroup" aria-label="Sport">' +
+    '<div class="home-top"><div class="sport-switch" role="radiogroup" aria-label="Sport">' +
       '<button type="button" role="radio" data-sport="nfl" aria-checked="' + !NBA + '"><span aria-hidden="true">🏈</span>NFL</button>' +
       '<button type="button" role="radio" data-sport="nba" aria-checked="' + NBA + '"><span aria-hidden="true">🏀</span>NBA</button>' +
-    '</div>' +
+    '</div><button type="button" class="home-sound" id="mSound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>' +
     '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random ' + (NBA ? 'NBA' : 'NFL') + ' team and pick one of its players. Fill ' + R.slots + ' spots. Most fantasy points wins.</p></div>' +
     '<div class="home-menu">' +
       '<button type="button" class="mtile main resume" id="mResume" hidden><i>' + ICON.play + '</i><span><b>Resume draft</b><small id="mResumeSub"></small></span></button>' +
-      '<button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
+      '<div class="play-card"><button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
+      '<div class="quick" id="mQuick"><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
+      '<div><span>Difficulty</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div></div></div>' +
       '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
       '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
       '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small></span><em id="mDailyTag"></em></button>' +
@@ -46,6 +48,7 @@
       '<button type="button" id="mApp" hidden>' + ICON.app + '<span>Get the app</span></button>' +
     '</div>';
   lobby.insertBefore(menu, lobby.firstChild);
+  var note = lobby.querySelector(':scope > .note'); if (note) menu.appendChild(note); // Arjit's note right under the menu
   menu.querySelector('.sport-switch').addEventListener('click', function (e) {
     var b = e.target.closest('[data-sport]'); if (!b) return;
     var to = b.getAttribute('data-sport'); if (to === window.RND_SPORT) return;
@@ -59,7 +62,7 @@
     var ps = R.setup.players || [], cpus = ps.filter(function (p) { return p.ai; }).length, people = ps.length - cpus;
     var who = people <= 1 ? 'You vs ' + (cpus === 1 ? 'the computer' : cpus + ' computers') : people + ' people on this phone' + (cpus ? ' + ' + cpus + ' CPU' + (cpus > 1 ? 's' : '') : '');
     var skill = { easy: 'easy', hard: 'hard' }[R.setup.cpu];
-    return who + (cpus && skill ? ' (' + skill + ')' : '') + ' · tap Players to change';
+    return who + (cpus && skill ? ' (' + skill + ')' : '') + ' · ' + R.slots + ' rounds';
   }
   function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
   // only touch what changed, so watching the lobby for changes can't set itself off
@@ -67,6 +70,10 @@
   function hide(id, h) { var e = $(id); if (e.hidden !== h) e.hidden = h; }
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' days ago'; }
   function render() {
+    var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.setup.cpu || 'normal';
+    [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+    [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+    $('qCpu').parentNode.hidden = !cpuN;
     var sv = R.resume && R.resume.saved();
     hide('mResume', !sv);
     if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
@@ -95,6 +102,66 @@
   setupPanel.addEventListener('input', render);
   setupPanel.addEventListener('click', function () { setTimeout(render, 0); });
 
+  /* ---------- quick choices: how many CPUs and how good, without opening Players ---------- */
+  $('qOpp').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var n = +b.getAttribute('data-n'), people = R.setup.players.filter(function (p) { return !p.ai; });
+    if (!people.length) people = [{ name: 'You', ai: false }];
+    var cpus = []; for (var i = 1; i <= n; i++) cpus.push({ name: 'CPU ' + i, ai: true });
+    R.setup.players = people.concat(cpus).slice(0, 12);
+    R.saveSetup(); R.renderLobby(); render();
+  });
+  $('qCpu').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var o = document.querySelector('#optCpu [data-cpu="' + b.getAttribute('data-cpu') + '"]');
+    if (o) o.click(); else { R.setup.cpu = b.getAttribute('data-cpu'); R.saveSetup(); }
+    render();
+  });
+
+  /* ---------- sound, next to the sport switch ---------- */
+  var M = window.FNG_MUSIC;
+  function soundState() { var on = !!(M && M.on && M.on()); $('mSound').setAttribute('aria-pressed', String(on)); $('mSound').title = on ? 'Sound on' : 'Sound off'; }
+  if (M && M.supported) {
+    $('mSound').addEventListener('click', function () { var b = $('soundBtn'); if (b) b.click(); setTimeout(soundState, 50); });
+    var prevChange = M.onchange;
+    M.onchange = function () { if (prevChange) prevChange(); soundState(); };
+    soundState();
+  } else $('mSound').hidden = true;
+
+  /* ---------- try a roll: spin for a team and see who you could draft ---------- */
+  var TEAMS = window.FNG_TEAMS, rows = window.FNG_PLAYERS || [], tries = 0;
+  var tryCard = document.createElement('section');
+  tryCard.className = 'tryroll';
+  tryCard.innerHTML = '<div class="tr-head"><h2>Try a roll</h2><span>See how it works, no draft needed</span></div>' +
+    '<div class="tr-body"><div class="tr-logo" id="trLogo"><span>?</span></div><div class="tr-info" id="trInfo"><b>Which team will you get?</b><small>Every turn starts like this. Tap Roll and see who you could draft.</small></div></div>' +
+    '<div class="tr-list" id="trList"></div>' +
+    '<div class="tr-actions"><button type="button" class="btn" id="trRoll">Roll a team</button><button type="button" class="ghost" id="trPlay" hidden>Draft for real</button></div>';
+  lobby.appendChild(tryCard);
+  var teamKeys = Object.keys(TEAMS).filter(function (t) { return rows.some(function (r) { return r[2] === t; }); });
+  function logoImg(t) { return '<img src="' + RND_LOGO(t) + '" alt="' + esc(R.teamName(t)) + ' logo">'; }
+  function rollTry() {
+    var btn = $('trRoll'); if (btn.disabled || !teamKeys.length) return;
+    btn.disabled = true; tries++;
+    $('trList').innerHTML = ''; $('trPlay').hidden = true;
+    var pick = teamKeys[Math.floor(Math.random() * teamKeys.length)], steps = 14, i = 0;
+    (function flip() {
+      var t = i < steps ? teamKeys[Math.floor(Math.random() * teamKeys.length)] : pick;
+      $('trLogo').innerHTML = logoImg(t);
+      $('trLogo').classList.toggle('landed', i >= steps);
+      if (i < steps) { i++; setTimeout(flip, 45 + Math.pow(i / steps, 2) * 160); return; }
+      var best = rows.filter(function (r) { return r[2] === pick; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 3);
+      $('trInfo').innerHTML = '<b>' + esc(R.teamName(pick)) + '</b><small>Here are the 3 best players you could draft from them. In a real draft you pick one for an open spot.</small>';
+      $('trList').innerHTML = best.map(function (r, k) {
+        var p = { name: r[0], position: r[1], team: r[2], points: r[3], photo: r[5] };
+        return '<div class="tr-p" style="animation-delay:' + k * 90 + 'ms"><span class="face">' + R.mug(p) + '<span class="pos ' + r[1] + '">' + esc(R.sl(r[1])) + '</span></span><span class="nm"><b>' + esc(r[0]) + '</b><small>' + r[4] + ' games</small></span><span class="pts">' + R.fmt(r[3]) + '<small>pts</small></span></div>';
+      }).join('');
+      if (R.theme) R.theme(pick);
+      btn.textContent = 'Roll again'; btn.disabled = false; $('trPlay').hidden = false;
+    })();
+  }
+  $('trRoll').addEventListener('click', rollTry);
+  $('trPlay').addEventListener('click', function () { if (R.theme) R.theme(null); press('#startBtn'); });
+
   /* ---------- the setup sheet ---------- */
   var head = document.createElement('div');
   head.className = 'sheet-head';
@@ -103,7 +170,7 @@
   var scrim = document.createElement('div');
   scrim.className = 'scrim';
   document.body.appendChild(scrim);
-  function phone() { return matchMedia('(max-width: 900px)').matches; }
+  function phone() { return true; } // the sheet slides up on phones and in from the side on computers
   function openSheet(settings) {
     var more = $('more');
     if (more) more.open = !!settings;
