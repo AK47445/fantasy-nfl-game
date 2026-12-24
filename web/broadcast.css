@@ -606,3 +606,7 @@ body:has(#lobby:not([hidden])) .sound{display:none}
   .acct{height:40px;padding:0 12px 0 10px;font-size:14px}.acct.in{padding:0 10px 0 3px}.acct.in span{font-size:14px}
 }
 @media(max-width:360px){.acct.in span{display:none}.logo small{display:none}}
+/* the CPU's reasoning on its pick card */
+.why{margin:10px auto 0;max-width:30em;padding:10px 12px;border-radius:6px;background:rgba(255,255,255,.06);border-left:3px solid var(--turf);text-align:left;font-size:14.5px;line-height:1.4;color:color-mix(in srgb,var(--ink) 88%,transparent)}
+.why span{display:block;margin-bottom:3px;font:800 11px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--turf)}
+.why,.pickbox p.why{text-decoration:none!important;border-bottom:0!important}

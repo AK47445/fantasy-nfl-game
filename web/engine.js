@@ -156,30 +156,66 @@
   };
   // Roll, then pick. Normal takes the highest scorer into its first open slot. Easy sometimes settles for one of the
   // next best. Hard takes whoever is furthest above what's typically left at that position, so it fills scarce spots first.
-  GameEngine.prototype.aiChoice = function (options) {
-    var byPts = options.slice().sort(function (a, b) { return b.points - a.points; });
-    if (this.cpu === 'easy') return byPts[Math.min(byPts.length - 1, Math.floor(this.rng() * Math.min(3, byPts.length)))];
-    if (this.cpu !== 'hard') return byPts[0];
-    var roster = this.currentParticipant().roster, drafted = this.draftedIds, pool = this.playersByTeam, avg = {};
-    Object.keys(ELIGIBLE_SLOTS).forEach(function (pos) {
-      var left = [];
-      Object.keys(pool).forEach(function (t) { pool[t].forEach(function (p) { if (p.position === pos && !drafted.has(p.id)) left.push(p.points); }); });
-      left.sort(function (a, b) { return b - a; });
-      var top = left.slice(0, 12);
-      avg[pos] = top.length ? top.reduce(function (a, b) { return a + b; }, 0) / top.length : 0;
+  /* ---------- How the CPU thinks ----------
+     Every open spot will get filled later from a random team. For each spot, the CPU works out what a later roll
+     usually gets there: the best player left at that spot on each team, averaged over the teams. A pick is worth
+     its points minus what that spot would have got later, so it grabs players who are rare for their spot and puts
+     them where they're hardest to replace, and leaves easy spots (and the flexible FLEX) for later.
+     easy: grabs one of the 3 biggest names, no planning.  normal: plans, but sometimes goes with its gut.  hard: plans every pick. */
+  GameEngine.prototype.expectedLater = function (who) {
+    var roster = (who || this.currentParticipant()).roster, drafted = this.draftedIds, pool = this.playersByTeam, open = roster.openSlots(), out = {};
+    var teams = Object.keys(pool);
+    open.forEach(function (slot) {
+      var sum = 0;
+      teams.forEach(function (t) {
+        var best = 0;
+        pool[t].forEach(function (p) { if (!drafted.has(p.id) && ELIGIBLE_SLOTS[p.position].indexOf(slot) >= 0 && p.points > best) best = p.points; });
+        sum += best;
+      });
+      out[slot] = teams.length ? sum / teams.length : 0;
     });
-    return byPts.reduce(function (a, b) {
-      var va = a.points - avg[a.position] + (roster.eligibleSlotsFor(a).length === 1 ? 0 : 5), vb = b.points - avg[b.position] + (roster.eligibleSlotsFor(b).length === 1 ? 0 : 5);
-      return vb > va ? b : a;
-    });
+    return out;
   };
+  GameEngine.prototype.aiPlan = function (options) {
+    var who = this.currentParticipant(), roster = who.roster, later = this.expectedLater(who), self = this;
+    var byPts = options.slice().sort(function (a, b) { return b.points - a.points; });
+    function bestSlot(p) {
+      return roster.eligibleSlotsFor(p).reduce(function (a, s) { return a === null || later[s] < later[a] ? s : a; }, null);
+    }
+    var plans = byPts.map(function (p) { var s = bestSlot(p); return { player: p, slot: s, gain: p.points - later[s] }; }).filter(function (x) { return x.slot; });
+    if (!plans.length) return null;
+    var pick;
+    if (this.cpu === 'easy') pick = plans[Math.min(plans.length - 1, Math.floor(this.rng() * Math.min(3, plans.length)))];
+    else {
+      plans.sort(function (a, b) { return b.gain - a.gain; });
+      pick = plans[0];
+      // normal: a close call between its top two goes either way, like a person's would
+      if (this.cpu !== 'hard' && plans[1] && plans[0].gain - plans[1].gain < Math.max(8, Math.abs(plans[0].gain) * 0.15) && this.rng() < 0.4) pick = plans[1];
+    }
+    pick.why = this.whyText(pick, byPts[0], later, roster);
+    return pick;
+  };
+  function r1(n) { return Math.round(n * 10) / 10; }
+  GameEngine.prototype.whyText = function (pick, top, later, roster) {
+    var p = pick.player, s = pick.slot, usual = r1(later[s]), lbl = function (x) { return x.replace(/\d$/, ''); };
+    if (this.cpu === 'easy') return 'Went with a big name.';
+    if (roster.openSlots().length === 1) return 'Last open spot, so it took the best ' + lbl(s) + ' left.';
+    if (top && top.id !== p.id) {
+      var ts = roster.eligibleSlotsFor(top).reduce(function (a, x) { return a === null || later[x] < later[a] ? x : a; }, null);
+      return 'Passed on ' + top.name + ' (' + r1(top.points) + '): ' + lbl(ts) + ' is easy to fill later. ' + p.name + ' is ' + r1(pick.gain) + ' better than the ' + usual + ' a later ' + lbl(s) + ' usually gets.';
+    }
+    if (pick.gain < 0) return 'Nobody here beats what a later roll usually gets, so it took the least bad fit at ' + lbl(s) + '.';
+    return p.name + ' is ' + r1(pick.gain) + ' better than the ' + usual + ' a later ' + lbl(s) + ' usually gets.';
+  };
+  // kept for older callers: the player the CPU would take from these options
+  GameEngine.prototype.aiChoice = function (options) { var plan = this.aiPlan(options); return plan ? plan.player : options[0]; };
   GameEngine.prototype.makeAiPick = function () {
     var roll = this.rollTeam();
-    var best = this.aiChoice(roll.options);
-    var slot = this.currentParticipant().roster.eligibleSlotsFor(best)[0];
+    var plan = this.aiPlan(roll.options);
     var team = roll.team;
-    this.makePick(best, slot);
-    return { player: best, slot: slot, team: team };
+    this.makePick(plan.player, plan.slot);
+    this.log[this.log.length - 1].why = plan.why;
+    return { player: plan.player, slot: plan.slot, team: team, why: plan.why };
   };
   GameEngine.prototype.advanceTurn = function () {
     this.rolledTeam = null;

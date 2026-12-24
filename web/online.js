@@ -120,9 +120,9 @@
   function pickFor(cur) {
     var G = R.G, n = G.pickNumber, opts = G.optionsFor(G.rolledTeam);
     if (!opts.length) return;
-    var best = G.aiChoice(opts);
+    var plan = G.aiPlan(opts);
     forceFor = -1;
-    send(n, 9, { type: 'pick', id: best.id, slot: cur.roster.eligibleSlotsFor(best)[0], forced: true });
+    send(n, 9, { type: 'pick', id: plan.player.id, slot: plan.slot, forced: true });
   }
 
   /* ---------- the room: create, join, wait, start ---------- */
