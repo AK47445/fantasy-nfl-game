@@ -772,3 +772,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #reactSky span{font-size:34px;line-height:1.1}#reactSky b{font:800 15px Archivo,sans-serif}
 @keyframes reactUp{0%{opacity:0;transform:translateY(20px) scale(.5)}12%{opacity:1;transform:translateY(-10px) scale(1.12)}22%{transform:translateY(-16px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-190px)}}
 @media(prefers-reduced-motion:reduce){#reactSky div{position:static;margin-top:6px;animation:none}}
+
+/* Leave, at the end of the draft bar */
+.leave{flex:none;align-self:center;margin:0 14px;background:none;border:1px solid var(--line);border-radius:4px;padding:8px 14px;color:var(--ink);font:italic 800 14px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.leave:hover{border-color:var(--mute)}
+.leave.sure{background:var(--red);border-color:var(--red);color:#06120B}
+@media(max-width:800px){.bar .prog{flex:1 1 0;min-width:0}.leave{margin:0 14px 0 0;min-height:40px}.bar:has(.leave.sure) .prog{display:none}.leave.sure{flex:1;margin:8px 14px}}
+/* small phones: three spot buttons and the games played fit side by side */
+@media(max-width:400px){.slotbtns{gap:3px}.slotbtns button{min-width:44px;padding:6px 9px;font-size:15px;letter-spacing:.01em}.pl .nm small{white-space:nowrap}}

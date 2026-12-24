@@ -28,6 +28,8 @@
   function goSport(c, sport) { try { localStorage.setItem('rnd-sport', sport); } catch (e) {} location.href = link(c, sport); }
   function seat(p) { var i = Number(String(p.id).slice(1)); return room && room.players[i]; }
   function isHost() { return room && room.host === myUid; }
+  // The host picks for someone who wandered off. If it's the host who did, anyone in the room can.
+  function canPickFor(cur) { var s = seat(cur); return isHost() || !!(s && s.uid === room.host); }
 
   R.isOnline = function () { return online; };
   /* ---------- hooks into the game ---------- */
@@ -176,7 +178,7 @@
       if (!ok) { behind = true; catchUp(); } // that player isn't on the team this phone rolled
       return;
     }
-    if (forceFor === n && isHost()) pickFor(cur);
+    if (forceFor === n && canPickFor(cur)) pickFor(cur);
     else maybeNudge(cur);
   }
   function play(move) {
@@ -189,7 +191,7 @@
 
   /* ---------- someone stopped playing: the host can pick for them ---------- */
   function maybeNudge(cur) {
-    if (!isHost() || Date.now() - waitSince < 60000 || $('nudge')) return;
+    if (!canPickFor(cur) || Date.now() - waitSince < 60000 || $('nudge')) return;
     var b = document.createElement('button');
     b.id = 'nudge'; b.type = 'button'; b.className = 'reroll';
     b.textContent = cur.name + ' seems away. Pick for them';
@@ -318,7 +320,8 @@
 
   function update(fields) { return A.fb().then(function (F) { return F.db.collection('rooms').doc(code).update(fields); }); }
   function hostStart() {
-    var s = R.setup, keep = {};
+    var s = R.setup, keep = {}, why = R.cantStart(room.players.length);
+    if (why) { R.toast(why); return; } // these settings would freeze the draft on every phone
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
     keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; }
@@ -367,6 +370,7 @@
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
     close();
     if (msg) R.toast(msg);
+    if (msg && !$('draft').hidden) { R.show('lobby'); R.renderLobby(); } // there's nobody left to wait for
     // take my seat back out of a room that hasn't started
     if (c && r && r.status === 'lobby' && uid) A.fb().then(function (F) {
       var ref = F.db.collection('rooms').doc(c);
@@ -428,7 +432,7 @@
   // for friends.js: make a room, or go into one, without the form
   var AUTO = 'rnd-autojoin';
   R.online = {
-    room: function () { return room; }, name: myName, create: start,
+    room: function () { return room; }, name: myName, create: start, leave: leave,
     join: function (c, name, sport) {
       if (sport !== window.RND_SPORT) { try { sessionStorage.setItem(AUTO, c); } catch (e) {} goSport(c, sport); return; }
       code = c; nameForm('join', 'Join room ' + c); $('roomName').value = name; err('Joining…'); enter(c, name);

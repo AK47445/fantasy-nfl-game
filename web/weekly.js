@@ -12,7 +12,7 @@
   var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
   var ABBR = { LAR: 'LA', WSH: 'WAS' }; // ESPN's team codes that differ from ours
   var LKEY = 'rnd-weekly-v1';
-  var week = null, lobbySetup = null, timer = null;
+  var week = null, lobbySetup = null, timer = null, drafted = false; // drafted: the results on screen are a weekly draft's
 
   function ours(a) { return ABBR[a] || a; }
   function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -56,6 +56,10 @@
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
     s.weekly = { id: week.id, label: week.label, season: week.season }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true; s.hard = false;
     R.setup = s;
+    if (R.cantStart(s.players.length)) { // late in the week there may be fewer kickers left than people
+      R.setup = lobbySetup; lobbySetup = null;
+      R.toast('Not enough players left this week for ' + s.players.length + ' people. Remove some.'); return;
+    }
     R.startGame();
   }
   // the number on a pick card is an average this week, not a season total
@@ -77,6 +81,8 @@
       })
     };
     saveLeague(league);
+    drafted = true;
+    $('againBtn').innerHTML = 'Draft again<small>' + esc(league.label) + '</small>';
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
     var bar = document.createElement('div');
     bar.className = 'sharebar';
@@ -84,6 +90,15 @@
     $('winner').appendChild(bar);
     $('wkFollow').addEventListener('click', function () { openLive(league.id); });
   };
+
+  var prevStart = H.start;
+  H.start = function (G) { if (prevStart) prevStart(G); drafted = false; };
+  // Draft again after a weekly draft is another weekly draft, not a normal one with the main menu's settings.
+  document.addEventListener('click', function (e) {
+    if (!drafted || $('results').hidden || !e.target.closest('#againBtn')) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    startWeekly();
+  }, true);
 
   /* ---------- saved leagues (this device, and the account when signed in) ---------- */
   function leagues() { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } }
@@ -130,8 +145,7 @@
             case 'rushing': pts = n(v.rushingYards) * 0.1 + n(v.rushingTouchdowns) * 6; break;
             case 'receiving': pts = n(v.receptions) + n(v.receivingYards) * 0.1 + n(v.receivingTouchdowns) * 6; break;
             case 'fumbles': pts = -2 * n(v.fumblesLost); tt.fumLost += n(v.fumblesLost); break;
-            case 'defensive': tt.defTd += n(v.defensiveTouchdowns); break;
-            case 'interceptions': tt.defTd += n(v.interceptionTouchdowns); break;
+            case 'defensive': tt.defTd += n(v.defensiveTouchdowns); break; // ESPN counts interception returns in here too
             case 'kickReturns': tt.defTd += n(v.kickReturnTouchdowns); break;
             case 'puntReturns': tt.defTd += n(v.puntReturnTouchdowns); break;
             case 'kicking': {

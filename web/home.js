@@ -164,7 +164,7 @@
     })();
   }
   $('trRoll').addEventListener('click', rollTry);
-  $('trPlay').addEventListener('click', function () { if (R.theme) R.theme(null); press('#startBtn'); });
+  $('trPlay').addEventListener('click', function () { if (R.theme) R.theme(null); play(); });
 
   /* ---------- the setup sheet ---------- */
   var head = document.createElement('div');
@@ -192,7 +192,12 @@
 
   /* ---------- the choices press the lobby's own buttons ---------- */
   function press(sel) { var b = document.querySelector(sel); if (b) b.click(); }
-  $('mPlay').addEventListener('click', function () { press('#startBtn'); });
+  // Some settings can't start a draft (no years picked, not enough rookies for everyone). Say why and open them, instead of doing nothing.
+  function play() {
+    var why = R.cantStart(R.setup.players.length);
+    if (why) { openSheet(true); R.toast(why); } else press('#startBtn');
+  }
+  $('mPlay').addEventListener('click', play);
   $('mFriends').addEventListener('click', function () { press('#onlineTile .ghost'); });
   $('mJoin').addEventListener('click', function () { var b = document.querySelectorAll('#onlineTile .ghost'); if (b[1]) b[1].click(); });
   $('mDaily').addEventListener('click', function () { if (R.dailyDone(todayDay()) && R.app) R.app.openBoard(); else press('#dailyBtn'); });

@@ -30,7 +30,7 @@
       .then(function () {
         var app = firebase.initializeApp(CONFIG);
         return { auth: firebase.auth(), db: firebase.firestore(), FieldValue: firebase.firestore.FieldValue, firebase: firebase, app: app };
-      });
+      }).catch(function (e) { fbReady = null; throw e; }); // offline just now: the next try downloads it again
     return fbReady;
   }
 
@@ -132,7 +132,8 @@
       saveStats();
     }).catch(function (e) { console.warn(e); });
   }
-  function dayBefore(day) { var d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+  function dayBefore(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); // in UTC throughout, or places far ahead of it (New Zealand) land two days back
+    return d.toISOString().slice(0, 10); }
   function statTiles(s) {
     var tiles = [[s.games, 'Drafts'], [s.wins, 'Wins'], [s.best ? fmt(s.best) : '–', 'Best score'], [s.bestGrade || '–', 'Best grade'], [s.daily.streak, 'Daily streak']];
     return '<div class="stat-tiles">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';

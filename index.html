@@ -485,7 +485,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=28">
+<link rel="stylesheet" href="web/broadcast.css?v=29">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -602,6 +602,7 @@ try{
       <div class="clock" id="clock"></div>
       <div class="prog"><div class="prog-t"><span id="progRound"></span><span id="progPick"></span></div><div class="prog-b"><i id="progBar"></i></div></div>
       <div class="next" id="next"></div>
+      <button class="leave" id="leaveBtn" type="button">Leave</button>
     </div>
     <div class="board">
       <div class="panel roll">
@@ -836,6 +837,13 @@ try{
   $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
   $('startBtn').addEventListener('click',startGame);
 
+  // Why these settings can't seat this many people, or nothing if they can.
+  function cantStart(people){
+    if(setup.mode==='years'&&!setup.years.length)return 'Pick at least one year first.';
+    var most=F.mostPlayers(poolRows()),what=GAMES[setup.game][3]||'';
+    return most<people?'Not enough '+what+'players for '+people+' people. Pick more years.':'';
+  }
+
   /* ---------------- draft ---------------- */
   var G=null,view='me',busy=false,lastSlot=null;
   function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
@@ -844,12 +852,25 @@ try{
     stopClock();$('rerollBtn').hidden=true;$('turnBox').hidden=true; // an online draft can be rebuilt in the middle of a turn
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
+    weekOf=setup.weekly&&setup.weekly.label;unleave();
     G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily?0:1});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
     flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
   }
+  // Leave: the first tap asks, the second goes. A draft on this phone waits on the main menu under Resume draft.
+  var leaveTimer,weekOf=null; // weekOf: the week a weekly draft was for. weekly.js puts the normal settings back when it ends
+  function unleave(){clearTimeout(leaveTimer);$('leaveBtn').textContent='Leave';$('leaveBtn').classList.remove('sure');}
+  $('leaveBtn').addEventListener('click',function(){
+    var b=$('leaveBtn'),live=window.RND.isOnline&&window.RND.isOnline();
+    if(!b.classList.contains('sure')){
+      b.classList.add('sure');b.textContent=live?'Leave the room?':setup.daily||setup.weekly?'Leave and lose it?':'Save and leave?';
+      leaveTimer=setTimeout(unleave,4000);return;
+    }
+    if(live)window.RND.online.leave();
+    location.href=location.pathname; // a fresh page, so nothing from this draft can still be running
+  });
   function renderBar(){
     var cur=G.currentParticipant(),total=G.pickOrder.length;
     $('clock').style.setProperty('--c',color(cur));
@@ -1111,7 +1132,7 @@ try{
       busy=false;view=cur.id;renderTabs();renderRoster();
       setReel(null,(G.participants.filter(function(p){return !p.isAi;}).length>1?cur.name+', your turn':'Your turn'),false);
       $('rollBtn').hidden=false;$('rollBtn').disabled=false;
-      $('hint').firstElementChild.innerHTML='Press <b>R</b> or hit Roll.';
+      $('hint').firstElementChild.innerHTML=touch()?'Tap Roll to get a team.':'Press <b>R</b> or hit Roll.';
       showTurn(cur);
     }
   }
@@ -1236,7 +1257,7 @@ try{
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
-    startGame:startGame,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    startGame:startGame,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
     esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
@@ -1444,7 +1465,7 @@ try{
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
     window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
-      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
+      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):weekOf?'Weekly league, '+weekOf:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
     }).toBlob(function(blob){
       if(!blob){toast('Could not make the picture.');return;}
@@ -1534,13 +1555,13 @@ try{
 })();
 </script>
 <script>RND_LOAD('lines',true);</script>
-<script src="web/app.js?v=9"></script>
+<script src="web/app.js?v=10"></script>
 <script src="web/resume.js?v=2"></script>
-<script src="web/online.js?v=10"></script>
-<script src="web/weekly.js?v=4"></script>
+<script src="web/online.js?v=11"></script>
+<script src="web/weekly.js?v=5"></script>
 <script src="web/nba/nba.js?v=3"></script>
 <script src="web/nums.js?v=5"></script>
-<script src="web/home.js?v=8"></script>
+<script src="web/home.js?v=9"></script>
 <script src="web/friends.js?v=2"></script>
 <script src="web/reactions.js?v=1"></script>
 </body>
