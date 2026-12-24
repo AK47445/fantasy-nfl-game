@@ -124,7 +124,7 @@
     CAR: { key: 45, chord: MIN, inst: 'synth', tag: '. 10 12', animal: ['panther', 0.23], fx: function (o, at, L, hits) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.08, 1, i ? -0.7 : 0.7); }); } },
     CHI: { key: 38, chord: MIN, inst: 'low', tag: '. 3 0', hit: tom, animal: ['bear', 0.19], fx: function (o, at) { [0.79, 0.86].forEach(function (p) { clang(o, at(p), 0.3, 300); noise(o, at(p), 0.05, 0.9, 'bandpass', 1300); }); } },
     CIN: { key: 45, chord: MIN, inst: 'mallet', tag: '12 . 10 12', animal: ['tiger', 0.19] },
-    CLE: { key: 40, chord: FIVE, inst: 'rock', lead: 1.91, tag: '. 3 0', fx: function (o, at) { whoosh(o, at(0.24), 0.8, 0.5, 300, 900); sizzle(o, at(0.3), 0.8, 0.22); clang(o, at(0.86), 0.7, 480); clang(o, at(1), 0.8, 640); sizzle(o, at(1), 0.7, 0.3); } },
+    CLE: { key: 40, chord: FIVE, inst: 'rock', lead: 1.91, tag: '. 3 0', fx: function (o, at) { whoosh(o, at(0.24), 0.8, 0.5, 300, 900); sizzle(o, at(0.3), 0.57, 0.22); clang(o, at(0.86), 0.7, 480); clang(o, at(1), 0.8, 640); sizzle(o, at(1), 0.7, 0.3); } },
     DAL: { key: 52, chord: MAJ, inst: 'twang', lead: 3.5, tag: '. 9 12', hit: tom, fx: function (o, at, L) { [0.06, 0.17, 0.28, 0.38, 0.47].forEach(function (p) { whoosh(o, at(p), L * 0.107, 0.4, 500, 1900, [-0.7, 0.7]); }); gallop(o, at(0.03), at(0.44), 0.09, 0.45); whoosh(o, at(0.665), L * 0.29, 0.6, 400, 4200); sparkle(o, at(1), 7, 0.4, 0.5); } },
     DEN: { key: 45, chord: MIN, inst: 'strings', tag: '. 14 12', hit: step, animal: ['bronco', 0.13], fx: function (o, at, L) { rumble(o, at(0.4), L * 0.6, 1.3); noise(o, at(0.78), 0.3, 0.6, 'bandpass', 1100, 300); } },
     DET: { key: 43, chord: MIN, inst: 'chip', tag: '12 . 7 12', animal: ['lion', 0.41] },
