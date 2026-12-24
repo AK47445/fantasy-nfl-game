@@ -1,0 +1,125 @@
+/* Roll & Draft main menu: the first thing you see, built for a phone.
+   Four big choices (play now, play with friends, the daily challenge, the weekly league) instead of one long page.
+   Player setup and game settings open as a sheet from the bottom on a phone, and sit beside the menu on a computer.
+   It only rearranges what the lobby already has: every button here presses one of the game's own buttons. */
+(function () {
+  'use strict';
+  var R = window.RND;
+  if (!R) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = R.esc;
+  var lobby = document.querySelector('#lobby .lobby'), setupPanel = document.querySelector('#lobby .setup');
+  if (!lobby || !setupPanel) return;
+
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></svg>',
+    friends: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><circle cx="17" cy="9.5" r="2.7"/><path d="M2.8 19.5c.7-3.4 3.2-5.3 6.2-5.3s5.5 1.9 6.2 5.3M15.6 14.4c2.7-.3 5 1.3 5.6 4.6"/></svg>',
+    daily: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg>',
+    weekly: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+    people: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.8 7-5.8s6.2 2 7 5.8"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3M4.2 16.5l2.2-1.3M17.6 8.8l2.2-1.3"/></svg>',
+    help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg>',
+    app: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 18h3"/></svg>'
+  };
+
+  var menu = document.createElement('div');
+  menu.className = 'home';
+  menu.innerHTML =
+    '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random NFL team and pick one of its players. Fill 9 spots. Most fantasy points wins.</p></div>' +
+    '<div class="home-menu">' +
+      '<button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
+      '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
+      '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
+      '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small></span><em id="mDailyTag"></em></button>' +
+      '<button type="button" class="mtile" id="mWeekly" hidden><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em class="live">Live</em></button>' +
+    '</div>' +
+    '<div class="home-row">' +
+      '<button type="button" id="mSetup">' + ICON.people + '<span>Players</span></button>' +
+      '<button type="button" id="mSettings">' + ICON.gear + '<span>Settings</span></button>' +
+      '<button type="button" id="mHow">' + ICON.help + '<span>How to play</span></button>' +
+      '<button type="button" id="mApp" hidden>' + ICON.app + '<span>Get the app</span></button>' +
+    '</div>';
+  lobby.insertBefore(menu, lobby.firstChild);
+  document.body.classList.add('has-home');
+
+  /* ---------- what each choice says ---------- */
+  function playSub() {
+    var ps = R.setup.players || [], cpus = ps.filter(function (p) { return p.ai; }).length, people = ps.length - cpus;
+    var who = people <= 1 ? 'You vs ' + (cpus === 1 ? 'the computer' : cpus + ' computers') : people + ' people on this phone' + (cpus ? ' + ' + cpus + ' CPU' + (cpus > 1 ? 's' : '') : '');
+    var skill = { easy: 'easy', hard: 'hard' }[R.setup.cpu];
+    return who + (cpus && skill ? ' (' + skill + ')' : '') + ' · tap Players to change';
+  }
+  function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
+  // only touch what changed, so watching the lobby for changes can't set itself off
+  function text(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
+  function hide(id, h) { var e = $(id); if (e.hidden !== h) e.hidden = h; }
+  function render() {
+    text('mPlaySub', playSub());
+    var done = R.dailyDone(todayDay());
+    text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today. New teams tomorrow.' : ($('dailyS') && $('dailyS').textContent) || 'The same 9 teams for everyone today.');
+    text('mDailyTag', done ? (done.grade || 'Done') : 'New');
+    if ($('mDailyTag').className !== (done ? 'done' : '')) $('mDailyTag').className = done ? 'done' : '';
+    var wk = $('weeklyTile');
+    if (wk) {
+      hide('mWeekly', wk.hidden);
+      text('mWeeklyT', wk.querySelector('b').textContent);
+      text('mWeeklySub', wk.querySelector('small').textContent);
+    }
+    var app = $('installTile');
+    hide('mApp', !app || app.hidden);
+  }
+  render();
+  // keep in step with the lobby: the player list, the settings, the daily card, and tiles that appear later
+  new MutationObserver(render).observe(lobby, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
+  setupPanel.addEventListener('input', render);
+  setupPanel.addEventListener('click', function () { setTimeout(render, 0); });
+
+  /* ---------- the setup sheet ---------- */
+  var head = document.createElement('div');
+  head.className = 'sheet-head';
+  head.innerHTML = '<span class="grab" aria-hidden="true"></span><button type="button" class="x" id="sheetX" aria-label="Close">×</button>';
+  setupPanel.insertBefore(head, setupPanel.firstChild);
+  var scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  document.body.appendChild(scrim);
+  function phone() { return matchMedia('(max-width: 900px)').matches; }
+  function openSheet(settings) {
+    var more = $('more');
+    if (more) more.open = !!settings;
+    if (!phone()) { setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    document.body.classList.add('sheet-open');
+    setupPanel.scrollTop = 0;
+    if (settings && more) setTimeout(function () { more.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
+  }
+  function closeSheet() { document.body.classList.remove('sheet-open'); render(); }
+  $('sheetX').addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet(); });
+  // starting from the sheet closes it first
+  $('startBtn').addEventListener('click', function () { document.body.classList.remove('sheet-open'); }, true);
+
+  /* ---------- the choices press the lobby's own buttons ---------- */
+  function press(sel) { var b = document.querySelector(sel); if (b) b.click(); }
+  $('mPlay').addEventListener('click', function () { press('#startBtn'); });
+  $('mFriends').addEventListener('click', function () { press('#onlineTile .ghost'); });
+  $('mJoin').addEventListener('click', function () { var b = document.querySelectorAll('#onlineTile .ghost'); if (b[1]) b[1].click(); });
+  $('mDaily').addEventListener('click', function () { if (R.dailyDone(todayDay()) && R.app) R.app.openBoard(); else press('#dailyBtn'); });
+  $('mWeekly').addEventListener('click', function () {
+    var b = document.querySelectorAll('#weeklyTile .ghost'), draft = b[0], follow = b[1];
+    if (draft && !draft.hidden) draft.click(); else if (follow) follow.click();
+  });
+  $('mSetup').addEventListener('click', function () { openSheet(false); });
+  $('mSettings').addEventListener('click', function () { openSheet(true); });
+  $('mHow').addEventListener('click', function () { press('#howBtn'); });
+  $('mApp').addEventListener('click', function () { press('#installTile .ghost'); });
+
+  /* ---------- the numbers explainer folds away on a phone ---------- */
+  var nums = document.querySelector('.nums');
+  if (nums) {
+    var h = nums.querySelector('h2');
+    h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+    function toggle() { nums.classList.toggle('open'); h.setAttribute('aria-expanded', nums.classList.contains('open')); }
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  }
+})();

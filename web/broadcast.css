@@ -314,3 +314,75 @@ footer{font-size:12.5px}
   header nav .ghost{flex:1 1 auto;text-align:center;justify-content:center}
   .logo b{display:block!important}
 }
+
+/* ---------- main menu (web/home.js) ---------- */
+body.has-home .lobby>.intro,body.has-home .lobby>.daily,body.has-home .lobby>.extras{display:none}
+.home{display:flex;flex-direction:column;gap:18px;align-self:start;min-width:0}
+.home-hero h1{font:italic 900 clamp(42px,5.2vw,64px)/.92 Archivo,sans-serif;text-transform:uppercase}
+.home-hero p{margin-top:12px;max-width:30em;color:var(--mute);font-size:16.5px;line-height:1.45}
+.home-menu{display:flex;flex-direction:column;gap:10px}
+.mtile{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:86px;padding:14px 18px;border:0;border-radius:6px;background:var(--panel);color:var(--ink);text-align:left;box-shadow:inset 5px 0 0 var(--turf),var(--shadow);transition:transform .12s,filter .12s;touch-action:manipulation}
+.mtile:hover{filter:brightness(1.12)}
+.mtile:active{transform:scale(.985)}
+.mtile[hidden]{display:none}
+.mtile i{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:6px;background:var(--turf-soft);color:var(--turf)}
+.mtile i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtile span{flex:1;min-width:0}
+.mtile b{display:block;font:italic 900 25px/1.05 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.mtile small{display:block;margin-top:4px;color:var(--mute);font-size:14px;line-height:1.35}
+.mtile.main{min-height:108px;background:var(--turf);color:#07130C;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),var(--shadow);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.mtile.main i{background:rgba(0,0,0,.16);color:#07130C;width:62px;height:62px}
+.mtile.main i svg{width:30px;height:30px}
+.mtile.main b{font-size:34px}
+.mtile.main small{color:#07130C;opacity:.78;font-weight:600}
+.mtile em{position:absolute;top:10px;right:12px;padding:2px 8px;border-radius:3px;background:var(--turf);color:#07130C;font:italic 900 12px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mtile em:empty{display:none}
+.mtile em.done{background:var(--panel2);color:var(--turf);box-shadow:inset 0 0 0 1px var(--turf);font-size:14px}
+.mtile em.live{background:#E5484D;color:#fff;display:flex;align-items:center;gap:5px}
+.mtile em.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.1s ease-in-out infinite alternate}
+.mtile-sub{display:flex;justify-content:flex-end;margin:-4px 4px 2px}
+.mtile-sub .linkish{font:800 14px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.85}
+.home-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.home-row button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:800 13px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;touch-action:manipulation}
+.home-row button[hidden]{display:none}
+.home-row button:hover{border-color:var(--turf);color:var(--turf)}
+.home-row svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet-head,.scrim{display:none}
+/* the numbers explainer and Arjit's note sit quietly under the menu */
+body.has-home .lobby>.note{font-size:14px;padding-top:14px}
+@media(max-width:900px){
+  .nums h2{cursor:pointer}
+  .nums h2::after{content:"+";margin-left:auto;font-style:normal;color:var(--turf)}
+  .nums.open h2::after{content:"–"}
+  .nums:not(.open)>:not(h2){display:none}
+  .nums:not(.open) h2{margin-bottom:0}
+}
+body.has-home .lobby>.setup{align-self:start}
+body.sheet-open .sound{display:none}
+
+/* phones and small tablets: setup and settings open as a sheet from the bottom */
+@media(max-width:900px){
+  body.has-home .lobby{gap:16px}
+  body.has-home .lobby>.setup{position:fixed;left:0;right:0;bottom:0;z-index:46;max-height:90svh;overflow:auto;overscroll-behavior:contain;margin:0;padding:6px 18px calc(18px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;transform:translateY(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;box-shadow:inset 0 3px 0 var(--turf),0 -20px 60px rgba(0,0,0,.6)}
+  body.sheet-open .lobby>.setup{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  body.has-home .sheet-head{display:flex;align-items:center;justify-content:center;position:sticky;top:-6px;z-index:2;margin:0 -18px 4px;padding:8px 10px 2px;background:var(--panel)}
+  .sheet-head .grab{width:44px;height:5px;border-radius:3px;background:var(--line)}
+  .sheet-head .x{position:absolute;right:8px;top:4px;width:38px;height:38px;font-size:26px}
+  body.has-home .scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(2,4,5,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+  body.sheet-open .scrim{opacity:1;pointer-events:auto}
+  :root:has(body.sheet-open){overflow:hidden}
+  .home-hero h1{font-size:44px}
+  .home-hero p{font-size:15.5px}
+}
+@media(max-width:400px){
+  .mtile{gap:12px;padding:12px 14px;min-height:78px}
+  .mtile i{width:46px;height:46px}.mtile i svg{width:24px;height:24px}
+  .mtile b{font-size:22px}.mtile.main b{font-size:30px}
+  .mtile small{font-size:13px}
+  .home-hero h1{font-size:38px}
+}
+/* phones, mid-draft: just the logo up top, so the board gets the room */
+@media(max-width:560px){
+  :root:has(#draft:not([hidden])) header nav{display:none}
+  :root:has(#draft:not([hidden])) header{padding-bottom:8px;margin-bottom:10px}
+}
