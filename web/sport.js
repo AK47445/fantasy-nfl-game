@@ -1,7 +1,7 @@
 /* Roll & Draft: which sport this page is playing, NFL or NBA. Loaded first, before the teams and the engine.
    The choice comes from ?sport= in the link, then the last one picked on this phone, then NFL.
    Switching sports reloads the page (RND_SPORT_SWITCH), so every file below sees one sport from the start.
-   For the NBA it sets the roster rules the engine reads (FNG_RULES), and stands in for the football-only animations. */
+   For the NBA it sets the roster rules the engine reads (FNG_RULES). */
 (function () {
   'use strict';
   var q = null;
@@ -90,7 +90,7 @@
   window.addEventListener('load', function () {
     setTimeout(function () {
       var other = NBA ? 0 : 1, list = Object.keys(FILES).map(function (k) { return src(k, other); });
-      if (NBA) list.push('web/scenes.js?v=23', 'web/animals.js?v=8');
+      if (!NBA) list.push('web/nba/scenes.js?v=1');
       list.forEach(function (u) { try { fetch(u, { credentials: 'same-origin' }).catch(function () {}); } catch (e) {} });
     }, 2000);
   });
@@ -106,6 +106,4 @@
     stars: { G: 30, F: 30, C: 12 },
     labels: { G1: 'G', G2: 'G', G3: 'G', F1: 'F', F2: 'F', F3: 'F', FLEX: 'UTIL' }
   };
-  // The roll animations and team sounds are football teams' (and CLE, MIA, DAL mean other teams here), so none play.
-  window.FNG_SCENES = { preload: function () {}, prepare: function (t) { return t; }, play: function () { return null; }, LAND: {}, AFTER: 0 };
 })();

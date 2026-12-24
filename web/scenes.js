@@ -1,4 +1,4 @@
-/* One animation per NFL team, played on the turn screen when that team is rolled.
+/* One animation per NFL team, played on the turn screen when that team is rolled. In NBA mode web/nba/scenes.js swaps in its own teams.
    A scene moves props (pictures in web/props) and the team's logo. Every frame is
    [x, y, size, turn in degrees, opacity, time from 0 to 1]; the last four can be left out.
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
@@ -686,6 +686,7 @@
 
   // Plays a team's scene around its logo. Everything it adds sits in layer, so emptying layer cleans up.
   function play(team, layer, logo, panel) {
+    if (!SCENES[team]) return null;
     var box = logo.getBoundingClientRect(), W = innerWidth / 2, H = innerHeight / 2, L = box.width, U = L * 0.68;
     var zoom = Math.max(0.5, Math.min(1, innerWidth / 900));
     var stage = document.createElement('div'); stage.className = 'stage';
@@ -791,6 +792,6 @@
     });
     return hits;
   }
-  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, preload: preload, prepare: prepare, play: play };
+  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, times: times, aim: aim, preload: preload, prepare: prepare, play: play };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.FNG_SCENES;

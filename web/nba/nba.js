@@ -37,7 +37,7 @@
     how.querySelectorAll('.how-p').forEach(function (l) { l.innerHTML = l.innerHTML.replace('same 9 rolls', 'same 8 rolls'); });
   }
 
-  // Each team gets its own short tune when it lands (football teams have animals and effects; these are music only).
+  // Each team gets its own short tune when it lands. The sounds of its animation come from web/nba/scenes.js.
   var M = window.FNG_MUSIC;
   if (M && M.TEAMS) {
     // each chord comes with its own endings, so the last notes always belong to it
@@ -49,7 +49,7 @@
     Object.keys(M.TEAMS).forEach(function (k) { delete M.TEAMS[k]; });
     Object.keys(window.FNG_TEAMS).forEach(function (t, i) {
       var k = KINDS[i % 3];
-      M.TEAMS[t] = { key: 50 + (i * 5) % 12, chord: k.chord, inst: INST[i % INST.length], tag: k.tags[Math.floor(i / 3) % k.tags.length] };
+      M.TEAMS[t] = Object.assign({ key: 50 + (i * 5) % 12, chord: k.chord, inst: INST[i % INST.length], tag: k.tags[Math.floor(i / 3) % k.tags.length] }, (window.FNG_NBA_SOUNDS || {})[t]);
     });
   }
 })();

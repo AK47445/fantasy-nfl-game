@@ -308,6 +308,8 @@
     window.addEventListener('load', function () { if (!muted) tape(); });
   }
   var api = {
+    // the drums and noises, for the NBA teams' sounds in web/nba/scenes.js
+    FX: { note: note, noise: noise, hz: hz, kick: kick, snare: snare, clap: clap, hat: hat, tom: tom, crash: crash, boom: boom, blast: blast, thunder: thunder, step: step, hoof: hoof, clang: clang, bell: bell, glass: glass, slash: slash, whoosh: whoosh, sizzle: sizzle, rumble: rumble, flaps: flaps, wave: wave, jet: jet, sparkle: sparkle, ping: ping, gallop: gallop },
     TEAMS: TEAMS, MIX: MIX, INST: INST, SONGS: SONGS, SOUNDS: SOUNDS, record: record, room: room, score: team, load: load,
     supported: !!AC,
     // True only while sound can really be heard, so before the first tap it is off. onchange runs when that may have changed.

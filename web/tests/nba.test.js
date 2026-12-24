@@ -50,4 +50,11 @@ test('review grades a finished NBA draft', () => {
   const r = e.review(ps[0]);
   assert.ok(r.grade && r.share > 0 && r.share <= 1);
 });
+test('every roll animation belongs to a team, ends on time and has its pictures', () => {
+  const S = require('../scenes.js');
+  globalThis.FNG_MUSIC = require('../music.js');
+  require('../nba/scenes.js');
+  Object.keys(S.SCENES).forEach(t => { assert.ok(TEAMS[t], t); assert.ok(S.LAND[t] > 0, t); });
+  S.PROPS.forEach(p => assert.ok(require('fs').existsSync(`${__dirname}/../props/${p}.webp`), p));
+});
 console.log(passed + ' passed');
