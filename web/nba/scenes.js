@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'curtain', 'falcon', 'fireball', 'grizzly', 'hornet', 'horse', 'howl', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pickaxe', 'pine', 'piston', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'rock', 'rocket', 'shamrock', 'shards', 'ship', 'strike1', 'strike2', 'swell', 'titanfire');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'curtain', 'desert', 'falcon', 'fireball', 'grizzly', 'hornet', 'horse', 'howl', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'rift', 'rock', 'rocket', 'shamrock', 'shards', 'ship', 'storm', 'strike1', 'strike2', 'subdoor', 'subway', 'swell', 'titanfire', 'tophat', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -361,4 +361,115 @@
     [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.23), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
     X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.74), at(1), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
   } });
+
+  // a pelican folds up and dives into the gulf; a moment of quiet, then the logo comes up out of the splash in a shower of beads
+  add('NO', 1430, function (k) {
+    var land = 1430, W = innerWidth / 2 / k.unit, y, w = px(k, 2.2), h = w * 360 / 560, d = Math.atan2(3.4, -(W + 0.6)) * 57.3 - 180;
+    glow(k, 'rgba(200,168,107,.5)', 1500, [[0, -0.6, 0.5, 0, 0], [0, -0.5, 1, 0, 1, 0.3], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1500, 0);
+    y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', 0, 1800);
+    // it glides in, flapping, hangs for a beat, then goes straight down
+    k.near(k.seq('pelican', 2, w, h, [[0, 0], [1, 90], [0, 180], [1, 270], [0, 360], [1, 470]]), 0, [[W + 1.6, -1.2, 0.8, 4], [0.75, -1.55, 0.95, 6, 1, 0.5], [0.4, -1.6, 1, -8, 1, 0.66], [0.12, -0.9, 1, -72, 1, 0.8], [0, y + 1.3, 1, -84]], 820, 0, { under: true, ease: 'linear', gone: true });
+    k.swell([[0.25, 1.05, 0.95, true], [0.6, 1.1, 1.15, true]], 'hue-rotate(-8deg)', 40, 1800);
+    k.spray(0, y, 1.7, 700); k.shake(770);
+    times(3, function (i) { k.near(k.box(px(k, 1.2), px(k, 0.34), 'border-radius:50%;border:5px solid rgba(220,240,255,.8)'), 0, [[0, y + 0.1, 0.3, 0, 0], [0, y + 0.1, 0.9, 0, 0.9, 0.25], [0, y + 0.1, 3.4, 0, 0]], 560, 820 + i * 100, { ease: 'ease-out', gone: true }); });
+    k.spray(-0.35, y - 0.1, 2.1, land - 290); k.spray(0.35, y - 0.1, 2.1, land - 270); k.shake(land - 200); k.shake(land); k.ring(land, 12);
+    burst(k, 34, function (i) { var c = ['#6a2ca0', '#1f9a4a', '#f0c23c'][i % 3]; return k.box(24, 24, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,' + c + ' 45%,#111)'); }, 3, 790, land - 40, { drop: 1.4 });
+    k.logo([[0, 2.6, 0.5, -20, 0], [0, 1.9, 0.7, -16, 1, 0.12], [0, -0.42, 1.15, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 560, land - 330, OUT);
+  }, { lead: 1.5, hit: function () {}, fx: function (o, at, L) { X.flaps(o, at(0), 4, 0.12, 0.5); X.whoosh(o, at(0.33), L * 0.21, 0.5, 500, 2800); [0.54, 0.83].forEach(function (p, i) { X.noise(o, at(p), 0.5 + i * 0.3, 1.1, 'bandpass', 2400, 500, { a: 0.02 }); X.boom(o, at(p), 0.4); }); times(6, function (i) { X.note(o, at(0.6) + i * 0.045, 420 + i * 90, 0.06, 0.16, { to: 700 + i * 90 }); }); X.wave(o, at(0), L * 0.7, 0.35); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
+
+  // a subway train roars into the station, brakes in a shower of sparks, and the doors open on the logo
+  add('NY', 1500, function (k) {
+    var land = 1500, W = innerWidth / 2 / k.unit, w = px(k, 10), h = w * 620 / 1800, z = k.zoom, off = -0.13, car = k.box(0, 0, ''), dw = w * 150 / 1800, dh = w * 370 / 1800, far = W + 5.6;
+    // tunnel lights rush by before it
+    times(9, function (i) { k.near(k.box(px(k, 1.5), 9, 'border-radius:9px;background:linear-gradient(90deg,transparent,#ffe9a8,transparent)'), 0, [[W + 1, -1.35, 1], [-W - 1, -1.35, 1]], 210, i * 60, { ease: 'linear', gone: true, under: true }); });
+    k.near(k.box(px(k, 1.7), px(k, 2.2), 'background:radial-gradient(closest-side,#fff3c4,#f58426 60%,#7a3a08)'), 0, [[far, 0, 1], [0.12, 0, 1, 0, 1, 0.7], [0, 0, 1, 0, 1, 0.75], [0, 0, 1, 0, 1]], 1130, 280, { under: true, gone: true, ease: 'cubic-bezier(.1,.6,.4,1)' });
+    car.appendChild(k.pic('subway', w, h)).style.position = 'absolute';
+    [-1, 1].forEach(function (s) {
+      var d = k.box(0, 0, 'position:absolute;margin:' + 25 / 620 * h * z + 'px 0 0 0;transform:translateX(' + s * dw * 0.48 * z + 'px)'), p = d.appendChild(k.pic('subdoor', dw, dh)); p.style.position = 'absolute'; if (s > 0) p.style.transform = 'scaleX(-1)'; car.appendChild(d);
+      d.animate([{ transform: 'translateX(' + s * dw * 0.48 * z + 'px)' }, { transform: 'translateX(' + s * dw * 1.4 * z + 'px)' }], { duration: 230, delay: 1130, easing: 'ease-in-out', fill: 'both' });
+    });
+    k.near(car, 0, [[far, off, 1], [0.12, off, 1, 0, 1, 0.7], [0, off, 1, 0, 1, 0.75], [0, off, 1, 0, 1]], 1130, 280, { gone: true, ease: 'cubic-bezier(.1,.6,.4,1)' });
+    var away = car.cloneNode(true); [].forEach.call(away.children, function (c, i) { if (i) c.style.transform = 'translateX(' + (i > 1 ? 1 : -1) * dw * 1.4 * z + 'px)'; }); away.style.opacity = '';
+    k.near(away, 0, [[0, off, 1], [-far - 1, off, 1]], 380, 1410, { gone: true, ease: 'ease-in' });
+    // sparks off the wheels while it brakes
+    times(30, function (i) { var x = ((i * 0.618) % 1 * 2 - 1) * W * 0.95, a = -2.6 + i % 5 * 0.2, y = off + 1.62; k.near(spark(k, '#ff9a2e', 26), 0, [[x, y, 1, a * 57.3 + 90], [x + Math.cos(a) * 1.1, y + Math.sin(a) * 0.9 + 0.2, 0.3, a * 57.3 + 60, 0]], 280, 480 + i * 17, { ease: OUT, gone: true }); });
+    [330, 470, 640].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    burst(k, 20, function (i) { return spark(k, i % 2 ? '#f58426' : '#3b9be8', 30); }, 2.7, 600, land - 10);
+    k.logo([[0, 0, 0.35, 0, 0], [0, 0, 0.35, 0, 1, 0.04], [0, 0, 0.62, 0, 1, 0.5], [0, 0, 1.3, 0, 1, 0.8], [0, 0]], 620, 1100);
+  }, { hit: function () {}, lead: 1.5, fx: function (o, at, L) { X.noise(o, at(0), L * 0.6, 1, 'lowpass', 300, 900, { a: 0.4 }); times(7, function (i) { X.clang(o, at(0.2 + i * 0.05 + i * i * 0.004), 0.16, 300 + i % 2 * 60); }); X.note(o, at(0.36), 3300, 0.5, 0.13, { type: 'sawtooth', a: 0.12, to: 2100, vib: [31, 0.02], hold: 1 }); X.noise(o, at(0.36), 0.5, 0.3, 'bandpass', 4200, 2600, { q: 5, a: 0.1 });
+    X.note(o, at(0.72), 740, 0.3, 0.3); X.note(o, at(0.72) + 0.2, 587, 0.45, 0.3); X.noise(o, at(0.76), 0.2, 0.5, 'highpass', 2500); } });
+
+  // two storm fronts charge each other and collide: the clap of thunder is the logo
+  add('OKC', 1330, function (k) {
+    var land = 1330, W = innerWidth / 2 / k.unit, size = px(k, Math.max(4.4, W * 1.35)), h = size * 0.4, meet = Math.min(W * 0.72, 2.3);
+    glow(k, 'rgba(0,122,193,.6)', 1600, [[0, 0, 0.4, 0, 0], [0, 0, 1, 0, 0.8, 0.4], [0, 0, 1.3, 0, 1, 0.9], [0, 0, 1.6, 0, 0]], 1400, 0);
+    [-1, 1].forEach(function (s) {
+      [[-0.95, 1.05, 1], [0.95, 1.1, 0.9], [0, 1.2, 1.25]].forEach(function (c, n) {
+        // back a step first, like two bulls
+        k.near(k.paint('storm', s < 0 ? 'brightness(' + c[2] * 0.62 + ') saturate(1.7)' : 'sepia(1) hue-rotate(-28deg) saturate(2.6) brightness(' + c[2] * 0.5 + ')'), size, [[s * (W + 3.2), c[0], c[1], 0, 0.4], [s * (meet + 0.9), c[0], c[1], 0, 1, 0.42], [s * (meet + 1.5), c[0], c[1], s * 4, 1, 0.72], [s * meet * 0.55, c[0], c[1] * 1.08, s * -3, 1, 0.985], [s * (W + 4), c[0] * 1.6, 1.5, s * 20, 0]], land + 330 + n * 20, 0, { flip: s > 0, ease: 'ease-in-out' });
+      });
+      // lightning flickers inside each one
+      [[180, -0.5], [430, 0.5], [640, -0.1], [820, 0.6]].forEach(function (f, n) { if ((n % 2 ? 1 : -1) !== s) return; k.near(k.box(px(k, 2.2), px(k, 1.5), 'border-radius:50%;background:radial-gradient(closest-side,' + (s < 0 ? 'rgba(200,235,255,.95),rgba(70,160,255,.5)' : 'rgba(255,240,200,.95),rgba(255,120,40,.5)') + ' 45%,transparent)'), 0, [[s * (meet + 1.1), f[1], 1, 0, 0], [s * (meet + 1.1), f[1], 1.1, 0, 1, 0.15], [s * (meet + 1.1), f[1], 1, 0, 0.2, 0.35], [s * (meet + 1.1), f[1], 1.2, 0, 1, 0.5], [s * (meet + 1.1), f[1], 1, 0, 0]], 260, f[0], { gone: true }); k.near(k.pic('strike' + (n % 2 + 1), px(k, 1.1), px(k, 1.55)), 0, [[s * (meet + 0.9), 1.6, 1, 0, 0], [s * (meet + 0.9), 1.6, 1, 0, 1, 0.1], [s * (meet + 0.9), 1.6, 1, 0, 0.2, 0.4], [s * (meet + 0.9), 1.6, 1, 0, 1, 0.55], [s * (meet + 0.9), 1.6, 1, 0, 0]], 240, f[0] + 20, { gone: true }); });
+    });
+    times(24, function (i) { var x = -W - 1 + (i * 0.618 % 1) * (W * 2 + 2); k.near(k.box(3, 64, 'border-radius:9px;background:linear-gradient(transparent,rgba(190,220,250,.6))'), 0, [[x + 0.3, -3.4, 1, 5], [x - 0.3, 4, 1, 5]], 380, (i * 47) % 900, { ease: 'linear', gone: true, under: i % 2 > 0 }); });
+    k.near(k.pic('rift', px(k, 5.6), px(k, 2.9)), 0, [[0, 0, 0.1, 0, 0], [0, 0, 1, 4, 1, 0.2], [0, 0, 1.05, -3, 0.5, 0.45], [0, 0, 1.15, 5, 1, 0.6], [0, 0, 1.5, 0, 0]], 380, land - 40, { gone: true });
+    times(2, function (i) { k.near(k.pic('strike' + (i + 1), px(k, 2.6), px(k, 3.7)), 0, [[i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 0], [i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 1, 0.12], [i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 0]], 300, land - 20 + i * 90, { gone: true }); });
+    times(3, function (i) { k.near(k.box(px(k, 1.5), px(k, 1.5), 'border-radius:50%;border:9px solid ' + ['#fff', '#ff8a57', '#5cc0ff'][i]), 0, [[0, 0, 0.3, 0, 0], [0, 0, 1, 0, 0.9, 0.2], [0, 0, 6, 0, 0]], 600, land + i * 90, { ease: OUT, gone: true }); });
+    k.flash(land - 130); [land, land + 90, land + 180].forEach(k.shake);
+    k.logo([[0, 0, 2.6, 0, 0], [0, 0, 2, 0, 1, 0.2], [0, 0, 0.86, 0, 1, 0.55], [0, 0, 1.06, 0, 1, 0.78], [0, 0]], 440, land - 50, 'ease-in');
+  }, { hit: X.boom, lead: 2.6, fx: function (o, at, L) { X.rumble(o, at(0), L, 1.3); [0.14, 0.33, 0.49, 0.62].forEach(function (p, i) { X.thunder(o, at(p), 0.35 + i * 0.12); }); X.whoosh(o, at(0.72), L * 0.28, 0.9, 200, 1600); X.thunder(o, at(1), 1.5); X.blast(o, at(1), 0.8); } });
+
+  // a top hat, three taps of the wand, and the logo comes out of it instead of a rabbit
+  add('ORL', 1330, function (k) {
+    var land = 1330, W = innerWidth / 2 / k.unit, y = 0.95, w = px(k, 2.1), taps = [470, 660, 850], tip = k.box(0, 0, ''), ww = px(k, 1.9);
+    glow(k, 'rgba(0,119,192,.8)', 1400, [[0, 0.4, 0.4, 0, 0], [0, 0.3, 0.9, 0, 1, 0.4], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.5, 0, 0]], 1400, 0);
+    var hat = [[0, -4, 1, -200], [0, y, 1, 0, 1, 0.17], [0, y - 0.12, 1, 5, 1, 0.21], [0, y, 1, 0, 1, 0.25]];
+    taps.forEach(function (t, i) { hat.push([0, y, 1, 0, 1, t / 1650], [0, y + 0.09, 0.95 + i * 0.03, i % 2 ? -4 : 4, 1, (t + 45) / 1650], [0, y, 1, 0, 1, (t + 120) / 1650]); });
+    hat.push([0, y, 1, 0, 1, 0.64], [0, y + 0.22, 1.12, 0, 1, 0.74], [0, y - 0.05, 0.95, 0, 1, 0.79], [0, y + 4.6, 1, 60]);
+    k.near(k.pic('tophat', w, w * 520 / 620), 0, hat, 1650, 0, { gone: true, ease: 'linear' });
+    // the wand is held at its far end, so its tip does the tapping
+    tip.appendChild(k.pic('wand', ww, ww * 0.1)).style.cssText += ';position:absolute;margin:' + -ww * 0.05 * k.zoom + 'px 0 0 0';
+    var f = [[W + 1.5, -2.6, 1, 30]]; taps.forEach(function (t) { f.push([0.6, y - 1.35, 1, -62, 1, (t - 95) / 1050], [0.42, y - 0.84, 1, -22, 1, t / 1050]); }); f.push([0.5, y - 1.4, 1, -70, 1, 0.92], [W + 1.5, -2.8, 1, 10]);
+    k.near(tip, 0, f, 1050, 0, { gone: true });
+    taps.forEach(function (t, n) { k.shake(t); burst(k, 8 + n * 4, function (i) { return i % 2 ? k.pic('whitestar', 40, 40) : spark(k, '#5cc0ff', 16); }, 1 + n * 0.35, 560, t, { x: 0.35, y: y - 0.85 }); });
+    // light, then stars, pour out of the hat
+    k.near(k.box(px(k, 1.9), px(k, 3.6), 'clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);background:linear-gradient(transparent,rgba(120,200,255,.55) 60%,rgba(255,255,255,.95))'), 0, [[0, y - 2.4, 0.9, 0, 0], [0, y - 2.4, 1, 0, 1, 0.5], [0, y - 2.4, 1.1, 0, 0]], 390, 900, { gone: true });
+    times(26, function (i, t) { var a = -2.55 + (i * 0.618 % 1) * 1.96, r = 1.8 + i % 4 * 0.6, s = 40 + i % 4 * 24; k.near(k.pic('whitestar', s, s), 0, [[0, y - 0.7, 0.2, 0, 0], [Math.cos(a) * r * 0.75, y - 0.7 + Math.sin(a) * r, 1, 160, 1, 0.42], [Math.cos(a) * r * 1.25, y + 0.9, 0.8, 400, 0]], 800, land - 280 + i * 9, { ease: OUT, gone: true }); });
+    k.shake(land); k.ring(land, 12);
+    k.logo([[0, y + 0.1, 0.15, -160, 0], [0, y - 0.4, 0.4, -120, 1, 0.15], [0, -0.75, 1.1, 12, 1, 0.58], [0, 0.08, 0.98, 0, 1, 0.85], [0, 0]], 480, land - 290, OUT);
+  }, { hit: function () {}, lead: 2.2, fx: function (o, at, L) { X.whoosh(o, at(0), 0.36, 0.4, 1800, 400); X.boom(o, at(0.21), 0.35); [470, 660, 850].forEach(function (t, i) { X.note(o, at(t / 1330), 1050 * Math.pow(1.26, i), 0.4, 0.35); X.noise(o, at(t / 1330), 0.03, 0.8, 'bandpass', 1900); X.sparkle(o, at(t / 1330) + 0.04, 4, 0.16, 0.35); }); times(14, function (i, t) { X.note(o, at(0.78) + t * 0.32, 700 * Math.pow(2, t * 2), 0.12, 0.2, { type: 'triangle' }); }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
+
+  // 1776: the first flag builds itself, stripe by stripe and star by star, then the thirteen stars spin into the logo
+  add('PHI', 1500, function (k) {
+    var land = 1500, bars = 7, tall = innerHeight / bars / k.unit, mid = (innerHeight / 2 - k.top) / k.unit, R = 1.25, n = 13;
+    times(bars, function (i, t, s) {
+      var y = mid + (i - (bars - 1) / 2) * tall, W = innerWidth / k.unit + 1;
+      k.near(k.box(innerWidth / k.zoom * 1.06, innerHeight / bars / k.zoom + 2, 'background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 20%,rgba(0,0,0,.22) 42%,transparent 62%,rgba(0,0,0,.28) 85%,transparent),' + (i % 2 ? '#e9e4d8' : '#b3152f')), 0, [[s * W, y, 1], [0, y, 1, 0, 1, 0.16], [0, y, 1, 0, 1, 0.84], [-s * W, y, 1]], 1620, i * 38, { under: true });
+    });
+    k.near(k.box(px(k, 3.7), px(k, 3.7), 'border-radius:50%;background:radial-gradient(closest-side,#0b3f86,#06285c 86%,#04183a)'), 0, [[0, 0, 0, 0, 0], [0, 0, 1.06, 0, 1, 0.13], [0, 0, 1, 0, 1, 0.18], [0, 0, 1, 0, 1, 0.8], [0, 0, 0.2, 0, 1, 0.985], [0, 0, 0, 0, 0]], land - 320, 320, { under: true });
+    times(n, function (i) {
+      var a = i / n * 6.283 - 1.571, at = 430 + i * 46, x = Math.cos(a) * R, y = Math.sin(a) * R, ms = land - at, f = function (t) { return (t - at) / ms; };
+      var list = [[x * 1.6, y * 1.6, 3.2, -90, 0], [x, y, 0.9, 0, 1, 90 / ms], [x, y, 1, 0, 1, 130 / ms], [x, y, 1, 0, 1, f(1130)]];
+      times(9, function (j, t) { if (!j) return; var b = a + t * t * 5.5, r = R * (1 + 0.12 * Math.sin(t * 3.14) - Math.pow(t, 3)); list.push([Math.cos(b) * r, Math.sin(b) * r, 1 - t * 0.4, t * 400, 1, Math.min(1, f(1130 + t * 370))]); });
+      k.near(k.pic('whitestar', px(k, 0.5), px(k, 0.5)), 0, list, ms, at, { ease: 'linear', gone: true }); if (i % 4 === 0) k.shake(at + 80);
+    });
+    k.flash(land - 130); k.shake(land); k.shake(land + 80); k.ring(land, 14);
+    burst(k, 26, function (i) { var s = 40 + i % 3 * 22; return k.pic('whitestar', s, s); }, 2.9, 760, land - 10, { drop: 0.4 });
+    k.logo([[0, 0, 0.1, 200, 0], [0, 0, 1.35, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 400, land - 60);
+  }, { hit: function () {}, lead: 1.3, fx: function (o, at) { times(7, function (i) { X.whoosh(o, at(i * 0.026), 0.16, 0.25, 600, 1700, [i % 2 ? 0.7 : -0.7, 0]); }); times(13, function (i) { var t = at((510 + i * 46) / 1500); X.snare(o, t, i % 4 ? 0.35 : 0.75); if (i % 4 === 0) X.tom(o, t, 0.6, 110); }); times(12, function (i, t) { X.snare(o, at(0.76 + t * 0.22), 0.15 + t * 0.4); }); X.blast(o, at(1), 0.6); X.sparkle(o, at(1), 10, 0.5, 0.4); } });
+
+  // sunrise over the desert, all of it in one second: the sun climbs, its rays swing round, and it flares into the logo
+  add('PHX', 1330, function (k) {
+    var land = 1330, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, dw = px(k, Math.max(W * 2.1, 8)), dh = dw * 520 / 1800, dy = low - dh * k.zoom / k.unit / 2 + 0.1, rise = low - 0.4, far = 2.4 * Math.max(innerWidth, innerHeight) / k.zoom;
+    // the sky warms up
+    k.near(k.box(far * 0.6, far * 0.6, 'background:linear-gradient(#1d1160 25%,#7a1f6b 42%,#e5562a 58%,#f9a01b 70%)'), 0, [[0, 1.6, 1, 0, 0], [0, 0.9, 1, 0, 0.75, 0.35], [0, 0, 1, 0, 1, 0.9], [0, 0, 1, 0, 1, 0.99], [0, 0, 1, 0, 0]], land + 130, 0, { under: true });
+    k.near(k.box(far * 0.62, far * 0.62, 'border-radius:50%;background:repeating-conic-gradient(rgba(255,210,90,.55) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 85%);mask:radial-gradient(closest-side,#000,transparent 85%)'), 0, [[0, rise + 1.4, 0.2, 0, 0], [0, 0.6, 0.6, 30, 0.9, 0.45], [0, 0, 1, 75, 1, 0.92], [0, 0, 1.5, 110, 0]], land + 260, 0, { under: true, ease: 'linear' });
+    k.near(k.box(px(k, 2.3), px(k, 2.3), 'border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffd34d 45%,#f9861b 75%,#e5562a);box-shadow:0 0 90px 30px rgba(255,150,40,.8)'), 0, [[0, rise + 1.6, 0.85], [0, rise * 0.45, 0.95, 0, 1, 0.33], [0, 0.1, 1, 0, 1, 0.62], [0, 0, 1, 0, 1, 0.78], [0, 0, 0.72, 0, 1, 0.9], [0, 0, 1.5, 0, 1, 0.96], [0, 0, 2, 0, 0]], land + 60, 0, { under: true, ease: 'linear' });
+    k.near(k.pic('desert', dw, dh), 0, [[0, dy + 0.5, 1, 0, 0], [0, dy, 1, 0, 1, 0.12], [0, dy, 1, 0, 1, 0.8], [0, dy + 3.4, 1.1, 0]], land + 260, 0);
+    // heat rising
+    times(12, function (i) { var x = -W + (i * 0.618 % 1) * W * 2; k.near(k.box(px(k, 0.9), 7, 'border-radius:50%;background:rgba(255,225,150,.6)'), 0, [[x, 1.9, 0.5, 0, 0], [x + 0.12, 1.3, 1, 0, 0.8, 0.4], [x - 0.1, 0.5, 1.3, 0, 0]], 620, 450 + i * 45, { gone: true }); });
+    k.flash(land - 130); k.shake(land); k.shake(land + 80); k.ring(land, 14);
+    times(16, function (i) { var a = i * 0.3927; k.near(k.box(px(k, 0.8), 24, 'clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(90deg,#fff0a8,#f9861b)'), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.4, a * 57.3, 0], [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 1, a * 57.3, 1, 0.3], [Math.cos(a) * 3.6, Math.sin(a) * 3.2, 0.7, a * 57.3, 0]], 620, land - 20, { ease: OUT, gone: true }); });
+    k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 100);
+  }, { lead: 1.8, fx: function (o, at, L) { [50, 57, 62, 69].forEach(function (m, i) { X.note(o, at(i * 0.12), X.hz(m), L * (1.02 - i * 0.12), 0.2, { type: 'sawtooth', a: L * 0.5, hold: 1, lp: [300, 2600, L * (1 - i * 0.12)] }); }); X.rumble(o, at(0.1), L * 0.9, 0.8); X.sizzle(o, at(0.5), L * 0.5, 0.2); X.blast(o, at(1), 0.8); X.crash(o, at(1), 0.3); } });
 })();
