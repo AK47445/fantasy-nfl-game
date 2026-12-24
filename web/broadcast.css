@@ -386,3 +386,7 @@ body.sheet-open .sound{display:none}
   :root:has(#draft:not([hidden])) header nav{display:none}
   :root:has(#draft:not([hidden])) header{padding-bottom:8px;margin-bottom:10px}
 }
+/* menu tiles: a title never runs under its corner tag */
+.mtile:has(em:not(:empty)) b{padding-right:92px}
+.mtile em{white-space:nowrap}
+@media(max-width:400px){.mtile:has(em:not(:empty)) b{padding-right:84px}}

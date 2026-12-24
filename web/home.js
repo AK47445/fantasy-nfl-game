@@ -31,7 +31,7 @@
       '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
       '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
       '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small></span><em id="mDailyTag"></em></button>' +
-      '<button type="button" class="mtile" id="mWeekly" hidden><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em class="live">Live</em></button>' +
+      '<button type="button" class="mtile" id="mWeekly" hidden><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em id="mWeeklyTag"></em></button>' +
     '</div>' +
     '<div class="home-row">' +
       '<button type="button" id="mSetup">' + ICON.people + '<span>Players</span></button>' +
@@ -62,8 +62,11 @@
     var wk = $('weeklyTile');
     if (wk) {
       hide('mWeekly', wk.hidden);
-      text('mWeeklyT', wk.querySelector('b').textContent);
+      var live = !!wk.dataset.live, tag = $('mWeeklyTag');
+      text('mWeeklyT', 'Weekly league');
       text('mWeeklySub', wk.querySelector('small').textContent);
+      text('mWeeklyTag', live ? 'Live' : (wk.dataset.week || ''));
+      if (tag.className !== (live ? 'live' : '')) tag.className = live ? 'live' : '';
     }
     var app = $('installTile');
     hide('mApp', !app || app.hidden);

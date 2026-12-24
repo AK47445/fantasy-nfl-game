@@ -218,9 +218,12 @@
     var open = Object.keys(openTeams()).length, has = leagues().some(function (l) { return l.id === week.id; });
     tile.hidden = !(open >= 6 || has);
     tile.querySelector('b').textContent = 'Weekly league · ' + week.label;
+    tile.dataset.week = week.label;
+    tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
     tile.querySelector('small').textContent = open >= 6 ? 'Draft from the ' + open + ' teams that haven\'t played yet this week. Points add up live during the games.' : 'This week\'s games are under way. Follow your league live.';
     tile.querySelector('button').hidden = open < 6;
     follow.hidden = !has;
   }
   loadWeek().then(renderTile).catch(function () {});
+  setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();

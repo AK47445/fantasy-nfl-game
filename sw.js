@@ -1,7 +1,7 @@
 /* Roll & Draft service worker: lets the game install as an app and open without a connection.
    Always tries the network first, so a new version or today's players show up right away,
    and falls back to the last copy it saw when you're offline. */
-var CACHE = 'rnd-v3';
+var CACHE = 'rnd-v4';
 var CORE = ['./', 'index.html', 'web/broadcast.css', 'web/engine.js', 'web/teams.js', 'web/players.js', 'web/data/statlines.js', 'web/app.js', 'web/online.js', 'web/weekly.js', 'web/home.js', 'web/icons/icon-192.png', 'favicon.ico'];
 
 self.addEventListener('install', function (e) {
