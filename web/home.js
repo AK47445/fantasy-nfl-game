@@ -175,7 +175,10 @@
   scrim.className = 'scrim';
   document.body.appendChild(scrim);
   function phone() { return true; } // the sheet slides up on phones and in from the side on computers
+  var opener = null; // the button that opened the sheet gets the focus back
   function openSheet(settings) {
+    opener = document.activeElement;
+    setTimeout(function () { $('sheetX').focus({ preventScroll: true }); }, 60);
     var more = $('more');
     if (more) more.open = !!settings;
     if (!phone()) { setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -183,7 +186,7 @@
     setupPanel.scrollTop = 0;
     if (settings && more) setTimeout(function () { more.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
   }
-  function closeSheet() { document.body.classList.remove('sheet-open'); render(); }
+  function closeSheet() { document.body.classList.remove('sheet-open'); render(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
   $('sheetX').addEventListener('click', closeSheet);
   scrim.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet(); });

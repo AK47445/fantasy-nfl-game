@@ -485,7 +485,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=29">
+<link rel="stylesheet" href="web/broadcast.css?v=31">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -738,7 +738,7 @@ try{
   function teamName(t){var x=TEAMS[t];return x?x[0]+' '+x[1]:t;}
   function sl(s){return SLOT_LABEL[s]||s;}
   function full(p){return (p.season?(NBA?p.season+'-'+String(p.season+1).slice(2):p.season)+' ':'')+p.name;} // 1999 Kurt Warner
-  function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+  function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},Math.max(2200,t.length*60));}
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
@@ -857,7 +857,7 @@ try{
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
-    flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
+    if(!calm())flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
   }
   // Leave: the first tap asks, the second goes. A draft on this phone waits on the main menu under Resume draft.
   var leaveTimer,weekOf=null; // weekOf: the week a weekly draft was for. weekly.js puts the normal settings back when it ends
@@ -1561,8 +1561,9 @@ try{
 <script src="web/weekly.js?v=5"></script>
 <script src="web/nba/nba.js?v=3"></script>
 <script src="web/nums.js?v=5"></script>
-<script src="web/home.js?v=9"></script>
+<script src="web/home.js?v=10"></script>
 <script src="web/friends.js?v=2"></script>
 <script src="web/reactions.js?v=1"></script>
+<script src="web/focus.js?v=1"></script>
 </body>
 </html>

@@ -780,3 +780,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:800px){.bar .prog{flex:1 1 0;min-width:0}.leave{margin:0 14px 0 0;min-height:40px}.bar:has(.leave.sure) .prog{display:none}.leave.sure{flex:1;margin:8px 14px}}
 /* small phones: three spot buttons and the games played fit side by side */
 @media(max-width:400px){.slotbtns{gap:3px}.slotbtns button{min-width:44px;padding:6px 9px;font-size:15px;letter-spacing:.01em}.pl .nm small{white-space:nowrap}}
+/* a long name with no spaces wraps instead of pushing the score off a small phone */
+.st-top b{min-width:0;overflow-wrap:anywhere}.winner h1,.winner p{overflow-wrap:anywhere}
+/* a phone on its side: one line of spots, so there's room to see the players */
+@media(max-height:500px) and (orientation:landscape){.listing .slots{grid-template-columns:repeat(10,minmax(0,1fr))}.listing .roll{height:max(340px,calc(100svh - 8px));padding:8px 14px}.listing .hint{display:none}.listing .reroll{margin:6px 2px 0;padding:4px 14px}.listing .deck{padding:6px 0}}
+.modal .panel:focus{outline:0}
+/* most messages are good news ("Link copied"), so they aren't red like an error */
+.toast{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--turf);box-shadow:0 8px 30px rgba(0,0,0,.5);width:max-content;max-width:min(420px,calc(100vw - 32px));padding:11px 16px}
