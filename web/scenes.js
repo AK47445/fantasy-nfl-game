@@ -202,48 +202,32 @@
       });
       k.shake(hit); k.shake(hit + 90); k.shake(hit + 180);
     },
-    // blue eyes open behind a waterfall, a black panther pushes through and lunges at you until there is only black and its two eyes, and the eyes open wide on the logo
+    // a dark storm: each soft flash of blue lightning shows a black panther closer than the last one, and the third is its head right in front of you, which is the logo
     CAR: function (k) {
-      var land = 1500, ink = '#05080d', edge = '#0f3a5c', glow = '#7fdcff', EYE = 'M.14 .08L.58 -.2C.56 .02 .36 .16 .14 .08Z';
-      // from the front, its nose near 0, 0.3. about 2 wide at the shoulders
-      function panther(c, lit, reach) {
-        path(c, ink, 'M0 .2C-.4 .1 -.7 -.16 -1.02 -.12C-1.34 -.04 -1.36 .4 -1.4 .9C-1.44 1.4 -1.3 2 -1.3 4L1.3 4C1.3 2 1.44 1.4 1.4 .9C1.36 .4 1.34 -.04 1.02 -.12C.7 -.16 .4 .1 0 .2Z');
-        path(c, edge, 'M-1.3 .2C-1.24 0 -1.12 -.08 -.96 -.06C-1.1 0 -1.2 .08 -1.3 .2ZM1.3 .2C1.24 0 1.12 -.08 .96 -.06C1.1 0 1.2 .08 1.3 .2Z');
-        [-1, 1].forEach(function (d) { limb(c, ink, [[d * 0.95, 0.4], [d * (1 + reach * 0.35), 1.1 - reach * 0.4], [d * (0.8 + reach * 0.75), 1.9 - reach * 1.5]], 0.5); dot(c, ink, d * (0.8 + reach * 0.75), 1.95 - reach * 1.5, 0.36, 0.3); });
-        [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); path(c, ink, 'M.26 -.4C.36 -.66 .56 -.8 .74 -.76C.82 -.56 .78 -.3 .62 -.1Z'); path(c, edge, 'M.48 -.44C.54 -.58 .62 -.66 .7 -.66C.73 -.54 .7 -.4 .62 -.28Z'); c.restore(); });
-        path(c, ink, 'M0 -.5C.3 -.52 .58 -.44 .7 -.14C.78 .06 .72 .24 .54 .34C.42 .42 .36 .62 .24 .74C.12 .82 -.12 .82 -.24 .74C-.36 .62 -.42 .42 -.54 .34C-.72 .24 -.78 .06 -.7 -.14C-.58 -.44 -.3 -.52 0 -.5Z');
-        path(c, edge, 'M-.14 .42L.14 .42L.05 .54L-.05 .54ZM-.1 -.3L-.03 .3L-.09 .32ZM.1 -.3L.03 .3L.09 .32Z');
-        [-1, 1].forEach(function (d) { c.save(); c.scale(d, Math.max(0.03, lit)); path(c, glow, EYE); c.restore(); });
-      }
-      reveal(k, 950, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: 1130 });
+      var land = 1500, open = 1090, cat = img('toonjaguar'), pic = img('../logos/CAR'), shade, head, ink = '#03070c', flash = [[120, 420], [470, 780], [830, 9999]];
+      reveal(k, 300, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 1, 200, { at: 300 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, x, y, push = ease(on(t, 330, 700)), jump = on(t, 740, 1010), near1 = Math.min(1, W / 2.2), z = near1 * (0.72 + push * 0.28 + 3 * Math.pow(jump, 2.4)), lit = on(t, 130, 230), py = mix(m + 0.25 * (1 - push), 0, jump), over = Math.pow(on(t, 1010, land), 1.5);
-        if (t < 1010) {
-          full(c, W, H, m, '#04263f'); var part = push * 1.15 * Math.min(1, W / 2.2);
-          function cat() { c.save(); c.translate(Math.sin(t / 120) * 0.03 * (1 - jump), py); c.scale(z, z); panther(c, lit, ease(on(t, 740, 900))); c.restore(); }
-          // deep water, the panther still behind it, then the falls in front, which part round its head
-          for (i = 0; i < 9; i++) { x = -W + (i + 0.5) * W * 2 / 9; c.fillStyle = i % 2 ? '#0a4a76' : '#073757'; c.fillRect(x - W / 9 - 0.02, m - H - 0.4, W * 2 / 9 + 0.04, H * 2 + 0.8); }
-          var n = Math.round(W * 7);
-          for (i = 0; i < n; i++) {
-            var f = (i + 0.5) / n * 2 - 1, w = W / n * (1.1 + rnd(i) * 0.5), bx = f * W, A = [], B = [], fall = t / 1000 * (3.4 + rnd(i + 3) * 1.6), col = ['#0085ca', '#1b9fe0', '#0072b0', '#5cc4f2'][i % 4];
-            for (j = 0; j <= 10; j++) { y = m - H - 0.4 + j * (H * 2 + 0.8) / 10; var near = ease(on(y, py - 1.5, py - 0.5)), away = (f < 0 ? -1 : 1) * part * near * Math.max(0, 1 - Math.abs(bx) / 2.8); A.push([bx + away - w, y]); B.unshift([bx + away + w, y]); }
-            poly(c, col, A.concat(B));
-            // white streaks run down each band
-            for (j = 0; j < 2; j++) { y = m - H - 1 + (fall + rnd(i + j * 31) * (H * 2 + 2)) % (H * 2 + 2); near = ease(on(y, py - 1.5, py - 0.5)); x = bx + (f < 0 ? -1 : 1) * part * near * Math.max(0, 1 - Math.abs(bx) / 2.8); limb(c, 'rgba(225,246,255,.85)', [[x, y], [x, y + 0.35 + rnd(i) * 0.4]], 0.035); }
-          }
-          if (push < 0.55) { c.globalAlpha = 0.6 * on(t, 60, 330) + 0.4 * on(push, 0.3, 0.55); cat(); c.globalAlpha = 1; }
-          else { for (i = 0; i < 20; i++) { var a = 3.14 + i / 19 * 3.14; dot(c, i % 2 ? '#fff' : '#bfe9fb', Math.cos(a) * z * (1.05 + 0.12 * Math.sin(t / 50 + i * 2)), py + 0.1 + Math.sin(a) * z * (0.95 + 0.12 * Math.sin(t / 60 + i)), 0.09 + rnd(i) * 0.1); } cat(); }
-          for (i = 0; i < 24; i++) dot(c, i % 3 ? '#e4f6fe' : '#9fdcf7', (i / 23 * 2 - 1) * W, m + H - 0.05 + Math.sin(t / 70 + i * 2) * 0.1, 0.24 + rnd(i) * 0.2);
-          if (t > 950) { c.globalAlpha = on(t, 950, 1000); full(c, W, H, m, ink); c.globalAlpha = 1; c.save(); c.translate(0, py); [-1, 1].forEach(function (d) { c.save(); c.scale(d * z, z); path(c, glow, EYE); c.restore(); }); c.restore(); }
+        var i, n = 0, lit = 0, size = k.size / k.unit, s = Math.min(1, W / 2.4), g = Math.pow(on(t, open, land), 1.5), D = Math.hypot(W, H + Math.abs(m)) + 0.3, gy;
+        shade = shade || flat(cat, ink); head = head || flat(pic, ink); if (!shade || !head) return full(c, W, H, m, ink);
+        flash.forEach(function (f, q) { if (t >= f[0]) { n = q; lit = ease(on(t, f[0], f[0] + 70)) * (1 - ease(on(t, f[1] - 200, f[1]))); } });
+        full(c, W, H, m, ink); c.globalAlpha = lit; sky(c, W, H, m, ['#063a63', '#0085ca', '#7fd0f5']);
+        // the bolt behind it, a new one each time
+        var bx = [0.45, -0.5, 0.55][n] * W, B = [], C = []; for (i = 0; i <= 8; i++) { var X = bx + (i % 2 ? 0.2 : -0.2) * (0.7 + rnd(i + n * 11)) + i * 0.05, Y = m - H - 0.2 + i * H * 0.2, w = 0.1 * (1 - i / 9) + 0.02; B.push([X - w, Y]); C.unshift([X + w, Y]); } poly(c, '#f2fbff', B.concat(C));
+        if (n < 2) {
+          // on the rocks, far off and then close by
+          gy = m + H * [0.42, 0.62][n]; var P = [[-W - 0.4, m + H + 0.6]]; for (i = 0; i <= 10; i++) P.push([-W - 0.4 + i * (W * 2 + 0.8) / 10, gy + (rnd(i + n * 7) - 0.35) * 0.3]); P.push([W + 0.4, m + H + 0.6]); poly(c, ink, P);
+          var w2 = [1.4, 2.7][n] * s, u = on(t, flash[n][0], flash[n][1]); put(c, shade, 8, t / 52 % 8, [mix(0.75, 0.35, u) * W, mix(-0.5, 0.25, u) * W][n], gy - w2 * 0.17, w2, 0, 1, n === 1);
+          c.globalAlpha = 1;
         } else {
-          // only its eyes are left, and they grow until they are the whole screen
-          full(c, W, H, m, ink); z = 4 * near1;
-          ['source-over', 'destination-out'].forEach(function (mode, q) { c.globalCompositeOperation = mode; c.globalAlpha = q ? on(over, 0, 0.04) : 1; [-1, 1].forEach(function (d) { var u = 1 + over * (Math.hypot(W, H) * 5 + 5) / near1 / 2; c.save(); c.scale(d * z, z); c.translate(0.36, 0); c.scale(u, u); c.translate(-0.36, 0); path(c, glow, EYE); c.restore(); }); });
-          c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+          c.globalAlpha = 1; put(c, head, 1, 0, 0, (1 - out(on(t, 830, 960))) * 0.5, size * mix(0.8, 1, out(on(t, 830, 960))), 0, lit);
+          // its light turns on: a hole from the middle, the logo already in place
+          if (g || t > open - 120) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, open - 120, open + 60); put(c, head, 1, 0, 0, 0, size * 1.02, 0, 1); c.globalAlpha = 1; dot(c, '#000', 0, 0, g * D); c.globalCompositeOperation = 'source-over'; if (g) { c.strokeStyle = '#fff'; c.lineWidth = 0.14; c.beginPath(); c.arc(0, 0, g * D, 0, 7); c.stroke(); } }
         }
+        // rain
+        for (i = 0; i < 60; i++) { var v = (t / 360 + rnd(i)) % 1, rx = (rnd(i + 60) * 2.4 - 1.2) * W, ry = m - H - 0.4 + v * (H * 2 + 0.8); if (Math.hypot(rx, ry) > g * D) limb(c, 'rgba(150,215,250,.45)', [[rx, ry], [rx - 0.1, ry + 0.38]], 0.025); }
         wake(c, t, W, H, m);
       });
-      k.shake(480); k.shake(760); k.shake(1000);
+      k.shake(840); k.shake(open);
     },
     // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, and throws its head back to roar, and the last pines close in and part on the logo
     CHI: function (k) {
