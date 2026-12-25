@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'bomb', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonfalcon', 'toonjaguar', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -404,57 +404,42 @@
       k.flash(1290); [1310, 1400, 1480].forEach(k.shake);
       k.logo([[0, 0, 3, 0, 0], [0, 0, 2.4, 0, 1, 0.2], [0, 0, 0.88, 0, 1, 0.6], [0, 0]], 420, 1270, 'ease-in'); k.ring(1430, 14);
     },
-    // a herd of shadow horses gallops straight at you out of the dust, and the leader jumps over your head with the logo behind it
+    // shadow horses gallop past a pale moon, more and more of them, until the herd is one solid blue mass; its tail end runs by and the logo is behind it
     IND: function (k) {
-      var land = 1760, jump = 1250, over = 1520, herd = [];
-      times(30, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [0.75, 1.9, 3.1, 1.25, 4.3, 2.5, 5.4][(i >> 1) % 7] * (0.85 + rnd(i) * 0.3), at: 1.1 + i * 0.27, ph: rnd(i) * 6 }); });
-      // one horse from the front, 2.5 tall, its hooves at 0, 0. col: shadow, light, blaze
-      function horse(c, x, y, s, ph, col) {
-        var nod = Math.sin(ph) * 0.05;
-        c.save(); c.translate(x, y - Math.abs(Math.sin(ph / 2)) * 0.16 * s); c.scale(s, s);
-        [-1, 1].forEach(function (d) { var u = Math.max(0, Math.sin(ph + d + 2.6)); limb(c, col[0], [[d * 0.2, -1], [d * 0.36, -0.6 - u * 0.1], [d * 0.3, -0.1 - u * 0.25]], 0.13); });
-        // the mane, blown back on both sides
-        c.fillStyle = col[1]; c.beginPath(); c.moveTo(-0.12, -2.3); [[0.34, -2.5], [0.24, -2.22], [0.6, -2.26], [0.32, -1.98], [0.66, -1.92], [0.34, -1.7], [0.58, -1.52], [0.24, -1.45]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(0.2, p[1] + 0.12, p[0], p[1] + nod * 2); }); c.lineTo(-0.1, -1.5); c.fill();
-        dot(c, col[0], 0, -1.08, 0.42, 0.52); path(c, col[0], 'M-.42 -1.2C-.4 -1.6 -.2 -1.7 -.17 -2.1L.17 -2.1C.2 -1.7 .4 -1.6 .42 -1.2Z');
-        path(c, col[1], 'M-.3 -1.25Q-.22 -.85 -.04 -.72L-.04 -1.35ZM.3 -1.25Q.22 -.85 .04 -.72L.04 -1.35Z');
-        // the front legs: one reaches down while the other folds up with its knee at you
-        [-1, 1].forEach(function (d) { var u = ease((Math.sin(ph + (d > 0 ? 0 : 3.14)) + 1) / 2), kx = d * (0.25 + 0.07 * u), ky = -0.5 - 0.32 * u, hx = d * (0.24 - 0.02 * u), hy = -0.1 - 0.36 * u; limb(c, col[0], [[d * 0.24, -1], [kx, ky]], 0.24); limb(c, col[0], [[kx, ky], [hx, hy]], 0.14); dot(c, col[1], kx, ky, 0.085, 0.1); poly(c, col[2], [[hx - 0.075, hy - 0.02], [hx + 0.075, hy - 0.02], [hx + 0.115, hy + 0.13], [hx - 0.115, hy + 0.13]]); });
-        c.translate(0, nod);
-        [-1, 1].forEach(function (d) { poly(c, col[0], [[d * 0.04, -2.36], [d * 0.13, -2.7], [d * 0.2, -2.32]]); poly(c, col[1], [[d * 0.09, -2.4], [d * 0.13, -2.58], [d * 0.16, -2.36]]); });
-        path(c, col[0], 'M0 -2.44C.16 -2.44 .23 -2.28 .22 -2.12C.21 -1.96 .13 -1.8 .12 -1.5C.17 -1.36 .14 -1.2 0 -1.2C-.14 -1.2 -.17 -1.36 -.12 -1.5C-.13 -1.8 -.21 -1.96 -.22 -2.12C-.23 -2.28 -.16 -2.44 0 -2.44Z');
-        path(c, col[1], 'M-.19 -2.02L-.1 -1.7L-.06 -2.05ZM.19 -2.02L.1 -1.7L.06 -2.05Z');
-        path(c, col[2], 'M0 -2.32L.055 -2.12L.03 -1.62L.07 -1.42L0 -1.34L-.07 -1.42L-.03 -1.62L-.055 -2.12Z'); path(c, col[0], 'M-.12 -2.44L.1 -2.46L.03 -2.12L-.02 -2.28Z');
-        [-1, 1].forEach(function (d) { dot(c, '#fff', d * 0.165, -2.08, 0.022, 0.034, d * 0.4); dot(c, col[1], d * 0.085, -1.3, 0.024, 0.036, d * 0.5); });
+      var land = 1760, inn = 760, full_ = 1120, blue = '#002c5f', few = [];
+      times(11, function (i) { few.push({ at: 40 + i * 78, y: [0.42, 0.55, 0.36, 0.72, 0.48, 0.86, 0.6][i % 7], s: 0.42 + i * 0.045 + rnd(i) * 0.12, ph: rnd(i + 3) * 6 }); });
+      // a horse galloping to the right, all one color: about 2.6 long, its hooves 0.95 under its middle
+      function horse(c, x, y, s, ph) {
+        c.save(); c.translate(x, y - Math.sin(ph) * 0.07 * s); c.rotate(Math.sin(ph + 0.8) * 0.06); c.scale(s, s);
+        [[0.56, 0, 0, 1], [0.6, 0, 0.75, 1], [-0.6, -0.08, 2.9, -1], [-0.56, -0.08, 3.6, -1]].forEach(function (l) {
+          var a = Math.sin(ph + l[2]) * 0.95 + 0.1, b = a - (l[3] > 0 ? 0.1 + 1.5 * Math.max(0, Math.cos(ph + l[2])) : 0.55 + 0.9 * Math.max(0, Math.cos(ph + l[2]))), kx = l[0] + Math.sin(a) * 0.42, ky = l[1] + Math.cos(a) * 0.42, hx = kx + Math.sin(b) * 0.46, hy = ky + Math.cos(b) * 0.46;
+          limb(c, blue, [[l[0], l[1]], [kx, ky]], l[3] > 0 ? 0.19 : 0.25); limb(c, blue, [[kx, ky], [hx, hy]], 0.095); poly(c, blue, [[hx - 0.05, hy - 0.05], [hx + 0.05, hy - 0.06], [hx + 0.13, hy + 0.09], [hx - 0.07, hy + 0.1]]);
+        });
+        path(c, blue, 'M-.8 -.14C-.78 -.42 -.5 -.47 -.25 -.4C0 -.34 .2 -.36 .4 -.42C.6 -.55 .78 -.8 .94 -1L.97 -1.17L1.07 -1.02C1.2 -.93 1.34 -.78 1.44 -.66C1.47 -.6 1.42 -.53 1.34 -.54C1.24 -.56 1.16 -.6 1.08 -.62C.98 -.5 .9 -.3 .82 -.08C.76 .1 .56 .17 .36 .15C.1 .16 -.15 .06 -.36 .06C-.5 .16 -.78 .14 -.8 -.14Z');
+        var v = Math.sin(ph) * 0.09; c.fillStyle = blue;
+        c.beginPath(); c.moveTo(1, -1.06); [[0.52, -1.16], [0.7, -0.98], [0.3, -0.98], [0.52, -0.78], [0.1, -0.76], [0.36, -0.58], [-0.02, -0.54], [0.3, -0.38]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(p[0] + 0.24, p[1] - 0.06 + v, p[0], p[1] + v); }); c.lineTo(0.8, -0.6); c.fill();
+        c.beginPath(); c.moveTo(-0.7, -0.4); c.bezierCurveTo(-1, -0.62 + v, -1.3, -0.3 - v, -1.75, -0.42 + v * 2); c.bezierCurveTo(-1.5, -0.2 - v, -1.35, -0.12, -1.5, 0.02 + v); c.bezierCurveTo(-1.15, 0, -0.95, -0.1, -0.76, -0.1); c.fill();
         c.restore();
       }
-      reveal(k, over - 40, land + 40, '#fff,#d9e8fb 35%,#4f8fe0 75%,#002c5f', 0.84, 420, { at: over + 20 });
+      reveal(k, full_, land + 40, '#fff,#dfeafa 35%,#6ea3e6 75%,#0a4a9c', 0.86, 460, { at: full_ + 160 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, p, hy = m - H * 0.12, f = 1.55, run = t / 1000, big = on(t, jump, over), g, x;
-        if (t < over) {
-          sky(c, W, H, m, ['#00224d', '#0a4390', '#5b9be6', '#5b9be6']);
-          // a pale moon that the herd comes out of
-          dot(c, '#8fbdf3', 0, hy - 0.25, 1.62); dot(c, '#dbeafc', 0, hy - 0.25, 1.36);
-          for (i = 0; i < 7; i++) { x = (i - 3) * W * 0.36; poly(c, '#0b3f86', [[x - 1.1, hy + 0.05], [x + (rnd(i) - 0.5) * 0.5, hy - 0.35 - rnd(i + 4) * 0.4], [x + 1.1, hy + 0.05]]); }
-          c.fillStyle = '#0a3573'; c.fillRect(-W - 0.1, hy, W * 2 + 0.2, H * 2);
-          // the ground rushing under you
-          for (i = 0; i < 26; i++) { var z = 0.35 + (i * 0.4 + 60 - run * 6) % 10.4, q = f / z; c.fillStyle = i % 2 ? '#0d3f88' : '#082d63'; c.fillRect(-W - 0.1, hy + 0.95 * q, W * 2 + 0.2, 0.09 * q); }
-          var list = herd.map(function (h) { return { h: h, z: h.at + 0.9 - run * 5.4 * (0.75 + 0.25 * run) }; }).filter(function (h) { return h.z > 0.42; }).sort(function (a, b) { return b.z - a.z; });
-          list.forEach(function (o, n) {
-            var q = f / o.z, x = o.h.x * q, y = hy + 0.95 * q, far = on(o.z, 1.2, 7), col = far > 0.6 ? ['#0f4a9c', '#2a68bd', '#bcd6f7'] : far > 0.25 ? ['#08336f', '#1a56a6', '#cfe2fa'] : ['#031a3c', '#10407f', '#e8f2ff'];
-            if (Math.abs(x) > W + q) return; if (Math.abs(o.h.x) < 0.3 && t > jump) return;
-            for (j = 0; j < 5; j++) dot(c, j % 2 ? '#7fb0ec' : '#a9cbf5', x + (rnd(n + j * 3) - 0.5) * q * 1.6, y - rnd(j + n) * 0.22 * q, q * (0.13 + 0.12 * rnd(j * 7 + n + Math.floor(t / 70))));
-            horse(c, x, y, q * 0.8, t / 62 + o.h.ph, col);
-          });
+        var i, x, y, s = Math.min(1, W / 2.4), R = W + 2.6 * s, rows = Math.ceil(H * 2 / (0.62 * s)) + 2;
+        if (t < full_) {
+          sky(c, W, H, m, ['#3f86d8', '#8fc0f5', '#e4f0fd']); dot(c, '#fff', 0, m - H * 0.1, Math.min(1.5, W * 0.8)); c.fillStyle = blue; c.fillRect(-W - 0.2, m + H * 0.8, W * 2 + 0.4, H);
+          few.forEach(function (h, n) { var p = (t - h.at) / 780; if (p <= 0 || p >= 1) return; x = mix(-W - 1.6 * h.s, W + 1.8 * h.s, p); y = m + H * h.y; for (i = 1; i < 5; i++) dot(c, '#c4dcf8', x - i * 0.42 * h.s - 0.5 * h.s, y + 0.85 * h.s - i * 0.05, (0.1 + 0.07 * i) * h.s * 1.3); horse(c, x, y, h.s, t / 58 + h.ph); });
         }
-        // the leader takes off, right over you
-        if (t > jump - 420 && t < over) { p = on(t, jump - 420, over); q = 0.35 + 1.65 * p * p + Math.pow(big, 3) * 9; horse(c, 0, hy + 1.05 * q - big * big * 2.2 * q * 0.55, q, big ? 1.6 : t / 62, ['#021127', '#0b3065', '#e8f2ff']); }
-        if (big > 0.6) { c.globalAlpha = t < over ? on(big, 0.72, 0.98) : 1; var up = Math.pow(on(t, over, land - 10), 1.5), y = m + H + 0.4 - up * (H * 2 + 3.2);
-          // its belly, with the back legs trailing off after it
-          c.fillStyle = '#021127'; c.beginPath(); c.moveTo(-W - 0.3, m - H - 4); c.lineTo(-W - 0.3, y + 0.5); c.quadraticCurveTo(0, y - 0.9, W + 0.3, y + 0.5); c.lineTo(W + 0.3, m - H - 4); c.fill();
-          [-1, 1].forEach(function (d) { limb(c, '#021127', [[d * W * 0.42, y - 0.6], [d * W * 0.36, y + 0.9], [d * W * 0.24, y + 2.1]], 0.42); poly(c, '#0b3065', [[d * W * 0.24 - 0.24, y + 2], [d * W * 0.24 + 0.24, y + 2], [d * W * 0.24 + 0.36, y + 2.5], [d * W * 0.24 - 0.36, y + 2.5]]); }); c.globalAlpha = 1; }
+        // the herd: horses along its front edge and its back edge, one solid color in between
+        var lead = mix(-R - 0.8, W + 0.9, on(t, inn, full_)), tail = mix(-W - 0.7, R + 1.4, Math.pow(on(t, full_, land), 1.1));
+        if (t > inn) {
+          c.fillStyle = blue; c.beginPath(); c.moveTo(tail, m - H - 0.5); for (i = 0; i <= rows; i++) c.lineTo(tail + (i % 2 ? 0.35 : 0) * s, m - H - 0.5 + i * (H * 2 + 1) / rows); for (i = rows; i >= 0; i--) c.lineTo(Math.max(tail, lead) - (i % 2 ? 0.4 : 0) * s, m - H - 0.5 + i * (H * 2 + 1) / rows); c.closePath(); if (lead > tail) c.fill();
+          for (i = 0; i < rows; i++) {
+            y = m - H + (i - 0.2) * 0.62 * s; if (t < full_) { horse(c, lead + (rnd(i) - 0.35) * 1.3 * s, y, 0.86 * s, t / 58 + rnd(i) * 6); horse(c, lead - (0.7 + rnd(i + 9)) * s, y + 0.3 * s, 0.86 * s, t / 58 + rnd(i + 5) * 6); }
+            if (t > full_) { horse(c, tail - (rnd(i + 2) - 0.45) * 1.3 * s, y, 0.86 * s, t / 58 + rnd(i + 1) * 6); horse(c, tail + (0.6 + rnd(i + 7) * 0.8) * s, y + 0.3 * s, 0.86 * s, t / 58 + rnd(i + 4) * 6); }
+          }
+        }
         wake(c, t, W, H, m);
       });
-      [250, 480, 690, 880, 1050, 1190].forEach(k.shake);
+      [860, 1000, 1140, 1300, 1450].forEach(k.shake);
     },
     // blue eyes open all over the dark; then one of them runs, left to right, and the logo is there behind it
     JAX: function (k) {
