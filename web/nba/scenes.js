@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -414,24 +414,47 @@
   }, { hit: function () {}, lead: 1.4, fx: function (o, at, L) { [0, 100, 200].forEach(function (b) { X.note(o, at(b / 1450), 620, 0.08, 0.3, { type: 'square', hold: 1, lp: [2000, 2000] }); }); X.note(o, at(400 / 1450), 1240, 0.2, 0.3, { type: 'square', hold: 1, lp: [2600, 2600] });
     [470, 600, 720, 850, 930].forEach(function (b, i) { var t = at(b / 1450), s = i % 2 ? -1 : 1; X.note(o, t, 520, 0.17, 0.3, { type: 'sawtooth', a: 0.08, hold: 1, lp: [900, 3500] }); X.note(o, t + 0.17, 370, 0.24, 0.3, { type: 'sawtooth', lp: [3000, 500], to: 250 }); X.jet(o, t, 0.36, 0.5, [s, -s]); }); X.flaps(o, at(0.75), 5, 0.08, 0.5); } });
 
-  // a clipper ship comes out of the fog under full sail, straight at you, and its bow wave throws up the logo
-  add('LAC', 1520, function (k) {
-    var W = innerWidth / 2 / k.unit, w = px(k, 3.4), h = w * 900 / 760, hu = h * k.zoom / k.unit, y, trip = [], top = k.top / k.unit;
-    glow(k, 'rgba(90,150,210,.75)', 1600, [[0, -0.4, 0.5, 0, 0], [0, -0.4, 1, 0, 1, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1540, 0);
-    k.near(k.pic('moon', px(k, 1.2), px(k, 1.2)), 0, [[-0.95, -1.5, 1, 0, 0], [-0.95, -1.55, 1, 0, 0.9, 0.25], [-0.95, -1.6, 1, 0, 0.9, 0.75], [-0.95, -1.8, 1, 0, 0]], 1300, 0, { under: true });
-    y = Math.min(k.swell([[-0.15, 1, 0.45]], 'hue-rotate(20deg)', -240, 2300), 2);
-    // it pitches over the swells as it grows; its keel stays in the water
-    times(16, function (i, t) { var s = 0.16 + Math.pow(t, 1.9) * 1.25, dip = Math.sin(t * 13) * 0.16 * (0.3 + t); trip.push([-0.35 * (1 - t) + 0.12 * t, y + 0.12 + t * 0.5 - hu * 0.42 * s + dip, s, Math.sin(t * 13 + 1) * 5, i ? 1 : 0, t * 0.86]); });
-    trip.push([0.1, y + 1.2 - hu * 0.8, 2.2, -6, 1, 0.95], [0.1, y + 2.4 - hu, 3.2, -8, 0]);
-    k.near(k.pic('clipper', w, h), 0, trip, 1430, 0, { ease: 'linear', gone: true });
-    k.swell([[0.3, 1.05, 0.75, true], [0.72, 1.12, 1, true]], 'hue-rotate(20deg)', -200, 2300);
-    // fog it comes through
-    times(9, function (i, t, s) { k.near(k.sprite('powder', 2, px(k, 4), px(k, 2), 0, 'opacity:.38', i % 2), 0, [[-W + t * W * 2, y - 0.8 + i % 3 * 0.3, 1, 0, 0], [-W * 1.05 + t * W * 2.1, y - 0.85 + i % 3 * 0.3, 1.1, i % 3 * 8, 1, 0.2], [s * (W + 2.4), y - 1 + i % 3 * 0.3, 1.5, i * 30 + 10, 0]], 900 + i * 40, 0, { ease: 'ease-in', gone: true }); });
-    // the bow wave: both sides, bigger each time
-    [[430, 0.55], [700, 0.9], [950, 1.4], [1160, 2]].forEach(function (p, i) { k.spray(-0.35 * (1 - i / 3) - p[1] * 0.12, y + 0.25 + i * 0.12, p[1] * 0.8, p[0]); k.shake(p[0]); });
-    k.spray(-0.7, y - 0.3, 2.4, 1330); k.spray(0.7, y - 0.3, 2.4, 1350); k.flash(1270); k.shake(1330);
-    k.logo([[0, 1.6, 0.4, -14, 0], [0, 1, 0.6, -10, 1, 0.12], [0, -0.4, 1.18, 4, 1, 0.62], [0, 0.05, 0.98, 0, 1, 0.85], [0, 0]], 400, 1290, OUT); k.shake(1520); k.ring(1520, 14);
-  }, { hit: X.tom, fx: function (o, at, L) { X.wave(o, at(0), L * 0.55, 0.5); X.wave(o, at(0.3), L * 0.6, 0.8); [0.28, 0.46, 0.62, 0.76].forEach(function (p, i) { X.noise(o, at(p), 0.4, 0.3 + i * 0.15, 'lowpass', 3600, 400); }); X.bell(o, at(0.12), 0.5, 660); X.bell(o, at(0.24), 0.5, 660); X.note(o, at(0.5), 92, L * 0.35, 0.3, { type: 'sawtooth', lp: [300, 700], a: 0.1 }); X.noise(o, at(0.86), 0.8, 1.1, 'lowpass', 6500, 300); X.boom(o, at(0.86), 0.8); } });
+  // hard to starboard: a ship's wheel as big as the screen spins, the whole sea tilts with it, and one giant wave buries everything
+  add('LAC', 1540, function (k) {
+    var land = 1540, helm = img('wheel'), fall = 1010;
+    // how far the wheel has turned: a pull left, a fast spin right, then left again
+    function steer(t) { return -0.5 * Math.sin(on(t, 0, 330) * 1.57) + 5.6 * Math.pow(on(t, 300, 760), 1.5) * (2 - on(t, 300, 760)) - 7.5 * Math.pow(on(t, 760, 1300), 1.6); }
+    film(k, land + 60, function (c, t, W, H, m) {
+      var tilt = 0.13 * Math.sin(on(t, 0, 380) * 3.14) - 0.34 * Math.sin(on(t, 300, 900) * 3.14) + 0.3 * on(t, 860, 1250), up = out(on(t, 0, 180)), D = Math.hypot(W, H) + 0.6, i, j, x, y, g;
+      function sheet(a) { g = c.createLinearGradient(0, m - H, 0, m + H); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#bfe0f7'); g.addColorStop(1, '#4b90d2'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      if (t > 1390) { sheet(1 - on(t, land - 40, land + 60)); return; }
+      c.globalAlpha = up; c.save(); c.translate(0, m); c.rotate(tilt);
+      g = c.createLinearGradient(0, -D, 0, 0); g.addColorStop(0, '#030716'); g.addColorStop(0.7, '#12285c'); g.addColorStop(1, '#6f8fc4'); c.fillStyle = g; c.fillRect(-D, -D * 1.2, D * 2, D * 2.4);
+      // rows of sea, each one closer
+      for (j = 0; j < 6; j++) {
+        var yb = 0.1 + j * j * 0.13 + j * 0.12, amp = 0.07 + j * 0.07; c.beginPath(); c.moveTo(-D, D * 1.5);
+        for (i = 0; i <= 40; i++) { x = -D + i / 40 * D * 2; y = yb + Math.sin(x * (3.2 - j * 0.4) + t / (150 + j * 14) * (j % 2 ? 1 : -1) + j) * amp - Math.abs(Math.sin(x * (1.7 - j * 0.15) - t / 210 + j * 2)) * amp * 1.5; c.lineTo(x, y); }
+        c.lineTo(D, D * 1.5); c.closePath(); g = c.createLinearGradient(0, yb - amp * 2, 0, yb + 1.1); g.addColorStop(0, ['#4f74b4', '#3a62a8', '#28509a', '#1b4087', '#123070', '#0c2258'][j]); g.addColorStop(1, '#050d2a'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(220,238,255,' + (0.25 + j * 0.1) + ')'; c.lineWidth = 0.02 + j * 0.008; c.stroke();
+      }
+      c.restore();
+      // rain
+      c.strokeStyle = 'rgba(200,220,255,.45)'; c.lineWidth = 0.014; c.beginPath(); for (i = 0; i < 70; i++) { x = (rnd(i) * 2 - 1) * (W + 1); y = m - H + ((rnd(i + 9) + t / 330) % 1) * H * 2.3 - 0.3; c.moveTo(x, y); c.lineTo(x - 0.1 - tilt * 0.6, y + 0.42); } c.stroke();
+      // the wheel, with a blur when it is fast
+      var size = Math.min(6.2, Math.max(W * 2.5, 3.6)), turn = steer(t), v = turn - steer(t - 16), n = Math.min(5, Math.ceil(Math.abs(v) / 0.05)), near = 1 + 0.12 * on(t, 700, 1200);
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(0.12, 0.16, size * 0.36, 0, 7); c.arc(0.12, 0.16, size * 0.24, 0, 7, true); c.fill();
+      for (i = n; i >= 0; i--) put(c, helm, 1, 0, 0, 0, size * near, turn - v * i / Math.max(1, n) * 1.6, i ? 0.28 : n > 1 ? 0.7 : 1);
+      // spray over the bow
+      c.fillStyle = '#eaf6ff'; for (i = 0; i < 70; i++) { var T = [260, 620, 860][i % 3] + rnd(i) * 70, u = (t - T) / 420; if (u < 0 || u > 1) continue; x = (i % 3 === 1 ? 1 : -1) * W * (0.95 - u * (0.5 + rnd(i + 4) * 1.4)); y = m + H * 0.7 - (2 + rnd(i + 7) * 3.6) * u * 1.5 + 5 * u * u; c.globalAlpha = up * (1 - u); c.beginPath(); c.arc(x, y, 0.03 + rnd(i + 2) * 0.06, 0, 7); c.fill(); }
+      // the wave: it rears up on the right, curls over and covers the screen
+      var w = on(t, fall, 1370), e = w * w * (3 - 2 * w), front = W + 0.8 - e * (W * 2 + H * 1.6 + 1.6), crest = m + H * 1.5 - out(on(t, fall - 40, 1200)) * H * 2.6; if (!w) return;
+      c.globalAlpha = up;
+      // the lip and the hollow under it, as points: down the face, round the curl and back over the top
+      function curve(o) { var l = [], h = H * 1.1, q, n; for (n = 0; n <= 12; n++) { q = n / 12; l.push([front + h * 0.95 - Math.sin(q * 2.5) * h * 0.22 + o, m + H * 1.2 + (crest + h * 0.55 - m - H * 1.2) * q]); } for (n = 1; n <= 12; n++) { q = n / 12; l.push([front + h * 0.82 - Math.sin(q * 1.57) * h * 0.75 + o * (1 - q * 0.6), crest + h * 0.55 - Math.sin(q * 3.14) * h * 0.42 + q * h * 0.12 + o * 0.3]); } for (n = 1; n <= 14; n++) { q = n / 14; l.push([front + h * 0.07 + q * (W * 2 + H * 2.4) + o * 0.4, crest + h * 0.67 - Math.pow(q, 0.45) * h * 0.95 + o * 0.5]); } return l; }
+      function shape(l) { c.beginPath(); l.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.lineTo(front + W * 3 + H * 3, m + H * 1.4); c.closePath(); }
+      var lip = curve(0); g = c.createLinearGradient(0, crest - H * 0.4, 0, m + H); g.addColorStop(0, '#9fd3f5'); g.addColorStop(0.25, '#2f7cc9'); g.addColorStop(0.6, '#12449a'); g.addColorStop(1, '#081f5c'); c.fillStyle = g; shape(lip); c.fill();
+      for (j = 1; j < 9; j++) { c.strokeStyle = 'rgba(215,240,255,' + (0.75 - j * 0.07) + ')'; c.lineWidth = 0.1 - j * 0.008; c.beginPath(); curve(j * j * 0.05 + j * 0.12).forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.stroke(); }
+      c.fillStyle = '#fff'; lip.forEach(function (p, i) { for (j = 0; j < 5; j++) { var z = (i > 11 && i < 27 ? 0.17 : 0.09) * (0.5 + rnd(i * 5 + j)); c.beginPath(); c.arc(p[0] + (rnd(i * 7 + j) - 0.6) * 0.42, p[1] + (rnd(i * 11 + j) - 0.4) * 0.42 + Math.sin(t / 50 + i + j) * 0.04, z, 0, 7); c.fill(); } });
+      w = on(t, 1250, 1390); if (w) sheet(w);
+    }, { under: true });
+    [300, 640, 880, 1180, 1290].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0.7, 0.5, -24, 0], [0, 0.45, 0.7, -16, 1, 0.15], [0, -0.12, 1.4, 6, 1, 0.6], [0, 0.03, 0.94, 0, 1, 0.82], [0, 0]], 420, land - 200);
+    k.spray(-0.7, 0.9, 1.9, land - 120); k.spray(0.7, 0.9, 1.9, land - 100);
+  }, { hit: X.boom, lead: 1.4, fx: function (o, at, L) { X.wave(o, at(0), L * 0.7, 0.6); X.noise(o, at(0), L * 0.9, 0.16, 'highpass', 4200); times(6, function (i) { X.tom(o, at(0.04 + i * 0.03), 0.3, 180); }); times(14, function (i) { X.tom(o, at(0.24 + i * 0.019), 0.34, 210 + i * 5); }); times(13, function (i) { X.tom(o, at(0.55 + i * 0.022), 0.34, 260 - i * 6); }); [0.19, 0.41, 0.57].forEach(function (p, i) { X.noise(o, at(p), 0.35, 0.6, 'bandpass', 1500, 500, { a: 0.03, pan: i % 2 ? [0.7, 0] : [-0.7, 0] }); }); X.noise(o, at(0.66), L * 0.36, 1.3, 'lowpass', 300, 5200, { a: L * 0.2, pan: [0.7, 0] }); X.boom(o, at(0.82), 0.9); } });
 
   // Showtime: searchlights sweep a closed curtain, meet in the middle, and it flies open on the logo
   add('LAL', 1300, function (k) {
