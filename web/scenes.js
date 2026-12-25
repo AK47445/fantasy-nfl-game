@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -952,8 +952,9 @@
     },
     // through the twisting tunnels of a gold mine into the daylight at the far end, which fills the screen, and the logo comes out of the white
     SF: function (k) {
-      var land = 1500, down = 1330, L = 15.5, f = 1.25;
-      function far(t) { var p = on(t, 0, down + 60); return L * (0.62 * p + 0.38 * p * p * p); }
+      var land = 1760, down = 1590, L = 15.02, f = 1.25;
+      // how far in you are: one steady speed, easing off just before the way out so the daylight grows evenly
+      function far(t) { var a = 1000, left = 3.4; return L + 0.4 - (t < a ? left + (L + 0.4 - left) * (1 - t / a) : left * Math.exp(-(t - a) * (L + 0.4 - left) / a / left)); }
       function bend(z) { return Math.sin(z * 0.52) * 1.5 * Math.pow(on(z, L, 3), 0.8); }
       film(k, down, function (c, t, W, H, m) {
         var i, j, z, q, x, y, run = far(t), g = Math.max(1, H / 2.1), D = Math.hypot(W, H), glow;
@@ -972,7 +973,7 @@
         }
         c.restore();
         // the daylight swallows everything
-        q = f / Math.max(0.25, L + 0.4 - run); q = 0.9 * q + Math.pow(on(t, 780, down - 30), 3) * D * 2.4; glow = c.createRadialGradient(at(L + 0.4), 0, 0, at(L + 0.4), 0, q); glow.addColorStop(0, '#fff'); glow.addColorStop(0.45, '#fff'); glow.addColorStop(1, 'rgba(255,255,255,0)'); full(c, W, H, m, glow);
+        q = 1.75 * f / (L + 0.4 - run); q *= 1 + on(t, 1350, down - 40) * 2; x = (bend(L + 0.4) - bend(run)) * f / (L + 0.4 - run); glow = c.createRadialGradient(x, 0, 0, x, 0, q); glow.addColorStop(0, '#fff'); glow.addColorStop(0.4, '#fff'); glow.addColorStop(1, 'rgba(255,255,255,0)'); full(c, W, H, m, glow);
         wake(c, t, W, H, m);
       });
       reveal(k, down - 30, land + 170, '#fff,#fff', 0.78, 420, { at: land - 90, fade: true, ease: 'ease-out' });
