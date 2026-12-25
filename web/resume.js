@@ -8,7 +8,7 @@
   'use strict';
   var R = window.RND;
   if (!R || !R.hooks) return;
-  var H = R.hooks, KEY = RND_KEY('rnd-resume-v1'), WEEKLY = 'rnd-weekly-draft-v1';
+  var H = R.hooks, KEY = RND_KEY('rnd-resume-v1'), WEEKLY = RND_KEY('rnd-weekly-draft-v1');
   var seed = null, resuming = null, live = false, game = null;
 
   function mulberry(a) {

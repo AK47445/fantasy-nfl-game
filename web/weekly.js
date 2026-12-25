@@ -1,39 +1,68 @@
-/* Roll & Draft weekly league: draft for this week's real NFL games, then watch the points add up live.
+/* Roll & Draft weekly league: draft for this week's real games, then watch the points add up live.
    One draft a week: once it's finished that's your team until ESPN moves to the next week, and an unfinished one picks up where it was.
    The draft works like any other, but only teams whose game hasn't kicked off can come up, and the number next to each
    player is his average a game this season. Live points come from ESPN's public box scores and are scored with the
    game's usual PPR rules. Field goal distances aren't in a live box score, so kickers are an estimate until the
-   nightly data catches up. */
+   nightly data catches up.
+   NBA teams play two to four times a week, so each player there counts for one game: his team's next one when the draft
+   ends. Everyone gets eight games however late they draft, and nobody can draft a game that has already started. */
 (function () {
   'use strict';
   var R = window.RND;
-  if (!R || !R.app || window.RND_SPORT === 'nba') return; // football only for now
+  if (!R || !R.app || !window.RND_PROFILE) return;
+  var NBA = window.RND_SPORT === 'nba';
   var H = R.hooks, A = R.app, esc = R.esc, fmt = R.fmt;
   var $ = function (id) { return document.getElementById(id); };
-  var API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
-  var ABBR = { LAR: 'LA', WSH: 'WAS' }; // ESPN's team codes that differ from ours
-  var LKEY = 'rnd-weekly-v1';
+  var API = 'https://site.api.espn.com/apis/site/v2/sports/' + (NBA ? 'basketball/nba/' : 'football/nfl/');
+  var ABBR = NBA ? {} : { LAR: 'LA', WSH: 'WAS' }; // ESPN's team codes that differ from ours
+  var LKEY = RND_KEY('rnd-weekly-v1');
   var week = null, lobbySetup = null, timer = null, drafted = false; // drafted: the results on screen are a weekly draft's
 
   function ours(a) { return ABBR[a] || a; }
   function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
   /* ---------- this week's games ---------- */
+  function game(ev) {
+    var t = ev.competitions[0].competitors;
+    return {
+      id: ev.id, date: ev.date, state: ev.status.type.state, detail: ev.status.type.shortDetail, off: ev.status.type.name === 'STATUS_POSTPONED',
+      teams: t.map(function (x) { return ours(x.team.abbreviation); }),
+      score: t.reduce(function (o, x) { o[ours(x.team.abbreviation)] = +x.score || 0; return o; }, {})
+    };
+  }
   function loadWeek() {
+    if (NBA) return loadNbaWeek();
     return getJSON(API + 'scoreboard').then(function (j) {
       R.liveJson = j; if (R.live) R.live(j);
       var type = j.season && j.season.type; // 2 regular season, 3 playoffs
-      var games = (j.events || []).map(function (ev) {
-        var c = ev.competitions[0], t = c.competitors;
-        return {
-          id: ev.id, date: ev.date, state: ev.status.type.state, detail: ev.status.type.shortDetail,
-          teams: t.map(function (x) { return ours(x.team.abbreviation); }),
-          score: t.reduce(function (o, x) { o[ours(x.team.abbreviation)] = +x.score || 0; return o; }, {})
-        };
-      });
-      week = { season: j.season && j.season.year, week: j.week && j.week.number, type: type, games: games, label: (type === 3 ? 'Playoffs week ' : 'Week ') + (j.week && j.week.number) };
+      week = { season: j.season && j.season.year, week: j.week && j.week.number, type: type, games: (j.events || []).map(game), label: (type === 3 ? 'Playoffs week ' : 'Week ') + (j.week && j.week.number) };
       week.id = week.season + '-' + week.type + '-' + week.week;
       return week;
+    });
+  }
+  // The NBA has no weeks of its own: ours run Monday to Sunday, and end at 10:00 UTC on Monday, after the last West Coast game.
+  // ESPN gives one day at a time. A past day that's all final isn't asked for again, and a coming day only every half hour.
+  // The id is <year>-4-<week of the year>: 4 is the off-season in football, so it can't be a football week, and the database rules take it.
+  var DAY = 86400000, days = {};
+  function nbaWeek(now) {
+    var today = Math.floor((now - 10 * 3600000) / DAY) * DAY, mon = today - (new Date(today).getUTCDay() + 6) % 7 * DAY, year = new Date(mon + 3 * DAY).getUTCFullYear();
+    function text(t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+    var a = text(mon), b = text(mon + 6 * DAY);
+    return { today: today, monday: mon, id: year + '-4-' + (Math.floor((mon + 3 * DAY - Date.UTC(year, 0, 1)) / (7 * DAY)) + 1), label: a + '–' + (a.slice(0, 3) === b.slice(0, 3) ? b.slice(4) : b), season: window.FNG_DATA.season };
+  }
+  function loadNbaWeek() {
+    var w = nbaWeek(Date.now()), list = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return w.monday + n * DAY; });
+    return Promise.all(list.map(function (d) {
+      var old = days[d];
+      if (old && (d < w.today ? old.games.every(function (g) { return g.state === 'post'; }) : d > w.today && Date.now() - old.at < 30 * 60000)) return old.games;
+      return getJSON(API + 'scoreboard?dates=' + new Date(d).toISOString().slice(0, 10).replace(/-/g, '')).then(function (j) {
+        var games = (j.events || []).filter(function (ev) { return ev.season.type !== 1; }).map(game).filter(function (g) { return g.teams.every(function (t) { return window.FNG_TEAMS[t]; }); }); // no preseason or All-Star games
+        days[d] = { at: Date.now(), games: games };
+        return games;
+      });
+    })).then(function (all) {
+      w.games = [].concat.apply([], all).sort(function (a, b) { return Date.parse(a.date) - Date.parse(b.date); });
+      return week = w;
     });
   }
   function openTeams() { // teams that play this week and haven't kicked off yet
@@ -91,10 +120,10 @@
     if (prevFinish) prevFinish(st);
     if (!R.setup.weekly) return;
     var league = {
-      id: R.setup.weekly.id, label: R.setup.weekly.label, made: Date.now(),
+      sport: window.RND_SPORT, id: R.setup.weekly.id, label: R.setup.weekly.label, made: Date.now(),
       teams: st.map(function (r) {
         var p = r.participant;
-        return { name: p.name, ai: p.isAi, slots: Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null]; }) };
+        return { name: p.name, ai: p.isAi, slots: Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team) : []); }) };
       })
     };
     saveLeague(league);
@@ -130,6 +159,7 @@
   // Once signed in: this week's team goes into the account, and onto the leaderboard when the player has a name.
   // Only after the account's own teams have arrived, so a second draft on a new device can't get there first.
   var synced = null, posting = false;
+  function nine(a) { while (a.length < 9) a.push(''); return a; } // the database rules want nine, and the NBA has eight spots
   function publish() {
     var l = A.signedIn() && synced === A.user.uid && mine(), uid = l && A.user.uid;
     if (!l) return;
@@ -145,7 +175,7 @@
     A.fb().then(function (F) {
       var ref = F.db.collection('weekly').doc(l.id).collection('teams').doc(uid);
       return ref.get().then(function (d) { // the first one posted stays
-        return d.exists || ref.set({ name: name, photo: window.RND_PROFILE.pack(look.icon, look.team, A.user.photoURL), picks: people[0].slots.map(function (s) { return [s[0], s[3], s[4] || '', s[1]].join('|'); }), at: F.FieldValue.serverTimestamp() });
+        return d.exists || ref.set({ name: name, photo: window.RND_PROFILE.pack(look.icon, look.team, A.user.photoURL), picks: nine(people[0].slots.map(function (s) { return [s[0], s[3], s[4] || '', s[1], s[5] || ''].join('|'); })), at: F.FieldValue.serverTimestamp() });
       });
     }).then(function () { l.posted = true; keep(l); board.at = 0; refresh(); }).catch(function () {}).then(function () { posting = false; });
   }
@@ -153,11 +183,11 @@
     renderTile();
     if (!A.signedIn()) return;
     var uid = A.user.uid;
-    A.fb().then(function (F) { return F.db.collection('users').doc(uid).collection('weekly').orderBy('made', 'desc').limit(10).get(); }).then(function (q) {
+    A.fb().then(function (F) { return F.db.collection('users').doc(uid).collection('weekly').orderBy('made', 'desc').limit(20).get(); }).then(function (q) {
       if (!A.signedIn() || A.user.uid !== uid) return;
       var seen = {};
       leagues().forEach(function (l) { seen[l.made] = true; });
-      q.docs.forEach(function (d) { try { var l = JSON.parse(d.data().json); l.uid = l.saved = uid; if (!seen[l.made]) keep(l); } catch (e) {} });
+      q.docs.forEach(function (d) { try { var l = JSON.parse(d.data().json); l.uid = l.saved = uid; if (!seen[l.made] && (l.sport || 'nfl') === window.RND_SPORT) keep(l); } catch (e) {} });
       synced = uid;
       refresh();
     }).catch(function () {});
@@ -169,6 +199,18 @@
   /* ---------- live scoring ---------- */
   function n(x) { return +x || 0; }
   function split(x) { return String(x || '0/0').split(/[\/-]/).map(n); }
+  function scoreNba(sum) {
+    var out = { players: {}, dst: {} };
+    ((sum.boxscore && sum.boxscore.players) || []).forEach(function (side) {
+      (side.statistics || []).forEach(function (cat) {
+        cat.athletes.forEach(function (a) {
+          function v(k) { return n(a.stats[cat.keys.indexOf(k)]); }
+          out.players[a.athlete.id] = v('points') + 1.2 * v('rebounds') + 1.5 * v('assists') + 3 * v('steals') + 3 * v('blocks') - v('turnovers');
+        });
+      });
+    });
+    return out;
+  }
   // athlete id -> points, and team -> D/ST points, from one game's box score
   function scoreGame(sum, game) {
     var out = { players: {}, dst: {} };
@@ -209,30 +251,30 @@
     return out;
   }
   var boxes = {}; // game id -> its last score sheet. A finished game isn't asked for again, and a failed request keeps the old numbers.
-  function scoresFor(w, teams) { // teams: only their games, or every game if left out
-    var started = w.games.filter(function (g) { return g.state !== 'pre' && (!teams || g.teams.some(function (t) { return teams.indexOf(t) >= 0; })); });
+  function scoresFor(w, spots) { // only the games these spots need
+    var started = w.games.filter(function (g) { return g.state !== 'pre' && spots.some(function (s) { return gameFor(s, w) === g; }); }), box = {};
     return Promise.all(started.map(function (g) {
       var old = boxes[g.id];
-      if (old && old.done) return old;
-      return getJSON(API + 'summary?event=' + g.id).then(function (s) { var x = scoreGame(s, g); x.done = g.state === 'post'; return boxes[g.id] = x; }).catch(function () { return old || { players: {}, dst: {} }; });
-    })).then(function (all) {
-      var players = {}, dst = {};
-      all.forEach(function (x) { Object.keys(x.players).forEach(function (k) { players[k] = (players[k] || 0) + x.players[k]; }); Object.keys(x.dst).forEach(function (k) { dst[k] = x.dst[k]; }); });
-      return { players: players, dst: dst, week: w };
-    });
+      if (old && old.done) { box[g.id] = old; return; }
+      return getJSON(API + 'summary?event=' + g.id).then(function (s) { var x = NBA ? scoreNba(s) : scoreGame(s, g); x.done = g.state === 'post'; box[g.id] = boxes[g.id] = x; }).catch(function () { box[g.id] = old; });
+    })).then(function () { return { box: box, week: w }; });
   }
-  function liveScores() { return loadWeek().then(function (w) { return scoresFor(w); }); }
-  // One spot's points so far, or null if his game hasn't started
+  // One spot's points so far, or null if his game hasn't started. A spot is [slot, name, position, team, ESPN id, game id (NBA)].
   function spotPts(s, live) {
-    var g = gameFor(s[3], live.week);
-    return !g || g.state === 'pre' ? null : s[2] === 'DST' ? (live.dst[s[3]] || 0) : (live.players[String(s[4])] || 0);
+    var g = gameFor(s, live.week), x = g && live.box[g.id];
+    return !g || g.state === 'pre' ? null : !x ? 0 : (s[2] === 'DST' ? x.dst[s[3]] : x.players[String(s[4])]) || 0;
   }
-  function gameFor(team, w) { return w.games.filter(function (g) { return g.teams.indexOf(team) >= 0; })[0]; }
+  function gameFor(s, w) { return w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0 && (!NBA || g.id === s[5]); })[0]; }
+  // The NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
+  function nextGame(team) {
+    var all = week.games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
+    return (all.filter(function (g) { return g.state === 'pre' && Date.parse(g.date) > Date.now(); })[0] || all[all.length - 1] || {}).id || '';
+  }
   function when(g) {
     if (!g) return 'No game this week';
     if (g.state === 'pre') return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     var s = g.teams.map(function (t) { return t + ' ' + g.score[t]; }).join(' · ');
-    return (g.state === 'post' ? 'Final · ' : g.detail + ' · ') + s;
+    return (g.off ? 'Postponed · ' : g.state === 'post' ? 'Final · ' : g.detail + ' · ') + s;
   }
 
   function openLive() {
@@ -248,26 +290,26 @@
     timer = setInterval(function () { if (!$('weekly').hidden) draw(l); else clearInterval(timer); }, 60000);
   }
   function draw(l) {
-    liveScores().then(function (live) {
+    loadWeek().then(function (w) { return scoresFor(w, [].concat.apply([], l.teams.map(function (t) { return t.slots; }))); }).then(function (live) {
       var w = live.week, inWeek = w.id === l.id;
       var people = l.teams.filter(function (t) { return !t.ai; }); // drafts from before it was just you can have CPUs in them
       var teams = (people.length ? people : l.teams).map(function (t) {
         var rows = t.slots.map(function (s) {
-          var team = s[3], g = inWeek ? gameFor(team, w) : null;
+          var team = s[3], g = inWeek ? gameFor(s, w) : null;
           var pts = inWeek ? spotPts(s, live) : null;
           return { slot: s[0], name: s[1], pos: s[2], team: team, pts: pts, g: g };
         });
         return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
       var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; }), done = w.games.every(function (g) { return g.state === 'post'; });
-      $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final. Kickers are estimated from the box score.' : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at kickoff.';
+      $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final.' + (NBA ? '' : ' Kickers are estimated from the box score.') : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at ' + (NBA ? 'tip-off.' : 'kickoff.');
       $('wkBody').innerHTML = teams.map(function (t, i) {
         return '<div class="panel st wk-team"><div class="st-top">' + (teams.length > 1 ? '<span class="place">' + (i + 1) + '</span>' : '') + '<b>' + esc(t.name) + (t.ai ? ' <small>CPU</small>' : '') + '</b><span class="tp">' + fmt(t.total) + '</span></div>' +
           '<div class="wk-rows">' + t.rows.map(function (r) {
             return '<div class="wk-row"><span class="sl">' + R.sl(r.slot) + '</span><span class="who"><b>' + esc(r.name) + '</b><small>' + esc(when(r.g)) + '</small></span><span class="p">' + (r.pts == null ? '–' : fmt(r.pts)) + '</span></div>';
           }).join('') + '</div></div>';
       }).join('');
-      if (inWeek) drawBoard(live);
+      if (inWeek) drawBoard(w);
     }).catch(function () { $('wkNote').textContent = 'Couldn\'t reach the live scores. Check your connection and hit Refresh.'; });
   }
 
@@ -283,24 +325,32 @@
     });
   }
   // Someone else's picks: one player a spot, nobody twice, and nobody whose game was well under way when the team was posted.
-  function total(x, live) {
-    var at = x.at && x.at.toMillis ? x.at.toMillis() : 0, spots = {}, used = {}, sum = 0;
-    (Array.isArray(x.picks) ? x.picks : []).forEach(function (t) {
-      var p = String(t).split('|'), dst = p[0] === 'DST', who = dst ? p[1] : p[2], g = gameFor(p[1], live.week);
-      if (window.FNG.STARTING_SLOTS.indexOf(p[0]) < 0 || spots[p[0]] || used[who]) return;
-      spots[p[0]] = used[who] = true;
-      if (g && at < Date.parse(g.date) + GRACE) sum += spotPts([p[0], '', dst ? 'DST' : '', p[1], p[2]], live) || 0;
+  function spotsOf(x, w) {
+    var at = x.at && x.at.toMillis ? x.at.toMillis() : 0, spots = {}, used = {};
+    return (Array.isArray(x.picks) ? x.picks : []).map(function (t) {
+      var p = String(t).split('|'), dst = p[0] === 'DST';
+      return [p[0], '', dst ? 'DST' : '', p[1], p[2], p[4]];
+    }).filter(function (s) {
+      var who = s[2] ? s[3] : s[4], g = gameFor(s, w);
+      if (window.FNG.STARTING_SLOTS.indexOf(s[0]) < 0 || spots[s[0]] || used[who]) return false;
+      spots[s[0]] = used[who] = true;
+      return g && at < Date.parse(g.date) + GRACE;
     });
-    return sum;
   }
-  function drawBoard(live) {
-    var id = live.week.id, P = window.RND_PROFILE;
-    loadBoard(id).then(function (rows) {
+  function drawBoard(w) {
+    var P = window.RND_PROFILE;
+    loadBoard(w.id).then(function (rows) {
+      var teams = rows.map(function (r) { return { me: A.user && r.uid === A.user.uid, x: r.x, spots: spotsOf(r.x, w) }; });
+      return scoresFor(w, [].concat.apply([], teams.map(function (t) { return t.spots; }))).then(function (live) {
+        teams.forEach(function (t) { t.pts = Math.round(t.spots.reduce(function (a, s) { return a + (spotPts(s, live) || 0); }, 0) * 10) / 10; });
+        return teams;
+      });
+    }).then(function (teams) {
       if (!$('wkBoard')) return;
-      var all = rows.map(function (r) { return { me: A.user && r.uid === A.user.uid, x: r.x, pts: Math.round(total(r.x, live) * 10) / 10 }; }).sort(function (a, b) { return b.pts - a.pts; }), place = 0;
+      var all = teams.sort(function (a, b) { return b.pts - a.pts; }), place = 0;
       var ask = !A.signedIn() ? '<p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="sign">Sign in</button>'
         : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
-      $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + esc(live.week.label) + ' leaderboard</h2>' + (all.length ? '<ol class="lboard">' + all.map(function (r, i) {
+      $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + esc(w.label) + ' leaderboard</h2>' + (all.length ? '<ol class="lboard">' + all.map(function (r, i) {
         var l = P.row(r.x);
         if (!i || r.pts !== all[i - 1].pts) place = i + 1; // ties share a place
         return '<li' + (r.me ? ' class="me"' : '') + '><span class="rk">' + place + '</span>' + (P.face(l.icon, l.team) || (l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer">' : '<i></i>')) + '<b>' + esc(l.name) + '</b>' + P.logo(l.team) + '<span class="pt">' + fmt(r.pts) + '</span></li>';
@@ -328,7 +378,7 @@
     }
     if (!t) { put(); return; }
     if (!bar.drawn || bar.team !== l.made) { bar.team = l.made; put(); }
-    scoresFor(week, t.slots.map(function (s) { return s[3]; })).then(function (live) { if (bar.team === l.made && mine()) put(live); });
+    scoresFor(week, t.slots).then(function (live) { if (bar.team === l.made && mine()) put(live); });
   }
 
   /* ---------- the tile on the main screen ---------- */
@@ -342,7 +392,7 @@
     tile.querySelector('b').textContent = 'Weekly league · ' + week.label;
     tile.dataset.week = week.label;
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
-    tile.querySelector('small').textContent = has ? 'Your team is in. See how it\'s doing.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that haven\'t played yet. Points add up live during the games.';
+    tile.querySelector('small').textContent = has ? 'Your team is in. See how it\'s doing.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that ' + (NBA ? 'still play this week. Each player\'s next game counts.' : 'haven\'t played yet. Points add up live during the games.');
     tile.querySelector('button').textContent = has ? 'See your team' : going ? 'Resume draft' : 'Draft this week';
     renderBar(); publish();
   }
