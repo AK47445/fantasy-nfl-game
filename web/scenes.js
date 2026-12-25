@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1700, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -365,49 +365,35 @@
       });
       k.shake(toss + 20);
     },
-    // the fire bronco: a black horse with a blazing mane circles you in the dark, faster and faster, leaving fire behind it, until the ring of fire blazes up over everything and bursts open on the logo
+    // stars come out over the Rockies and join up into a wild horse; the horse wakes, gallops across the sky and leaps right at you, and its whole body is a window onto the logo
     DEN: function (k) {
-      var land = 1700, blaze = 1010, burst = 1270, ink = '#060a14', fire = ['#d63a05', '#fb4f14', '#ff9420', '#ffd84a'];
-      // a flame from x, y: l long, w wide, leaning a, and it flickers
-      function flame(c, col, x, y, l, w, a, ph) { var s = Math.sin(ph) * 0.22; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(0, -w); c.bezierCurveTo(-l * 0.3, -w * 1.5 + s * w, -l * 0.6, -w * 0.4 + s * l * 0.5, -l, s * l * 0.6); c.bezierCurveTo(-l * 0.6, w * 0.5 + s * l * 0.4, -l * 0.3, w * 1.4, 0, w); c.closePath(); c.fill(); c.restore(); }
-      // the horse galloping to the right, about 2.6 long, its hooves at 0, 0. ph: its stride
-      function horse(c, ph, t) {
-        c.save(); c.translate(0, -0.98 - Math.max(0, Math.sin(ph + 0.6)) * 0.16); c.rotate(Math.sin(ph) * 0.07);
-        for (var q = 0; q < 3; q++) for (var i = 0; i < 4; i++) flame(c, fire[q + 1], -0.86 + i * 0.03, -0.18 + i * 0.05, (1.35 - q * 0.36) * (0.75 + rnd(i + 4) * 0.4), 0.13 - q * 0.03, 0.12 + i * -0.16, t / 60 + i * 2 + q);
-        function leg(x, y, p, back) { var a = (back ? 0.72 : 0.8) * Math.sin(p) + (back ? -0.05 : 0.1), b = a - (back ? 0.35 : 0.05) - Math.max(0, Math.cos(p)) * (back ? 1 : 1.45), kx = x + Math.sin(a) * 0.46, ky = y + Math.cos(a) * 0.46, hx = kx + Math.sin(b) * 0.46, hy = ky + Math.cos(b) * 0.46; limb(c, ink, [[x, y], [kx, ky]], back ? 0.27 : 0.21); limb(c, ink, [[kx, ky], [hx, hy]], 0.1); dot(c, ink, hx + 0.03, hy, 0.1, 0.075, -b); flame(c, fire[2], hx, hy, 0.3, 0.06, 0.1, t / 40 + x); }
-        leg(0.62, 0.08, ph + 0.7); leg(-0.68, 0.02, ph + 3.2, true); leg(0.54, 0.1, ph); leg(-0.78, 0.02, ph + 2.5, true);
-        path(c, ink, 'M-.78 -.3C-.5 -.42 -.1 -.3 .3 -.42C.44 -.52 .6 -.78 .78 -1C.88 -1.14 1.04 -1.2 1.2 -1.12C1.34 -1.02 1.5 -.84 1.64 -.7C1.72 -.6 1.68 -.46 1.56 -.46C1.44 -.46 1.36 -.54 1.26 -.56C1.14 -.56 1.1 -.44 1.04 -.28C.98 -.1 .94 .02 .84 .14C.64 .32 .3 .26 0 .2C-.3 .16 -.46 .3 -.72 .24C-1.04 .16 -1.08 -.18 -.78 -.3Z'); poly(c, ink, [[0.98, -1.06], [1.0, -1.34], [1.14, -1.08]]); poly(c, ink, [[1.06, -1.06], [1.13, -1.32], [1.21, -1.06]]);
-        dot(c, fire[3], 1.25, -0.88, 0.045, 0.03, 0.6);
-        for (q = 0; q < 3; q++) for (i = 0; i < 7; i++) flame(c, fire[q + 1], mix(1.06, 0.34, i / 6), mix(-1.12, -0.44, i / 6), (0.95 - q * 0.27) * (0.8 + rnd(i + 11) * 0.45), 0.13 - q * 0.03, 0.62 - i * 0.09 + (rnd(i + 21) - 0.5) * 0.3, t / 55 + i * 1.6 + q);
-        c.restore();
+      var land = 1600, lit = 640, leap = 880, orange = '#fb4f14', stars = times2(70, function (i) { return [rnd(i) * 2 - 1, rnd(i + 80) * 1.5 - 1, 0.012 + rnd(i + 30) * 0.02]; });
+      var BODY = 'M-.78 -.3C-.5 -.42 -.1 -.3 .3 -.42C.44 -.52 .6 -.78 .78 -1C.88 -1.14 1.04 -1.2 1.2 -1.12C1.34 -1.02 1.5 -.84 1.64 -.7C1.72 -.6 1.68 -.46 1.56 -.46C1.44 -.46 1.36 -.54 1.26 -.56C1.14 -.56 1.1 -.44 1.04 -.28C.98 -.1 .94 .02 .84 .14C.64 .32 .3 .26 0 .2C-.3 .16 -.46 .3 -.72 .24C-1.04 .16 -1.08 -.18 -.78 -.3ZM.98 -1.06L1 -1.36L1.16 -1.08Z';
+      // where the knees and hooves are at stride ph
+      function legs(ph) { return [[0.62, 0.08, ph + 0.7, 0], [-0.68, 0.02, ph + 3.2, 1], [0.54, 0.1, ph, 0], [-0.78, 0.02, ph + 2.5, 1]].map(function (l) { var b = l[3], a = (b ? 0.72 : 0.8) * Math.sin(l[2]) + (b ? -0.05 : 0.1), e = a - (b ? 0.35 : 0.05) - Math.max(0, Math.cos(l[2])) * (b ? 1 : 1.45), kx = l[0] + Math.sin(a) * 0.46, ky = l[1] + Math.cos(a) * 0.46; return [[l[0], l[1]], [kx, ky], [kx + Math.sin(e) * 0.46, ky + Math.cos(e) * 0.46], b]; }); }
+      // the horse as one shape, o fatter all round; its mane and tail stream back
+      function horse(c, col, ph, t, o) {
+        c.strokeStyle = col; c.lineJoin = 'round'; c.lineWidth = o * 2; path(c, col, BODY); if (o) c.stroke(PATHS[BODY]);
+        legs(ph).forEach(function (l) { limb(c, col, [l[0], l[1]], (l[3] ? 0.25 : 0.2) + o * 2); limb(c, col, [l[1], l[2]], 0.09 + o * 2); dot(c, col, l[2][0] + 0.02, l[2][1], 0.065 + o, 0.05 + o); });
+        for (var i = 0; i < 8; i++) { var tail = i > 5, x = tail ? -0.86 : mix(1.02, 0.36, i / 5), y = tail ? -0.2 + (i - 6) * 0.1 : mix(-1.12, -0.46, i / 5), l = tail ? 1.05 - (i - 6) * 0.25 : 0.62 + rnd(i) * 0.2, s = Math.sin(t / 70 + i) * 0.08; c.fillStyle = col; c.beginPath(); c.moveTo(x + 0.05 + o, y - 0.1 - o); c.quadraticCurveTo(x - l * 0.5, y - 0.22 + s - o, x - l - o * 2, y - (tail ? -0.15 : 0.02) + s); c.quadraticCurveTo(x - l * 0.45, y + 0.02 + s + o, x - 0.02, y + 0.14 + o); c.closePath(); c.fill(); }
       }
-      reveal(k, burst - 30, land + 40, '#fff,#ffe6da 32%,#ff9561 72%,#fb4f14', 0.86, 420, { at: burst + 60 });
+      reveal(k, lit, land + 40, '#fff,#ffe6da 30%,#ff9561 72%,#fb4f14', 0.86, 480, { at: leap + 230 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, q, p = on(t, 60, burst), turn = 6.283 * (1.15 * p + 2.7 * Math.pow(p, 2.5)), head = 3.5 - turn, A = Math.min(W * 0.8, 3), B = 0.4 + H * 0.17, cy = m + H * 0.24, s0 = Math.min(1.05, W / 2.6), D = Math.hypot(W, H + Math.abs(m)) + 0.5, high = 0.35 + 0.65 * p + 2.2 * Math.pow(on(t, blaze - 250, burst), 2), g = Math.pow(on(t, burst, land), 1.35);
-        if (t < burst) {
-          sky(c, W, H, m, ['#0c1c3d', '#1c3a78', '#2f58a6']); c.fillStyle = '#122a5a'; c.fillRect(-W - 0.3, cy - B * 1.7, W * 2 + 0.6, H * 3); dot(c, 'rgba(251,79,20,' + (0.12 + p * 0.3) + ')', 0, cy, A * 1.3, B * 1.55);
-          // one point of the ring: x, y, size
-          function at(th) { var n = (Math.sin(th) + 1) / 2; return [Math.cos(th) * A, cy + Math.sin(th) * B, s0 * mix(0.42, 1.2, n)]; }
-          // the fire it leaves, from its hooves back round the ring; far half first, then near
-          function ring(near) { for (q = 0; q < 4; q++) for (i = 0; i < 44; i++) { var back = (i + 0.3) * 0.1428; if (back > turn) break; var th = head + back; if (Math.sin(th) > 0 !== near) continue; var o = at(th), h = high * o[2] * (1.05 - q * 0.24) * on(back, 0, 0.5) * (0.75 + 0.4 * rnd(i + q)); if (h > 0.02) flame(c, fire[q], o[0], o[1] + 0.03, h, 0.17 * o[2] * (1.2 - q * 0.2), 1.571, t / 60 + i * 1.7 + q); } }
-          var o = at(head), sn = Math.sin(head), face = Math.max(-1, Math.min(1, sn * 2.6)); if (Math.abs(face) < 0.2) face = face < 0 ? -0.2 : 0.2;
-          function run() { c.save(); c.translate(o[0], o[1] + 0.05); c.scale(o[2] * face * 1.12, o[2] * 1.12); horse(c, t / 62, t); c.restore(); }
-          ring(false); if (sn <= 0) run(); ring(true); if (sn > 0) run();
-          // sparks
-          for (i = 0; i < 34; i++) { var u = (t / 900 + rnd(i)) % 1; dot(c, fire[2 + i % 2], (rnd(i + 5) * 2 - 1) * A * 1.2 + Math.sin(t / 200 + i) * 0.15, cy + B - u * H * 1.5, 0.045 * (1 - u) * (0.4 + p)); }
+        var i, s = Math.min(1.12, W / 1.95), end = Math.max((H + Math.abs(m) + 0.3) / 0.2, (W + 0.3) / 0.6), p = on(t, leap, land - 60), z = s * Math.pow(end / s, Math.pow(p, 1.15)), wake1 = on(t, lit, lit + 130), ph = t < lit ? 0.5 : 0.5 + (t - lit) / 62, x = -0.38 * z * (1 - 0.92 * p), y = mix(m - H * 0.2 + 0.25 * s, 0.06 * z, ease(on(t, leap, leap + 420))), hop = t < lit ? 0 : Math.max(0, Math.sin(ph + 0.6)) * 0.1 * s * (1 - p);
+        sky(c, W, H, m, ['#050d20', '#0a2343', '#1f4a86', '#3f6fb0']); stars.forEach(function (q, i) { dot(c, '#fff', q[0] * W, m + q[1] * H, q[2] * (0.8 + 0.4 * Math.sin(t / 120 + i))); });
+        // the Rockies
+        [['#27508a', 0.62, 1.0, 7, 3], ['#122f5c', 0.82, 0.8, 9, 14], ['#050d20', 1, 0.55, 11, 31]].forEach(function (l, n) { var P = [[-W - 0.4, m + H + 0.6]]; for (i = 0; i <= l[3]; i++) { var X = -W - 0.4 + i * (W * 2 + 0.8) / l[3], hh = l[2] * (0.45 + rnd(i + l[4]) * 0.75); P.push([X, m + H * l[1] - hh], [X + (W * 2 + 0.8) / l[3] / 2, m + H * l[1] - hh * 0.35]); if (!n) poly(c, '#fff', [[X - 0.15, m + H * l[1] - hh + 0.2], [X, m + H * l[1] - hh], [X + 0.14, m + H * l[1] - hh + 0.2], [X + 0.04, m + H * l[1] - hh + 0.15], [X - 0.04, m + H * l[1] - hh + 0.24]]); } P.push([W + 0.4, m + H + 0.6]); poly(c, l[0], P); });
+        c.save(); c.translate(x, y - hop); c.rotate(t < lit ? 0 : Math.sin(ph) * 0.06 * (1 - p)); c.scale(z, z);
+        if (wake1) { // awake: an orange edge and light inside
+          c.globalAlpha = wake1; horse(c, orange, ph, t, 0.075); horse(c, '#ffd0a8', ph, t, 0.025); c.globalCompositeOperation = 'destination-out'; horse(c, '#000', ph, t, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
         }
-        // the whole ring blazes up over the screen
-        if (t > blaze) for (q = 0; q < 4; q++) {
-          var r = Math.pow(on(t, blaze + q * 22, burst - 60 + q * 20), 1.5), y = mix(m + H + 1.2, m - H - 1.2, r) + (q ? q * H * 0.42 : 0), n = 13; if (q && t >= burst) y = m - H + q * H * 0.42;
-          c.fillStyle = fire[q]; c.beginPath(); c.moveTo(-W - 0.4, m + H + 2); for (i = 0; i <= n; i++) { var x = -W - 0.6 + i * (W * 2 + 1.2) / n, w = (W * 2 + 1.2) / n, tip = y - 0.7 - 0.55 * Math.sin(t / 75 + i * 2.1 + q) * (0.6 + rnd(i + q * 9)); c.lineTo(x - w * 0.5, y + 0.35); c.quadraticCurveTo(x - w * 0.05, y, x + w * 0.12 * Math.sin(t / 60 + i), tip); c.quadraticCurveTo(x + w * 0.2, y, x + w * 0.5, y + 0.35); } c.lineTo(W + 0.4, m + H + 2); c.closePath(); c.fill();
+        if (wake1 < 1) { // the constellation: each star pops, then a line runs to the next one
+          c.globalAlpha = 1 - wake1; var L = legs(0.5), runs = [[[1.62, -0.52], [1.2, -1.1], [1, -1.34], [0.8, -0.98], [0.3, -0.42], [-0.3, -0.34], [-0.82, -0.26], [-1.3, -0.3], [-1.8, -0.05]], [[1.62, -0.52], [1.24, -0.56], [0.9, 0.05], [0.58, 0.14], [0, 0.2], [-0.72, 0.1], [-0.82, -0.26]], [[0.9, 0.05], L[0][1], L[0][2]], [[0.58, 0.14], L[2][1], L[2][2]], [[-0.72, 0.1], L[1][1], L[1][2]], [[-0.72, 0.1], L[3][1], L[3][2]]];
+          runs.forEach(function (r, n) { var at = 90 + (n > 1 ? 260 : n * 40), step = n > 1 ? 80 : 48; r.forEach(function (q, j) { var u = on(t, at + j * step, at + j * step + 70), v = on(t, at + j * step, at + (j + 1) * step); if (r[j + 1] && v) limb(c, orange, [q, [mix(q[0], r[j + 1][0], v), mix(q[1], r[j + 1][1], v)]], 0.028); if (u) { var R = (0.075 + 0.05 * Math.sin(u * 3.14)) * u, P = []; for (var a = 0; a < 8; a++) P.push([q[0] + Math.sin(a * 0.7854) * R * (a % 2 ? 0.38 : 1.25), q[1] - Math.cos(a * 0.7854) * R * (a % 2 ? 0.38 : 1.25)]); poly(c, '#fff', P); } }); }); c.globalAlpha = 1;
         }
-        // and bursts: a ring of flames that races outwards round a hole
-        if (t >= burst) {
-          for (q = 3; q > -1; q--) { r = g * (D + 1.6) + (q === 0 ? 0 : 0.18 + q * 0.32) * Math.min(1, g * 9); if (q === 0) c.globalCompositeOperation = 'destination-out'; c.fillStyle = ['#000', '#fff3c4', fire[3], fire[2]][q]; c.beginPath(); for (i = 0; i <= 40; i++) { var a = i * 0.15708, l = r * (i % 2 ? 1.12 + 0.08 * Math.sin(t / 45 + i) : 0.94); c.lineTo(Math.cos(a) * l, Math.sin(a) * l); } c.fill(); } c.globalCompositeOperation = 'source-over';
-        }
-        wake(c, t, W, H, m);
+        c.restore(); wake(c, t, W, H, m);
       });
-      [620, 860, 1020, 1140].forEach(k.shake); k.shake(burst);
+      [leap, leap + 130, leap + 250].forEach(k.shake);
     },
     // a giant shadow lion rises behind the mountains in front of the moon, draws back, and its mane flares out as it roars, and the moon behind it bursts wide open on the logo
     DET: function (k) {
