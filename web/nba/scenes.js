@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shoe', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -259,23 +259,29 @@
     k.logo([[0, 0, 1.8, 0, 0], [0, 0, 1.6, 0, 1, 0.15], [0, 0, 0.9, 0, 1, 0.6], [0, 0]], 380, 1270);
   }, { lead: 3.6, hit: function () {}, fx: function (o, at, L) { X.clang(o, at(0.02), 0.25, 1900); X.slash(o, at(0.12), 0.5, 0.6); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 2400, 5200, { q: 2.5, a: 0.1, pan: [0.5, -0.4] }); X.sizzle(o, at(0.2), L * 0.6, 0.25); X.slash(o, at(0.86), 0.9, 0.3); X.clang(o, at(1), 0.8, 1500); } });
 
-  // mustangs stampede through the dust; the leader stops, rears up and brings its hooves down on the logo
-  add('DAL', 1500, function (k) {
-    var W = innerWidth / 2 / k.unit, y = 0.95, d = 'grayscale(1) brightness(.62) sepia(1) hue-rotate(175deg) saturate(1.5)';
-    glow(k, 'rgba(0,83,188,.8)', 1500, [[0, 0.3, 0.4, 0, 0], [0, 0.3, 0.9, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
-    // the herd, far ones first
-    times(9, function (i, t) {
-      var s = 0.9 + t * 1.5, w = px(k, s), h = w * 460 / 560, right = W + s, ms = 760 - t * 160, at = [0, 190, 90, 300, 30, 380, 160, 260, 60][i], up = y - 0.95 + t * 0.95 - s * 0.32;
-      k.near(k.seq('horse', 9, w, h, times2(24, function (j) { return [(j + i) % 6, at + j * 55]; })), 0, [[right, up, 1], [-right, up, 1]], ms, at, { ease: 'linear', gone: true });
-      times(4, function (j, q) { k.near(k.paint('puff', d), 170 * s, [[right * (1 - q * 2) + 0.6, up + s * 0.3, 0.3, j * 50, 0], [right * (1 - q * 2) + 0.7, up + s * 0.22, 1, j * 50 + 20, 0.6, 0.3], [right * (1 - q * 2) + 1, up + s * 0.12, 1.5, j * 50 + 40, 0]], 560, at + ms * (0.1 + q * 0.7), { ease: OUT, gone: true }); });
-    });
-    // the leader: gallops in, rears, paws the air, slams down
-    var w = px(k, 3.7), h = w * 460 / 560, run = times2(9, function (j) { return [j % 6, 500 + j * 52]; }), a = 500, ms = 1130, f = function (t) { return (t - a) / ms; };
-    k.near(k.seq('horse', 9, w, h, [[0, 0]].concat(run, [[6, 960], [7, 1050], [8, 1160], [7, 1240], [8, 1310], [6, 1380], [4, 1430], [4, 1630]])), 0, [[W + 2.4, -0.1, 1], [0.35, -0.1, 1, 0, 1, f(960)], [0.2, -0.3, 1.08, 0, 1, f(1060)], [0.2, -0.45, 1.16, -3, 1, f(1240)], [0.15, -0.42, 1.18, -2, 1, f(1330)], [0, 0.05, 1.1, -5, 1, f(1450)], [-0.1, 0.1, 1.1, -4, 0.9, f(1500)], [-0.6, 0.1, 1.25, 0, 0]], ms, a, { ease: 'linear', gone: true });
-    dust(k, 6, y, d, 960); k.shake(960);
-    k.logo([[0, 0.3, 2.2, 0, 0], [0, 0.2, 1.9, 0, 1, 0.15], [0, 0, 0.86, 0, 1, 0.55], [0, 0]], 400, 1410, 'ease-in'); k.shake(1450); k.shake(1510); k.ring(1500, 14); dust(k, 14, 0.7, d, 1450);
-    burst(k, 14, function (i) { var s = 40 + i % 4 * 18; return k.sprite('rock', 4, s, s, 0, '', i % 4); }, 2.4, 700, 1460);
-  }, { hit: X.step, animal: ['bronco', 0.62], fx: function (o, at, L) { X.gallop(o, at(0), at(0.4), 0.05, 0.9); X.gallop(o, at(0.12), at(0.64), 0.062, 0.9); X.rumble(o, at(0), L * 0.6, 0.6); X.whoosh(o, at(0.86), L * 0.13, 0.7, 2400, 400); X.boom(o, at(0.97), 0.8); } });
+  // steel horseshoes fly in from every side, ring together into a wheel, and the wheel spins up and closes on the logo
+  add('DAL', 1520, function (k) {
+    var land = 1520, shoe = img('shoe'), N = 12, M = 7, came = [];
+    times(N + M, function (i) { came.push(200 + i * 37); });
+    film(k, land + 40, function (c, t, W, H, m) {
+      var big = Math.min(2.35, W * 1.12), up = out(on(t, 0, 300)), spin = Math.pow(on(t, 620, land), 1.9) * 9, shut = Math.pow(on(t, 1290, land - 20), 2), g = c.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 1.3), i;
+      g.addColorStop(0, 'rgba(0,83,170,' + up + ')'); g.addColorStop(0.45, 'rgba(0,30,80,' + up + ')'); g.addColorStop(1, 'rgba(0,6,20,' + up + ')'); c.globalAlpha = 1 - on(t, land - 40, land + 40); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      for (i = 0; i < 40; i++) { var a = rnd(i) * 6.283, r = (rnd(i + 60) + t / 700 * (0.5 + rnd(i))) % 1 * Math.hypot(W, H); c.strokeStyle = 'rgba(160,210,255,.35)'; c.lineWidth = 0.02; c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a) * (r + 0.3 + spin * 0.12), Math.sin(a) * (r + 0.3 + spin * 0.12)); c.stroke(); }
+      came.forEach(function (T, i) {
+        var inner = i >= N, n = inner ? M : N, j = inner ? i - N : i * 5 % N, a = j / n * 6.283 + (inner ? 0.3 : 0), R = (inner ? 0.48 : 1) * big * (1 - shut * 0.75), turn = inner ? -spin * 1.3 : spin, s = big * (inner ? 0.56 : 0.72) * (1 - shut * 0.4);
+        var p = on(t, T - 200, T), from = Math.hypot(W, H) + 1.2, q; if (!p) return;
+        for (var gh = p < 1 ? 3 : 0; gh >= 0; gh--) {
+          q = Math.max(0, p - gh * 0.09); var rr = from + (R - from) * q, sp = (1 - q) * (i % 2 ? 9 : -9), kick = p === 1 ? Math.sin(on(t, T, T + 160) * 9) * 0.12 * (1 - on(t, T, T + 160)) : 0, x = Math.cos(a + turn) * (rr + kick), y = Math.sin(a + turn) * (rr + kick);
+          put(c, shoe, 2, inner ? 0 : i % 2, x, y, s, a + turn + 1.5708 + sp, gh ? 0.18 : 1);
+        }
+        q = on(t, T, T + 170); if (q > 0 && q < 1) for (gh = 0; gh < 7; gh++) { var b = a + (gh - 3) * 0.5 + 3.14; c.strokeStyle = 'rgba(255,240,190,' + (1 - q) + ')'; c.lineWidth = 0.035; c.beginPath(); c.moveTo(Math.cos(a) * R + Math.cos(b) * q * 0.5, Math.sin(a) * R + Math.sin(b) * q * 0.5); c.lineTo(Math.cos(a) * R + Math.cos(b) * (q * 0.5 + 0.2), Math.sin(a) * R + Math.sin(b) * (q * 0.5 + 0.2)); c.stroke(); }
+      });
+      if (shut) { g = c.createRadialGradient(0, 0, 0, 0, 0, 0.2 + shut * big); g.addColorStop(0, '#fff'); g.addColorStop(0.5, 'rgba(190,225,255,.9)'); g.addColorStop(1, 'rgba(90,170,255,0)'); c.fillStyle = g; c.globalAlpha *= shut; c.fillRect(-W, m - H, W * 2, H * 2); }
+    }, { under: true });
+    came.forEach(function (T, i) { if (i % 4 === 0) k.shake(T); }); k.flash(land - 130); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.1, -540, 0], [0, 0, 0.35, -300, 1, 0.2], [0, 0, 1.4, 12, 1, 0.62], [0, 0, 0.94, 0, 1, 0.82], [0, 0]], 440, land - 220);
+    burst(k, 12, function (i) { var s = 80 + i % 3 * 30; return k.sprite('shoe', 2, s, s, 0, '', i % 2); }, 3.1, 720, land - 30);
+  }, { hit: X.crash, fx: function (o, at, L) { times(19, function (i) { var p = (200 + i * 37) / 1520; X.whoosh(o, at(p - 0.1), 0.17, 0.2, 900, 2600, [i % 2 ? 0.8 : -0.8, 0]); X.clang(o, at(p), 0.34, 640 + i * 7 % 5 * 130 + i * 14); }); X.whoosh(o, at(0.62), L * 0.36, 0.8, 200, 4600); times(14, function (i, t) { X.ping(o, at(0.62 + Math.sqrt(t) * 0.34), 0.2); }); } });
 
   // a runaway mine cart full of gold comes down the tunnel straight at you, and it doesn't stop
   add('DEN', 1400, function (k) {
