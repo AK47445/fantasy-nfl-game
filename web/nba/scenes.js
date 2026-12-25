@@ -25,6 +25,18 @@
   function spark(k, color, len) { return k.box(5, len || 26, 'border-radius:9px;background:#fff;box-shadow:0 0 12px 3px ' + color); }
   function dust(k, n, y, tint, delay) { times(n, function (i, t, s) { k.near(k.paint('puff', tint), 260, [[s * 0.2, y, 0.3, i * 50, 0], [s * (0.6 + t * 1.3), y - i % 3 * 0.15, 1, i * 50 + 30, 0.85, 0.35], [s * (1 + t * 2.1), y - 0.1 - i % 3 * 0.25, 1.6, i * 50 + 60, 0]], 650, delay, { ease: OUT, gone: true }); }); }
 
+  // For the flat cartoon scenes: the whole screen in one color or gradient, the fade up from black, a shape from points, one from an SVG path, an oval and a round line.
+  function full(c, W, H, m, color) { c.fillStyle = color; c.fillRect(-W - 0.3, m - H - 0.4, W * 2 + 0.6, H * 2 + 0.8); }
+  function sky(c, W, H, m, stops) { var g = c.createLinearGradient(0, m - H, 0, m + H); stops.forEach(function (s, i) { g.addColorStop(i / (stops.length - 1), s); }); full(c, W, H, m, g); }
+  function wake(c, t, W, H, m) { if (t >= 130) return; c.globalAlpha = 1 - t / 130; full(c, W, H, m, '#000'); c.globalAlpha = 1; }
+  function poly(c, color, p) { c.fillStyle = color; c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.fill(); }
+  var PATHS = {};
+  function path(c, color, d) { c.fillStyle = color; c.fill(PATHS[d] = PATHS[d] || new Path2D(d)); }
+  function dot(c, color, x, y, rx, ry, turn) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, turn || 0, 0, 7); c.fill(); }
+  function limb(c, color, p, w) { c.strokeStyle = color; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.stroke(); }
+  function mix(a, b, p) { return a + (b - a) * p; }
+  function ease(p) { return p * p * (3 - 2 * p); }
+
   /* ---------------- the teams ---------------- */
   // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
   add('ATL', 1330, function (k) {
