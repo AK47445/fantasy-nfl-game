@@ -711,21 +711,21 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.2, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 520, land - 360, OUT);
   }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 110, 210, 290, 360, 430, 490, 550, 600, 650, 700, 760].forEach(function (d, i) { var p = i % 2 ? -0.6 : 0.6; X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, -p / 3]); X.noise(o, at((d + 330) / 1500), 0.32, i === 11 ? 0.9 : 0.5, 'bandpass', 2600 - i % 3 * 500, 500, { a: 0.008 }); if (i % 3 === 0 || i === 11) X.boom(o, at((d + 330) / 1500), 0.35); }); X.noise(o, at(0.76), 0.5, 0.7, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
-  // off the roof and straight down between the skyscrapers, windows streaking past, onto the logo on the street
-  add('NY', 1540, function (k) {
-    var land = 1540, L = k.size / k.unit, F = 6, B = 4.7, towers = [];
+  // off the roof and straight down between the skyscrapers into a light that fills the screen, and the logo comes out of the white
+  add('NY', 1400, function (k) {
+    var land = 1400, down = 1230, F = 6, B = 4.7, towers = [];
     for (var i = -7; i < 7; i++) for (var j = -7; j < 7; j++) { var n = (i + 9) * 23 + (j + 9) * 57, x = (i + 0.5) * B, y = (j + 0.5) * B, h = (Math.abs(i + 0.5) < 1 && Math.abs(j + 0.5) < 1 ? 17 : 9) + rnd(n) * 9, s = B / 2 - 0.62 - rnd(n + 3) * 0.2; towers.push([x, y, s, h, n, Math.hypot(x, y)]); }
     towers.sort(function (a, b) { return b[5] - a[5]; });
-    film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H), a = 1 - on(t, land - 30, land + 60), q = on(t, 0, land - 40), low = F * 2.7 / (1.85 * L), up = low + (31 - low) * (1 - Math.pow(q, 1.75)), i, g, turn = 0.75 * Math.pow(1 - q, 1.4);
+    film(k, down, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H), q = on(t, 0, down), low = 0.9, up = low + (31 - low) * (1 - Math.pow(q, 1.75)), i, g, turn = 0.75 * Math.pow(1 - q, 1.4);
       function sc(h) { return F / Math.max(0.42, up - h); }
       c.globalAlpha = 1; c.save(); c.rotate(turn);
       var z = sc(0), e = D * 1.5; c.fillStyle = '#10182b'; c.fillRect(-e, -e, e * 2, e * 2);
       // the streets, with traffic
       c.fillStyle = '#f58426'; for (i = -7; i <= 7; i++) { c.fillRect(i * B * z - 0.03 * z, -e, 0.06 * z, e * 2); c.fillRect(-e, i * B * z - 0.03 * z, e * 2, 0.06 * z); }
       for (i = 0; i < 120; i++) { var lane = (i % 12 - 6) * B + (i % 2 ? 0.26 : -0.26), run = ((rnd(i) * 60 + t / 260) % 60 - 30) * (i % 2 ? 1 : -1), v = i % 24 < 12, cx = (v ? lane : run) * z, cy = (v ? run : lane) * z; if (Math.hypot(cx, cy) > D + z) continue; c.fillStyle = i % 3 ? '#ffc400' : '#dfe6f5'; c.fillRect(cx - (v ? 0.13 : 0.27) * z, cy - (v ? 0.27 : 0.13) * z, (v ? 0.26 : 0.54) * z, (v ? 0.54 : 0.26) * z); c.fillStyle = 'rgba(255,240,190,.35)'; var d = i % 2 ? 1 : -1; if (v) c.fillRect(cx - 0.12 * z, cy + d * 0.62 * z - 0.34 * z, 0.24 * z, 0.68 * z); else c.fillRect(cx + d * 0.62 * z - 0.34 * z, cy - 0.12 * z, 0.68 * z, 0.24 * z); }
-      // the logo is painted on the crossing, in a pool of light
-      g = c.createRadialGradient(0, 0, 0, 0, 0, 2.4 * z); g.addColorStop(0, '#fff'); g.addColorStop(0.62, '#e6eefc'); g.addColorStop(1, 'rgba(150,190,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 2.4 * z, 0, 7); c.fill(); put(c, k.mark, 1, 0, 0, 0, 2.7 * z, 0, 1);
+      // a light on the crossing
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 0.75 * z, 0, 7); c.fill();
       // the towers, farthest out first. Walls run from the street up to the roof, or past you.
       towers.forEach(function (T) {
         var x = T[0], y = T[1], s = T[2], zr = sc(T[3]), over = up > T[3] + 0.42, sx = x < 0 ? -1 : 1, sy = y < 0 ? -1 : 1, ix = x - sx * s, iy = y - sy * s, ox = x + sx * s, oy = y + sy * s; if (Math.abs(ix) * z > D && Math.abs(iy) * z > D || Math.hypot(ix, iy) * z > D * 1.05) return;
@@ -740,15 +740,12 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       c.restore();
       // the wind going past
       c.strokeStyle = 'rgba(210,230,255,.5)'; c.lineWidth = 0.018; c.beginPath(); for (i = 0; i < 56; i++) { var u = (rnd(i) + t / 330 * (0.5 + q)) % 1, an = i * 2.4, r = 0.7 + u * u * D * 1.2, l = (0.1 + u * 0.9) * q; c.moveTo(Math.cos(an) * r, Math.sin(an) * r); c.lineTo(Math.cos(an) * (r + l), Math.sin(an) * (r + l)); } c.stroke();
-      // at the very end the light on the street is everywhere
-      u = on(t, land - 170, land - 50); if (u) { c.globalAlpha = u * a; c.fillStyle = '#eef3fd'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); if (t < land + 15) put(c, k.mark, 1, 0, 0, 0, 2.7 * z, turn, 1); }
+      // it swallows everything on the way down
+      var r = 1.3 * z + Math.pow(on(t, 760, down - 20), 3) * D * 2.4; g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
       c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
-      if (t > land - 50) { c.clearRect(-W - 1, m - H - 1, W * 2 + 2, H * 2 + 2); c.globalAlpha = a; c.fillStyle = '#eef3fd'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); if (t < land + 15) put(c, k.mark, 1, 0, 0, 0, 2.7 * z, 0, 1); }
     }, { under: true });
-    k.shake(1180); k.shake(1330); k.shake(land); k.shake(land + 90); k.ring(land, 14); k.ring(land + 80, 6);
-    k.logo([[0, 0, 1.85, 0, 0], [0, 0, 1.85, 0, 1, 0.05], [0, 0, 0.86, 0, 1, 0.6], [0, 0]], 320, land - 40, 'ease-in');
-    burst(k, 28, function (i) { return spark(k, ['#f58426', '#1d8ae0', '#fff'][i % 3], 32); }, 3, 700, land);
-  }, { hit: X.boom, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 1, 'bandpass', 260, 2600, { a: L * 0.7 }); X.noise(o, at(0.2), L * 0.8, 0.4, 'highpass', 1500, 4800, { a: L * 0.6 }); times(13, function (i, t) { X.whoosh(o, at(0.12 + Math.pow(t, 0.62) * 0.8), 0.16, 0.25 + t * 0.4, 900, 2600, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.note(o, at(0.1), 880, L * 0.88, 0.07, { type: 'triangle', a: 0.2, to: 170 }); } });
+    reveal(k, down - 30, land + 170, '#fff,#fff', 0.78, 420, { at: land - 90, fade: true, ease: 'ease-out' });
+  }, { hit: X.bell, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 1, 'bandpass', 260, 2600, { a: L * 0.7 }); X.noise(o, at(0.2), L * 0.8, 0.4, 'highpass', 1500, 4800, { a: L * 0.6 }); times(13, function (i, t) { X.whoosh(o, at(0.12 + Math.pow(t, 0.62) * 0.8), 0.16, 0.25 + t * 0.4, 900, 2600, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.note(o, at(0.1), 880, L * 0.88, 0.07, { type: 'triangle', a: 0.2, to: 170 }); } });
 
   // thunder on a drum as big as the screen: faster and faster, lightning jumping off the skin, until the last hit goes through it
   add('OKC', 1500, function (k) {
