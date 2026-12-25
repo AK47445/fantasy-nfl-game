@@ -196,13 +196,13 @@
       });
       k.shake(870); k.shake(go); k.shake(go + 100);
     },
-    // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, and throws its head back to roar, and the last pines close in and part on the logo
+    // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, lifts its head and roars, and the last pines close in and part on the logo
     CHI: function (k) {
       var land = 1740, shut = 1310, navy = '#0b162a', wood = [];
       times(44, function (i) { wood.push({ x: (i % 2 ? 1 : -1) * (1.5 + rnd(i) * 3.4), z: 1.2 + i * 0.24, h: 4 + rnd(i + 7) * 1.8 }); });
       // a pine, h tall, its foot at x, y
       function pine(c, color, x, y, h) { var i, w = h * 0.23, n = 7, p = [[x, y - h]]; for (i = 1; i <= n; i++) { p.push([x + w * i / n * (0.8 + i * 0.03), y - h + h * 0.92 * i / n]); if (i < n) p.push([x + w * i / n * 0.45, y - h + h * 0.92 * i / n - h * 0.015]); } p.push([x + h * 0.025, y - h * 0.08], [x + h * 0.025, y]); for (i = p.length - 1; i > 0; i--) p.push([2 * x - p[i][0], p[i][1]]); poly(c, color, p); }
-      // the bear from the front, its feet at x, y. up: 0 on all fours, 1 standing 2.1 tall. r: how far its head is thrown back to roar
+      // the bear from the front, its feet at x, y. up: 0 on all fours, 1 standing 2.1 tall. r: how far it has opened its mouth
       function bear(c, x, y, s, up, r) {
         c.save(); c.translate(x, y); c.scale(s, s); var h = mix(0.75, 1.42, up); // where the shoulders are
         [-1, 1].forEach(function (d) {
@@ -212,17 +212,20 @@
           for (var i = -2; i < 3; i++) { var a = 1.571 + i * 0.36, n = 0.16; poly(c, navy, [[px + Math.cos(a - 0.22) * n, py + Math.sin(a - 0.22) * n], [px + Math.cos(a) * 0.27, py + Math.sin(a) * 0.27], [px + Math.cos(a + 0.22) * n, py + Math.sin(a + 0.22) * n]]); }
         });
         c.save(); c.scale(1, h / 1.42); path(c, navy, 'M-.5 -1.3C-.4 -1.52 -.2 -1.58 0 -1.58C.2 -1.58 .4 -1.52 .5 -1.3C.62 -1 .66 -.7 .6 -.46C.52 -.2 .25 -.14 0 -.14C-.25 -.14 -.52 -.2 -.6 -.46C-.66 -.7 -.62 -1 -.5 -1.3Z'); c.restore();
-        // the head, always from the front: thrown back, the skull sinks, the ears slide down its sides and the open muzzle points at the sky
-        c.translate(0, -h - 0.33); limb(c, navy, [[0, 0.5], [0, 0.05]], 0.62);
-        if (r < 1) { c.save(); c.scale(1 - r * 0.3, 1 - r * 0.5); [-1, 1].forEach(function (d) { dot(c, navy, d * 0.27, -0.25, 0.13); }); path(c, navy, 'M0 -.34C.24 -.34 .37 -.18 .37 .02C.4 .14 .42 .22 .5 .34L-.5 .34C-.42 .22 -.4 .14 -.37 .02C-.37 -.18 -.24 -.34 0 -.34Z'); c.restore(); }
-        if (r) { c.save(); c.scale(1, r * 0.86); dot(c, navy, 0, 0.02, 0.43, 0.4); [-1, 1].forEach(function (d) { dot(c, navy, d * 0.42, -0.16, 0.12); }); path(c, navy, 'M-.38 -.06C-.36 -.3 -.3 -.4 -.29 -.54C-.29 -.72 -.16 -.8 0 -.8C.16 -.8 .29 -.72 .29 -.54C.3 -.4 .36 -.3 .38 -.06Z'); path(c, '#9c2a06', 'M-.18 -.52C-.18 -.64 -.1 -.69 0 -.69C.1 -.69 .18 -.64 .18 -.52C.17 -.3 .1 -.2 0 -.2C-.1 -.2 -.17 -.3 -.18 -.52Z'); path(c, '#fff3dc', 'M-.16 -.6L-.06 -.67L-.09 -.46ZM.16 -.6L.06 -.67L.09 -.46ZM-.13 -.32L-.05 -.22L-.08 -.4ZM.13 -.32L.05 -.22L.08 -.4Z'); c.restore(); } c.restore();
+        // the head, always from the front: down at first, then up, bigger, with the jaw dropped and the lips pulled back
+        c.translate(0, -h - 0.3 - r * 0.1 + (1 - up) * 0.06); limb(c, navy, [[0, 0.5], [0, 0.05]], 0.7); c.scale(1 + r * 0.16, 1 + r * 0.16); c.lineJoin = 'round';
+        [-1, 1].forEach(function (d) { dot(c, navy, d * 0.34, -0.3, 0.14); dot(c, '#3a1a12', d * 0.34, -0.29, 0.07); });
+        path(c, navy, 'M0 -.42C.26 -.42 .42 -.26 .44 -.04C.54 .06 .52 .12 .56 .2C.48 .22 .5 .3 .46 .36C.38 .36 .34 .42 .26 .44L-.26 .44C-.34 .42 -.38 .36 -.46 .36C-.5 .3 -.48 .22 -.56 .2C-.52 .12 -.54 .06 -.44 -.04C-.42 -.26 -.26 -.42 0 -.42Z');
+        c.save(); c.translate(0, 0.2); c.scale(1, 0.12 + r * 0.88); path(c, navy, 'M-.34 0C-.36 .4 -.24 .62 0 .62C.24 .62 .36 .4 .34 0Z'); if (r) { path(c, '#8f2408', 'M-.25 0C-.27 .36 -.18 .52 0 .52C.18 .52 .27 .36 .25 0Z'); path(c, '#e8674a', 'M-.13 .47C-.14 .26 .14 .26 .13 .47C.06 .52 -.06 .52 -.13 .47Z'); path(c, '#fff3dc', 'M-.24 .02L-.13 .02L-.17 .24ZM.24 .02L.13 .02L.17 .24ZM-.09 .02L-.03 .02L-.06 .09ZM.09 .02L.03 .02L.06 .09ZM-.2 .4L-.12 .49L-.15 .27ZM.2 .4L.12 .49L.15 .27Z'); } c.restore();
+        path(c, '#1c2f52', 'M0 -.08C.14 -.08 .2 .02 .24 .12C.26 .22 .16 .25 .08 .22C.04 .2 -.04 .2 -.08 .22C-.16 .25 -.26 .22 -.24 .12C-.2 .02 -.14 -.08 0 -.08Z'); path(c, '#050a14', 'M-.1 -.05C-.05 -.09 .05 -.09 .1 -.05C.1 .03 .04 .07 0 .08C-.04 .07 -.1 .03 -.1 -.05Z');
+        [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); path(c, '#ff8a3a', 'M.12 -.12L.3 -.2C.3 -.1 .2 -.06 .12 -.12Z'); c.restore(); }); c.restore();
       }
       reveal(k, shut, land + 40, '#fff,#ffe0cc 35%,#ff8a4a 75%,#c83803', 0.86, 460, { at: shut + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, x, q, run = (t / 1000) * 2.6 + Math.pow(t / 1000, 3) * 0.9, hy = m + H * 0.42, f = 1.6, sun = Math.min(1.6, W * 0.9), roar = ease(on(t, 820, 930)), gone = Math.pow(on(t, shut + 20, land), 1.4), close = out(on(t, 1080, shut));
         if (t < shut) {
           sky(c, W, H, m, ['#8f2300', '#e35205', '#ffa04d']); dot(c, '#ff7a24', 0, hy - 0.75, sun * 1.3); dot(c, '#ffd9a0', 0, hy - 0.75, sun * 1.08); dot(c, '#fff3dc', 0, hy - 0.75, sun);
-          if (roar) for (i = 0; i < 3; i++) { q = (t / 360 + i / 3) % 1; c.globalAlpha = roar * (1 - q); c.strokeStyle = '#ff7a24'; c.lineWidth = 0.06; c.beginPath(); c.arc(0, hy - 1.75, 0.3 + q * 1.5, -2.4, -0.74); c.stroke(); } c.globalAlpha = 1;
+          if (roar) for (i = 0; i < 3; i++) { q = (t / 360 + i / 3) % 1; c.globalAlpha = roar * (1 - q); c.strokeStyle = '#ff7a24'; c.lineWidth = 0.06; c.beginPath(); c.arc(0, hy - 1.55, 0.7 + q * 1.6, 0, 7); c.stroke(); } c.globalAlpha = 1;
           for (i = -9; i < 10; i++) if (Math.abs(i) > 1) pine(c, '#7a2408', i * 0.46 + rnd(i + 9) * 0.2, hy + 0.06, 1.5 + rnd(i + 20) * 0.9);
           poly(c, navy, [[-W - 0.3, hy + 0.14], [-1.2, hy], [1.2, hy], [W + 0.3, hy + 0.14], [W + 0.3, m + H + 0.5], [-W - 0.3, m + H + 0.5]]);
           // it comes up over the ridge on all fours, then stands
