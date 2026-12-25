@@ -1,7 +1,3 @@
-baldeagle, bighorn, blade, bomb, branch, breach, buffalo, charge, claws, cloth, cord, crow, eddy, falcon, fangs,
-fighter, fireball, flask, gate, gbrand, gjallar, glare, goldleaf, goldpan, grizzly, hoof, iron, jaguar, jettop,
-ladle, lasso, lava, leather, molten, moon, nugget, oldbell, oldglory, perch, plume, powder, puff, redbird, rift,
-rock, rubble, scope, shards, silverlion, sledge, storm, strike1, strike2, swell, tigerface, titanfire, titanfist,
-titanlit, twister, whitestar and workboot were drawn for this game.
+buffalo, falcon, jaguar, moon, nugget, plume, powder, puff, scope, strike1, strike2, swell, toonbuffalo, toonbull, toondolphin, tooneagle, toonfalcon, toonjaguar, toonredbird and whitestar were drawn for this game.
 So were the NBA ones: basketball (title screen), bull, card, checker, coin, crown, curtain, desert, hawk, howl, pelican, racecar, rapier,
 raptoreye, rocket, rowel, runes, shoe, slot and sunrays.
