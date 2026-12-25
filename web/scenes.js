@@ -1043,27 +1043,38 @@
       });
       k.shake(520); k.shake(860); k.shake(1180);
     },
-    // a stone fist punches up through the ground with a sword in it, fire races up the blade, and the flames turn into the logo
+    // a shadow fist punches up through the ground with a sword in it, fire runs up the blade in flat tongues, spreads over the whole screen, and burns off upwards to leave the logo
     TEN: function (k) {
-      var z = k.zoom, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, H = innerHeight / z * 1.12, u = H * z / k.unit, mid = (top + low) / 2 + u * 0.075, W = H * 0.3226, up = 420, clang = 1080, lit = 1200, burst = 2140;
-      var L = k.size, me = 'url(web/logos/TEN.webp) 50% 50%/contain no-repeat';
-      // the ground trembles, then breaks
-      [60, 210, 350].forEach(k.shake); k.shake(up + 90); k.shake(up + 260);
-      k.near(k.pic('titanfist', W, H), 0, [[0, mid + u, 1, 0], [0, mid - 0.16, 1, 0, 1, 0.13], [0, mid, 1, 0, 1, 0.2], [0, mid, 1, 0, 1, 0.94], [0, mid, 1, 0, 0]], 2020, up, { ease: 'ease-out', under: true });
-      k.near(k.pic('titanlit', W, H), 0, [[0, mid, 1, 0, 0], [0, mid, 1, 0, 1, 0.5], [0, mid, 1, 0, 1, 0.88], [0, mid, 1, 0, 0]], 2400 - lit, lit + 40, { under: true });
-      var fw = H * 2.7 / 6.2;
-      k.near(k.seq('titanfire', 20, fw, fw * 2, times2(24, function (i) { return [i < 20 ? i : 38 - i, lit + i * 48]; })), 0, [[0, mid - u * 0.287, 1, 0, 0.9], [0, mid - u * 0.287, 1, 0, 0.9, 0.8], [0, mid - u * 0.287, 1.05, 0, 0]], 1180, lit, { under: true, gone: true });
-      k.near(k.pic('rubble', H * 0.71, H * 0.274), 0, [[0, mid + u * 0.7, 0.8, 0, 1], [0, mid + u * 0.33, 1, 0, 1, 0.13], [0, mid + u * 0.36, 1, 0, 1, 0.2], [0, mid + u * 0.36, 1, 0, 1, 0.94], [0, mid + u * 0.42, 1, 0, 0]], 2020, up, { ease: 'ease-out', under: true });
-      times(6, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.55)'), 420, [[s * 0.3, low, 0.4, i * 50, 0], [s * (0.5 + t * 1.5), low - 0.5, 1, i * 50 + 20, 0.75, 0.3], [s * (0.8 + t * 2), low - 0.7, 1.4, i * 50 + 45, 0]], 1500, up + 30 + i * 20, { ease: OUT }); });
-      times(14, function (i, t, s) { var a = -2.75 + i * 0.168, r = 1.6 + i % 4 * 0.55, w = 40 + i % 4 * 26; k.near(k.sprite('shards', 4, w, w, 0, '', i % 4), 0, [[0, low, 0.6, 0], [Math.cos(a) * r, low + Math.sin(a) * r * 1.3, 1, s * 200, 1, 0.45], [Math.cos(a) * r * 1.5, low + 1, 1, s * 420]], 1250, up + 50 + i % 3 * 30, { ease: 'ease-out', gone: true }); });
-      // steel rings: a star of light on the guard
-      k.near(k.box(520, 520, 'background:radial-gradient(closest-side,#fff 3%,rgba(190,225,255,.55) 12%,transparent 45%),linear-gradient(90deg,transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/100% 5px no-repeat,linear-gradient(transparent 5%,rgba(215,235,255,.95) 50%,transparent 95%) 50% 50%/5px 100% no-repeat'), 0, [[0, mid + u * 0.045, 0.1, 0, 0], [0, mid + u * 0.045, 1, 20, 1, 0.35], [0, mid + u * 0.045, 0.2, 45, 0]], 420, clang - 100); k.shake(clang);
-      // the blaze takes the logo's shape
-      var hot = document.createElement('div'); hot.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';background:url(web/props/molten.webp) 50% 50%/' + 260 * z + 'px';
-      k.near(k.box(1000, 1000, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,225,150,.95),rgba(255,130,20,.65) 40%,rgba(200,50,0,.2) 70%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.75, 0, 1, 0.5], [0, 0, 1.3, 0, 0]], 760, burst - 190);
-      k.near(hot, 0, [[0, 0, 0.3, 0, 0], [0, 0, 1.25, 0, 1, 0.55], [0, 0, 1.2, 0, 0]], 360, burst);
-      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 0, 0.22], [0, 0, 1.25, 0, 1, 0.24], [0, 0, 1.2, 0, 1, 0.44], [0, 0]], 800, burst, 'linear'); k.shake(2400); k.ring(2400, 14);
-      times(24, function (i) { var a = i * 0.2618, r = 1.5 + i % 4 * 0.5, s = 6 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 12px 3px #ff7a10'), 0, [[0, 0, 1, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.85, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r - 0.5, 0.2, 0, 0]], 900, burst + 90 + i % 3 * 35, { gone: true, ease: OUT }); });
+      var land = 2400, up = 420, clang1 = 1080, lit = 1200, full1 = 1860, off = 1940, ink = '#0a1428', fire = ['#c8102e', '#ff5a1f', '#ff9a2a', '#ffd45a'];
+      reveal(k, full1, land + 40, '#fff,#e6f1fc 32%,#7db4e6 72%,#0c2340', 0.86, 460, { at: off + 130 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, j, s = Math.min(0.95, W / 1.6), ground = m + H * 0.62, rise = out(on(t, up, up + 260)), y = mix(ground + 4.6 * s, ground - 0.35 * s, rise), burn = on(t, lit, lit + 420), grow = ease(on(t, 1480, full1)), g = Math.pow(on(t, off, land), 1.5), quake = t < up + 200 ? Math.sin(t / 17) * 0.02 : 0, u;
+        // a row of flames: tops at height yy, a tall; if low is given its underside is ragged too
+        function flames(col, yy, a, w, ph, low) { var n = Math.ceil((W + 0.6) / w), P; c.fillStyle = col; c.beginPath(); c.moveTo(-n * w, low === undefined ? m + H + 1 : low); for (j = -n; j < n; j++) { var q = 0.55 + 0.45 * Math.sin(ph + j * 2.4 + t / 95), x = j * w; c.quadraticCurveTo(x + w * 0.05, yy + a * 0.1, x + w * (0.5 + 0.16 * Math.sin(ph + j + t / 130)), yy - a * q); c.quadraticCurveTo(x + w * 0.62, yy + a * 0.25, x + w, yy + a * 0.35); } if (low === undefined) c.lineTo(n * w, m + H + 1); else for (j = n; j > -n; j--) { P = j * w; c.quadraticCurveTo(P - w * 0.1, low + a * 0.1, P - w * 0.5, low + a * (0.3 + 0.5 * rnd(j + 20))); c.quadraticCurveTo(P - w * 0.7, low - a * 0.1, P - w, low); } c.closePath(); c.fill(); }
+        if (t < full1 + 20) {
+          sky(c, W, H, m, ['#0c2340', '#2f69ab', '#a9d0f2']); u = Math.min(1.35, W * 0.8); dot(c, 'rgba(234,245,255,.25)', 0, m - H * 0.2, u * 1.2); dot(c, '#eaf5ff', 0, m - H * 0.2, u);
+          for (i = -5; i < 6; i++) poly(c, '#214a7c', [[i * W * 0.24 - W * 0.22, ground + 0.1], [i * W * 0.24, ground - 0.5 - rnd(i + 6) * 0.6], [i * W * 0.24 + W * 0.22, ground + 0.1]]);
+          c.save(); c.translate(quake, 0);
+          // the sword, then the fist round its grip and the arm under it
+          c.save(); c.translate(0, y); c.scale(s, s);
+          if (burn) [[0, 0.78], [1, 0.6], [2, 0.42], [3, 0.26]].forEach(function (l) { var top = -0.95 - burn * 2.7, A = [], B = []; for (j = 0; j <= 30; j++) { var v = j / 30, wob = Math.sin(v * 7 - t / 70 + l[0]) * 0.12 * v, w = l[1] * Math.pow(1 - v, 0.7) * (0.8 + 0.2 * Math.sin(v * 13 - t / 50 + l[0] * 2)) * Math.min(1, burn * 4), Y = -0.85 + (top + 0.85) * v * (1 - l[0] * 0.07); A.push([-w + wob, Y]); B.unshift([w + wob, Y]); } poly(c, fire[l[0]], A.concat(B)); });
+          [[ink, 0.06], ['#d5e6f5', 0]].forEach(function (l) { var e = l[1]; poly(c, l[0], [[-0.14 - e, -0.8], [-0.12 - e, -2.45], [0, -2.8 - e * 2], [0.12 + e, -2.45], [0.14 + e, -0.8]]); }); poly(c, '#8fb6d9', [[0, -0.8], [0, -2.8], [0.12, -2.45], [0.14, -0.8]]);
+          limb(c, ink, [[-0.62, -0.8], [0.62, -0.8]], 0.26); limb(c, '#c8102e', [[-0.62, -0.8], [0.62, -0.8]], 0.15); limb(c, ink, [[0, -0.8], [0, 0.62]], 0.24); dot(c, ink, 0, 0.66, 0.17); dot(c, '#c8102e', 0, 0.66, 0.1);
+          path(c, ink, 'M-.4 .1C-.5 .5 -.6 1.6 -.68 5L.68 5C.6 1.6 .52 .5 .42 .1Z'); path(c, ink, 'M-.46 -.52C-.5 -.62 -.36 -.68 -.26 -.62C-.2 -.7 -.06 -.7 0 -.62C.06 -.7 .22 -.7 .26 -.6C.36 -.66 .5 -.6 .48 -.48C.54 -.2 .52 .16 .4 .32L-.38 .32C-.56 .16 -.54 -.2 -.46 -.52Z'); [-0.24, 0, 0.24].forEach(function (x) { limb(c, '#4b92db', [[x, -0.5], [x, -0.12]], 0.03); }); limb(c, '#4b92db', [[-0.4, 0.02], [0.05, -0.02], [0.22, 0.1]], 0.03); c.restore();
+          // the ground: it cracks, bulges and breaks open
+          var swell = on(t, 120, up) * 0.28 * (1 - rise * 0.4); c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.5, m + H + 0.6); c.lineTo(-W - 0.5, ground); c.lineTo(-1.5 * s, ground); if (rise) { [[-0.95, -0.2], [-0.85, -0.42], [-0.62, -0.1], [0.62, -0.12], [0.8, -0.46], [0.98, -0.16]].forEach(function (q) { c.lineTo(q[0] * s, ground + q[1] * s); }); } else c.quadraticCurveTo(0, ground - swell * 2, 1.5 * s, ground); c.lineTo(1.5 * s, ground); c.lineTo(W + 0.5, ground); c.lineTo(W + 0.5, m + H + 0.6); c.fill();
+          [[-1, 0.9], [1, 0.8], [-1, 0.35], [1, 0.3]].forEach(function (q, n) { u = on(t, 80 + n * 70, 380 + n * 60); if (u) limb(c, '#4b92db', times2(6, function (j, v) { return [q[0] * v * u * (1.1 + n * 0.35) * s, ground + 0.12 + v * u * q[1] * 0.7 + (j % 2 ? 0.05 : -0.05)]; }), 0.035); });
+          // rocks thrown up
+          u = on(t, up, up + 760); if (u && u < 1) for (i = 0; i < 18; i++) { var e = i % 2 ? 1 : -1, x = e * (0.3 + u * (0.6 + rnd(i) * 2.6)) * s, Y = ground - Math.sin(Math.min(1, u * (1 + rnd(i + 3) * 0.4)) * 3.14) * (0.9 + rnd(i + 7) * 2) * s, r = 0.09 + rnd(i + 11) * 0.17; c.save(); c.translate(x, Y); c.rotate(i + u * 6 * e); poly(c, i % 3 ? ink : '#214a7c', [[-r, -r * 0.4], [-r * 0.2, -r], [r * 0.9, -r * 0.5], [r * 0.8, r * 0.6], [-r * 0.4, r * 0.9]]); c.restore(); }
+          // a glint as the sword locks, and then it catches fire
+          u = on(t, clang1 - 40, clang1 + 170); if (u && u < 1) { c.save(); c.translate(0, y - 2.4 * s); c.rotate(u); var gl = Math.sin(u * 3.14) * 0.75 * s; poly(c, '#fff', times2(8, function (i) { var a = i * 0.7854, q = i % 2 ? gl * 0.16 : gl; return [Math.sin(a) * q, -Math.cos(a) * q]; })); c.restore(); } c.restore();
+        }
+        // the fire takes the whole screen from below, then burns off at the top
+        if (grow) [0, 1, 2, 3, 2, 1, 2, 3, 1].forEach(function (f, l) { var top = mix(m + H + 1, m - H - 1.2, grow) + l * H * 0.3 - g * 1.2, low = t < off ? undefined : m + H + 1.3 - Math.pow(on(t, off, land), 1.4) * (H * 2 + 3.2) - (l % 4) * 0.12; if (low === undefined || top < low - 0.9) flames(fire[f], top, 0.95, 0.85 - l % 3 * 0.09, l * 1.7, low); });
+        for (i = 0; i < 24; i++) { u = (t / 620 + rnd(i)) % 1; if (t > lit + 200 && g < 0.9) dot(c, i % 2 ? '#ffd45a' : '#ff9a2a', (rnd(i + 30) * 2 - 1) * W * (0.25 + 0.75 * grow) + Math.sin(t / 130 + i) * 0.08, m + H - u * (H * 2 + 0.3), 0.035 * (1 - u) + 0.012); }
+        wake(c, t, W, H, m);
+      });
+      [60, 210, 350, up + 40, up + 160, clang1].forEach(k.shake);
     },
     // a steel radar scope picks up a target, locks on, and the glass bursts to show what it found
     WAS: function (k) {
