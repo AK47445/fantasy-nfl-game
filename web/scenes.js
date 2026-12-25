@@ -979,35 +979,34 @@
       });
       hits.forEach(k.shake); k.shake(hits[2] + 90);
     },
-    // the 12s: a shadow crowd jumps in the stands while the giant 12 flag goes up behind them; the flag billows out over the whole screen, and is whipped away from the logo
+    // the Beast Quake: Seattle in shadow over still water, and between them one green line, like on an earthquake recorder; the crowd shakes it, harder each time, until the city tears open along the line
     SEA: function (k) {
-      var land = 1760, wide = 1120, off = 1230, navy = '#002244', green = '#69be28', dark = '#000f20', cloth;
-      // the flag, painted once
-      function flag() {
-        var d = document.createElement('canvas'), x = d.getContext('2d'); d.width = 960; d.height = 600; x.fillStyle = navy; x.fillRect(0, 0, 960, 600); x.fillStyle = green; x.fillRect(0, 0, 960, 44); x.fillRect(0, 556, 960, 44);
-        [[green, 34], ['#fff', 0]].forEach(function (l) { x.fillStyle = x.strokeStyle = l[0]; x.lineWidth = l[1]; x.lineJoin = 'miter'; [[[230, 200], [330, 120], [400, 120], [400, 480], [300, 480], [300, 246], [230, 290]], [[460, 230], [460, 190], [530, 120], [670, 120], [740, 190], [740, 270], [580, 394], [740, 394], [740, 480], [460, 480], [460, 390], [640, 246], [640, 222], [622, 206], [578, 206], [560, 222], [560, 250], [460, 250]]].forEach(function (P) { x.beginPath(); P.forEach(function (p) { x.lineTo(p[0], p[1]); }); x.closePath(); if (l[1]) x.stroke(); x.fill(); }); }); return d;
-      }
-      reveal(k, wide, land + 40, '#fff,#eefbe4 30%,#7fb2d8 72%,#002244', 0.86, 460, { at: off + 130 });
+      var land = 1760, quakes = [[300, 0.12], [660, 0.3], [1010, 0.5]], open = 1150, ink = '#00101f', green = '#69be28', step = 0.24;
+      // how hard the ground shakes at x: each quake runs out from the middle and dies down, the last one stays
+      function force(x, t) { return quakes.reduce(function (a, q, i) { var u = (t - q[0]) / 1000 - Math.abs(x) * 0.035; return u < 0 ? a : Math.max(a, q[1] * Math.min(1, u * 22) * (i === 2 ? 1 : Math.exp(-u * 6))); }, 0); }
+      reveal(k, open, land + 40, '#fff,#eefbe4 30%,#7fb2d8 72%,#002244', 0.86, 460, { at: open + 130 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, r, s = Math.min(1, W / 2.1), up = out(on(t, 80, 560)), come = Math.pow(on(t, 640, wide), 1.9), g = Math.pow(on(t, off, land), 1.5), fw = 1.75 * s, fh = fw * 0.625, bigH = Math.max(H + 1.2, (W + 0.9) * 0.625), hw = mix(fw, bigH / 0.625, come), hh = mix(fh, bigH, come), n = 56; cloth = cloth || flag();
-        if (t < wide) {
-          sky(c, W, H, m, ['#00101f', '#013a6b', '#69be28']);
-          // floodlights
-          [-1, 1].forEach(function (e) { var x = e * W * 0.82, y = m - H * 0.62; limb(c, dark, [[x, y], [x, m + H]], 0.09); poly(c, 'rgba(230,255,210,.14)', [[x - 0.35, y], [x + 0.35, y], [x - e * W * 1.1 + 1.1, m + H], [x - e * W * 1.1 - 1.1, m + H]]); c.fillStyle = dark; c.fillRect(x - 0.42, y - 0.34, 0.84, 0.5); for (i = 0; i < 8; i++) dot(c, '#f4ffe6', x - 0.3 + i % 4 * 0.2, y - 0.2 + (i >> 2) * 0.22, 0.075); });
+        var i, s = Math.min(1.1, W / 1.7), n = Math.ceil((W + 0.4) / step), gap = Math.pow(on(t, open, land - 20), 1.45) * (H + Math.abs(m) + 1.1), T = Math.min(t, open), line = [];
+        for (i = -n; i <= n; i++) line.push([i * step, force(i * step, T) * (i % 2 ? 1 : -1) * (0.35 + rnd(i + n + Math.floor(T < quakes[2][0] ? T / 60 : 99)) * 0.65) * s]);
+        function up(p) { return [p[0], p[1] - gap]; } function dn(p) { return [p[0], p[1] + gap]; }
+        // the city, everything standing on y = 0; each building jumps as the quake passes under it
+        function city() {
+          dot(c, 'rgba(255,255,255,.14)', 0, -0.95 * s, 1.22 * s); dot(c, '#e9f8dc', 0, -0.95 * s, s);
+          poly(c, '#0b3d5e', [[-W - 1, 0], [-W * 0.95, -0.5 * s], [-W * 0.62, -1.05 * s], [-W * 0.5, -1.1 * s], [-W * 0.2, -0.45 * s], [W * 0.3, -0.3 * s], [W * 0.7, -0.6 * s], [W + 1, -0.35 * s], [W + 1, 0]]);
+          for (i = -13; i <= 13; i++) { if (!i) continue; var x = i * W / 12, hop = force(x, T) * 0.8 * s * Math.abs(Math.sin(T / 45 + i)), h = (0.35 + rnd(i + 40) * 0.75) * s * (Math.abs(i) < 3 ? 0.6 : 1), w = W / 12 * (0.42 + rnd(i + 60) * 0.2); c.save(); c.translate(x, -hop); c.rotate(Math.sin(T / 38 + i * 2) * force(x, T) * 0.2); c.fillStyle = ink; c.fillRect(-w, -h, w * 2, h + 1); if (i % 3 === 0) c.fillRect(-w * 0.5, -h - 0.12 * s, w, 0.2 * s); if (i % 4 === 1) c.fillRect(-0.015, -h - 0.3 * s, 0.03, 0.4 * s); c.restore(); }
+          c.save(); c.translate(0, -force(0, T) * 0.25 * s * Math.abs(Math.sin(T / 45))); c.rotate(Math.sin(T / 38) * force(0, T) * 0.1); c.scale(s, s);
+          path(c, ink, 'M-.3 .5C-.1 -.3 -.08 -.8 -.09 -1.3L.09 -1.3C.08 -.8 .1 -.3 .3 .5L.17 .5C.04 0 .02 -.4 0 -.7C-.02 -.4 -.04 0 -.17 .5ZM-.16 -1.26L-.4 -1.4L-.4 -1.45L-.22 -1.52L-.14 -1.6L-.03 -1.64L-.012 -2L.012 -2L.03 -1.64L.14 -1.6L.22 -1.52L.4 -1.45L.4 -1.4L.16 -1.26Z'); c.restore();
         }
-        // the flag in slices: each one rides the wave, and the ones on the way down are darker
-        function edge(i) { var late = 1 - i / n; return -hw + i * hw * 2 / n + Math.pow(on(t, off + late * 170, land - 60 + late * 60), 1.6) * (hw * 2 + W + 2); }
-        var cy = mix(mix(m + H + fh, m - H * 0.16, up), m, come), amp = mix(0.13, 0.3, come) * (1 + g * 2.5);
-        if (t < wide) { limb(c, dark, [[-fw - 0.06, m - H * 0.16 - fh - 0.25], [-fw - 0.06, m + H]], 0.1); dot(c, green, -fw - 0.06, m - H * 0.16 - fh - 0.3, 0.11); }
-        for (i = 0; i < n; i++) {
-          var v = i / (n - 1), late = 1 - v, go = Math.pow(on(t, off + late * 170, land - 60 + late * 60), 1.6), ph = v * 8 - t / 85, free = mix(Math.min(1, v * 3), 1, come), x0 = edge(i), sw = edge(i + 1) - x0 + 0.02, wave = amp * free * (1 + go * 3), y0 = cy + Math.sin(ph) * wave - go * 1.2; if (sw < 0.021 || x0 > W + 0.6 || x0 < -W - 0.6 - sw) continue;
-          c.save(); c.transform(1, Math.cos(ph) * wave * 8 / n / Math.max(0.02, sw), 0, 1, x0, y0); c.drawImage(cloth, i * 960 / n, 0, 960 / n, 600, 0, -hh, sw, hh * 2); r = Math.cos(ph) * free; if (Math.abs(r) > 0.15) { c.fillStyle = r > 0 ? 'rgba(0,8,20,' + r * 0.32 + ')' : 'rgba(255,255,255,' + -r * 0.13 + ')'; c.fillRect(0, -hh, sw, hh * 2); } c.restore();
-        }
-        // the crowd, three rows of heads and arms, all jumping
-        if (t < wide) for (r = 0; r < 3; r++) { var cnt = Math.ceil(W * 2 / (0.42 + r * 0.1)) + 1, col = ['#02305a', '#001f3d', dark][r], by = m + H * (0.52 + r * 0.2) + come * 2.4; c.fillStyle = col; c.fillRect(-W - 0.4, by + 0.25, W * 2 + 0.8, H + 1); for (i = 0; i < cnt; i++) { var x = -W + (i + (r % 2) * 0.5) * (0.42 + r * 0.1), q = 0.8 + r * 0.22, hop = Math.abs(Math.sin(t / 95 + rnd(i + r * 40) * 1.2 + r)) * 0.17 * q, y = by - hop, arm = rnd(i + r * 17); dot(c, col, x, y, 0.13 * q, 0.15 * q); limb(c, col, [[x, y + 0.3 * q], [x, y + 0.9]], 0.32 * q); [-1, 1].forEach(function (e) { if (arm > 0.72 && e > 0) return; limb(c, col, [[x + e * 0.12 * q, y + 0.24 * q], [x + e * 0.24 * q, y - 0.04 * q], [x + e * (0.17 + Math.sin(t / 95 + i) * 0.04) * q, y - 0.36 * q]], 0.085 * q); }); } }
+        c.save(); c.translate(0, -gap); sky(c, W, H * 2, m, ['#001226', '#00284a', '#0d5c80', '#69be28']); city(); c.restore();
+        // the same city in the water, below the line
+        c.save(); c.beginPath(); line.concat([[W + 1, m + H + 1.2], [-W - 1, m + H + 1.2]]).forEach(function (p, i) { p = i < line.length ? dn(p) : [p[0], p[1] + gap]; c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.closePath(); c.clip(); c.translate(0, gap); full(c, W, H * 2, m, '#0a4a6b'); c.save(); c.scale(1, -1); c.globalAlpha = 0.5; city(); c.restore();
+        for (i = 0; i < 16; i++) { var x = (rnd(i) * 2 - 1) * W, y = 0.3 + rnd(i + 5) * (H + m); limb(c, '#5fa7b8', [[x, y], [x + 0.25 + rnd(i + 9) * 0.35, y]], 0.02); } c.restore();
+        // the tear, and the line itself, which becomes its two edges
+        if (gap) { c.globalCompositeOperation = 'destination-out'; poly(c, '#000', line.map(up).concat(line.map(dn).reverse())); c.globalCompositeOperation = 'source-over'; }
+        var fat = 0.05 + force(0, T) * 0.05; c.lineJoin = 'miter'; [up, dn].forEach(function (fn) { [[green, fat * 2], ['#e4ffd0', fat * 0.7]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.beginPath(); line.map(fn).forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.stroke(); }); });
         wake(c, t, W, H, m);
       });
-      [200, 500, 800].forEach(k.shake); k.shake(off);
+      quakes.forEach(function (q) { k.shake(q[0]); }); k.shake(quakes[2][0] + 90); k.shake(open);
     },
     // through the twisting tunnels of a gold mine into the daylight at the far end, which fills the screen, and the logo comes out of the white
     SF: function (k) {
