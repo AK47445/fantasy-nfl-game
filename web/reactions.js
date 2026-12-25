@@ -38,8 +38,10 @@
   setInterval(function () {
     var results = !document.getElementById('results').hidden, show = live && !!R.G && (results || (R.busy && !document.getElementById('draft').hidden));
     // on the results page it sits under the score, so it never covers the buttons
-    var home = show && results ? document.getElementById('winner') : document.body;
+    var duel = document.getElementById('duel'), racing = results && duel && !duel.hidden;
+    var home = show && results && !racing ? document.getElementById('winner') : document.body;
     if (bar.parentNode !== home) { var share = home.querySelector(':scope > .sharebar'); if (share) home.insertBefore(bar, share); else home.appendChild(bar); }
+    bar.classList.toggle('up', !!racing); // clear of the Skip button
     if (bar.hidden !== !show) bar.hidden = !show;
   }, 300);
 

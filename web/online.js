@@ -125,6 +125,7 @@
   var prevFinish = H.finish;
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
+    if (online && !isHost()) $('againBtn').innerHTML = 'Rematch<small>The host starts it</small>';
     if (online && R.friends) R.friends.finished(room, st.map(function (r) { var s = seat(r.participant); return { uid: s.uid, points: r.points }; }));
     if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
   };

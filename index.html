@@ -284,6 +284,7 @@ button.rs[aria-pressed="true"]{background:var(--turf)}button.rs[aria-pressed="tr
 .mug .photo{object-fit:cover;object-position:50% 15%;padding:0;opacity:0}
 .mug .card-bg{position:absolute;inset:0;border-radius:50%;background:var(--cb);border:2px solid var(--ca)}
 .rev .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 16px Archivo,Inter,system-ui,sans-serif;color:var(--ca)}
+.dl-pick .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 16px Archivo,Inter,system-ui,sans-serif;color:var(--ca)}
 .mug.has .photo{opacity:1}.mug:not(.def) .logo-img{display:none}
 .rev p{clear:left}
 .grade{display:flex;align-items:center;gap:14px;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--turf-soft);color:var(--mute);font-size:13px}
@@ -294,45 +295,19 @@ button.rs[aria-pressed="true"]{background:var(--turf)}button.rs[aria-pressed="tr
 .grade .btn{padding:11px 20px;font-size:15px}
 @media(max-width:600px){.grade{flex-wrap:wrap}.grade .btn{width:100%}}
 .gr{font:900 44px/1 Archivo,Inter,system-ui,sans-serif;color:var(--turf)}
-/* the countdown: one card at a time, each piece hidden (.wait) until its turn. Without .playing this is all off, so the full results show. */
-.count{font:900 clamp(34px,8vw,56px)/1 Archivo,Inter,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:6px 0 2px}
 .playing{overflow-x:clip;min-height:80vh;padding-bottom:70px;cursor:pointer;touch-action:manipulation}
-.skip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45);white-space:nowrap}
+.skip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex}
 .skip[hidden]{display:none}
-.skip .btn{padding:12px 34px}
-.skip.ready .btn{animation:nudge 1.4s .6s ease-in-out infinite}
-@keyframes nudge{50%{box-shadow:0 0 0 7px var(--turf-soft)}}
-.playing:not(.finale) .st:not(.now),.playing:not(.finale) .winner,.playing .again,.playing .recap,.playing .credits,.playing .grade .btn{display:none}
+.playing:not(.finale) .winner,.playing .stand,.playing .again,.playing .recap,.playing .credits{display:none}
 .playing .wait{visibility:hidden}
-.playing .now .st-top{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--panel)} /* the total stays in view while it adds up */
-.playing .gr{font-size:64px}
 .playing .in{animation:up .4s ease both}
-.playing .count.in,.playing .gr.in{animation:stamp .45s cubic-bezier(.2,.9,.3,1.2) both}
 .playing .star.in{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
-.playing .winner h1.in{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) both}
+.playing .winner h1.in,.playing .tag.in{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
-.playing:not(.finale) .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:760px){.playing:not(.finale) .roster{grid-template-columns:minmax(0,1fr);gap:4px}.playing .rs{padding:3px 10px}.playing .stand{margin-top:8px}}
-/* .solo is a top-three card: one pick fills it at a time (.on), then the roster takes that spot (.team) */
-.playing:not(.finale) .solo .rev{display:grid;grid-template-columns:minmax(0,1fr);min-height:min(56vh,440px)}
-.playing:not(.finale) .solo .rev>div:not(.on),.playing:not(.finale) .solo.team .rev,.playing:not(.finale) .solo:not(.team) .roster,.playing:not(.finale) .solo:not(.team) .grade{display:none}
-.playing:not(.finale) .solo .rev>div{grid-column:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 18px;font-size:16px}
-.playing:not(.finale) .solo .mug{float:none;width:150px;height:150px;margin:0 0 16px}
-.playing:not(.finale) .solo .mug .ini{font-size:54px}
-.playing:not(.finale) .solo .mug.def .logo-img{padding:22px}
-.playing:not(.finale) .solo .rev>div>span{font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-.playing:not(.finale) .solo .rev b{font:900 clamp(28px,7vw,40px)/1.05 Archivo,Inter,system-ui,sans-serif;margin:6px 0 10px}
-.playing:not(.finale) .solo .rev p{max-width:30em}
-.playing .gr.tick{animation:tick .12s ease-out both}
-@keyframes tick{from{opacity:.2;transform:translateY(-45%)}to{opacity:1;transform:none}}
-.playing .gr{min-width:1.1em;text-align:center}
 @keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1}to{opacity:1;transform:none}}
 .grade.s{color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 38%,var(--panel)),color-mix(in srgb,var(--gold) 12%,var(--panel)));box-shadow:inset 0 0 0 2px var(--gold)}
 .s .gr,.grade.s span{color:var(--gold)}
 .s .gr{text-shadow:0 0 22px color-mix(in srgb,var(--gold) 70%,transparent)}
-.playing .s .gr{font-size:96px}
-.playing .grade.s.in{animation:up .4s ease both,burst 1.4s ease-out both}
-@keyframes burst{0%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 0 var(--gold)}100%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 60px transparent}}
 .recap .panel{margin-top:16px;padding:18px}
 .recap h2{font-size:20px;margin-bottom:10px}
 .recap .rev{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0}
@@ -485,7 +460,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=32">
+<link rel="stylesheet" href="web/broadcast.css?v=33">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -644,13 +619,13 @@ try{
   <!-- RESULTS -->
   <section class="view" id="results" hidden>
     <div class="results">
-      <h2 class="count" id="count" aria-live="polite" hidden></h2>
+      <div class="duel" id="duel" hidden></div>
       <div class="panel winner" id="winner"></div>
-      <div class="recap" id="recap"></div>
       <div class="stand" id="stand"></div>
+      <div class="recap" id="recap"></div>
       <p class="credits" id="credits"></p>
       <div class="again" id="again"><button class="ghost" id="lobbyBtn" type="button"></button><button class="btn" id="againBtn" type="button"></button></div>
-      <div class="skip" id="skip" hidden><button class="ghost" id="skipBtn" type="button">Skip animation</button><button class="btn" id="nextBtn" type="button">Next</button></div>
+      <div class="skip" id="skip" hidden><button class="ghost" id="skipBtn" type="button">Skip to the results</button></div>
     </div>
   </section>
 
@@ -1345,12 +1320,18 @@ try{
     try{localStorage.setItem(DAILY,JSON.stringify({day:d.day,points:row.points,share:share,grade:r.grade}));}catch(e){}
     return line+'There\'s a new challenge tomorrow.';
   }
+  // The spot where the winner beat the runner-up by the most.
+  function decidedHTML(st){
+    if(st.length<2||st.tie)return '';
+    var a=st[0].participant,b=st[1].participant,s=F.STARTING_SLOTS.reduce(function(x,y){function d(k){return a.roster.slots[k].points-b.roster.slots[k].points;}return d(y)>d(x)?y:x;}),pa=a.roster.slots[s],pb=b.roster.slots[s];
+    return tile('What decided it',pa,sl(s)+': '+fmt(pa.points)+' points for '+esc(a.name)+'. '+esc(b.name)+' had '+esc(full(pb))+' there, '+fmt(pa.points-pb.points)+' fewer.');
+  }
   // The two picks of the whole draft to talk about: the one furthest above typical, and the costliest player passed up.
   function talkHTML(st){
     var all=st.map(function(r){return {who:r.participant,r:G.review(r.participant)};});
     var s=all.reduce(function(a,b){return b.r.steal.diff>a.r.steal.diff?b:a;}),m=all.filter(function(x){return x.r.missed;}).sort(function(a,b){return b.r.missed.cost-a.r.missed.cost;})[0];
     var hit=s.r.steal.player,round=Math.ceil(G.log.filter(function(e){return e.player.id===hit.id;})[0].pick/st.length),gone=m&&m.r.missed;
-    return '<div class="panel"><h2>Picks to remember</h2><div class="rev">'
+    return '<div class="panel"><h2>Picks to remember</h2><div class="rev">'+decidedHTML(st)
       +tile('Steal of the draft',hit,esc(s.who.name)+' got '+fmt(hit.points)+' points in round '+round+', '+fmt(Math.abs(s.r.steal.diff))+(s.r.steal.diff<0?' below':' above')+' a typical '+sl(hit.position)+'.')
       +(gone?tile('Biggest miss',gone.player,esc(m.who.name)+' passed up '+fmt(gone.player.points)+' points and ended up with '+esc(full(gone.got))+' at '+sl(gone.slot)+', '+fmt(gone.cost)+' fewer.'):'')+'</div></div>';
   }
@@ -1371,97 +1352,99 @@ try{
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
-    var youWon=humans.length===1&&top.some(function(r){return r.participant===humans[0];});
-    var mvps=top.map(function(r){return G.review(r.participant).best;});
-    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div><h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':(/^you$/i.test(top[0].participant.name.trim())?'You win':esc(top[0].participant.name)+' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+(setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return esc(r.participant.name);})):'points, won by <b>'+fmt(top[0].points-st[1].points)+'</b> over '+(/^you$/i.test(st[1].participant.name.trim())?'you':esc(st[1].participant.name)))+'</p>';
+    // You: the one person playing on this phone. Null when people share it.
+    var here=humans.filter(function(p){return !away(p);}),you=here.length===1?here[0]:null,mine=you&&st.filter(function(r){return r.participant===you;})[0];
+    var youWon=!!mine&&mine.place===1;
+    function called(p,start){return p===you||/^you$/i.test(p.name.trim())?(start?'You':'you'):esc(p.name);}
+    var mvps=top.map(function(r){return G.review(r.participant).best;}),gap=st.length>1&&!st.tie?top[0].points-st[1].points:0,close=gap/top[0].points;
+    var tag=st.length<2?'':st.tie?'Dead even':close<.01?'Photo finish':close<.04?'Down to the wire':close>.2?'Blowout':'';
+    var line=setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return called(r.participant);}))
+      :st.length<2?'points':mine&&!youWon?(mine.place===2?'points. You lost by <b>'+fmt(top[0].points-mine.points)+'</b>':'points. You finished <b>'+nth(mine.place)+'</b>, '+fmt(top[0].points-mine.points)+' behind')
+      :'points, won by <b>'+fmt(gap)+'</b> over '+called(st[1].participant);
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
-      return '<div class="panel st'+(r.place===1?' first':'')+'"><div class="st-top" role="button" tabindex="0"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'</b><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('againBtn').innerHTML=setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
     $('lobbyBtn').textContent=setup.daily?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.steal.player,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
     show('results');
-    var party=youWon||humans.length!==1;
-    playResults(st,function(){theme(mvps[0].team);if(party)confetti();party=false;});
+    var party=youWon||(!you&&humans.length>0); // no confetti for the one who lost
+    playResults(st,you,function(){theme(mvps[0].team);if(party)confetti();party=false;});
     hook('finish',st);
   }
-  // Shows one card at a time, last place first: picks, then the team adding up to the total, then the grade.
-  // The finished page is already built underneath. Ending early or breaking just takes the covers off.
-  function playResults(st,celebrate){
-    var box=$('results'),cards=[].slice.call($('stand').children),steps=[],timer,score=$('winner').querySelector('.score'),grades=[];
-    // stop marks where Next lands. ms is how long to stay; Infinity waits for Next.
-    function step(ms,fn,stop){steps.push({ms:ms,fn:fn,stop:stop});}
+  // The showdown: every team side by side, one spot at a time, with the totals racing. Then the winner.
+  // It plays by itself. A tap moves it along. The finished page is already built underneath, so ending early
+  // or breaking just takes the covers off.
+  function playResults(st,you,celebrate){
+    var box=$('results'),duel=$('duel'),steps=[],timer,score=$('winner').querySelector('.score');
+    function step(ms,fn){steps.push({ms:ms,fn:fn});}
     function hide(el){el.classList.add('wait');return el;}
-    function reveal(el){
-      el.classList.remove('wait');el.classList.add('in');
-      var r=el.getBoundingClientRect(),over=r.bottom+76-innerHeight; // keep up with a card taller than the phone
-      if(over>0)window.scrollBy({top:over,behavior:'smooth'});
-    }
+    function reveal(el){el.classList.remove('wait');el.classList.add('in');}
     function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);} // reading the width restarts the animation
     function end(){
-      clearTimeout(timer);steps=[];$('skip').hidden=true;box.onclick=null;
-      $('again').inert=true;setTimeout(function(){$('again').inert=false;},1000); // Rematch appears where Next was, so a quick extra tap must not throw the results away
-      var seen=box.classList.contains('finale');box.classList.remove('playing','finale');$('count').hidden=true;music('song','main');if(!seen)music('play','win');
-      box.querySelectorAll('.wait,.in,.now,.on,.solo,.team,.tick').forEach(function(el){el.classList.remove('wait','tick','in','now','on','solo','team');});
-      cards.forEach(function(c,i){c.querySelector('.tp').textContent=fmt(st[i].points);if(grades[i])land(i);});
+      clearTimeout(timer);steps=[];$('skip').hidden=true;duel.hidden=true;duel.innerHTML='';box.onclick=null;
+      $('again').inert=true;setTimeout(function(){$('again').inert=false;},1000); // Rematch appears where Skip was, so a quick extra tap must not throw the results away
+      var seen=box.classList.contains('finale');box.classList.remove('playing','finale');music('song','main');if(!seen)music('play','win');
+      box.querySelectorAll('.wait,.in').forEach(function(el){el.classList.remove('wait','in');});
       score.textContent=fmt(st[0].points);if(!seen)window.scrollTo({top:0});flair(celebrate);
     }
-    function land(i){var g=cards[i].querySelector('.grade');g.querySelector('.gr').textContent=grades[i];g.classList.toggle('s',grades[i]==='S');}
     function next(){
       clearTimeout(timer);
-      var s=steps.shift();if(!s){end();return true;}
-      try{s.fn();}catch(e){console.error(e);end();return true;}
-      $('skip').classList.toggle('ready',s.ms===Infinity);
-      if(s.ms!==Infinity)timer=setTimeout(next,s.ms);
-      return s.stop;
+      var s=steps.shift();if(!s){end();return;}
+      try{s.fn();}catch(e){console.error(e);end();return;}
+      timer=setTimeout(next,s.ms);
     }
     if(calm()){end();return;}
     try{
     theme(null);music('song','tense'); // the winner's colors would give it away
-    box.classList.add('playing');$('count').hidden=false;$('skip').hidden=false;
-    $('nextBtn').focus({preventScroll:true});
-    // A tap anywhere is the same as Next: it moves on, or finishes what is still coming in.
+    box.classList.add('playing');duel.hidden=false;$('skip').hidden=false;window.scrollTo({top:0});
+    $('skipBtn').focus({preventScroll:true});
+    var last=0;
     box.onclick=function(e){
       if(e.target.closest('#skipBtn')){end();return;}
-      if($('skip').classList.contains('ready'))next();
-      else while(!next());
+      if(Date.now()-last<250)return;last=Date.now();next();
     };
-    st.map(function(r,i){return i;}).reverse().forEach(function(i){
-      var c=cards[i],r=st[i],quick=i>2,sum=0,tp=c.querySelector('.tp'),tied=st.filter(function(x){return x.place===r.place;}).length>1; // only the top three stop for Next, so 12 people don't take 48 taps
-      hide(tp);var gr=hide(c.querySelector('.gr')),grade=hide(c.querySelector('.grade'));
-      step(quick?0:900,function(){
-        cards.forEach(function(x){x.classList.toggle('now',x===c);});c.classList.toggle('solo',!quick);window.scrollTo({top:0});
-        $('count').textContent=setup.daily?'Your team':(tied?'Tied for ':'')+nth(r.place)+(tied?'':' place');
-        restart($('count'),'in');music('play','place');
-        c.classList.add('in');
+    // Last spot first, so the biggest scorers come at the end and it stays open for as long as it can.
+    var order=F.STARTING_SLOTS.slice().reverse(),small=st.length>4,room=innerHeight-(window.RND.isOnline&&window.RND.isOnline()?345:290),h=small?Math.max(38,Math.min(62,Math.floor(room/st.length))):Math.max(104,Math.min(150,Math.floor(room/st.length))),max=st[0].points;
+    var rows=G.participants.map(function(p){return {p:p,sum:0};}),lead=null;
+    duel.className='duel'+(small?' small':'');duel.style.setProperty('--h',h+'px');
+    duel.innerHTML='<div class="dl-head"><span id="dlNote" aria-live="polite">'+(st.length>1?'The showdown':'Your team')+'</span><b id="dlSlot">Ready?</b><div class="dl-dots">'+order.map(function(){return '<i></i>';}).join('')+'</div></div>'
+      +'<ol style="height:'+h*rows.length+'px">'+rows.map(function(r,i){return '<li style="--c:'+color(r.p)+';--y:'+i*h+'px"><div class="dl-in"><div class="dl-top"><b>'+esc(r.p.name)+(r.p===you&&!/^you$/i.test(r.p.name.trim())?' <small>You</small>':'')+'</b><span class="dl-sum">0</span></div><div class="dl-bar"><i></i></div><div class="dl-pick"></div></div></li>';}).join('')+'</ol>';
+    rows.forEach(function(r,i){r.el=duel.querySelectorAll('li')[i];});
+    step(1100,function(){music('play','place');});
+    order.forEach(function(s,n){step(n===order.length-1?1900:small?1000:1400,function(){
+      $('dlSlot').textContent=sl(s);restart($('dlSlot'),'pop');duel.querySelectorAll('.dl-dots i')[n].className='on';
+      var best=Math.max.apply(null,rows.map(function(r){return r.p.roster.slots[s].points;}));
+      rows.forEach(function(r){
+        var pl=r.p.roster.slots[s];r.sum+=pl.points;
+        r.el.querySelector('.dl-sum').textContent=fmt(r.sum);r.el.querySelector('.dl-bar i').style.width=Math.max(0,r.sum/max*100)+'%';
+        var k=r.el.querySelector('.dl-pick');k.innerHTML=(small?'':mug(pl))+'<span>'+esc(small?brief(pl):full(pl))+'</span><em>+'+fmt(pl.points)+'</em>';k.classList.toggle('best',rows.length>1&&pl.points===best);restart(k,'pop');
       });
-      c.querySelectorAll('.rev>div').forEach(function(d,n,all){hide(d);step(quick?100:Infinity,function(){all.forEach(function(x){x.classList.toggle('on',x===d);});reveal(d);music('play','row',n*2);},!quick);});
-      c.querySelectorAll('.rs').forEach(function(row,n){hide(row);step(quick?50:n<8?280:700,function(){if(!n){c.classList.add('team');window.scrollTo({top:0});tp.classList.remove('wait');}reveal(row);music('play','row',n);sum+=r.participant.roster.slots[F.STARTING_SLOTS[n]].points;tp.textContent=fmt(sum);});});
-      var note=hide(grade.querySelector('p')),top=(grades[i]=gr.textContent)==='S'; // an S is rare, so it gets confetti and a longer look, even in a quick card
-      // The letters flip past like a team roll, slowing down, up to the letter just before the real one.
-      var spins=quick?6:16,LETTERS='SABCDF';grade.classList.remove('s');
-      for(var k=0;k<spins;k++)(function(k){step(quick?50:50+k*k*1.1,function(){
-        if(!k){grade.classList.remove('wait');gr.classList.remove('wait');reveal(grade);}
-        gr.textContent=LETTERS[(LETTERS.indexOf(grades[i])+k-spins+18)%6];restart(gr,'tick');music('play','tick');
-      });})(k);
-      step(!quick?Infinity:top?3000:900,function(){gr.classList.remove('tick');land(i);music('play','grade',grades[i]);restart(grade,'in');restart(gr,'in');reveal(note);if(top)flair(confetti);},true);
-    });
+      var ranked=rows.slice().sort(function(a,b){return b.sum-a.sum;});
+      ranked.forEach(function(r,i){r.el.style.setProperty('--y',i*h+'px');r.el.classList.toggle('lead',i===0&&rows.length>1);});
+      var turned=lead&&ranked[0]!==lead&&ranked[0].sum>lead.sum;if(!lead||turned)lead=ranked[0];
+      $('dlNote').textContent=rows.length<2?'Your team':turned?'Lead change!':n===order.length-1?'Final spot':(n+1)+' of '+order.length;
+      $('dlNote').classList.toggle('hot',!!turned);
+      music('play',turned?'place':'row',n);
+    });});
     // Then the winner box: photo, name, score counting up, margin.
-    var stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));
-    stars.forEach(hide);hide(score);
-    step(1000,function(){
-      box.classList.add('finale');$('count').hidden=true;window.scrollTo({top:0});flair(celebrate);music('song','main');music('play','win');
-      cards.forEach(function(c){c.classList.remove('in');});stars.forEach(function(s){s.classList.remove('wait');s.classList.add('in');});
+    var tag=$('winner').querySelector('.tag'),stars=$('winner').querySelectorAll('.star'),name=hide($('winner').querySelector('h1')),margin=hide($('winner').querySelector('.score+p'));
+    stars.forEach(hide);hide(score);if(tag)hide(tag);
+    step(900,function(){
+      box.classList.add('finale');duel.hidden=true;window.scrollTo({top:0});flair(celebrate);music('song','main');music('play','win');
+      stars.forEach(reveal);
     });
-    step(700,function(){reveal(name);});
+    step(600,function(){if(tag)reveal(tag);reveal(name);});
     for(var k=0;k<=20;k++)(function(k){step(40,function(){if(!k)reveal(score);music('play','tick');score.textContent=fmt(st[0].points*k/20);});})(k);
-    step(700,function(){reveal(margin);});
+    step(500,function(){reveal(margin);});
     next();
     }catch(e){console.error(e);end();}
   }
-  $('stand').addEventListener('click',function(e){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');});
-  $('stand').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.parentNode.classList.toggle('open');}});
+  function openTeam(e){var t=e.target.closest('.st-top');if(t&&!$('results').classList.contains('playing'))t.setAttribute('aria-expanded',t.parentNode.classList.toggle('open'));}
+  $('stand').addEventListener('click',openTeam);
+  $('stand').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st-top')){e.preventDefault();openTeam(e);}});
   /* The picture shows first, so there's something to look at and Share has the file ready: phones only allow sharing straight from a tap. */
   var shareFile=null,shareFrom=null;
   function openShare(id){
@@ -1483,7 +1466,7 @@ try{
     },'image/png');
   }
   function closeShare(){if($('shareBox').hidden)return;$('shareBox').hidden=true;if(shareFrom)shareFrom.focus();}
-  $('stand').addEventListener('click',function(e){var b=e.target.closest('[data-share]');if(b){shareFrom=b;openShare(b.getAttribute('data-share'));}});
+  $('results').addEventListener('click',function(e){var b=e.target.closest('[data-share]');if(b){shareFrom=b;openShare(b.getAttribute('data-share'));}});
   $('shareSend').addEventListener('click',function(){navigator.share({files:[shareFile]}).catch(function(e){if(e.name!=='AbortError')toast('Sharing didn\'t work. Save the picture instead.');});}); // AbortError: they closed the share menu
   $('shareBox').addEventListener('click',function(e){if(e.target===$('shareBox')||e.target.hasAttribute('data-close'))closeShare();});
   $('againBtn').addEventListener('click',startGame);
@@ -1561,15 +1544,15 @@ try{
 })();
 </script>
 <script>RND_LOAD('lines',true);</script>
-<script src="web/app.js?v=10"></script>
+<script src="web/app.js?v=11"></script>
 <script src="web/resume.js?v=2"></script>
-<script src="web/online.js?v=11"></script>
+<script src="web/online.js?v=12"></script>
 <script src="web/weekly.js?v=5"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=5"></script>
 <script src="web/home.js?v=10"></script>
 <script src="web/friends.js?v=3"></script>
-<script src="web/reactions.js?v=1"></script>
+<script src="web/reactions.js?v=2"></script>
 <script src="web/focus.js?v=1"></script>
 </body>
 </html>
