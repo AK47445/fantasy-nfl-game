@@ -456,12 +456,16 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; refresh(); } });
 
   /* ---------- what online.js tells us ---------- */
-  // Faces next to the names at the end of a draft. If nobody playing has a picture, nobody gets a circle.
+  // Faces next to the names at the end of a draft: the icon they chose, or else their picture. If nobody has either, nobody gets a circle.
   function whose(p) { return p.isAi ? null : R.isOnline() ? O.uidOf(p) : R.hooks.only && R.hooks.only() === p ? uid : null; }
+  function small(p) {
+    if (p.isAi) return '';
+    var l = R.isOnline() ? O.lookOf(p) : R.hooks.only && R.hooks.only() === p ? A.look() : {}, u = uid && picOn && whose(p);
+    return window.RND_PROFILE.face(l.icon, l.team) || (u && pics[u] ? '<span class="ava"><img src="' + pics[u].img + '" alt=""></span>' : '');
+  }
   R.hooks.face = function (p) {
-    if (!picOn || !uid || !R.G || !R.G.participants.some(function (x) { return pics[whose(x)]; })) return '';
-    var u = whose(p);
-    return '<span class="ava">' + (u && pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((p.name || '?')[0].toUpperCase())) + '</span>';
+    if (!R.G || !R.G.participants.some(small)) return '';
+    return small(p) || '<span class="ava">' + esc((p.name || '?')[0].toUpperCase()) + '</span>';
   };
   R.friends = {
     accept: function (from) { accepting = from; takeInvite(); accepting = null; },
