@@ -784,17 +784,26 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
   add('OKC', 1050, function (k) {
     var land = 1050, hit = 700, white = 880;
     function bolt(c, x0, y0, x1, y1, seed, w, a) { var n = 10, l = [[x0, y0]], d = Math.hypot(x1 - x0, y1 - y0), i; for (i = 1; i < n; i++) l.push([x0 + (x1 - x0) * i / n + (rnd(seed + i) - 0.5) * d * 0.15, y0 + (y1 - y0) * i / n + (rnd(seed + i + 40) - 0.5) * d * 0.1]); l.push([x1, y1]); c.save(); c.globalAlpha *= a; c.lineJoin = 'round'; [[6, 'rgba(0,122,193,.35)'], [2.4, 'rgba(120,210,255,.9)'], [1, '#fff']].forEach(function (p) { c.strokeStyle = p[1]; c.lineWidth = w * p[0]; c.beginPath(); l.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.stroke(); }); c.restore(); }
-    // steel head with cut corners, orange bands and a wrapped handle. 0, 0 is the middle of the head.
-    function hammer(c, x, y, s, turn, a) {
-      function slab(x0, x1, h, cut) { c.beginPath(); c.moveTo(x0 + cut, -h); c.lineTo(x1 - cut, -h); c.lineTo(x1, -h + cut); c.lineTo(x1, h - cut); c.lineTo(x1 - cut, h); c.lineTo(x0 + cut, h); c.lineTo(x0, h - cut); c.lineTo(x0, -h + cut); c.closePath(); c.fill(); c.stroke(); }
-      function steel(h) { var g = c.createLinearGradient(0, -h, 0, h); g.addColorStop(0, '#e6f1fd'); g.addColorStop(0.2, '#9db4d0'); g.addColorStop(0.6, '#4b6483'); g.addColorStop(1, '#1a2b43'); return g; }
-      c.save(); c.globalAlpha *= a; c.translate(x, y); c.rotate(turn); c.scale(s, s); c.strokeStyle = '#030a18'; c.lineWidth = 0.05;
-      var g = c.createLinearGradient(-0.17, 0, 0.17, 0), i; g.addColorStop(0, '#d98b4a'); g.addColorStop(0.4, '#8a4a20'); g.addColorStop(1, '#2c1408'); c.fillStyle = g; c.fillRect(-0.17, -2.5, 0.34, 2); c.strokeRect(-0.17, -2.5, 0.34, 2); c.fillStyle = 'rgba(25,10,4,.6)'; for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-0.17, -2.3 + i * 0.28); c.lineTo(0.17, -2.42 + i * 0.28); c.lineTo(0.17, -2.32 + i * 0.28); c.lineTo(-0.17, -2.2 + i * 0.28); c.fill(); }
-      c.fillStyle = steel(0.22); slab(-0.26, 0.26, 0.1, 0.03); c.save(); c.translate(0, -2.55); slab(-0.25, 0.25, 0.14, 0.06); c.restore();
-      c.fillStyle = steel(0.62); slab(-1, 1, 0.62, 0.05); c.fillStyle = steel(0.78); slab(-1.35, -0.78, 0.78, 0.16); slab(0.78, 1.35, 0.78, 0.16); c.fillStyle = '#ef6a24'; c.fillRect(-0.7, -0.62, 0.12, 1.24); c.fillRect(0.58, -0.62, 0.12, 1.24); c.fillStyle = '#fdbb30'; c.beginPath(); c.arc(0, 0, 0.32, 0, 7); c.fill(); c.stroke(); c.fillStyle = steel(0.22); c.beginPath(); c.arc(0, 0, 0.21, 0, 7); c.fill(); c.restore();
+    // Thor's kind of hammer: a plain steel block with its edges cut back, a short handle wrapped in leather, and a strap on the end. 0, 0 is the middle of the block.
+    function hammer(c, x, y, s, a) {
+      function face(col, p) { c.fillStyle = col; c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.fill(); c.stroke(); }
+      var g, i; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s, s); c.lineJoin = 'round';
+      // the strap
+      c.strokeStyle = '#1c0d05'; c.lineWidth = 0.15; c.beginPath(); c.moveTo(0.02, -2.02); c.bezierCurveTo(0.75, -2.75, 0.8, -1.6, 0.1, -1.86); c.stroke(); c.strokeStyle = '#8f5a30'; c.lineWidth = 0.08; c.stroke();
+      // the handle
+      c.strokeStyle = '#0a0f18'; c.lineWidth = 0.045; g = c.createLinearGradient(-0.17, 0, 0.17, 0); g.addColorStop(0, '#a8683a'); g.addColorStop(0.4, '#744322'); g.addColorStop(1, '#2a1509'); face(g, [[-0.16, -1.95], [0.16, -1.95], [0.16, -0.6], [-0.16, -0.6]]);
+      c.strokeStyle = 'rgba(25,11,4,.85)'; c.lineWidth = 0.035; c.beginPath(); for (i = 0; i < 7; i++) { c.moveTo(-0.16, -1.72 + i * 0.165); c.lineTo(0.16, -1.84 + i * 0.165); } c.stroke(); c.strokeStyle = '#0a0f18'; c.lineWidth = 0.045;
+      g = c.createLinearGradient(-0.24, 0, 0.24, 0); g.addColorStop(0, '#e3eaf2'); g.addColorStop(0.5, '#8d9aab'); g.addColorStop(1, '#3a4555'); face(g, [[-0.2, -2.12], [0.2, -2.12], [0.23, -2.04], [0.2, -1.93], [-0.2, -1.93], [-0.23, -2.04]]); face(g, [[-0.25, -0.78], [0.25, -0.78], [0.31, -0.6], [-0.31, -0.6]]);
+      // the block: a flat front, and a slanted edge on every side that catches the light differently
+      var X1 = 1.2, Y1 = 0.62, cut = 0.17, X2 = 0.93, Y2 = 0.4; face('#f0f5fa', [[-X1 + cut, -Y1], [X1 - cut, -Y1], [X2, -Y2], [-X2, -Y2]]); face('#343f4e', [[-X1 + cut, Y1], [X1 - cut, Y1], [X2, Y2], [-X2, Y2]]); face('#c3ceda', [[-X1, -Y1 + cut], [-X2, -Y2], [-X2, Y2], [-X1, Y1 - cut]]); face('#566375', [[X1, -Y1 + cut], [X2, -Y2], [X2, Y2], [X1, Y1 - cut]]);
+      face('#fff', [[-X1 + cut, -Y1], [-X2, -Y2], [-X1, -Y1 + cut]]); face('#aab7c5', [[X1 - cut, -Y1], [X2, -Y2], [X1, -Y1 + cut]]); face('#6d7a8b', [[-X1 + cut, Y1], [-X2, Y2], [-X1, Y1 - cut]]); face('#1f2833', [[X1 - cut, Y1], [X2, Y2], [X1, Y1 - cut]]);
+      g = c.createLinearGradient(-X2, -Y2, X2, Y2); g.addColorStop(0, '#c9d3de'); g.addColorStop(0.45, '#8c99a9'); g.addColorStop(1, '#5a6778'); face(g, [[-X2, -Y2], [X2, -Y2], [X2, Y2], [-X2, Y2]]);
+      // scratches in the steel
+      c.lineWidth = 0.012; for (i = 0; i < 16; i++) { c.strokeStyle = i % 2 ? 'rgba(255,255,255,.3)' : 'rgba(20,30,45,.3)'; var u = (rnd(i) - 0.5) * 1.5, v = (rnd(i + 5) - 0.5) * 0.7; c.beginPath(); c.moveTo(u, v); c.lineTo(u + 0.1 + rnd(i + 9) * 0.16, v + 0.05 * (rnd(i + 2) - 0.5)); c.stroke(); }
+      c.restore();
     }
     film(k, white + 30, function (c, t, W, H, m) {
-      var i, g, r, s = Math.min(1.15, W * 0.56), ground = Math.min(1.45, m + H * 0.55), fall = Math.pow(on(t, 470, hit), 1.5), power = on(t, 40, 470), after = on(t, hit, hit + 180), top = m - H - 0.2, hy = top - 1.4 * s + (ground - 0.62 * s - top + 1.4 * s) * fall, z = s * (0.7 + 0.3 * fall), shut = Math.pow(on(t, hit + 20, white), 1.8);
+      var i, g, r, s = Math.min(0.8, W * 0.4), ground = Math.min(1.45, m + H * 0.55), fall = Math.pow(on(t, 470, hit), 1.5), power = on(t, 40, 470), after = on(t, hit, hit + 180), top = m - H - 0.2, hy = top - 1.4 * s + (ground - 0.62 * s - top + 1.4 * s) * fall, z = s * (0.7 + 0.3 * fall), shut = Math.pow(on(t, hit + 20, white), 1.8);
       c.globalAlpha = 1; g = c.createLinearGradient(0, top, 0, ground); g.addColorStop(0, '#030a18'); g.addColorStop(0.55, '#0b3562'); g.addColorStop(1, '#5b9fce'); c.fillStyle = g; c.fillRect(-W - 0.1, top, W * 2 + 0.2, H * 2 + 0.4);
       // clouds turning round the place it comes from, brighter the nearer it is to falling
       for (i = 0; i < 46; i++) { var an = i * 2.4 + t / 900, d = 0.3 + rnd(i) * (W + 1.4), cx = Math.cos(an) * d, cy = top + H * 0.32 + Math.sin(an) * d * 0.28, l = Math.max(0, 1 - d / 2.4) * power; r = 0.6 + rnd(i + 9) * 0.8; g = c.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(' + Math.round(20 + l * 130) + ',' + Math.round(42 + l * 160) + ',' + Math.round(76 + l * 175) + ',.8)'); g.addColorStop(1, 'rgba(6,18,40,0)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2); }
@@ -802,9 +811,9 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       // the plains, and the cracks the hit leaves in them
       g = c.createLinearGradient(0, ground, 0, m + H); g.addColorStop(0, '#12304a'); g.addColorStop(1, '#030a14'); c.fillStyle = g; c.beginPath(); c.moveTo(-W - 0.2, m + H + 0.3); for (i = 0; i <= 50; i++) { x = -W - 0.1 + i / 50 * (W * 2 + 0.2); c.lineTo(x, ground + Math.sin(x * 1.7) * 0.03 - rnd(i) * 0.05); } c.lineTo(W + 0.2, m + H + 0.3); c.fill();
       if (after) for (i = 0; i < 11; i++) { an = 0.08 + i / 10 * 2.98; d = (1.2 + rnd(i) * 2.6) * out(after); bolt(c, 0, ground, Math.cos(an) * d * 1.3, ground + Math.sin(an) * d * 0.62, i * 7, 0.035, 1); }
-      if (fall) { r = z * 3; g = c.createRadialGradient(0, hy, 0, 0, hy, r); g.addColorStop(0, 'rgba(120,215,255,' + power * 0.85 + ')'); g.addColorStop(1, 'rgba(0,122,193,0)'); c.fillStyle = g; c.fillRect(-r, hy - r, r * 2, r * 2); }
+      if (fall) { r = z * 3.4; g = c.createRadialGradient(0, hy, 0, 0, hy, r); g.addColorStop(0, 'rgba(120,215,255,' + power * 0.85 + ')'); g.addColorStop(1, 'rgba(0,122,193,0)'); c.fillStyle = g; c.fillRect(-r, hy - r, r * 2, r * 2); }
       if (fall > 0.02) { g = c.createLinearGradient(0, top, 0, hy); g.addColorStop(0, 'rgba(120,215,255,0)'); g.addColorStop(1, 'rgba(190,235,255,' + 0.75 * fall + ')'); c.fillStyle = g; c.beginPath(); c.moveTo(-0.2 * z, top); c.lineTo(0.2 * z, top); c.lineTo(1.3 * z, hy); c.lineTo(-1.3 * z, hy); c.fill(); }
-      if (fall) for (i = fall < 1 ? 5 : 0; i >= 0; i--) hammer(c, 0, hy - i * 0.36, z, 0, i ? 0.14 : 1);
+      if (fall) for (i = fall < 1 ? 5 : 0; i >= 0; i--) hammer(c, 0, hy - i * 0.36, z, i ? 0.14 : 1);
       // earth thrown up on both sides
       if (after) for (i = 0; i < 50; i++) { var u = after * (0.7 + rnd(i + 3) * 0.5), v = (rnd(i) - 0.5) * 2; r = 0.05 + rnd(i + 6) * 0.13; c.save(); c.translate(v * (0.8 + u * 3.4), ground - Math.sin(Math.min(1, u) * 2.4) * (0.4 + rnd(i + 8) * 1.7)); c.rotate(i + u * 5); c.fillStyle = i % 4 ? '#0a1d30' : '#ef6a24'; c.beginPath(); c.moveTo(-r, -r * 0.4); c.lineTo(r * 0.3, -r); c.lineTo(r, r * 0.3); c.lineTo(-r * 0.2, r * 0.8); c.fill(); c.restore(); }
       // the huge bolt: it only ever gets wider and brighter, until there is nothing but white
