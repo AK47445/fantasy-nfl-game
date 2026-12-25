@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1700, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -437,24 +437,31 @@
       });
       [650, 780, 910, 1040].forEach(k.shake);
     },
-    // a red-hot iron comes down on dark leather and burns in a gold G
+    // a red-hot iron swings in over your shoulder and burns a G into the leather, and the burn eats outwards until the leather is gone and the logo is there
     GB: function (k) {
-      var z = k.zoom, L = k.size, me = 'url(web/props/gbrand.webp) 50% 50%/contain no-repeat', w = Math.min(1500, Math.max(innerWidth * 1.1 / z, 900)), cy = (innerHeight / 2 - k.top) / k.unit * 0.4, press = 500, lift = 800, cool = 1290;
-      function letter(css, glow) { var o = k.box(0, 0, 'filter:' + glow), d = document.createElement('div'); d.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';' + css; o.appendChild(d); return o; }
-      k.near(k.pic('leather', w, w * 0.64), 0, [[0, cy, 1, 0, 0], [0, cy, 1, 0, 1, 0.2], [0, cy, 1, 0, 1, 0.37], [0, cy, 0.985, 0, 1, 0.4], [0, cy, 1, 0, 1, 0.46], [0, cy, 1, 0, 1, 0.88], [0, cy, 1, 0, 0]], cool + 60, 0, { ease: 'linear', under: true });
-      // the burn: charred edge, then gold that starts out glowing
-      k.raw(letter('background:#140700', 'drop-shadow(0 0 ' + 5 * z + 'px #000) drop-shadow(0 0 ' + 12 * z + 'px #1a0800)'), 0, 0, [{ transform: 'scale(1.05)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.1 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.9 }, { transform: 'scale(1.05)', opacity: 0 }], cool + 40 - press, press);
-      k.raw(letter('background:linear-gradient(rgba(255,190,30,.25),rgba(255,182,18,.25)),url(web/props/goldleaf.webp) 50% 50%/' + 260 * z + 'px', 'drop-shadow(0 ' + 2 * z + 'px 1px rgba(255,220,140,.35))'), 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.84 }, { opacity: 0 }], cool + 190 - press, press);
-      k.raw(letter('background:url(web/props/molten.webp) 50% 50%/' + 240 * z + 'px', 'drop-shadow(0 0 ' + 16 * z + 'px #ff7a10) drop-shadow(0 0 ' + 40 * z + 'px rgba(255,90,0,.8))'), 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 780, press);
-      // the iron, seen from behind: a glowing G on a steel rod
-      var iron = k.box(0, 0, ''), hot = letter('background:linear-gradient(rgba(255,120,20,.25),rgba(120,20,0,.45)),url(web/props/molten.webp) 30% 40%/' + 300 * z + 'px', 'drop-shadow(0 ' + 3 * z + 'px 0 #7a1c00) drop-shadow(0 ' + 7 * z + 'px 0 #3a0d02) drop-shadow(0 0 ' + 30 * z + 'px #ff6a10)'); hot.style.position = 'absolute'; hot.style.margin = '0';
-      var rod = k.box(60, 900, 'position:absolute;margin:0;left:' + -30 * z + 'px;top:0;transform-origin:50% 0;transform:rotate(-28deg);background:linear-gradient(transparent,rgba(0,0,0,.35)),linear-gradient(#ff7a1e,rgba(200,50,0,.6) 12%,transparent 34%),linear-gradient(90deg,#15171b,#8d949e 38%,#3a3e45 62%,#0d0e11);clip-path:polygon(34% 0,66% 0,100% 100%,0 100%)');
-      iron.append(hot, rod);
-      k.near(iron, 0, [[0.5, 0.9, 2.3, 0, 0], [0.32, 0.55, 1.75, 0, 1, 0.3], [0, 0, 1, 0, 1, 0.5], [0, 0, 0.99, 0, 1, 0.76], [0.12, 0.2, 1.25, 0, 1, 0.84], [0.6, 1.1, 2.4, 0, 0]], 1000, 0, { ease: 'linear' });
-      k.shake(press); k.shake(press + 90);
-      times(9, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.1)'), 250, [[s * t * 0.5, -0.1, 0.3, i * 50, 0], [s * (0.2 + t * 0.6), -0.7 - i % 3 * 0.25, 1, i * 50 + 30, 0.5, 0.35], [s * (0.3 + t * 0.9), -1.7 - i % 3 * 0.4, 1.9, i * 50 + 70, 0]], 900, press + 10 + i * 45, { ease: 'ease-out' }); });
-      times(14, function (i) { var a = i * 0.449, r = 1 + i % 3 * 0.4; k.near(k.box(6, 6, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 10px 3px #ff7a10'), 0, [[Math.cos(a) * 0.4, Math.sin(a) * 0.4, 1, 0], [Math.cos(a) * r, Math.sin(a) * r - 0.2, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 0.6, 0.3, 0, 0]], 520, press + i * 12, { gone: true, ease: 'ease-out' }); });
-      k.logo([[0, 0, 1, 0, 0], [0, 0, 1.15, 0, 1, 0.5], [0, 0]], 420, cool); k.ring(cool + 160, 12);
+      var land = 1500, hit = 540, lift = 780, burn = 900, pic = img('gbrand'), hot, core, char;
+      reveal(k, burn, land + 40, '#fff,#e9f3ec 32%,#5f9a78 72%,#203731', 0.86, 460, { at: burn + 110 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, j, a, r, x, y, size = Math.max(k.size / k.unit * 1.25, Math.min(3, W * 1.35)), D = Math.hypot(W, H + Math.abs(m)) + 0.5, g = Math.pow(on(t, burn, land - 20), 1.5) * (D + 1), into = Math.pow(on(t, 90, hit), 1.6), off = Math.pow(on(t, lift, lift + 300), 1.6), up = (1 - into) * 1.3 + off * 1.7, buzz = into === 1 && !off ? Math.sin(t / 10) * 0.012 : 0;
+        hot = hot || flat(pic, '#ff5a0a'); core = core || flat(pic, '#ffd23f'); char = char || flat(pic, '#1c0d05'); if (!hot || !core || !char) return full(c, W, H, m, '#8a4f24');
+        // leather, with a stitched edge
+        full(c, W, H, m, '#a5612c'); for (i = 0; i < 26; i++) dot(c, i % 2 ? '#9a5826' : '#b06a33', (rnd(i) * 2 - 1) * W, m + (rnd(i + 40) * 2 - 1) * H, 0.3 + rnd(i + 9) * 0.5, 0.18 + rnd(i + 5) * 0.25, rnd(i) * 3);
+        c.setLineDash([0.26, 0.17]); [['#5b2f12', 0.13, 0.03], ['#f0d9a8', 0.09, 0]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.lineCap = 'round'; c.strokeRect(-W + 0.3, m - H + 0.3 + l[2], W * 2 - 0.6, H * 2 - 0.6); }); c.setLineDash([]);
+        dot(c, 'rgba(40,15,0,.3)', 0.25 * up, 0.35 * up + 0.05, size * (0.55 + up * 0.5), size * (0.36 + up * 0.35)); // its shadow
+        if (t > hit) { put(c, core, 1, 0, 0, 0, size * 1.06, 0, 1); put(c, char, 1, 0, 0, 0, size, 0, 1); }
+        // the burn: a ragged hole, black at the edge, then fire
+        if (g) [['#1c0d05', 0.42], ['#d63a05', 0.27], ['#ff9420', 0.17], ['#ffe07a', 0.07], [0, 0]].forEach(function (l) { if (!l[0]) c.globalCompositeOperation = 'destination-out'; c.fillStyle = l[0] || '#000'; c.beginPath(); for (i = 0; i <= 60; i++) { a = i * 0.10472; j = i % 60; r = g * (0.86 + 0.26 * rnd(j) + 0.04 * Math.sin(t / 40 + j * 2)) + l[1] * Math.min(1, g * 3) * (0.7 + 0.6 * rnd(j + 70)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.globalCompositeOperation = 'source-over'; });
+        // the iron: its handle runs back past you
+        if (up < 1.7) {
+          var z = 1 + up * 2.6; x = up * up * W * 0.55 + buzz; y = up * up * (H + 1.6) + buzz; c.save(); c.translate(x, y); c.rotate(up * 0.35); c.scale(z, z);
+          poly(c, '#0c0f14', [[-0.13, 0.05], [0.13, -0.08], [1.75, 6], [0.75, 6.3]]); poly(c, '#4b5563', [[-0.07, 0.06], [0.08, -0.03], [1.55, 6], [0.9, 6.2]]); poly(c, '#7b8794', [[-0.05, 0.06], [0, 0.02], [1.15, 6.1], [0.92, 6.2]]);
+          [[0, 0.07], [0.07, 0], [0, -0.07], [-0.07, 0]].forEach(function (o) { put(c, char, 1, 0, o[0], o[1], size, 0, 1); }); put(c, hot, 1, 0, 0, 0, size, 0, 1); put(c, core, 1, 0, 0, -0.02, size * 0.985, 0, 0.35 + 0.15 * Math.sin(t / 45)); c.restore();
+        }
+        // smoke, in round white balls
+        for (i = 0; i < 30; i++) { var u = on(t, hit + 10 + i * 6, hit + 380 + i * 6); if (!u || u === 1) continue; a = rnd(i) * 6.28; dot(c, i % 3 ? '#fff' : '#e8ddd0', Math.cos(a) * size * 0.5 * (1 + u * 0.7) + Math.sin(t / 160 + i) * 0.1, Math.sin(a) * size * 0.3 - u * u * (H + 1.2), (0.1 + u * 0.5) * (1 - Math.pow(u, 4))); }
+        wake(c, t, W, H, m);
+      });
+      k.shake(hit); k.shake(hit + 90);
     },
     // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger; at the last moment the cape is whipped away and the logo is there
     HOU: function (k) {
