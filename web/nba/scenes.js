@@ -294,46 +294,66 @@
     burst(k, 12, function (i) { var s = 80 + i % 3 * 30; return k.sprite('shoe', 2, s, s, 0, '', i % 2); }, 3.1, 720, land - 30);
   }, { hit: X.crash, fx: function (o, at, L) { times(19, function (i) { var p = (200 + i * 37) / 1520; X.whoosh(o, at(p - 0.1), 0.17, 0.2, 900, 2600, [i % 2 ? 0.8 : -0.8, 0]); X.clang(o, at(p), 0.34, 640 + i * 7 % 5 * 130 + i * 14); }); X.whoosh(o, at(0.62), L * 0.36, 0.8, 200, 4600); times(14, function (i, t) { X.ping(o, at(0.62 + Math.sqrt(t) * 0.34), 0.2); }); } });
 
-  // the Mile High City: you shoot straight up the mountain from Denver, past the pines and the snow and out through the clouds, the counter stops at 5,280 feet, one mile, and the sun behind the peak opens on the logo
-  add('DEN', 1800, function (k) {
-    var land = 1800, go = 120, top = 1090, open = 1370, P = 13;
-    reveal(k, open, land + 40, '#fff,#fff8e2 26%,#ffdf80 58%,#fec524', 0.3, 420, { at: open });
+  // deep in a gold mine a spark races down the fuse to a bundle of TNT. It swells, everything goes dark for a blink, and it blows: a rolling ball of fire, beams, rock and gold flying past you, and the logo in the middle of it
+  add('DEN', 1620, function (k) {
+    var land = 1620, reach = 760, boom = 920, clear = 1130;
+    reveal(k, boom + 100, land + 40, '#fff,#fff3c0 26%,#ffd04a 60%,#f59a12', 0.35, 440, { at: clear });
     film(k, land + 60, function (c, t, W, H, m) {
-      var i, j, x, y, r, s = Math.min(1.15, W / 1.75), rise = ease(Math.pow(on(t, go, top), 1.15)), fast = 1 - Math.abs(on(t, go, top) * 2 - 1), base = m + H * 0.72, peak = 0.7 * s, C = peak - base + P, up = rise * C, swell = Math.pow(on(t, open, land), 1.7), g;
-      if (swell === 1) return;
-      function Y(alt) { return base + up - alt; } // where a height on the mountain is on the screen
-      // the sky, from the blue morning over town to the sunrise above the clouds
-      g = c.createLinearGradient(0, Y(P + 3), 0, Y(-1)); [[0, '#12306b'], [0.1, '#d9583c'], [0.17, '#ff9d45'], [0.24, '#ffd98a'], [0.34, '#9cc7ee'], [0.7, '#4a86c8'], [1, '#bfdcf2']].forEach(function (p) { g.addColorStop(p[0], p[1]); }); full(c, W, H, m, g);
-      // the sun comes up behind the peak
-      var sun = ease(on(t, top - 260, top + 90)), sy = (1 - sun) * 1.5 * s;
-      if (sun) { for (i = 0; i < 18; i++) { var a = i * 0.349 + t / 2600; poly(c, 'rgba(255,240,190,' + 0.3 * sun + ')', [[0, sy], [Math.cos(a) * 7, sy + Math.sin(a) * 7], [Math.cos(a + 0.175) * 7, sy + Math.sin(a + 0.175) * 7]]); } dot(c, 'rgba(255,238,180,.45)', 0, sy, 1.02 * s); dot(c, '#fff3c4', 0, sy, 0.86 * s); }
-      // the mountains behind, slower
-      var far = base + up * 0.36; [['#7ba6d6', 3.6, 0], ['#5a8bc4', 2.7, 7]].forEach(function (r) { for (i = -4; i <= 4; i++) { x = (i + 0.5 * (r[2] ? 1 : 0)) * 1.15 * s; y = far - r[1] * s - rnd(i + 30 + r[2]) * 0.8 * s; if (y > m + H + 0.3) continue; poly(c, r[0], [[x, y], [x + 4, y + 5], [x - 4, y + 5]]); poly(c, '#e4f0fb', [[x, y], [x + 0.3 * s, y + 0.375 * s], [x + 0.1 * s, y + 0.3 * s], [x, y + 0.42 * s], [x - 0.12 * s, y + 0.3 * s], [x - 0.3 * s, y + 0.375 * s]]); } });
-      // the mountain you climb: its two edges, the ridge down the middle, and rock and snow all over it
-      function wide(d) { return d * 0.66 * s + Math.min(0.07, d * 0.03) * Math.sin(d * 7); } function ridge(d) { return Math.min(1, d) * 0.16 * Math.sin(d * 3.1) * s; }
-      var from = Math.max(0, P - (base + up - (m - H)) - 0.6), to = Math.min(P + 1, from + H * 2 + 1.4), L = [], M = [], N = [];
-      for (i = Math.floor(from / 0.2); i <= Math.ceil(to / 0.2); i++) { var d = Math.max(0, i * 0.2); y = Y(P - d); L.push([-wide(d), y]); M.push([ridge(d) + (i % 2 ? 0.05 : -0.05) * Math.min(1, d) * s, y]); N.push([wide(d), y]); }
-      poly(c, '#2f62a6', L.concat(M.slice().reverse())); poly(c, '#173a73', M.concat(N.slice().reverse()));
-      for (i = 0; i < 230; i++) { d = 0.5 + i * 0.055; if (d < from || d > to) continue; x = (rnd(i) * 2 - 1) * wide(d) * 0.9; if (Math.abs(x) > W + 0.8) continue; y = Y(P - d); var h = (0.16 + rnd(i + 7) * 0.4) * s, lit = x < ridge(d), snow = rnd(i + 3) > d / 7.5; poly(c, snow ? lit ? '#fff' : '#b5cdea' : lit ? ['#3f77bd', '#264f8a'][i % 2] : ['#214b8c', '#102b58'][i % 2], [[x, y], [x + h * 0.5, y + h], [x - h * 0.4, y + h * 0.82]]); }
-      // the snow on its top
-      if (from < 2) { [[-1, '#fff'], [1, '#c3d8f0']].forEach(function (q) { var Q = [[0, Y(P)]]; for (i = 1; i <= 7; i++) Q.push([q[0] * wide(i * 0.17), Y(P - i * 0.17)]); for (i = 6; i >= 0; i--) Q.push([q[0] * wide(1.2) * i / 6.5 + ridge(1.2) * (i ? 0 : 1), Y(P - 1.2 - (i % 2 ? 0.34 : 0.02) * s)]); poly(c, q[1], Q); }); }
-      // the pines, the farthest up first, and Denver at the bottom
-      for (i = 70; i >= 0; i--) { var alt = i * 0.062 - 0.25; y = Y(alt); h = (0.42 + rnd(i) * 0.3) * s * (1.25 - alt * 0.12); if (y - h > m + H + 0.1 || y < m - H) continue; for (var e = 0; e < 3; e++) { x = ((e + rnd(i * 3 + e)) / 1.5 - 1) * (W + 0.3); if (Math.abs(x) > wide(P - alt) - 0.1) continue; for (j = 0; j < 3; j++) poly(c, i % 2 ? '#123a4d' : '#0d2c40', [[x, y - h * (1 - j * 0.24)], [x + h * (0.17 + j * 0.07), y - h * (0.55 - j * 0.27)], [x - h * (0.17 + j * 0.07), y - h * (0.55 - j * 0.27)]]); } }
-      if (Y(0) < m + H + 2.4 * s) for (i = -9; i <= 9; i++) { x = i * 0.36 * s; h = (0.45 + rnd(i + 50) * 0.75 + Math.max(0, 0.5 - Math.abs(Math.abs(i) - 3) * 0.2)) * s; y = Y(-0.6); if (Math.abs(x) > W + 0.3) continue; c.fillStyle = i % 2 ? '#0e2240' : '#16325c'; c.fillRect(x - 0.17 * s, y - h - 0.3 * s, 0.34 * s, h + 4); c.fillStyle = '#ffd35a'; for (j = 0; j < 24; j++) if (rnd(i * 24 + j + 300) > 0.45) c.fillRect(x + (-0.12 + j % 3 * 0.09) * s, y - h - 0.22 * s + Math.floor(j / 3) * 0.13 * s, 0.05 * s, 0.07 * s); }
-      // the clouds you go through, and end up above
-      var sea = P + peak - Math.min(m + H - 0.42, peak + 1.75 * s); [['#fbc9a0', 0, 0.42], ['#ffe6cc', 0.22, 0.38], ['#fffaf2', 0.5, 0.4]].forEach(function (l, n) { y = Y(sea - l[1] * s); if (y > m + H + 1 || y < m - H * 3 - 5) return; var deep = Y(sea - Math.max(1.4, m + H - peak)); for (i = -10; i <= 10; i++) { x = i * 0.42 * s + n * 0.2 + t * 0.00006 * (n + 1); var r = l[2] * s * (0.8 + rnd(i + n * 30) * 0.6); if (Math.abs(x) > W + r) continue; dot(c, l[0], x, y + 0.24 * s, r); if (n === 2) dot(c, l[0], x, deep, r); } c.fillStyle = l[0]; c.fillRect(-W - 0.3, y + 0.25 * s, W * 2 + 0.6, Math.max(0, deep - y - 0.25 * s)); });
-      // the wind
-      c.lineCap = 'round'; for (i = 0; i < 30; i++) { x = (rnd(i) * 2 - 1) * W; y = m - H - 1 + (rnd(i + 40) * 9 + up * 1.7) % (H * 2 + 2); c.strokeStyle = 'rgba(255,255,255,' + 0.55 * fast * rnd(i + 9) + ')'; c.lineWidth = 0.012 + rnd(i + 2) * 0.014; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 0.9 * fast); c.stroke(); }
-      // the counter, each digit in its own place so that it does not shake about
-      var hit = on(t, top, top + 160), gone = on(t, open - 90, open + 30), feet = Math.round(5280 * rise), text = (feet > 999 ? Math.floor(feet / 1000) + ',' + ('00' + feet % 1000).slice(-3) : '' + feet), size = 0.62 * s * (1 + 0.28 * Math.sin(hit * 3.14) ) * (1 - gone * gone);
-      if (gone < 1) { c.save(); c.globalAlpha = on(t, 60, 180); c.scale(size, size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; var X0 = 0, w = text.split('').map(function (q) { return q === ',' ? 0.3 : 0.68; }), all = w.reduce(function (a, b) { return a + b; }, 0);
-        [0, 1].forEach(function (pass) { X0 = -all / 2; c.font = '900 1px Archivo,Arial Black,Arial,sans-serif'; text.split('').forEach(function (q, i) { var cx = X0 + w[i] / 2; X0 += w[i]; if (!pass) { c.strokeStyle = '#0e2240'; c.lineWidth = 0.25; c.strokeText(q, cx, 0); } else { c.fillStyle = hit ? '#fec524' : '#fff'; c.fillText(q, cx, 0); } }); c.font = '900 .3px Archivo,Arial Black,Arial,sans-serif'; if (!pass) { c.lineWidth = 0.11; c.strokeText('FEET', 0, 0.68); } else { c.fillStyle = '#fff'; c.fillText('FEET', 0, 0.68); } }); c.restore(); }
-      // the sun swells over everything, and the logo is in it
-      if (t >= open) { r = 0.86 * s + swell * (Math.hypot(W, Math.abs(m) + H) + 0.5); dot(c, '#ffb52e', 0, 0, r + 0.16 * s); dot(c, '#fff3c4', 0, 0, r + 0.07 * s); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, r); c.globalCompositeOperation = 'source-over'; }
+      var i, j, n, x, y, r, a, s = Math.min(1.1, W / 1.75), D = Math.hypot(W, H) + 0.4, q = Math.pow(on(t, 60, reach), 1.2), hot = on(t, reach, boom), foot = 0.92 * s, low = m + H, T = t - boom;
+      // the fuse: along the floor of the mine, round the bundle and into its top
+      var K = [[-W - 0.6, low - 0.1], [-W * 0.75, low - 0.16], [W * 0.1, mix(foot, low, 0.72)], [W * 0.66, mix(foot, low, 0.45)], [W * 0.3, mix(foot, low, 0.18)], [-0.5 * s, mix(foot, low, 0.24)], [-1.3 * s, foot * 0.75], [-1.12 * s, -0.5 * s], [-0.5 * s, -1.22 * s], [0, -1.16 * s], [0.02 * s, -0.8 * s], [0.02 * s, -0.7 * s]], F = [], sum = [0];
+      for (i = 1; i < K.length - 2; i++) for (j = 0; j < 14; j++) { var v = j / 14, A = K[i - 1], B = K[i], E = K[i + 1], G = K[i + 2]; F.push([0, 1].map(function (d) { return 0.5 * (2 * B[d] + (E[d] - A[d]) * v + (2 * A[d] - 5 * B[d] + 4 * E[d] - G[d]) * v * v + (3 * B[d] - A[d] - 3 * E[d] + G[d]) * v * v * v); })); }
+      for (i = 1; i < F.length; i++) sum.push(sum[i - 1] + Math.hypot(F[i][0] - F[i - 1][0], F[i][1] - F[i - 1][1]));
+      function rope(q) { var d = q * sum[sum.length - 1], i = 1; while (i < F.length - 1 && sum[i] < d) i++; var u = (d - sum[i - 1]) / (sum[i] - sum[i - 1]); return [mix(F[i - 1][0], F[i][0], u), mix(F[i - 1][1], F[i][1], u), i]; }
+      var p = rope(q), dim = 1 - 0.75 * ease(on(t, boom - 70, boom - 10));
+      if (T < 190) {
+        c.save(); var push = 1 + 0.1 * on(t, 0, boom); c.scale(push, push); full(c, W, H, m, '#04060f');
+        // the mine: rings of rock, each one farther in, flat along the floor, with gold in them, lit by the spark
+        var N = 20, Z = [1.5, 1.14, 0.86, 0.64, 0.47, 0.33], cy = m * 0.5 - 0.1;
+        function wall(j, n) { n = (n + N) % N; var a = n / N * 6.283 + 0.157, w = 1 + (rnd(j * 31 + n) - 0.5) * 0.16, X = Math.cos(a), Y = Math.sin(a); return [Math.sign(X) * Math.pow(Math.abs(X), 0.7) * W * Z[j] * w, cy + Math.min(0.74 * (low - cy), Math.sign(Y) * Math.pow(Math.abs(Y), 0.7) * (low - cy) * 1.05 * w) * Z[j] * 1.3]; }
+        function tint(R, x, y, f) { var l = Math.max(0, 1 - Math.hypot(x - p[0], y - p[1]) / 2.3), b = (0.36 + l * l * 1.2 + hot * 0.35) * f * dim; return 'rgb(' + R.map(function (z, i) { return Math.min(255, Math.round((z + l * [70, 34, 0][i]) * b)); }) + ')'; }
+        for (j = 0; j < 5; j++) {
+          for (n = 0; n < N; n++) for (i = 0; i < 2; i++) { var P = i ? [wall(j, n), wall(j + 1, n), wall(j + 1, n + 1)] : [wall(j, n), wall(j, n + 1), wall(j + 1, n + 1)], id = j * 40 + n * 2 + i; x = (P[0][0] + P[1][0] + P[2][0]) / 3; y = (P[0][1] + P[1][1] + P[2][1]) / 3; poly(c, tint(rnd(id) > 0.86 ? [255, 196, 50] : [74, 88, 138], x, y, (0.75 + rnd(id + 9) * 0.5) * (1 - j * 0.1)), P); }
+          if (j % 2) { var w = W * Z[j] * 0.93, h = (low - cy) * Z[j], up = cy - h * 0.98, dn = cy + 0.96 * h, th = 0.17 * Z[j]; [-1, 1].forEach(function (d) { poly(c, tint([150, 92, 48], d * w, cy, 1), [[d * w - th, up], [d * w + th, up], [d * w * 1.05 + th, dn], [d * w * 1.05 - th, dn]]); }); poly(c, tint([176, 110, 58], 0, up, 1), [[-w - th * 2, up - th], [w + th * 2, up - th], [w + th * 2, up + th], [-w - th * 2, up + th]]); }
+        }
+        if (T < 0) {
+          // what is left of the fuse. It lies behind the bundle's top and in front of its foot.
+          var left = [[p[0], p[1]]].concat(F.slice(p[2])); if (q < 1) { limb(c, 'rgba(0,0,0,.45)', left.map(function (v) { return [v[0] + 0.03, v[1] + 0.05]; }), 0.11); limb(c, '#8a6234', left, 0.09); limb(c, '#e9cd92', left, 0.045); }
+          // the bundle: it breathes in, then swells
+          var big = 1 + 0.3 * hot * hot + Math.sin(t / 60) * 0.012, jit = hot * 0.05; c.save(); c.translate(Math.sin(t / 5) * jit, foot + Math.cos(t / 6) * jit); c.scale(s * big, s * big * (1 - 0.05 * hot)); c.translate(0, -0.86);
+          dot(c, 'rgba(0,0,0,.5)', 0, 0.85, 1.05, 0.13);
+function heat(h) { return 'rgb(' + [h >> 16, h >> 8 & 255, h & 255].map(function (v, i) { return Math.round(mix(v, [255, 240, 176][i], hot * hot * 0.85)); }) + ')'; }
+          [[-0.6, 0.03], [0.6, 0.03], [-0.3, -0.06], [0.3, -0.06], [0, 0.03]].forEach(function (d) { var X = d[0], Y = d[1]; c.fillStyle = heat(0x4d0812); c.fillRect(X - 0.18, Y - 0.8, 0.36, 1.6); c.fillStyle = heat(0xd8202c); c.fillRect(X - 0.15, Y - 0.8, 0.3, 1.57); c.fillStyle = heat(0xff6a55); c.fillRect(X - 0.1, Y - 0.8, 0.07, 1.57); dot(c, heat(0x4d0812), X, Y - 0.8, 0.18, 0.075); dot(c, heat(0xf2b8a0), X, Y - 0.8, 0.145, 0.05); });
+          [-0.45, 0.4].forEach(function (y) { c.fillStyle = heat(0x1b1420); c.fillRect(-0.8, y - 0.075, 1.6, 0.15); }); c.fillStyle = heat(0x0e2240); c.fillRect(-0.64, -0.29, 1.28, 0.56); c.fillStyle = heat(0xffc627); c.fillRect(-0.59, -0.24, 1.18, 0.46); c.fillStyle = heat(0x0e2240); c.font = '900 0.42px Archivo,Arial Black,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TNT', 0, 0.01);
+          c.restore();
+          // the spark, and what it throws off
+          if (q < 1) { var g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 0.8); g.addColorStop(0, 'rgba(255,220,120,.95)'); g.addColorStop(0.4, 'rgba(255,140,40,.4)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(p[0] - 0.8, p[1] - 0.8, 1.6, 1.6); [['#ffb02e', 0.24, 1], ['#fff', 0.14, 2]].forEach(function (l) { poly(c, l[0], times2(16, function (i) { var r = l[1] * (i % 2 ? 0.42 : 0.8 + rnd(i + Math.floor(t / 34) * l[2]) * 0.6); return [p[0] + Math.cos(i * 0.3927) * r, p[1] + Math.sin(i * 0.3927) * r]; })); }); }
+          for (i = 0; i < 70; i++) { var born = 60 + i * 11, u = (t - born) / 260; if (u < 0 || u > 1 || born > reach) continue; var e = rope(Math.pow(on(born, 60, reach), 1.2)), an = rnd(i) * 6.283, f = 0.7 + rnd(i + 5) * 1.3; limb(c, i % 2 ? '#ffd45a' : '#fff', [[e[0] + Math.cos(an) * f * u, e[1] + Math.sin(an) * f * u + u * u * 0.8], [e[0] + Math.cos(an) * f * (u + 0.1), e[1] + Math.sin(an) * f * (u + 0.1) + (u + 0.1) * (u + 0.1) * 0.8]], 0.04 * (1 - u)); }
+        }
+        c.restore();
+      }
+      if (T >= 0) {
+        // the ball of fire: smoke outside, then red, orange, yellow. It rolls out past you, and opens from the middle.
+        var grow = out(on(T, -20, 220)), hole = Math.pow(on(t, clear - 40, land), 1.5);
+        [['#2a1020', 1.32, 0], ['#7d1a1c', 1.16, 1], ['#d63a18', 1, 2], ['#ff7d1a', 0.82, 3], ['#ffb82a', 0.62, 4], ['#ffe27a', 0.4, 5], ['#fffbe6', 0.2, 6]].forEach(function (l) {
+          var R = l[1] * grow * D * 1.05 * (1 + 0.12 * on(T, 230, 700)), size = R * 0.3; dot(c, l[0], 0, 0, R * 0.86); for (i = 0; i < 17; i++) { a = i * 0.3696 + l[2] * 0.7 + T / 1500 * (l[2] % 2 ? 1 : -1); r = R * (0.8 + 0.14 * Math.sin(T / 90 + i * 2.1 + l[2])); dot(c, l[0], Math.cos(a) * r, Math.sin(a) * r, size * (0.7 + rnd(i + l[2] * 20) * 0.6)); }
+        });
+        if (hole) { var O = hole * (D + 1.4); [['#ffe27a', 0.22], ['#fffbe6', 0.1], [0, 0]].forEach(function (l) { if (!l[0]) c.globalCompositeOperation = 'destination-out'; r = O + l[1] * Math.min(1, O * 2); dot(c, l[0] || '#000', 0, 0, r); for (i = 0; i < 16; i++) { a = i * 0.3927 + T / 1100; dot(c, l[0] || '#000', Math.cos(a) * r * 0.93, Math.sin(a) * r * 0.93, r * (0.15 + rnd(i) * 0.1)); } }); c.globalCompositeOperation = 'source-over'; }
+        // rock, beams, sticks and gold, straight at you and off the screen
+        for (i = 0; i < 50; i++) {
+          var ti = (T - rnd(i) * 70) / (210 + rnd(i + 3) * 190); if (ti < 0 || ti >= 1) continue; var near = 1 / (1.05 - ti), way = i * 2.4, off = 0.5 + rnd(i + 8) * 0.6; r = (0.07 + rnd(i + 2) * 0.09) * near; x = Math.cos(way) * off * near; y = Math.sin(way) * off * near; if (Math.abs(x) > W + r * 3 || Math.abs(y - m) > H + r * 3) continue;
+          c.save(); c.translate(x, y); c.rotate(T / 110 * (i % 2 ? 1 : -1) + i); c.scale(r, r); n = i % 7;
+          if (n === 0) { c.fillStyle = '#4d0812'; c.fillRect(-0.42, -1.4, 0.84, 2.8); c.fillStyle = '#e02a34'; c.fillRect(-0.32, -1.32, 0.64, 2.64); c.fillStyle = '#ff7a66'; c.fillRect(-0.2, -1.32, 0.16, 2.64); }
+          else if (n === 1) { c.fillStyle = '#4a2a14'; c.fillRect(-0.36, -2, 0.72, 4); c.fillStyle = '#9a6032'; c.fillRect(-0.26, -1.9, 0.46, 3.8); }
+          else { var gold = n > 2; [[gold ? '#8a4a08' : '#0c1226', 1.1, 0], [gold ? '#ffbf1f' : '#3b4a7c', 1, 0], [gold ? '#fff0a8' : '#6d7fb8', 0.45, 0.26]].forEach(function (l) { poly(c, l[0], times2(7, function (v) { var d = l[1] * (0.75 + rnd(i * 9 + v) * 0.5); return [Math.cos(v * 0.8976) * d * 1.15 - l[2], Math.sin(v * 0.8976) * d - l[2]]; })); }); }
+          c.restore();
+        }
+        if (T < 35) full(c, W, H, m, '#fff');
+      }
       wake(c, t, W, H, m);
     });
-    k.shake(top + 10); k.shake(open + 20);
-  }, { fx: function (o, at) { function T(ms) { return at(ms / 1800); } X.rumble(o, T(120), 1.0, 0.8); X.whoosh(o, T(120), 1.0, 1.3, 200, 3000); X.noise(o, T(200), 0.85, 0.75, 'bandpass', 500, 2600, { a: 0.5 }); times(16, function (i, n) { X.ping(o, T(170 + n * 940), 0.05 + n * 0.05); }); X.crash(o, T(1090), 0.4); X.boom(o, T(1090), 0.6); X.whoosh(o, T(1300), 0.45, 0.7, 300, 2400); X.sparkle(o, T(1380), 16, 0.7, 0.4); } });
+    [boom, boom + 90, boom + 180, boom + 280].forEach(k.shake);
+  }, { hit: function () {}, fx: function (o, at) { function T(ms) { return at(ms / 1620); } X.sizzle(o, T(40), T(780) - T(40), 0.7); X.noise(o, T(60), T(760) - T(60), 0.3, 'highpass', 2600, 5200, { a: 0.1 }); times(18, function (i, n) { X.noise(o, T(80 + n * 680 + rnd(i) * 20), 0.014, 0.4, 'highpass', 3400, 3000, { pan: [Math.sin(i) * 0.8, Math.sin(i) * 0.8] }); }); X.note(o, T(770), 180, 0.1, 0.22, { type: 'square', a: 0.01, to: 900 }); X.blast(o, T(920), 1); X.boom(o, T(920), 1); X.crash(o, T(930), 0.5); X.rumble(o, T(940), 0.7, 0.8); times(12, function (i) { X.ping(o, T(1040 + i * 34), 0.13); }); } });
 
   // foot down in the Motor City: a speedometer as big as the screen revs through the gears, hits the red, and blows
   add('DET', 1540, function (k) {
