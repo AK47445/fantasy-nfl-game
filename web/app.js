@@ -186,6 +186,7 @@
     m.bestGrade = better(a.bestGrade, b.bestGrade);
     ORDER.split('').forEach(function (g) { var n = Math.max((a.grades || {})[g] || 0, (b.grades || {})[g] || 0); if (n) m.grades[g] = n; });
     var da = a.daily || blank().daily, db = b.daily || blank().daily, late = (da.last || '') >= (db.last || '') ? da : db;
+    var top = !b.top || a.top && a.top.points >= b.top.points ? a.top : b.top; if (top) m.top = top; // the database refuses undefined
     m.daily = { played: Math.max(da.played, db.played), streak: late.streak, last: late.last, bestStreak: Math.max(da.bestStreak, db.bestStreak), best: Math.max(da.best, db.best) };
     return m;
   }
@@ -292,6 +293,7 @@
       stats.games++;
       if (G.participants.length > 1 && row.place === 1 && !st.tie) stats.wins++;
       stats.best = Math.max(stats.best, row.points);
+      if (!stats.top || row.points > stats.top.points) stats.top = { points: row.points, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
       stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
       stats.bestGrade = better(stats.bestGrade, rev.grade);
       if (firstDaily) {
@@ -309,7 +311,7 @@
       if (won && R.isOnline && R.isOnline() && humans > 1) badge('friend');
       if (fresh.length) {
         var b = document.createElement('div'); b.className = 'new-badges';
-        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b></span></p>'; }).join('');
+        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + '</small></span></p>'; }).join('');
         $('winner').appendChild(b);
       }
     }
