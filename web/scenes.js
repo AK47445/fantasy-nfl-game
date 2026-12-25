@@ -158,7 +158,7 @@
           x = Math.cos(a) * r; y = Math.sin(a) * r; if (Math.abs(x) > W + 1 || Math.abs(y - m) > H + 1) return; var left = Math.cos(h) < 0; put(c, i % 3 ? shade : lit, 6, (t / 38 + b.f) % 6, x, y, b.s * s * (1.35 + g * 1.2), left ? h - 3.1416 : h, 1, !left);
         });
         // its eyes, over everything: they snap open, narrow and slanted, and stay when the rest has gone dark
-        var shut = 1 - on(t, burst, burst + 60); if (open && shut) { c.save(); c.translate(0, y - (0.42 + 0.31 * 1.2) * z); c.scale(z * 1.2, z * 1.2); [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.115, 0.02); c.rotate(0.1); c.scale(1, 1.15 * Math.max(0.02, open * shut)); path(c, '#a02dff', 'M-.09 .045C-.04 -.05 .08 -.13 .15 -.13C.15 -.01 .04 .08 -.09 .045Z'); path(c, '#ecd2ff', 'M-.04 .025C0 -.03 .06 -.07 .1 -.07C.09 0 .03 .04 -.04 .025Z'); c.restore(); }); c.restore(); }
+        var shut = 1 - on(t, burst, burst + 60); if (open && shut) { c.save(); c.translate(0, y - (0.42 + 0.31 * 1.2) * z); c.scale(z * 1.2, z * 1.2); [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.1, 0.035); c.rotate(0.12); c.scale(0.68, 0.8 * Math.max(0.02, open * shut)); path(c, '#a02dff', 'M-.09 .045C-.04 -.05 .08 -.13 .15 -.13C.15 -.01 .04 .08 -.09 .045Z'); path(c, '#ecd2ff', 'M-.04 .025C0 -.03 .06 -.07 .1 -.07C.09 0 .03 .04 -.04 .025Z'); c.restore(); }); c.restore(); }
         wake(c, t, W, H, m);
       });
       k.shake(glare + 30); k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
