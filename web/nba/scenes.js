@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim, film = S.film, img = S.img, put = S.put, flat = S.flat, reveal = S.reveal, on = S.on, out = S.out, rnd = S.rnd;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -981,32 +981,52 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.logo([[0, 0, 0.5, -300, 0], [0, 0, 0.7, -200, 1, 0.15], [0, 0, 1.3, 14, 1, 0.65], [0, 0, 0.95, 0, 1, 0.84], [0, 0]], 480, land - 220);
   }, { hit: function () {}, lead: 1.6, fx: function (o, at, L) { X.note(o, at(0.18), 1450, L * 0.48, 0.16, { type: 'sawtooth', a: 0.05, to: 2300, vib: [55, 0.05], hold: 1 }); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 3800, 5600, { q: 3, a: 0.05, pan: [-0.9, 0.9] }); X.sizzle(o, at(0.2), L * 0.6, 0.3); X.clang(o, at(0.745), 0.7, 240); X.boom(o, at(0.755), 0.8); } });
 
-  // the ground shakes in ripples, step by step; an eye snaps open and comes closer until it is the whole screen; and three claws tear through it
-  add('TOR', 1800, function (k) {
-    var land = 1800, steps = [60, 260, 460], open = 580, near = 900, rip = 1300, B = px(k, 7), low = (innerHeight - k.top) / k.unit, y = Math.min(low * 0.5, 1.1), W = innerWidth / 2 / k.unit, H = innerHeight / 2 / k.unit, m = (innerHeight / 2 - k.top) / k.unit;
-    glow(k, 'rgba(206,17,65,.55)', 1400, [[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 0.6, 0.4], [0, 0, 1.2, 0, 1, 0.8], [0, 0, 1.5, 0, 0]], 1690, 0);
-    // rings in a puddle, bigger with each step
-    steps.forEach(function (t, n) { k.shake(t); times(3, function (i) { k.near(k.box(px(k, 1.7), px(k, 0.5), 'border-radius:50%;border:' + (4 + n * 2) + 'px solid rgba(255,190,190,.85)'), 0, [[0, y, 0.15, 0, 0], [0, y, 0.6 + n * 0.25, 0, 0.9, 0.25], [0, y, 2.2 + n * 0.9, 0, 0]], 430, t + i * 70, { ease: 'ease-out', gone: true }); }); });
-    // the eye opens, looks around, then fills everything. Its colored part is 0.42 as tall as the picture, and that has to reach past the corners.
-    var small = Math.min(4.6, W * 3), big = Math.max(H * 2 / 0.5 * 12 / 7, W * 2 / 0.62), z = big / small, ms = land - open - 30, u = function (t) { return (t - open) / ms; };
-    var eye = k.box(0, 0, ''), e = eye.appendChild(k.pic('raptoreye', px(k, big), px(k, big * 7 / 12))); e.style.position = 'absolute';
-    e.animate([[0, 0], [1.08, u(open + 90)], [1, u(open + 130)], [1, u(near - 90)], [0.1, u(near - 45)], [1, u(near)], [1, 1]].map(function (p) { return { transform: 'scaleY(' + p[0] + ')', offset: p[1] }; }), { duration: ms, delay: open, fill: 'both' });
-    k.near(eye, 0, [[0, 0, 1 / z, 0, 0], [0, 0, 1 / z, 0, 1, 0.01], [0.12, 0, 1.03 / z, 0, 1, u(open + 180)], [-0.12, 0, 1.06 / z, 0, 1, u(near - 60)], [0, 0, 1.15 / z, 0, 1, u(near)], [0, m * 0.6, 0.72, -3, 1, u(near + 170)], [0, m, 1, 0, 1, u(near + 270)], [0.05, m, 1.04, 0, 1, u(rip)], [0, m, 1.12, 0, 1, 0.99], [0, m, 1.12, 0, 0]], ms, open, { ease: 'linear', gone: true });
-    k.shake(near + 180); k.shake(near + 270);
-    // three slashes through the eye, and the logo is right there behind them. Then the skin gives way.
-    var ms2 = land + 160 - rip;
-    [1, 0].forEach(function (edge) {
-      times(3, function (i) {
-        function tear(to, w) { var a = [], b = []; times(13, function (j, t) { var q = Math.min(t, to), x = 63 - q * 26 + (i - 1) * 9.5 + Math.sin(q * 3.14) * 3, v = 14 + q * 72 + Math.abs(i - 1) * (0.5 - q) * 8, s = w * Math.pow(Math.sin(Math.min(q + 0.02, 1) * 3.1), 0.8) * (j % 2 ? 1 : 0.86); a.push((x - s).toFixed(2) + '% ' + (v - s * 0.3).toFixed(2) + '%'); b.unshift((x + s).toFixed(2) + '% ' + (v + s * 0.3).toFixed(2) + '%'); }); return 'polygon(' + a.concat(b).join() + ')'; }
-        var w = edge ? 4 : 3.5, at = i * 60, d = k.box(B, B, 'background:' + (edge ? '#fff' : 'radial-gradient(circle,#3a0412,#0b0206 40%)'));
-        if (!edge) { // the same logo, exactly where the real one takes over
-          var L = k.mark.cloneNode(); L.removeAttribute('id'); L.style.cssText = 'position:absolute;left:50%;top:50%;width:' + k.size * 2.2 + 'px;height:' + k.size * 2.2 + 'px;transform:translate(-50%,-50%);object-fit:contain;opacity:1;animation:none'; d.appendChild(L); }
-        k.raw(d, 0, 0, [{ clipPath: tear(0, w), opacity: 1 }, { clipPath: tear(0, w), opacity: 1, offset: (at + 1) / ms2 }, { clipPath: tear(1, w), opacity: 1, offset: (at + 110) / ms2 }, { clipPath: tear(1, w * 1.18), opacity: 1, offset: 0.62 }, { clipPath: tear(1, 60), opacity: edge ? 0 : 1, offset: 0.76 }, { clipPath: tear(1, 60), opacity: 0, offset: 0.79 }, { clipPath: tear(1, 60), opacity: 0 }], ms2, rip);
-      });
+  // heavy steps shake a puddle in the jungle, an eye opens behind the leaves and comes right up to you, and three claw marks rip the screen open on the logo
+  add('TOR', 2060, function (k) {
+    var land = 2060, steps = [90, 330, 570], wakeup = 690, lunge = 1130, rip = 1440, ink = '#14020a';
+    reveal(k, rip, land + 40, '#fff,#ffdbe2 28%,#e8385a 72%,#a60f34', 1.7, 620, { at: rip + 120, ease: 'cubic-bezier(.3,0,.2,1)' });
+    film(k, land + 60, function (c, t, W, H, m) {
+      var i, j, s = Math.min(1.1, W / 1.6), jolt = 0; steps.forEach(function (h) { if (t >= h) jolt = Math.max(0, 1 - (t - h) / 200); });
+      var near = Math.pow(on(t, lunge, lunge + 230), 1.6), big = Math.max(W * 1.28, H * 1.9), e = mix(0.92 * s, big, near) * (1 + 0.06 * on(t, lunge + 230, land)), ex = 0, ey = mix(-0.18 * s, m, near), D = Math.hypot(W, H) + 0.6;
+      sky(c, W, H, m, ['#1c0310', '#3d0719', '#7a1029']); var moon = 1.35 * s; if (near < 1) { dot(c, 'rgba(232,56,90,.16)', 0, -0.2 * s, moon * 1.4); dot(c, 'rgba(232,56,90,.2)', 0, -0.2 * s, moon * 1.1); }
+      // the raptor's face, only the part round the eye: scales, then the eye
+      var lid = t < lunge - 130 ? out(on(t, wakeup, wakeup + 130)) : t < lunge ? 1 - 0.96 * Math.sin(on(t, lunge - 130, lunge) * 3.1416) : 1, look = t < lunge - 130 ? mix(0, -0.2, ease(on(t, wakeup + 130, wakeup + 200))) + 0.4 * ease(on(t, wakeup + 240, wakeup + 300)) : 0.2 * (1 - on(t, lunge - 70, lunge)), slit = mix(0.2, 0.085, on(t, lunge + 120, lunge + 260)), seen = on(t, wakeup - 160, wakeup);
+      if (seen) {
+        c.save(); c.translate(ex, ey); c.scale(e, e); c.globalAlpha = seen;
+        // the face is so big and dark that it blots out the sky
+        c.fillStyle = '#21030d'; c.fillRect(-9, -9, 18, 18); if (near) { c.globalAlpha = seen * near; c.fillStyle = '#4a0a1c'; c.fillRect(-9, -9, 18, 18); c.globalAlpha = seen; }
+        for (j = -7; j <= 7; j++) for (i = -8; i <= 8; i++) { var x = (i + (j & 1) / 2) * 0.24, y = j * 0.19, q = Math.hypot(x, y * 1.35); if (q < 0.72 || q > 1.3 + near * 2 || Math.abs(x * e) > W + 0.3 * e) continue; dot(c, (i * 7 + j * 3) % 5 ? '#450a1b' : '#641329', x, y, 0.105 * Math.min(1, (1.42 + near * 3 - q) * 2.2), 0.082 * Math.min(1, (1.42 + near * 3 - q) * 2.2)); }
+        // the brow, the rim, and the eye inside its lids
+        path(c, '#2a0512', 'M-1.12 .12C-.7 -.72 .5 -.82 1.14 -.08C.98 .3 .5 .62 0 .62C-.5 .62 -.9 .42 -1.12 .12Z');
+        c.save(); c.beginPath(); c.moveTo(-0.92, 0.08); c.bezierCurveTo(-0.5, 0.08 - 0.72 * lid, 0.45, 0.02 - 0.74 * lid, 0.94, -0.02); c.bezierCurveTo(0.6, 0.02 + 0.6 * lid, -0.45, 0.08 + 0.6 * lid, -0.92, 0.08); c.clip();
+        c.fillStyle = '#ffb81c'; c.fillRect(-1, -1, 2, 2); dot(c, '#ff7a1a', look, 0, 0.62); dot(c, '#ffd23f', look, 0, 0.5); c.strokeStyle = '#ff9a1f'; c.lineWidth = 0.022; c.beginPath(); for (i = 0; i < 24; i++) { var a = i * 0.2618; c.moveTo(look + Math.cos(a) * 0.27, Math.sin(a) * 0.27); c.lineTo(look + Math.cos(a) * (i % 2 ? 0.46 : 0.4), Math.sin(a) * (i % 2 ? 0.46 : 0.4)); } c.stroke();
+        c.fillStyle = ink; c.beginPath(); c.moveTo(look, -0.47); c.quadraticCurveTo(look + slit * 2, 0, look, 0.47); c.quadraticCurveTo(look - slit * 2, 0, look, -0.47); c.fill(); dot(c, '#fff', look - 0.2, -0.2, 0.085, 0.065, -0.5); dot(c, '#fff', look + 0.17, 0.16, 0.035);
+        c.fillStyle = 'rgba(60,5,20,.4)'; c.beginPath(); c.moveTo(-1, 0.1); c.bezierCurveTo(-0.5, 0.26 - 0.72 * lid, 0.45, 0.2 - 0.74 * lid, 1, 0); c.lineTo(1, -1); c.lineTo(-1, -1); c.fill(); c.restore();
+        path(c, '#8a1c38', 'M-1.2 -.06C-.8 -.74 .42 -.94 1.26 -.22C.62 -.6 -.5 -.64 -1.2 -.06Z'); path(c, '#b32a4a', 'M-.96 -.34C-.5 -.76 .4 -.84 .96 -.44C.4 -.68 -.42 -.66 -.96 -.34Z');
+        c.restore();
+      }
+      // the ground, the puddle with a ring for every step, and the leaves in front, pushed aside as the eye comes
+      var off = near * (W + 2.4); if (near < 1) {
+        var gy = m + H * 0.42, py = Math.max(gy + 0.42, 1.12 * s); c.save(); c.translate(0, near * (H + 2)); c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); for (i = 0; i <= 30; i++) { x = -W - 0.4 + i * (W * 2 + 0.8) / 30; c.lineTo(x, gy + Math.sin(x * 2.1) * 0.05 - jolt * 0.03 * (i % 2)); } c.lineTo(W + 0.4, m + H + 0.6); c.fill();
+        var pw = Math.min(1.25, W * 0.86); dot(c, '#7a1029', 0, py, pw, pw * 0.27); dot(c, '#c22847', 0, py, pw * 0.94, pw * 0.24); c.save(); c.beginPath(); c.ellipse(0, py, pw * 0.94, pw * 0.24, 0, 0, 7); c.clip(); if (lid > 0.1 && t > wakeup) dot(c, 'rgba(255,184,28,.75)', 0, py, 0.34 * s, 0.07 * lid);
+        c.lineWidth = 0.035; steps.forEach(function (h, n) { for (i = 0; i < 3; i++) { var v = (t - h - i * 75) / 480; if (v <= 0 || v >= 1) continue; c.strokeStyle = 'rgba(255,226,232,' + (1 - v) + ')'; c.lineWidth = 0.02 + 0.016 * n; c.beginPath(); c.ellipse(0, py, pw * (0.06 + v), pw * 0.26 * (0.06 + v), 0, 0, 7); c.stroke(); } }); c.restore();
+        steps.forEach(function (h, n) { for (i = 0; i < 6; i++) { var u = on(t, h, h + 300); if (!u || u === 1) continue; dot(c, '#ffc9d4', (i - 2.5) * 0.1 * (1 + u * 2), py - Math.sin(u * 3.14) * (0.16 + n * 0.12 + rnd(i) * 0.16), 0.022 + n * 0.006); } }); c.restore();
+        times(12, function (i, n, d) { // big flat leaves from the edges
+          var x = d * (W + 0.12 + off), y = m + (-1.02 + (i >> 1) * 0.41) * H, a = (d > 0 ? 3.1416 : 0) + d * (0.35 - (i >> 1) * 0.16) + jolt * 0.06 * (i % 4 < 2 ? 1 : -1) - d * near * 0.8, L = (0.62 + rnd(i) * 0.3) * Math.min(1.7, W * 0.95);
+          c.save(); c.translate(x, y); c.rotate(a); c.scale(L, L); path(c, i % 4 < 2 ? '#5e0d24' : '#3a0716', 'M-.1 -.03L.12 -.05C.1 -.2 .16 -.3 .3 -.36C.26 -.22 .28 -.12 .32 -.06C.34 -.18 .42 -.26 .56 -.3C.5 -.18 .5 -.1 .52 -.05C.56 -.13 .64 -.18 .76 -.2C.7 -.12 .72 -.06 .78 -.03L1.05 0L.78 .03C.72 .06 .7 .12 .76 .2C.64 .18 .56 .13 .52 .05C.5 .1 .5 .18 .56 .3C.42 .26 .34 .18 .32 .06C.28 .12 .26 .22 .3 .36C.16 .3 .1 .2 .12 .05L-.1 .03Z'); c.restore();
+        });
+      }
+      // the claw marks: each rip runs down the eye, then all three tear wide open
+      if (t > rip) {
+        var torn = on(t, rip + 230, land - 10), wide = Math.pow(torn, 1.9) * D * 0.95, gap = Math.min(0.62, W * 0.34), long = 0.62 + 0.5 * ease(torn), len = Math.min(D, 3.2);
+        function mid(v) { return [mix(len, D, ease(torn)) * long * v * -0.45 + Math.cos(v * 1.4) * 0.25 - 0.18, mix(len, D, ease(torn)) * long * v + m * 0.35]; }
+        function rips(extra, op) { [-1, 0, 1].forEach(function (n) { var u = Math.pow(on(t, rip + (n + 1) * 45, rip + (n + 1) * 45 + 170), 1.2); if (!u) return; var p = [], q = [], to = -1 + 2.15 * u; for (i = 0; i <= 26; i++) { var v = Math.min(to, -1 + i * 2.15 / 26), at = mid(v), x = n * gap + at[0], y = at[1] - Math.abs(n) * 0.12, w = (0.2 * s + wide) * Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (v + 1) / (to + 1.02))) * 3.1)), 0.7 - 0.6 * on(wide, 0, D * 0.6)) * (i % 2 ? 1 : 0.8) + extra; if (v >= to && i) w = extra * 0.4; p.push([x - w, y - w * 0.12]); q.unshift([x + w, y + w * 0.12]); } poly(c, op, p.concat(q)); }); }
+        rips(0.07 * s, ink); rips(0.035 * s, '#fff'); c.globalCompositeOperation = 'destination-out'; rips(0, '#000'); c.globalCompositeOperation = 'source-over';
+      }
+      wake(c, t, W, H, m);
     });
-    [40, 100, 160].forEach(function (d) { k.shake(rip + d); }); k.still();
-    k.logo([[0, 0, 2.2, 0, 0], [0, 0, 2.2, 0, 1, 0.05], [0, 0]], 420, land - 20, 'cubic-bezier(.3,0,.2,1)');
-  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.322), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.332), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, at(0.5), 0.3, 0.9, 200, 1800); X.boom(o, at(0.65), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, at((1300 + i * 60) / 1800), 0.8, 0.6 - i * 0.3); }); } });
+    steps.forEach(k.shake); [lunge + 150, lunge + 230, rip + 60, rip + 110, rip + 160].forEach(k.shake);
+  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { function T(ms) { return at(ms / 2060); } [90, 330, 570].forEach(function (t, i) { X.boom(o, T(t), 0.45 + i * 0.12); }); X.noise(o, T(690), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, T(710), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, T(1130), 0.26, 0.9, 200, 1800); X.boom(o, T(1350), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, T(1440 + i * 45), 0.8, 0.6 - i * 0.3); }); } });
 
   // a record as big as the screen: the needle drops, the sound jumps out of the grooves, a hard scratch, and the label is the logo
   add('UTAH', 1560, function (k) {
