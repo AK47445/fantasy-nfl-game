@@ -14,6 +14,53 @@
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
   function times(n, fn) { for (var i = 0; i < n; i++) fn(i, i / (n - 1), i % 2 ? 1 : -1); }
+  /* ---------------- shared pieces, also used by web/nba/scenes.js ---------------- */
+  // A drawing that covers the whole screen and is redone every frame, for scenes with more pieces than the page could move one by one.
+  // draw(c, ms, W, H, y) works in near() units with the logo's middle at 0, 0. W and H are half the screen, and y is its middle.
+  function film(k, ms, draw, o) {
+    var q = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight + 24, el = document.createElement('canvas'), c, last = -1;
+    el.style.cssText = 'opacity:0;width:' + w + 'px;height:' + h + 'px;left:' + -w / 2 + 'px;top:' + (-k.top - 12) + 'px'; // 24px extra, as shake() moves the screen
+    k.stage(el, o && o.under);
+    var clock = el.animate([{ opacity: 1 }, { opacity: 1 }], ms);
+    (function tick() {
+      if (!el.isConnected) return;
+      requestAnimationFrame(tick);
+      var t = clock.currentTime;
+      if (t === null || t === last || t >= ms) return;
+      if (!c) { el.width = w * q; el.height = h * q; c = el.getContext('2d'); }
+      last = t; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, el.width, el.height);
+      c.setTransform(q * k.unit, 0, 0, q * k.unit, el.width / 2, (k.top + 12) * q);
+      draw(c, t, w / 2 / k.unit, innerHeight / 2 / k.unit, (innerHeight / 2 - k.top) / k.unit);
+    })();
+  }
+  var IMG = {};
+  function img(name) { var i = IMG[name]; if (!i) { i = IMG[name] = new Image(); i.src = 'web/props/' + name + '.webp'; if (i.decode) i.decode().catch(function () {}); } return i; }
+  // Draws frame f of n from a picture, w units wide, turned in radians. flip mirrors it.
+  function put(c, i, n, f, x, y, w, turn, alpha, flip) {
+    var iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height; if (!iw || alpha <= 0) return; // i can be a canvas too
+    var fw = iw / n, h = w * ih / fw;
+    c.save(); c.translate(x, y); if (turn) c.rotate(turn); if (flip) c.scale(-1, 1); if (alpha < 1) c.globalAlpha *= alpha;
+    c.drawImage(i, fw * Math.floor(f), 0, fw, ih, -w / 2, -h / 2, w, h); c.restore();
+  }
+  function flat(i) { // the same picture as one solid black shape
+    if (!i.naturalWidth) return null;
+    var d = document.createElement('canvas'), x = d.getContext('2d'); d.width = i.naturalWidth; d.height = i.naturalHeight;
+    x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillRect(0, 0, d.width, d.height); return d;
+  }
+  // One single reveal. A bright screen waits behind the scene with the logo on it, and melts into the team's page from "melt" on.
+  // The logo makes one move, from "scale" to its real size, so nothing lands a second time.
+  function reveal(k, from, melt, colors, scale, ms, o) {
+    var el = document.createElement('div'), end = melt + 380; o = o || {};
+    el.style.cssText = 'left:' + -innerWidth / 2 + 'px;top:' + (-k.top - 12) + 'px;width:' + innerWidth + 'px;height:' + (innerHeight + 24) + 'px;background:radial-gradient(circle farthest-corner at 50% ' + (k.top + 12) + 'px,' + colors + ')';
+    k.still(); k.stage(el, true);
+    el.animate([{ opacity: 0 }, { opacity: 0, offset: from / end }, { opacity: 1, offset: from / end }, { opacity: 1, offset: melt / end }, { opacity: 0 }], { duration: end, fill: 'both' });
+    k.logo([[0, 0, scale, 0, 0], [0, 0, scale, 0, o.fade ? 0 : 1, 0.001], [0, 0, 1, 0, 1]], ms, o.at || from, o.ease || 'cubic-bezier(.15,.75,.3,1)');
+  }
+  function on(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); } // how far t is from a to b, 0 to 1
+  function out(p) { return 1 - Math.pow(1 - p, 3); }
+  function rnd(i) { var v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); } // the same "random" number every time
+
+  /* ---------------- the teams ---------------- */
   var SCENES = {
     // a whirlwind of red feathers with cardinals circling in it winds tight and bursts into the logo
     ARI: function (k) {
@@ -794,6 +841,6 @@
     });
     return hits;
   }
-  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, times: times, aim: aim, preload: preload, prepare: prepare, play: play };
+  return { LAND: LAND, AFTER: AFTER, SCENES: SCENES, PROPS: PROPS, times: times, aim: aim, preload: preload, prepare: prepare, play: play, film: film, img: img, put: put, flat: flat, reveal: reveal, on: on, out: out, rnd: rnd };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.FNG_SCENES;

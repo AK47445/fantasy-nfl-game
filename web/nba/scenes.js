@@ -2,7 +2,7 @@
    and web/music.js plays the sounds. Loaded only in NBA mode, after both, and takes the football teams' place. */
 (function () {
   'use strict';
-  var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
+  var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim, film = S.film, img = S.img, put = S.put, flat = S.flat, reveal = S.reveal, on = S.on, out = S.out, rnd = S.rnd;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
   S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'howl', 'moon', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
@@ -24,51 +24,6 @@
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
   function spark(k, color, len) { return k.box(5, len || 26, 'border-radius:9px;background:#fff;box-shadow:0 0 12px 3px ' + color); }
   function dust(k, n, y, tint, delay) { times(n, function (i, t, s) { k.near(k.paint('puff', tint), 260, [[s * 0.2, y, 0.3, i * 50, 0], [s * (0.6 + t * 1.3), y - i % 3 * 0.15, 1, i * 50 + 30, 0.85, 0.35], [s * (1 + t * 2.1), y - 0.1 - i % 3 * 0.25, 1.6, i * 50 + 60, 0]], 650, delay, { ease: OUT, gone: true }); }); }
-
-  // A drawing that covers the whole screen and is redone every frame, for scenes with more pieces than the page could move one by one.
-  // draw(c, ms, W, H, y) works in near() units with the logo's middle at 0, 0. W and H are half the screen, and y is its middle.
-  function film(k, ms, draw, o) {
-    var q = Math.min(1.5, G.devicePixelRatio || 1), w = innerWidth, h = innerHeight + 24, el = document.createElement('canvas'), c, last = -1;
-    el.style.cssText = 'opacity:0;width:' + w + 'px;height:' + h + 'px;left:' + -w / 2 + 'px;top:' + (-k.top - 12) + 'px'; // 24px extra, as shake() moves the screen
-    k.stage(el, o && o.under);
-    var clock = el.animate([{ opacity: 1 }, { opacity: 1 }], ms);
-    (function tick() {
-      if (!el.isConnected) return;
-      requestAnimationFrame(tick);
-      var t = clock.currentTime;
-      if (t === null || t === last || t >= ms) return;
-      if (!c) { el.width = w * q; el.height = h * q; c = el.getContext('2d'); }
-      last = t; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, el.width, el.height);
-      c.setTransform(q * k.unit, 0, 0, q * k.unit, el.width / 2, (k.top + 12) * q);
-      draw(c, t, w / 2 / k.unit, innerHeight / 2 / k.unit, (innerHeight / 2 - k.top) / k.unit);
-    })();
-  }
-  var IMG = {};
-  function img(name) { var i = IMG[name]; if (!i) { i = IMG[name] = new Image(); i.src = 'web/props/' + name + '.webp'; if (i.decode) i.decode().catch(function () {}); } return i; }
-  // Draws frame f of n from a picture, w units wide, turned in radians. flip mirrors it.
-  function put(c, i, n, f, x, y, w, turn, alpha, flip) {
-    var iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height; if (!iw || alpha <= 0) return; // i can be a canvas too
-    var fw = iw / n, h = w * ih / fw;
-    c.save(); c.translate(x, y); if (turn) c.rotate(turn); if (flip) c.scale(-1, 1); if (alpha < 1) c.globalAlpha *= alpha;
-    c.drawImage(i, fw * Math.floor(f), 0, fw, ih, -w / 2, -h / 2, w, h); c.restore();
-  }
-  function flat(i) { // the same picture as one solid black shape
-    if (!i.naturalWidth) return null;
-    var d = document.createElement('canvas'), x = d.getContext('2d'); d.width = i.naturalWidth; d.height = i.naturalHeight;
-    x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillRect(0, 0, d.width, d.height); return d;
-  }
-  // One single reveal. A bright screen waits behind the scene with the logo on it, and melts into the team's page from "melt" on.
-  // The logo makes one move, from "scale" to its real size, so nothing lands a second time.
-  function reveal(k, from, melt, colors, scale, ms, o) {
-    var el = document.createElement('div'), end = melt + 380; o = o || {};
-    el.style.cssText = 'left:' + -innerWidth / 2 + 'px;top:' + (-k.top - 12) + 'px;width:' + innerWidth + 'px;height:' + (innerHeight + 24) + 'px;background:radial-gradient(circle farthest-corner at 50% ' + (k.top + 12) + 'px,' + colors + ')';
-    k.still(); k.stage(el, true);
-    el.animate([{ opacity: 0 }, { opacity: 0, offset: from / end }, { opacity: 1, offset: from / end }, { opacity: 1, offset: melt / end }, { opacity: 0 }], { duration: end, fill: 'both' });
-    k.logo([[0, 0, scale, 0, 0], [0, 0, scale, 0, o.fade ? 0 : 1, 0.001], [0, 0, 1, 0, 1]], ms, o.at || from, o.ease || 'cubic-bezier(.15,.75,.3,1)');
-  }
-  function on(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); } // how far t is from a to b, 0 to 1
-  function out(p) { return 1 - Math.pow(1 - p, 3); }
-  function rnd(i) { var v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); } // the same "random" number every time
 
   /* ---------------- the teams ---------------- */
   // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
