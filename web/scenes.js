@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -868,31 +868,30 @@
       });
       steps.forEach(k.shake); k.shake(stamp); k.shake(stamp + 90);
     },
-    // five fighters come out of the night straight at you and roar past on every side; the logo breaks the sound barrier behind them
+    // shadow jets scream out of a green dusk straight at you and roar past on both sides, then the last one breaks the sound barrier right in front of you and the logo is inside the boom
     NYJ: function (k) {
-      times(34, function (i) { var a = i * 2.4, r = 0.25 + i % 7 * 0.16; k.go(k.box(4, 4, 'border-radius:50%;background:#dff'), 0, [[Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, 0.5, 0, 0], [Math.cos(a) * r, Math.sin(a) * r, 1, 0, 0.8, 0.3], [Math.cos(a) * r * 3, Math.sin(a) * r * 3, 1.8, 0, 0]], 1000, 0, { ease: 'ease-in', under: true }); });
-      function near(t) { return 0.055 / (1.055 - t); } // how big something looks as it flies at you
-      [[0, -0.1], [-0.75, 0.02], [0.75, 0.02], [-1.35, 0.42], [1.35, 0.42]].forEach(function (p, i) {
-        var f = [], tr = [], T = 900, x = p[0] * 0.9, y = p[1] * 0.9 - 0.18;
-        times(22, function (j, t) { var z = near(t) * 7; f.push([x * z * 1.15, y * z + (i ? 0 : -0.16 * z), z, p[0] * 9, j ? 1 : 0]); });
-        f.push([x * 11, y * 11 - 1, 9, p[0] * 9, 0]);
-        [-1, 1].forEach(function (s) { k.near(k.box(17, 17, 'border-radius:50%;background:#fff;box-shadow:0 0 22px 9px rgba(190,255,225,.9)'), 0, f.slice(0, 20).map(function (q) { return [q[0] + s * 0.32 * q[2], q[1] + 0.03 * q[2], 0.4 + q[2] * 0.55, 0, q[4]]; }), T * 0.86, i * 45, { ease: 'linear', gone: true }); });
-        k.near(jet(340), 0, f, T, i * 45, { ease: 'linear', gone: true });
-        // the smoke each one leaves, seen end on
-        var a = Math.atan2(y, x) * 57.3; if (!i) a = -90;
-        k.raw(k.box(1500, 150, 'margin-left:0;transform-origin:0 50%;background:linear-gradient(90deg,rgba(235,255,245,.9),rgba(170,215,195,.35) 60%,transparent);filter:blur(5px);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%)'), 0, 0, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 0 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 0.9, offset: 0.25 }, { transform: 'rotate(' + a + 'deg) scale(1.1,1.6)', opacity: 0 }], 800, 780 + i * 40, { under: true });
+      var land = 1480, boom1 = 960, ink = '#04130c', jets = [[60, -0.9, 0.5], [190, 0.95, 0.35], [330, -0.75, -0.75], [440, 0.8, -0.65], [540, -1.1, 0.1]];
+      // a fighter from the front, its nose at 0, 0, about 3 wide
+      function jet1(c, burn) { path(c, ink, 'M-1.5 .1L-.3 -.1L-.2 -.2L.2 -.2L.3 -.1L1.5 .1L1.5 .15L.3 .13L.24 .2L-.24 .2L-.3 .13L-1.5 .15Z'); path(c, ink, 'M-.24 -.12L-.5 -.68L-.42 -.68L-.12 -.16ZM.24 -.12L.5 -.68L.42 -.68L.12 -.16Z'); dot(c, ink, 0, -0.08, 0.2, 0.26); [-1, 1].forEach(function (e) { dot(c, ink, e * 0.3, 0.05, 0.15, 0.13); dot(c, burn, e * 0.3, 0.05, 0.075, 0.065); limb(c, ink, [[e * 1.5, -0.02], [e * 1.5, 0.24]], 0.06); limb(c, ink, [[e * 0.85, 0.1], [e * 0.85, 0.26]], 0.05); dot(c, ink, e * 0.85, 0.28, 0.07); }); path(c, '#bff5d6', 'M-.1 -.2C-.07 -.3 .07 -.3 .1 -.2C.06 -.15 -.06 -.15 -.1 -.2Z'); }
+      reveal(k, boom1, land + 40, '#fff,#dff5e8 32%,#5fbd8a 72%,#125740', 0.86, 460, { at: boom1 + 60 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, D = Math.hypot(W, H + Math.abs(m)) + 0.4, s = Math.min(1, W / 2.2), g = Math.pow(on(t, boom1, land - 20), 1.5), R = g * D * 1.05, q, z, x, y;
+        sky(c, W, H, m, ['#0b3a29', '#1f8a5c', '#9fe6b0', '#f4ffd9']); dot(c, '#fbffe9', 0, m + H * 0.32, 0.9); dot(c, 'rgba(251,255,233,.3)', 0, m + H * 0.32, 1.25);
+        // clouds in flat bars that stream past
+        for (i = 0; i < 14; i++) { var v = (t / 900 + rnd(i)) % 1, e = i % 2 ? 1 : -1; z = 0.15 + v * v * 2.2; x = e * (0.5 + rnd(i + 20)) * z * 2.4; y = (rnd(i + 40) - 0.45) * z * 2.2; c.globalAlpha = Math.min(1, v * 4) * 0.5; [[0, 0, 0.42, 0.09], [0.25, 0.1, 0.4, 0.08], [-0.2, -0.09, 0.28, 0.07]].forEach(function (b) { limb(c, '#eafff0', [[x + (b[0] - b[2]) * z, y + b[1] * z], [x + (b[0] + b[2]) * z, y + b[1] * z]], b[3] * z * 1.6); }); } c.globalAlpha = 1;
+        c.fillStyle = '#0b3a29'; c.fillRect(-W - 0.3, m + H * 0.78, W * 2 + 0.6, H); for (i = 0; i < 12; i++) dot(c, '#0b3a29', (i / 11 * 2 - 1) * W, m + H * 0.82, 0.45, 0.13 + rnd(i) * 0.12);
+        jets.forEach(function (j, n) {
+          q = on(t, j[0], j[0] + 430); if (!q || q === 1) return; z = 0.05 + Math.pow(q, 3.2) * 3.4 * s; var far = Math.pow(q, 3); x = j[1] * (0.35 + far * (W + 2.2) * 0.9); y = j[2] * (0.3 + far * (H + 1)); c.save(); c.translate(x, y); c.rotate(j[1] * (0.25 + q * 0.5)); c.scale(z, z); jet1(c, '#ff9a3c'); c.restore();
+        });
+        // the last one, dead ahead
+        q = on(t, 520, boom1 + 40); if (q && t < boom1 + 130) { z = 0.04 + Math.pow(q, 2.6) * 1.15 * s; c.save(); c.globalAlpha = 1 - on(t, boom1 + 20, boom1 + 130); c.translate(Math.sin(t / 60) * 0.02, Math.sin(t / 45) * 0.02); c.rotate(Math.sin(t / 130) * 0.12 * (1 - q)); c.scale(z, z); jet1(c, '#ff9a3c'); c.restore();
+          // the air piles up around it just before
+          var pile = on(t, boom1 - 200, boom1); if (pile && t < boom1) { c.globalAlpha = pile; for (i = 0; i < 22; i++) { var a2 = i * 0.2856 + t / 300, rr = (1.15 - pile * 0.35) * s * (0.95 + rnd(i) * 0.12); dot(c, i % 2 ? '#fff' : '#d4f5e0', Math.cos(a2) * rr, Math.sin(a2) * rr * 0.8, (0.24 + rnd(i + 5) * 0.08) * s * pile); } c.globalAlpha = 1; } }
+        // the boom: a fat ring of cloud that opens over the whole screen
+        if (t >= boom1) { for (var l = 0; l < 2; l++) for (i = 0; i < 26; i++) { var b2 = i * 0.24166 + l * 0.12; dot(c, l ? '#fff' : '#b9ead0', Math.cos(b2) * (R + 0.55 - l * 0.2), Math.sin(b2) * (R + 0.55 - l * 0.2), (0.42 + rnd(i) * 0.22) * (0.8 + g * 1.4)); } c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, boom1, boom1 + 130); c.beginPath(); for (i = 0; i <= 52; i++) { var b3 = i * 0.12083; c.lineTo(Math.cos(b3) * (R + 0.35 + 0.06 * Math.sin(i * 1.5708 * 2 + 1)), Math.sin(b3) * (R + 0.35 + 0.06 * Math.sin(i * 1.5708 * 2 + 1))); } c.fill(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        wake(c, t, W, H, m);
       });
-      function jet(size) { var b = k.box(0, 0, ''), j = k.paint('fighter'); j.style.cssText += ';position:absolute;width:' + size * k.zoom + 'px;height:' + size * 0.543 * k.zoom + 'px;margin:' + -size * 0.27 * k.zoom + 'px ' + -size / 2 * k.zoom + 'px'; b.appendChild(j); return b; }
-      [420, 640, 780, 860, 940].forEach(k.shake); k.flash(980);
-      // the boom: a cone of cloud rings
-      times(4, function (i) { k.near(k.box(420, 420, 'border-radius:50%;border:' + (34 - i * 7) + 'px solid rgba(235,255,246,.75);filter:blur(4px)'), 0, [[0, 0, 0.15, 0, 0], [0, 0, 0.7, 0, 1, 0.25], [0, 0, 3.6 - i * 0.5, 0, 0]], 780, 970 + i * 80, { ease: OUT }); });
-      k.logo([[0, 0, 0.02, 0, 0], [0, 0, 0.1, 0, 1, 0.35], [0, 0, 1.45, 0, 1, 0.75], [0, 0]], 720, 620, 'ease-in'); k.shake(1170);
-      // two more cross over the top with their afterburners lit
-      [[-1, -0.55, 330], [1, 0.62, 260]].forEach(function (p, i) {
-        var s = p[0], b = k.box(0, 0, ''), j = k.paint('jettop'), z = p[2] * k.zoom; j.style.cssText += ';position:absolute;width:' + z + 'px;height:' + z + 'px;margin:' + -z / 2 + 'px';
-        b.appendChild(k.box(620, 26, 'position:absolute;margin-left:' + z * 0.4 + 'px;border-radius:9px 99px 99px 9px;background:linear-gradient(90deg,#fff,#ffb347 14%,rgba(255,90,20,.6) 35%,transparent);filter:blur(2px)')); b.appendChild(j);
-        k.go(b, 0, [[-s * 2.2, p[1] + 0.12, 1, -s * -4], [s * 2.6, p[1] - 0.12, 1, -s * -4]], 700, 1080 + i * 110, { ease: 'linear', flip: s > 0 });
-      });
+      [430, 580, 720, 830].forEach(k.shake); k.shake(boom1); k.shake(boom1 + 90);
     },
     // the Liberty Bell swings, rings and cracks wide open; eagles pour out of it with the logo
     PHI: function (k) {
