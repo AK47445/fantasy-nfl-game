@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'brick', 'bridge', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -107,19 +107,23 @@
     [0.2, 0.31, 0.42, 0.5].forEach(function (p) { X.tom(o, at(p), 0.5, 95); }); X.noise(o, at(0.5), 0.25, 0.7, 'bandpass', 900, 300); X.note(o, at(0.66), 120, L * 0.33, 0.42, { type: 'sawtooth', a: 0.1, vib: [30, 0.07], lp: [700, 2800], to: 230 }); X.noise(o, at(1), 0.12, 0.9, 'highpass', 2600);
   } });
 
-  // a matador's cape swirls in, and the bull comes straight through it
-  add('CHI', 1420, function (k) {
-    glow(k, 'rgba(206,17,65,.75)', 1300, [[0, 0, 0.3, 0, 0], [0, 0, 0.8, 0, 0.7, 0.4], [0, 0, 1.5, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1450, 0);
-    var W = innerWidth / 2 / k.unit, run = [], T = 720;
-    times(17, function (i, t) { run.push([Math.sin(i * 1.57) * 0.05 * (1 + t * 2), 0.05 + t * t * 0.35 - Math.abs(Math.sin(t * 12.5)) * 0.1 * (0.5 + t), 0.42 + Math.pow(t, 2.4) * 2.7, Math.sin(i * 1.57) * 2.5, i ? 1 : 0]); }); run.push([0, 0.5, 3.6, 0, 0]);
-    k.near(k.sprite('charge', 8, 520, 572, 340, 'filter:brightness(.95) saturate(1.3)'), 0, run, T, 700, { ease: 'linear', gone: true });
-    // in with a flourish, a taunting shake, then ripped away over the horns
-    var cape = k.pic('cape', px(k, 3.2), px(k, 2.7)), turn = k.box(0, 0, ''); cape.style.position = 'absolute'; turn.appendChild(cape);
-    cape.animate([1, 0.82, 1.04, 0.8, 1.05, 0.86, 1].map(function (s, i) { return { transform: 'scaleX(' + s + ') skewX(' + (i % 2 ? 9 : -8) + 'deg)' }; }), { duration: 1000, easing: 'ease-in-out' });
-    k.near(turn, 0, [[W + 2.6, -0.5, 1, 40], [-0.25, 0.1, 1, -14, 1, 0.3], [0.12, 0, 1, 8, 1, 0.46], [-0.1, 0.05, 1, -6, 1, 0.6], [0, 0, 1.08, 3, 1, 0.74], [-1.6, -1.7, 1.5, -70, 1, 0.86], [-W - 3.4, -4, 1.6, -150]], 1330, 0, { gone: true });
-    [760, 900, 1030, 1160, 1290].forEach(function (t) { k.shake(t); dust(k, 2, 0.75, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', t); });
-    k.logo([[0, 0, 3.4, 0, 0], [0, 0, 2.7, 0, 1, 0.22], [0, 0, 0.88, 0, 1, 0.62], [0, 0]], 420, 1270, 'ease-in'); k.shake(1430); k.ring(1420, 14); dust(k, 8, 0.6, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', 1415);
-  }, { hit: X.step, animal: ['bull', 0.45], fx: function (o, at, L) { [0, 0.18, 0.32].forEach(function (p, i) { X.noise(o, at(p), 0.26, 0.5, 'bandpass', 500 + i * 120, 1500, { a: 0.1, pan: [i % 2 ? -0.6 : 0.6, 0] }); }); X.noise(o, at(0.72), 0.3, 0.7, 'bandpass', 1800, 500, { a: 0.05 }); X.gallop(o, at(0.5), at(0.98), 0.075, 0.8); } });
+  // something hits a brick wall from behind: once, twice, and the third time a bull comes through it
+  add('CHI', 1450, function (k) {
+    var cols = innerWidth > innerHeight ? 8 : 4, side = Math.ceil(innerWidth * 1.04 / cols), rows = Math.ceil(innerHeight * 1.04 / side), mid = (innerHeight / 2 - k.top) / k.unit, u = side / k.unit, ms = 1650, go = 1020;
+    glow(k, 'rgba(206,17,40,.95)', 1700, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1.3, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 900, 620);
+    var run = []; times(9, function (i, t) { run.push([Math.sin(i * 1.57) * 0.05, 0.1 + t * t * 0.5, 0.75 + Math.pow(t, 2.2) * 3, Math.sin(i * 1.57) * 2, i < 8 ? 1 : 0]); });
+    k.near(k.sprite('charge', 8, 520, 572, 340, 'filter:brightness(1.05) saturate(1.2)'), 0, run, 520, go - 40, { ease: 'linear', gone: true });
+    // the wall, in squares so it can break; the middle is hit hardest
+    times(cols * rows, function (i) {
+      var c = i % cols, r = Math.floor(i / cols), x = (c - (cols - 1) / 2) * u, y = (r - (rows - 1) / 2) * u + mid, d = Math.hypot(x, y), near = Math.max(0, 1 - d / 2.4), s = i % 2 ? 1 : -1, f = function (t) { return Math.min(1, t / ms); }, out = Math.min(0.9, (go + d * 28) / ms);
+      function knock(at, by) { return [[x, y, 1, 0, 1, f(at)], [x * (1 + 0.06 * by * near), y, 1 + 0.1 * by * near, s * 5 * by * near, 1, f(at + 45)], [x, y, 1 + 0.02 * by * near, s * 1.5 * by * near, 1, f(at + 120)]]; }
+      var a = Math.atan2(y, x) + s * 0.25, far = 2 + near * 3.5, e = k.box(side / k.zoom + 1, side / k.zoom + 1, 'background:url(web/props/brick.webp) ' + (c % 3 * 50) + '% ' + (r % 3 * 50) + '%/300% 300%');
+      k.near(e, 0, [[x, y, 1]].concat(knock(300, 1), knock(650, 2.2), [[x, y, 1 + near * 0.04, s * 3 * near, 1, out], [x + Math.cos(a) * far, y + Math.sin(a) * far + 1.2, 0.5 + near * 1.1, s * (120 + i % 4 * 50), 1, Math.min(0.99, out + 0.27)], [x + Math.cos(a) * far * 1.3, y + Math.sin(a) * far + 6, 0.5 + near, s * 260]]), ms, 0, { ease: 'linear', gone: true });
+    });
+    [300, 650].forEach(function (t, i) { times(6 + i * 3, function (j, q, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-30deg) saturate(1.7) brightness(.75)'), 230, [[s * q * 0.8, -0.6 + j % 3 * 0.6, 0.3, j * 40, 0], [s * (0.3 + q * 1.3), -0.6 + j % 3 * 0.7, 1, j * 40 + 30, 0.8, 0.35], [s * (0.5 + q * 1.8), 0.1 + j % 3 * 0.7, 1.5, j * 40 + 60, 0]], 420, t, { ease: OUT, gone: true }); }); });
+    [300, 650, 690, 1020, 1080, 1200, 1320].forEach(function (t) { k.shake(t); }); dust(k, 10, 0.5, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', 1020);
+    k.logo([[0, 0, 3.4, 0, 0], [0, 0, 2.7, 0, 1, 0.22], [0, 0, 0.88, 0, 1, 0.62], [0, 0]], 420, 1300, 'ease-in'); k.shake(1460); k.ring(1450, 14); dust(k, 8, 0.6, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', 1445);
+  }, { lead: 1.2, hit: X.step, animal: ['bull', 0.66], fx: function (o, at) { [[0.2, 0.7], [0.44, 1]].forEach(function (p) { X.kick(o, at(p[0]), p[1]); X.boom(o, at(p[0]), p[1] * 0.6); X.noise(o, at(p[0] + 0.02), 0.3, 0.4 * p[1], 'bandpass', 1400, 500); }); X.crash(o, at(0.7), 0.4); X.boom(o, at(0.7), 0.8); times(9, function (i, t) { X.noise(o, at(0.72 + t * 0.3), 0.06, 0.7, 'bandpass', 700 + i * 370 % 1500); }); X.gallop(o, at(0.72), at(0.98), 0.07, 0.8); } });
 
   // a cavalier's rapier carves a burning C into the dark, then thrusts, and the C is the logo
   add('CLE', 1300, function (k) {
