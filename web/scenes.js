@@ -483,7 +483,7 @@
       var land = 1800, shut = 1280, blue = '#002c5f', herd = [];
       // the middle one runs at the back; the ones in front pass you on both sides first
       herd.push({ x: 0, z: 0, ph: 0 }); times(24, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [1.05, 2, 1.45, 2.9, 1.2, 2.4, 3.6][(i >> 1) % 7] * (0.95 + rnd(i) * 0.15), z: -4.6 + i * 0.2, ph: rnd(i) * 6 }); });
-      // one horse coming at you with its head turned a little to the right, 2.7 tall, its hooves at 0, 0
+      // one horse coming straight at you, looking straight at you, 2.7 tall, its hooves at 0, 0
       function horse(c, x, y, s, ph, d) {
         var v = Math.sin(ph + 1) * 0.07;
         c.save(); c.translate(x, y - Math.abs(Math.sin(ph / 2)) * 0.2 * s); c.scale(d * s, s);
@@ -492,10 +492,12 @@
         [-1, 1].forEach(function (e) { var u = ease((Math.sin(ph + (e > 0 ? 0 : 3.14)) + 1) / 2), kx = e * (0.22 + 0.1 * u), ky = -0.52 - 0.32 * u, hx = e * (0.2 - 0.02 * u), hy = -0.1 - 0.38 * u; limb(c, blue, [[e * 0.2, -1], [kx, ky]], 0.18); limb(c, blue, [[kx, ky], [hx, hy]], 0.1); poly(c, blue, [[hx - 0.06, hy - 0.02], [hx + 0.06, hy - 0.02], [hx + 0.09, hy + 0.11], [hx - 0.09, hy + 0.11]]); });
         path(c, blue, 'M-.34 -1.3C-.42 -1 -.32 -.66 0 -.64C.32 -.66 .42 -1 .34 -1.3Z');
         c.translate(0, Math.sin(ph) * 0.06);
-        path(c, blue, 'M-.37 -1.1C-.36 -1.5 -.32 -1.92 -.14 -2.26C-.06 -2.4 .1 -2.42 .18 -2.34L.24 -2C.12 -1.76 .26 -1.45 .37 -1.1Z');
-        path(c, blue, 'M-.12 -2.3C-.02 -2.46 .16 -2.46 .26 -2.33C.36 -2.18 .5 -2.02 .62 -1.86C.68 -1.76 .64 -1.65 .54 -1.65C.45 -1.65 .4 -1.7 .33 -1.77C.24 -1.82 .12 -1.84 .04 -1.96Z');
-        poly(c, blue, [[-0.08, -2.34], [-0.05, -2.66], [0.08, -2.42]]); poly(c, blue, [[0.08, -2.4], [0.17, -2.68], [0.23, -2.34]]);
-        c.fillStyle = blue; c.beginPath(); c.moveTo(0.02, -2.42); [[-0.44, -2.44 + v], [-0.24, -2.22], [-0.62, -2.14 + v], [-0.32, -1.9], [-0.66, -1.78 + v], [-0.34, -1.56]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(p[0] + 0.24, p[1] - 0.12, p[0], p[1]); }); c.lineTo(0, -1.5); c.fill();
+        c.translate(0, 0.24); // the neck, then the long head in front of it: ears up, wide at the eyes, narrow at the nose
+        path(c, blue, 'M-.37 -1.05C-.38 -1.36 -.3 -1.52 -.2 -1.72L-.1 -2.2L.1 -2.2L.2 -1.72C.3 -1.52 .38 -1.36 .37 -1.05Z');
+        path(c, blue, 'M0 -2.72C.13 -2.72 .22 -2.62 .23 -2.46C.23 -2.2 .12 -2 .11 -1.8C.17 -1.72 .17 -1.5 0 -1.5C-.17 -1.5 -.17 -1.72 -.11 -1.8C-.12 -2 -.23 -2.2 -.23 -2.46C-.22 -2.62 -.13 -2.72 0 -2.72Z');
+        path(c, blue, 'M-.19 -2.58C-.23 -2.72 -.2 -2.84 -.15 -2.93C-.08 -2.86 -.04 -2.76 -.04 -2.66ZM.19 -2.58C.23 -2.72 .2 -2.84 .15 -2.93C.08 -2.86 .04 -2.76 .04 -2.66Z');
+        // its mane blows out to one side, so the long face stays clear on the other
+        c.fillStyle = blue; c.beginPath(); c.moveTo(0, -2.7); [[-0.42, -2.78 + v], [-0.27, -2.54], [-0.54, -2.5 - v], [-0.3, -2.26], [-0.56, -2.16 + v], [-0.28, -1.96], [-0.5, -1.82 - v], [-0.26, -1.64]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(p[0] + 0.24, p[1] - 0.06, p[0], p[1]); }); c.lineTo(0, -1.5); c.fill();
         c.restore();
       }
       reveal(k, shut, land + 40, '#fff,#dfeafa 35%,#6ea3e6 75%,#0a4a9c', 0.86, 460, { at: shut + 90 });
@@ -515,7 +517,7 @@
           c.globalAlpha = on(t, shut - 60, shut - 10); full(c, W, H, m, blue); c.globalAlpha = 1;
         } else [-1, 1].forEach(function (d) {
           // the back of the herd runs by on both sides of you
-          x = d * (gone * (W + 1.5 * s) - 0.35 * s); q = s * (1 + gone * 0.5); c.fillStyle = blue; c.fillRect(d > 0 ? x + 0.55 * q : x - 0.55 * q - W * 2 - 5, m - H - 0.5, W * 2 + 5, H * 2 + 1);
+          x = d * (gone * (W + 1.5 * s) - 0.35 * s); q = s * (1 + gone * 0.5); c.fillStyle = blue; c.fillRect(d > 0 ? x + 0.35 * q : x - 0.35 * q - W * 2 - 5, m - H - 0.5, W * 2 + 5, H * 2 + 1);
           for (i = 0; i < 6; i++) horse(c, x + d * (0.1 + i % 2 * 0.45) * q, m - H + (i + 1.1) * 0.86 * q, q * 0.8, t / 60 + i * 2, d);
         });
         wake(c, t, W, H, m);
