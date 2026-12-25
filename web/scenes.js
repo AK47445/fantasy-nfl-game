@@ -163,27 +163,45 @@
       k.logo([[-0.5, 0, 0.9, 0, 0], [-0.5, 0, 0.9, 0, 1, 0.02], [0.12, 0, 1.12, 4, 1, 0.55], [0, 0]], 420, 1150, OUT);
       times(14, function (i) { var a = -3 + i * 0.22; k.near('puff', 150 + i % 3 * 60, [[0, 0.4, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 0.8 + 0.7, 1, 120, 0.8, 0.4], [Math.cos(a) * 2.6, 0.9, 1.5, 200, 0]], 850, 1210, { ease: OUT }); });
     },
-    // black panthers leap in from both sides over electric blue, bigger every time, until two giant ones cross and black out the screen; they run on and the logo is behind them
+    // a black panther stalks along a branch in front of a huge blue moon, crouches, and leaps right over you: all black, then its back legs and tail go by and the logo is there
     CAR: function (k) {
-      var land = 1700, dark = 1200, cat = img('toonjaguar'), black, pairs = [[40, 0.55, 0.9, 0.7], [220, 0.2, 1.25, 1], [420, 0.8, 1.8, 0.9]];
+      var land = 1700, crouch = 720, jump = 860, dark = 1190, ink = '#00080f';
+      // the panther facing right, about 3 long, its feet 0.72 under its middle. ph: its walk. low: crouching. fly: stretched out in a leap
+      function panther(c, ph, low, fly, eye) {
+        function leg(x, y, w, a, b, l) { var kx = x + Math.sin(a) * l, ky = y + Math.cos(a) * l, fx = kx + Math.sin(b) * l, fy = ky + Math.cos(b) * l; limb(c, ink, [[x, y], [kx, ky]], w); limb(c, ink, [[kx, ky], [fx, fy]], w * 0.56); c.save(); c.translate(fx, fy); c.rotate(mix(0, -(b > 0 ? 1 : -1) * 1.2, fly)); dot(c, ink, 0.05, 0, 0.12, 0.062); c.restore(); }
+        [0, 3.14].forEach(function (o) {
+          var A = Math.sin(ph + o) * 0.42, lift = Math.max(0, Math.cos(ph + o)), B = Math.sin(ph + o + 1.7) * 0.42, up = Math.max(0, Math.cos(ph + o + 1.7));
+          leg(0.66, -0.08, 0.24, mix(mix(A + 0.1, 0.75, low), 1.25 + o * 0.08, fly), mix(mix(A - 0.05 - lift * 0.7, -0.7, low), 1.5 + o * 0.06, fly), 0.35);
+          leg(-0.74, -0.12, 0.31, mix(mix(B + 0.25, 1, low), -1.05 - o * 0.09, fly), mix(mix(B - 0.35 - up * 0.5, -0.95, low), -1.45 - o * 0.05, fly), 0.37);
+        });
+        path(c, ink, 'M-1.03 -.16C-1.04 -.44 -.78 -.52 -.48 -.44C-.15 -.35 .15 -.36 .42 -.47C.6 -.56 .8 -.52 .92 -.36L.86 0C.66 .17 .36 .14 .08 .04C-.2 -.05 -.42 .02 -.66 .1C-.88 .13 -1.02 .04 -1.03 -.16Z');
+        limb(c, ink, [[0.7, -0.27], [1.08, -0.42 + low * 0.1]], 0.3);
+        c.save(); c.translate(1.13, -0.47 + low * 0.12); c.rotate(fly * -0.12); path(c, ink, 'M-.24 -.12C-.18 -.25 -.02 -.28 .1 -.21C.16 -.17 .18 -.11 .25 -.08C.31 -.05 .32 .03 .28 .09C.24 .16 .14 .17 .06 .18C-.06 .22 -.2 .2 -.26 .1C-.29 .02 -.28 -.06 -.24 -.12Z'); path(c, ink, 'M-.2 -.14C-.24 -.27 -.17 -.33 -.1 -.31C-.05 -.29 -.03 -.24 -.04 -.18Z'); if (eye) path(c, '#5cd0ff', 'M.04 -.1L.16 -.07C.14 -.03 .08 -.03 .04 -.1Z'); c.restore();
+        // the tail, a long curve that thins out
+        var i, u, p = [], q = []; for (i = 0; i <= 16; i++) { u = i / 16; var x = -0.96 - u * mix(1.15, 1.5, fly), y = -0.3 + mix(Math.sin(u * 3.6) * 0.42 - u * u * 0.4, -u * 0.12, fly) + Math.sin(u * 5 - ph * 0.8) * 0.08 * u, r = 0.075 * (1 - u * 0.55); p.push([x, y - r]); q.unshift([x, y + r]); } poly(c, ink, p.concat(q)); dot(c, ink, p[16][0], p[16][1] + 0.034, 0.036);
+      }
       reveal(k, dark, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: dark + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1, W / 2.5), z, y, u, w = H * 8;
+        var i, j, x, y, p, q, s = Math.min(0.92, W / 2.3), by = m + H * 0.3, big = H * 5.2, sun = Math.min(1.75, W * 0.98);
+        function bough(X) { return by + Math.sin(X * 0.8 + 0.6) * 0.09; }
         if (t < dark) {
-          sky(c, W, H, m, ['#0070b0', '#0095e0', '#3cc3ff']);
-          for (i = 0; i < 7; i++) { z = (i - 3) * W * 0.36; c.globalAlpha = 0.35 + 0.35 * Math.sin(t / 130 + i * 2); limb(c, '#9fe2ff', [[z, m - H - 0.2], [z + 0.25, m - H * 0.6], [z - 0.12, m - H * 0.5], [z + 0.2, m - H * 0.05], [z - 0.05, m + H * 0.02], [z + 0.15, m + H * 0.5]], 0.05); } c.globalAlpha = 1;
+          sky(c, W, H, m, ['#00253f', '#0072b0', '#33bdfa']); dot(c, 'rgba(160,225,255,.35)', 0, m - H * 0.14, sun * 1.2); dot(c, '#c9f0ff', 0, m - H * 0.14, sun); dot(c, '#e9faff', -0.06 * sun, m - H * 0.17, sun * 0.9);
+          [[-0.5, -0.45, 0.2], [0.35, -0.6, 0.13], [0.5, 0.1, 0.24], [-0.25, 0.32, 0.12]].forEach(function (q) { dot(c, '#c9f0ff', q[0] * sun, m - H * 0.14 + q[1] * sun, q[2] * sun); });
+          // jungle behind, then the branch
+          [['#0a86c4', 0.02, 1.25], ['#00558a', -0.22, 1]].forEach(function (l, n) { y = by + H * 0.3 - l[1]; c.fillStyle = l[0]; c.fillRect(-W - 0.3, y, W * 2 + 0.6, H * 2); for (i = 0; i < 13; i++) { x = -W + (i + n * 0.5) * W / 6; for (j = -2; j < 3; j++) { c.save(); c.translate(x, y + 0.15); c.rotate(j * 0.5); c.scale(0.62 * l[2], (0.62 - Math.abs(j) * 0.07 + rnd(i + n) * 0.2) * l[2]); path(c, l[0], 'M0 0C-.3 -.4 -.2 -1 0 -1.35C.2 -1 .3 -.4 0 0Z'); c.restore(); } } });
+          c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.3, bough(-W) - 0.02); for (i = 0; i <= 24; i++) { x = -W + i * W / 12; c.lineTo(x, bough(x)); } for (i = 24; i >= 0; i--) { x = -W + i * W / 12; c.lineTo(x, bough(x) + 0.2 + 0.07 * Math.sin(x * 2.3) - (x / W + 1) * 0.05); } c.lineTo(-W - 0.3, bough(-W) + 0.32); c.fill();
+          for (i = 0; i < 9; i++) { x = -W * 0.95 + i * W * 0.235; if (i % 3 === 1) { limb(c, ink, [[x, bough(x) + 0.1], [x + 0.03 + Math.sin(t / 300 + i) * 0.03, bough(x) + 0.6 + rnd(i) * 0.5]], 0.025); } [-0.5, 0.35].forEach(function (d) { c.save(); c.translate(x, bough(x) + 0.16); c.rotate(3.14 + d + Math.sin(t / 260 + i) * 0.05); c.scale(0.3, 0.3); path(c, ink, 'M0 0C-.3 -.3 -.24 -.9 0 -1.2C.24 -.9 .3 -.3 0 0Z'); c.restore(); }); }
+          // big leaves close to you in the corners
+          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d, n) { for (i = 0; i < 5; i++) { c.save(); c.translate(d[0] * (W + 0.1), m + d[1] * (H + 0.1)); c.rotate(Math.atan2(-d[1], -d[0]) + 1.571 + (i - 2) * 0.42 + Math.sin(t / 280 + i + n) * 0.03); c.scale(0.95 * s, 0.95 * s); path(c, ink, 'M0 0C-.34 -.4 -.26 -1.1 0 -1.55C.26 -1.1 .34 -.4 0 0Z'); c.restore(); } });
+          for (i = 0; i < 12; i++) { p = 0.5 + 0.5 * Math.sin(t / 170 + i * 2.1); c.globalAlpha = p; dot(c, '#d8f6ff', (rnd(i) * 2 - 1) * W * 0.95, m + (rnd(i + 20) * 1.4 - 0.5) * H, 0.022); } c.globalAlpha = 1;
         }
-        black = black || flat(cat); if (!black) return;
-        pairs.forEach(function (b) {
-          u = on(t, b[0], b[0] + 680); var v = b[2] * 1.5 * s + 0.4; if (!u || u === 1) return;
-          [-1, 1].forEach(function (d) { put(c, black, 8, (3 + u * 5) % 8, d * (W + v * 0.6) * (1 - u * 2), m + H * b[1] - Math.sin(u * 3.14) * b[3] * H * 0.7, v, -d * Math.cos(u * 3.14) * 0.42, 1, d < 0); });
-        });
-        if (t < dark) for (i = 0; i < 46; i++) { z = -W - 0.2 + i * (W * 2 + 0.4) / 45; y = 0.35 + rnd(i) * 0.5; poly(c, '#000', [[z - 0.12, m + H + 0.3], [z + (rnd(i + 5) - 0.5) * 0.3 + Math.sin(t / 160 + i) * 0.04, m + H - y], [z + 0.12, m + H + 0.3]]); }
-        // the two giants, in the middle of the screen together at "dark"
-        u = (t - dark) / (t < dark ? 480 : 370); if (u > -1) [-1, 1].forEach(function (d) { put(c, black, 8, (6 + u * 3 + 8) % 8, -d * u * (W + w * 0.52), m + H * 0.35 + u * u * 0.6, w, 0, 1, d < 0); });
+        // walk, crouch, leap, and out over your head
+        p = on(t, jump, dark); q = on(t, dark, land - 20); x = mix(-W - 1.9 * s, -W * 0.22, on(t, 40, crouch)); y = bough(x) - 0.67 * s; var low = ease(on(t, crouch - 40, crouch + 90)), z = s * Math.pow(big / s, Math.pow(p, 1.3));
+        c.save(); c.translate(mix(x, big * 0.1, ease(p)) + Math.pow(q, 1.1) * (W + big * 2.75), mix(y + low * 0.17 * s, m + big * 0.18, ease(p)) - Math.sin(p * 3.14) * 0.45 + q * q * 0.8); c.rotate(-0.3 * Math.sin(Math.min(1, p * 1.4) * 3.14)); c.scale(z, z); panther(c, t < crouch ? t / 88 : crouch / 88, low * (1 - on(p, 0, 0.35)), ease(on(p, 0, 0.45)), !q); c.restore();
+        if (t > dark - 45 && t < dark + 25) full(c, W, H, m, ink);
         wake(c, t, W, H, m);
       });
-      k.shake(dark - 40);
+      k.shake(dark - 30);
     },
     // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, and roars, and the last pines close in and part on the logo
     CHI: function (k) {
