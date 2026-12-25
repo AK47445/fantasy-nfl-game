@@ -950,9 +950,8 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
         k.raw(d, 0, 0, [{ clipPath: tear(0, w), opacity: 1 }, { clipPath: tear(0, w), opacity: 1, offset: (at + 1) / ms2 }, { clipPath: tear(1, w), opacity: 1, offset: (at + 110) / ms2 }, { clipPath: tear(1, w * 1.18), opacity: 1, offset: 0.62 }, { clipPath: tear(1, 60), opacity: edge ? 0 : 1, offset: 0.76 }, { clipPath: tear(1, 60), opacity: 0, offset: 0.79 }, { clipPath: tear(1, 60), opacity: 0 }], ms2, rip);
       });
     });
-    [40, 100, 160].forEach(function (d) { k.shake(rip + d); }); k.shake(land); k.ring(land, 14);
-    burst(k, 24, function (i) { var s = 18 + i % 4 * 9; return k.box(s, s * 1.4, 'clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%);background:' + ['#ce1141', '#ff9a2e', '#d5d7d9'][i % 3]); }, 2.7, 760, land - 40);
-    k.logo([[0, 0, 2.2, 0, 0], [0, 0, 2.2, 0, 1, 0.05], [0, 0, 0.9, 0, 1, 0.7], [0, 0]], 300, land - 20);
+    [40, 100, 160].forEach(function (d) { k.shake(rip + d); }); k.still();
+    k.logo([[0, 0, 2.2, 0, 0], [0, 0, 2.2, 0, 1, 0.05], [0, 0]], 420, land - 20, 'cubic-bezier(.3,0,.2,1)');
   }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.322), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.332), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, at(0.5), 0.3, 0.9, 200, 1800); X.boom(o, at(0.65), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, at((1300 + i * 60) / 1800), 0.8, 0.6 - i * 0.3); }); } });
 
   // a record as big as the screen: the needle drops, the sound jumps out of the grooves, a hard scratch, and the label is the logo
