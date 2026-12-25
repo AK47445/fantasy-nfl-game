@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shoe', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shoe', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -302,29 +302,36 @@
     burst(k, 34, function (i) { var s = 60 + i % 5 * 26; return k.sprite('nugget', 4, s, s, 0, '', i % 4); }, 2.9, 950, 1230, { drop: 1.1 });
   }, { lead: 1.2, hit: X.clang, fx: function (o, at, L) { X.rumble(o, at(0), L * 0.95, 1); times(15, function (i, t) { X.clang(o, at(Math.pow(t, 0.7) * 0.86), 0.12 + t * 0.3, 380 + i % 2 * 90); }); X.noise(o, at(0.35), L * 0.5, 0.35, 'bandpass', 3800, 5200, { q: 5, a: 0.3 }); X.crash(o, at(0.92), 0.4); X.boom(o, at(0.92), 0.9); X.sparkle(o, at(0.95), 14, 0.7, 0.5); } });
 
-  // the Motor City line: glowing steel rolls in, the press slams it three times, and the last stamp is the logo
-  add('DET', 1440, function (k) {
-    var w = px(k, 2.9), h = w * 900 / 640, hu = h * k.zoom / k.unit, y = 0.62, W = innerWidth / 2 / k.unit, T = 1700, hits = [430, 760, 1110], f = function (t) { return t / T; }, up = -hu / 2 - 0.55, down = -hu / 2 + y - 0.12, ram = [[0, up - 3, 1], [0, up, 1, 0, 1, f(260)]];
-    glow(k, 'rgba(29,66,138,.6)', 1500, [[0, 0, 0.4, 0, 0], [0, 0, 0.9, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1450, 0);
-    // rollers
-    times(Math.ceil(W * 2 / 0.5) + 2, function (i) { var r = px(k, 0.46), e = k.box(r, r, 'border-radius:50%;background:conic-gradient(#30353d,#aab2bd,#3a4049,#8d96a2,#30353d,#b9c1cb,#30353d)'), x = -W - 0.25 + i * 0.5; k.near(e, 0, [[x, y + 0.42, 1, 0, 0], [x, y + 0.42, 1, -200, 1, 0.1], [x, y + 0.42, 1, -430, 1, 0.2], [x, y + 0.42, 1, -430, 1, 0.76], [x, y + 3.5, 1, -430, 0]], 1550, 0, { under: true, ease: 'linear' }); });
-    // the steel gets flatter and wider with every hit
-    var hot = k.box(px(k, 1.5), px(k, 0.62), 'border-radius:22px;background:linear-gradient(#fff3c4,#ffb62e 35%,#ff5a12 75%,#a81e00);box-shadow:0 0 60px 14px rgba(255,110,20,.75)');
-    k.raw(hot, 0, y - 0.1, [[W + 1.5, 1, 1, 0], [0, 1, 1, f(300)], [0, 1, 1, f(425)], [0, 1.15, 0.72, f(450)], [0, 1.15, 0.72, f(755)], [0, 1.32, 0.46, f(780)], [0, 1.32, 0.46, f(1105)], [0, 1.6, 0.2, f(1130)], [0, 1.6, 0.2, f(1230)], [0, 1.9, 0.05, f(1330)], [0, 1.9, 0, 1]].map(function (p) { return { transform: 'translate(' + p[0] * k.unit + 'px,' + (1 - p[2]) * 0.3 * k.unit + 'px) scale(' + p[1] + ',' + p[2] + ')', offset: p[3], opacity: p[3] > 0.75 ? 0 : 1 }; }), T, 0);
-    hits.forEach(function (t, i) { var d = down + i * 0.14; ram.push([0, up - 0.15, 1, 0, 1, f(t - 90)], [0, d, 1, 0, 1, f(t)], [0, d + 0.03, 1, 0, 1, f(t + 70)]); if (i < 2) ram.push([0, up, 1, 0, 1, f(t + 220)]); });
-    ram.push([0, down + 0.28, 1, 0, 1, f(1210)], [0, up - 5, 1, 0, 1, f(1430)], [0, up - 5, 1]);
-    k.near(k.pic('press', w, h), 0, ram, T, 0, { ease: 'linear', gone: true });
-    // on a tall screen the cylinder carries on up
-    k.near(k.box(w * 0.31, h, 'background:linear-gradient(90deg,#0c0d10,#4a4f58 35%,#22252b 60%,#08090b)'), 0, ram.map(function (p) { return [p[0], p[1] - hu + 0.02].concat(p.slice(2)); }), T, 0, { ease: 'linear', gone: true });
-    hits.forEach(function (t, j) {
-      k.shake(t); k.shake(t + 60);
-      k.near(k.box(px(k, 5), px(k, 1.6), 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,120,20,.7) 40%,transparent)'), 0, [[0, y, 0.3, 0, 0], [0, y, 0.7 + j * 0.2, 0, 1, 0.2], [0, y, 1.1 + j * 0.2, 0, 0]], 330, t - 10, { gone: true });
-      times(18 + j * 6, function (i, q, s) { var a = 0.1 + i % 6 * 0.17, r = 1.4 + i % 5 * 0.4 + j * 0.35; k.near(spark(k, i % 3 ? '#ff9a2e' : '#ffd75e', 36), 0, [[s * 0.7, y, 0.4, s * (90 - a * 57), 0], [s * (0.7 + Math.cos(a) * r * 0.6), y - Math.sin(a) * r * 0.7, 1, s * (90 - a * 57), 1, 0.4], [s * (0.7 + Math.cos(a) * r), y - Math.sin(a) * r * 0.5 + 0.6, 0.6, s * 130, 0]], 420 + i % 3 * 60, t, { ease: OUT, gone: true }); });
-    });
-    // red hot, then it cools
-    k.logo([[0, 0.35, 1.1, 0, 0], [0, 0.35, 1.1, 0, 1, 0.05], [0, 0.3, 1.1, 0, 1, 0.35], [0, -0.05, 1.12, 0, 1, 0.8], [0, 0]], 320, 1190); k.ring(1440, 14); k.shake(1440);
-    k.near(k.box(px(k, 1.5), px(k, 1.5), 'border-radius:50%;background:radial-gradient(closest-side,#fff2c0,#ff8a1e 60%,rgba(255,60,0,.85) 92%,transparent)'), 0, [[0, 0.35, 1.1, 0, 0], [0, 0.35, 1.1, 0, 1, 0.035], [0, 0.3, 1.1, 0, 1, 0.243], [0, -0.05, 1.12, 0, 0.7, 0.557], [0, 0, 1, 0, 0.35, 0.696], [0, 0, 1, 0, 0]], 460, 1190, { gone: true });
-  }, { lead: 1.1, hit: X.clang, fx: function (o, at, L) { X.noise(o, at(0), L * 0.2, 0.3, 'bandpass', 300, 420, { q: 3, a: 0.05 }); [0.3, 0.528, 0.77].forEach(function (p, i) { X.whoosh(o, at(p) - 0.14, 0.14, 0.5, 500, 1800); X.kick(o, at(p), 0.9); X.clang(o, at(p), 0.7 + i * 0.15, 210 + i * 30); X.boom(o, at(p), 0.5 + i * 0.2); X.sizzle(o, at(p + 0.02), 0.3, 0.25); }); } });
+  // foot down in the Motor City: a speedometer as big as the screen revs through the gears, hits the red, and blows
+  add('DET', 1540, function (k) {
+    var land = 1540, revs = [[0, 0], [120, 0.42], [230, 0.12], [330, 0.52], [440, 0.18], [700, 0.82], [760, 0.4], [960, 0.9], [1015, 0.55], [1290, 1.04], [1540, 1.1]];
+    function rev(t) { for (var i = 1; i < revs.length; i++) if (t <= revs[i][0]) { var a = revs[i - 1], b = revs[i], p = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * (b[1] > a[1] ? p * (2 - p) : p * p); } return 1.1; }
+    film(k, land + 60, function (c, t, W, H, m) {
+      var v = rev(t), R = Math.min(2.55, Math.max(W * 1.18, 1.7)), hot = on(v, 0.8, 1), go = on(t, 440, 1300), i, a, r, lit, over = on(t, 1290, land), sx = Math.sin(t / 7) * 0.05 * hot, sy = Math.cos(t / 9) * 0.05 * hot, cy = 0;
+      c.globalAlpha = out(on(t, 0, 140)) * (1 - on(t, land - 30, land + 60)); c.fillStyle = '#02040c'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // street lights rushing past
+      for (i = 0; i < 90; i++) { a = rnd(i) * 6.283; r = Math.pow((rnd(i + 90) + t / 900 * go * 2.2) % 1, 2) * Math.hypot(W, H) * 1.15 + 0.2; var l = r * (0.06 + go * 0.5); c.strokeStyle = ['rgba(255,60,70,', 'rgba(255,255,255,', 'rgba(70,130,255,'][i % 3] + (0.25 + go * 0.6) + ')'; c.lineWidth = 0.012 + r * 0.012; c.beginPath(); c.moveTo(Math.cos(a) * r, m + Math.sin(a) * r); c.lineTo(Math.cos(a) * (r + l), m + Math.sin(a) * (r + l)); c.stroke(); }
+      c.translate(sx, sy + cy); var big = 1 + over * over * 0.35; c.scale(big, big);
+      var g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, '#16213f'); g.addColorStop(0.75, '#070b18'); g.addColorStop(1, '#020309'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+      g = c.createLinearGradient(-R, -R, R, R); g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#59606e'); g.addColorStop(0.55, '#e8ecf4'); g.addColorStop(1, '#2a2e38'); c.strokeStyle = g; c.lineWidth = 0.13; c.stroke();
+      // the lit arc up to the needle, the ticks and the numbers
+      var A0 = 2.45, A1 = 6.97, an = A0 + (A1 - A0) * Math.min(1.06, v + Math.sin(t / 11) * 0.012 * hot);
+      c.lineWidth = 0.2; c.strokeStyle = 'rgba(200,16,46,.35)'; c.beginPath(); c.arc(0, 0, R * 0.88, A0 + (A1 - A0) * 0.8, A1); c.stroke();
+      c.strokeStyle = 'rgb(' + Math.round(40 + 215 * hot) + ',' + Math.round(120 - 90 * hot) + ',' + Math.round(255 - 195 * hot) + ')'; c.beginPath(); c.arc(0, 0, R * 0.88, A0, an); c.stroke(); c.globalAlpha *= 0.3; c.lineWidth = 0.45; c.stroke(); c.globalAlpha /= 0.3;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + R * 0.17 + 'px Arial Black,Arial,sans-serif';
+      for (i = 0; i <= 50; i++) { a = A0 + (A1 - A0) * i / 50; lit = a <= an; var red = i >= 40, main = i % 5 === 0; c.strokeStyle = red ? '#ff2a44' : lit ? '#fff' : '#5d6b8c'; c.lineWidth = main ? 0.055 : 0.02; r = R * (main ? 0.7 : 0.76); c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a) * R * 0.82, Math.sin(a) * R * 0.82); c.stroke(); if (main && (i / 5) % 2 === 0) { c.fillStyle = red ? '#ff2a44' : lit ? '#fff' : '#7f8db0'; c.fillText(i * 4, Math.cos(a) * R * 0.56, Math.sin(a) * R * 0.56); } }
+      c.font = '900 ' + R * 0.2 + 'px Arial Black,Arial,sans-serif'; c.fillStyle = hot ? '#ff2a44' : '#fff'; c.fillText(Math.round(Math.max(0, Math.min(1.1, v)) * 200), 0, R * 0.52); c.font = '700 ' + R * 0.085 + 'px Arial,sans-serif'; c.fillStyle = '#7f8db0'; c.fillText('MPH', 0, R * 0.69);
+      // the needle, with a blur behind it
+      for (i = 5; i >= 0; i--) { a = i ? A0 + (A1 - A0) * Math.min(1.06, rev(Math.max(0, t - i * 9))) : an; c.save(); c.rotate(a); c.globalAlpha *= i ? 0.13 : 1; c.fillStyle = '#ff2338'; c.beginPath(); c.moveTo(-R * 0.16, -0.06); c.lineTo(R * 0.86, -0.012); c.lineTo(R * 0.86, 0.012); c.lineTo(-R * 0.16, 0.06); c.fill(); c.restore(); }
+      g = c.createRadialGradient(-0.08, -0.08, 0, 0, 0, R * 0.13); g.addColorStop(0, '#fff'); g.addColorStop(0.5, '#6a7284'); g.addColorStop(1, '#171a22'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 0.12, 0, 7); c.fill();
+      // the glass cracks
+      if (over) for (i = 0; i < 15; i++) { a = i * 0.42 + rnd(i) * 0.3; var len = R * 1.05 * out(on(t, 1290 + rnd(i) * 90, 1420 + rnd(i) * 80)); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 0.022; c.beginPath(); c.moveTo(0, 0); for (r = 1; r <= 5; r++) c.lineTo(Math.cos(a + (rnd(i * 7 + r) - 0.5) * 0.3) * len * r / 5, Math.sin(a + (rnd(i * 7 + r) - 0.5) * 0.3) * len * r / 5); c.stroke(); }
+      if (over) { g = c.createRadialGradient(0, 0, 0, 0, 0, R * (0.2 + over * 1.6)); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,200,120,.9)'); g.addColorStop(1, 'rgba(255,40,40,0)'); c.fillStyle = g; c.globalAlpha *= over * over; c.fillRect(-W * 2, m - H * 2, W * 4, H * 4); }
+    }, { under: true });
+    [120, 330, 700, 960, 1290, 1360, 1430].forEach(k.shake); k.flash(land - 130); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.1, 0, 0], [0, 0, 0.2, 0, 1, 0.12], [0, 0, 1.55, 0, 1, 0.55], [0, 0, 0.93, 0, 1, 0.8], [0, 0]], 380, land - 180);
+    burst(k, 30, function (i) { var s = 18 + i % 4 * 13; return k.box(s, s * 1.3, 'clip-path:polygon(' + (i % 2 ? '40% 0,100% 60%,0 100%' : '0 10%,100% 0,60% 100%') + ');background:linear-gradient(130deg,#fff,rgba(120,170,255,.5) 50%,#c8102e)'); }, 3, 760, land - 60);
+  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [[0, 0.08, 70, 190], [0.08, 0.07, 190, 90], [0.15, 0.065, 90, 230], [0.215, 0.07, 230, 100], [0.286, 0.17, 100, 330], [0.494, 0.13, 170, 360], [0.66, 0.3, 210, 430]].forEach(function (r) { [1, 1.5, 2.01].forEach(function (f, i) { X.note(o, at(r[0]), r[2] * f, L * r[1], 0.26 - i * 0.07, { type: 'sawtooth', a: 0.02, to: r[3] * f, hold: 1, lp: [700, 2600] }); }); }); [0.455, 0.625].forEach(function (p) { X.clang(o, at(p), 0.5, 150); X.kick(o, at(p), 0.8); X.noise(o, at(p), 0.12, 0.4, 'highpass', 3000); }); times(5, function (i) { X.glass(o, at(0.838 + i * 0.03), 0.5); }); X.blast(o, at(0.95), 0.8); } });
 
   // splash: a three from the left, a three from the right, and the last one from way up brings the logo out of the bay
   add('GS', 1500, function (k) {
