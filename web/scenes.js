@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -99,38 +99,39 @@
       });
       k.shake(shut - 30);
     },
-    // a black falcon tears past one way, then the other, slashing the red screen open behind it, then its giant talons come down, dig in and pull the whole screen up and away, with the logo behind it
+    // black falcons tear past fast, one after the other, slashing the red screen, then two giant feet of talons rake it from top to bottom, and the scratches spread until nothing is left but the logo
     ATL: function (k) {
-      var land = 1700, grab = 1010, lift = 1130, bird = img('toonfalcon'), shade, cuts = [[230, 1], [560, -1]]; // when each pass starts, and which way it goes
-      // a foot hanging from the top of the screen, its ankle at 0, 0. g closes it, 0 to 1
+      var land = 1500, rake = 760, bird = img('toonfalcon'), shade, cuts = [[130, 0.72], [330, 2.42], [520, 0.2]]; // when each pass starts, and its angle
+      // a foot, its ankle at 0, 0 and its claw tips 0.75 apart. g closes it, 0 to 1
       function foot(c, g) {
         [['#000', 0.36, 0], ['#33343b', 0.2, 1]].forEach(function (l) {
-          limb(c, l[0], [[0, -7], [0, 0]], l[1] * 1.15);
-          [-1, 1, -0.36, 0.36].forEach(function (a) {
-            var x = a * (0.86 - g * 0.12), y = 0.42 - Math.abs(a) * 0.3, X = a * (1.3 - g * 0.5), Y = 0.86 - Math.abs(a) * 0.22;
-            if (!l[2]) { c.save(); c.translate(X, Y); c.rotate(a * (g * 0.8 - 0.2)); path(c, '#000', 'M-.2 -.06C-.2 .3 -.1 .62 0 .84C.1 .62 .2 .3 .2 -.06Z'); path(c, '#c3c9cd', 'M-.13 0C-.13 .28 -.06 .5 0 .66C.06 .5 .13 .28 .13 0Z'); c.restore(); }
+          limb(c, l[0], [[0, -9], [0, 0]], l[1] * 1.15);
+          [-1, 1, -0.33, 0.33].forEach(function (a) {
+            var x = a * 0.86, y = 0.42 - Math.abs(a) * 0.3, X = a * 1.14, Y = 0.86 - Math.abs(a) * 0.22;
+            if (!l[2]) { c.save(); c.translate(X, Y); c.rotate(a * (g * 0.3 - 0.2)); path(c, '#000', 'M-.2 -.06C-.2 .3 -.1 .62 0 .84C.1 .62 .2 .3 .2 -.06Z'); path(c, '#c3c9cd', 'M-.13 0C-.13 .28 -.06 .5 0 .66C.06 .5 .13 .28 .13 0Z'); c.restore(); }
             limb(c, l[0], [[0, 0], [x, y], [X, Y]], l[1]);
           });
         });
       }
-      // three long tears side by side, open from 0 to p of their length
-      function tears(c, p, w, R) { for (var i = -1; i < 2; i++) { var x0 = -R, x1 = -R + p * 2 * R, y = i * 0.62, j, n = 14; c.beginPath(); c.moveTo(x0, y); for (j = 1; j < n; j++) c.lineTo(mix(x0, x1, j / n), y - w * Math.sin(j / n * 3.14) * (j % 2 ? 1 : 0.72)); c.lineTo(x1, y); for (j = n - 1; j > 0; j--) c.lineTo(mix(x0, x1, j / n), y + w * Math.sin(j / n * 3.14) * (j % 2 ? 0.72 : 1)); c.closePath(); c.fill(); } }
-      reveal(k, 200, land + 40, '#fff,#ffdce1 32%,#ea5a72 72%,#a71930', 0.86, 460, { at: lift + 60 });
+      // one tear along the x axis from x0 to x1, w wide on each side
+      function tear(c, x0, x1, y, w) { var j, n = 14; c.beginPath(); c.moveTo(x0, y); for (j = 1; j < n; j++) c.lineTo(mix(x0, x1, j / n), y - w * Math.pow(Math.sin(j / n * 3.14), 0.6) * (j % 2 ? 1 : 0.72)); c.lineTo(x1, y); for (j = n - 1; j > 0; j--) c.lineTo(mix(x0, x1, j / n), y + w * Math.pow(Math.sin(j / n * 3.14), 0.6) * (j % 2 ? 0.72 : 1)); c.closePath(); c.fill(); }
+      reveal(k, 100, land + 40, '#fff,#ffdce1 32%,#ea5a72 72%,#a71930', 0.86, 460, { at: rake + 260 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, p = on(t, lift, land), dip = Math.sin(on(t, grab, lift) * 3.14) * 0.16, up = Math.pow(p, 1.8) * (H * 2 + 3), s = Math.min(1, W / 2.5), R = Math.hypot(W, H) + 1, n = 26, close = on(t, grab - 90, grab);
-        // the screen, with a ragged bottom edge that shows once it is pulled up
-        function sheet(o) { c.beginPath(); c.moveTo(-W - 0.4, m - H - 0.9); c.lineTo(W + 0.4, m - H - 0.9); for (i = n; i >= 0; i--) { var x = -W - 0.4 + i * (W * 2 + 0.8) / n; c.lineTo(x, m + H + 0.45 + o + (i % 2 ? 0.16 : -0.1) + rnd(i) * 0.16 + Math.abs(Math.abs(x) / W - 0.46) * p * 1.3); } c.closePath(); }
-        c.save(); c.translate(0, dip - up); c.rotate(Math.sin(p * 5) * 0.03);
-        sheet(0.12); c.fillStyle = '#fff'; c.fill(); sheet(0); c.save(); c.clip(); full(c, W, H + 0.6, m, '#a71930'); for (i = -4; i < 5; i++) poly(c, '#b82039', [[i * 1.7 - 0.5, m + H + 0.9], [i * 1.7 + 0.35, m + H + 0.9], [i * 1.7 + 1.75, m - H - 0.9], [i * 1.7 + 0.9, m - H - 0.9]]); c.restore();
-        // the slashes: white torn edges, with holes inside
-        cuts.forEach(function (q) { p = on(t, q[0] - 60, q[0] + 230); if (!p) return; c.save(); c.translate(0, m); c.rotate(q[1] > 0 ? 0.72 : 2.42); c.fillStyle = '#fff'; tears(c, p, 0.15 * s, R); c.globalCompositeOperation = 'destination-out'; tears(c, p, 0.1 * s, R); c.restore(); });
-        p = Math.pow(on(t, 800, grab), 1.7); if (p) [-1, 1].forEach(function (d) { c.save(); c.translate(d * W * 0.46, mix(m - H - 2.4, m - H * 0.3, p)); c.scale(s * 1.25, s * 1.25); foot(c, close); c.restore(); });
-        c.restore();
+        var i, p, s = Math.min(1, W / 2.5), R = Math.hypot(W, H) + 1, fs = W / 4 / 0.76, g = Math.pow(on(t, rake + 170, land), 1.7), y = mix(m - H - 2.2 * fs, m + H + 2.6 * fs, Math.pow(on(t, rake - 90, rake + 330), 1.25));
+        full(c, W, H, m, '#a71930'); for (i = -4; i < 5; i++) poly(c, '#b82039', [[i * 1.7 - 0.5, m + H + 0.9], [i * 1.7 + 0.35, m + H + 0.9], [i * 1.7 + 1.75, m - H - 0.9], [i * 1.7 + 0.9, m - H - 0.9]]);
+        // all the white edges first, then all the holes
+        ['source-over', 'destination-out'].forEach(function (mode, q) {
+          c.globalCompositeOperation = mode; c.fillStyle = '#fff';
+          cuts.forEach(function (u) { p = on(t, u[0], u[0] + 170); if (!p) return; c.save(); c.translate(0, m); c.rotate(u[1]); for (i = -1; i < 2; i++) tear(c, -R, -R + p * 2 * R, i * 0.62, (q ? 0.1 : 0.15) * s + g * 0.5); c.restore(); });
+          if (t > rake - 90) for (i = 0; i < 8; i++) { var X = (i - 3.5) * W / 4, tip = Math.min(y + 1.4 * fs, m + H + 1.5); if (tip < m - H) continue; c.save(); c.translate(X, 0); c.rotate(1.5708); tear(c, m - H - 1.5, tip, 0, (q ? 0.075 : 0.13) * fs + g * W * 0.24); c.restore(); }
+        });
+        c.globalCompositeOperation = 'source-over';
+        if (t > rake - 90 && y < m + H + 2.5 * fs) [-1, 1].forEach(function (d) { c.save(); c.translate(d * W / 2, y); c.scale(fs, fs); foot(c, 1); c.restore(); });
         shade = shade || flat(bird);
-        cuts.forEach(function (q) { p = on(t, q[0] - 200, q[0] + 330); if (!shade || !p || p === 1) return; var a = q[1] > 0 ? 0.72 : 2.42, u = mix(-R - 2.6, R + 3, p); put(c, shade, 6, t / 60 % 6, Math.cos(a) * u, m + Math.sin(a) * u, 4.6 * s, q[1] > 0 ? a : a - 3.142, 1, q[1] > 0); });
+        cuts.forEach(function (u) { p = on(t, u[0] - 80, u[0] + 230); if (!shade || !p || p === 1) return; var d = mix(-R - 2.6, R + 3, p), left = Math.cos(u[1]) < 0; put(c, shade, 6, t / 45 % 6, Math.cos(u[1]) * d, m + Math.sin(u[1]) * d, 4.6 * s, left ? u[1] - 3.142 : u[1], 1, !left); });
         wake(c, t, W, H, m);
       });
-      k.shake(300); k.shake(630); k.shake(grab); k.shake(grab + 90);
+      cuts.forEach(function (u) { k.shake(u[0] + 60); }); k.shake(rake + 20); k.shake(rake + 130);
     },
     // black ravens wait on a dead branch in front of a huge moon, the whole flock takes off at you until the screen is black with wings, and they scatter off the logo, right where the moon was
     BAL: function (k) {
