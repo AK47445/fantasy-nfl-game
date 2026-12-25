@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim, film = S.film, img = S.img, put = S.put, flat = S.flat, reveal = S.reveal, on = S.on, out = S.out, rnd = S.rnd;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -38,32 +38,49 @@
   function ease(p) { return p * p * (3 - 2 * p); }
 
   /* ---------------- the teams ---------------- */
-  // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
-  add('ATL', 1330, function (k) {
-    var bird = img('hawk'), plume = img('plume'), U = k.unit, z = k.zoom / U, W = innerWidth / 2 / U, H = innerHeight / 2 / U, big = Math.max(4.6, Math.min(8, W * 2.6)), birds = [];
-    // each flies straight across, heading a (radians), passing off to one side of the logo
-    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1, 0.2, 2.7].forEach(function (a, i) {
-      var c = Math.cos(a), s = Math.sin(a), size = [230, 330, 270, 400][i % 4] * z, off = [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], far = Math.min((W + size) / Math.max(0.01, Math.abs(c)), (H + size) / Math.max(0.01, Math.abs(s))) + 0.8;
-      birds.push({ x: -s * off, y: c * off, dx: c * far, dy: s * far, size: size, look: aim(c, s), ms: 470 + i % 3 * 60, at: i * 38, blur: i % 3 === 1 });
+  // high over Atlanta at sunset: a shadow hawk glides over the clouds, folds its wings and drops on the city, snaps them open right over the court until they black out the screen, and the feathers part on the logo
+  add('ATL', 1780, function (k) {
+    var land = 1780, tuck = 330, snap = 1130, cover = 1400, ink = '#0c0206';
+    // half of the hawk from above, its head up: wings spread, and folded for the dive. The other half is a mirror.
+    var WIDE = [[0, -1], [0.07, -0.97], [0.12, -0.87], [0.13, -0.74], [0.3, -0.66], [0.62, -0.8], [0.95, -0.86], [1.3, -0.76], [1.74, -0.6], [1.42, -0.54], [1.8, -0.34], [1.4, -0.37], [1.72, -0.08], [1.3, -0.2], [1.5, 0.12], [1.12, -0.05], [0.96, 0.08], [0.7, 0.12], [0.45, 0.08], [0.2, 0.18], [0.15, 0.42], [0.38, 0.86], [0.25, 0.94], [0.12, 0.92], [0, 0.98]];
+    var FOLD = [[0, -1], [0.07, -0.97], [0.12, -0.87], [0.13, -0.74], [0.21, -0.65], [0.33, -0.57], [0.43, -0.45], [0.48, -0.28], [0.52, 0.12], [0.46, 0.02], [0.48, 0.38], [0.41, 0.22], [0.42, 0.62], [0.35, 0.4], [0.34, 0.8], [0.28, 0.5], [0.25, 0.56], [0.22, 0.46], [0.2, 0.42], [0.16, 0.42], [0.12, 0.52], [0.17, 0.97], [0.12, 1.03], [0.06, 1], [0, 1.04]];
+    var mist = document.createElement('canvas'), mc, mg; mist.width = mist.height = 128; mc = mist.getContext('2d'); mg = mc.createRadialGradient(64, 64, 0, 64, 64, 64); mg.addColorStop(0, 'rgba(255,232,212,1)'); mg.addColorStop(0.45, 'rgba(255,205,176,.62)'); mg.addColorStop(1, 'rgba(255,170,140,0)'); mc.fillStyle = mg; mc.fillRect(0, 0, 128, 128);
+    reveal(k, cover, land + 40, '#fff,#ffe0d6 28%,#e8453c 70%,#a80d28', 0.8, 440, { at: cover + 20 });
+    film(k, land + 60, function (c, t, W, H, m) {
+      var i, j, s = Math.min(1.15, W / 1.75), D = Math.hypot(W, H) + 0.4, dive = on(t, tuck + 40, snap + 60), Z = 0.62 * s * Math.exp(2.75 * (0.25 * dive + 0.75 * dive * dive)) * (1 + 0.05 * on(t, 0, tuck)), turn = -0.5 + 0.12 * on(t, 0, tuck) + 0.38 * dive, rush = on(t, tuck + 160, snap - 60) * (1 - on(t, snap, snap + 120));
+      if (t < cover) {
+        full(c, W, H, m, '#ffb067'); c.save(); c.translate(0, m * 0.5 * (1 - dive)); c.rotate(turn); c.scale(Z, Z);
+        // the city from above. Roofs lean away from the middle, the more the closer you are.
+        var n = Math.ceil((D + 0.6) / Z / 0.62) + 1, tall = 0.05 + 0.24 * dive; n = Math.min(n, 9);
+        for (var ring = n; ring >= 0; ring--) for (j = -ring; j <= ring; j++) for (i = -ring; i <= ring; i++) {
+          if (Math.max(Math.abs(i), Math.abs(j)) !== ring || Math.abs(i) < 2 && Math.abs(j) < 2) continue; var id = i * 13 + j * 57 + 400, x = i * 0.62, y = j * 0.62; if (Math.hypot(x, y) * Z > D + 0.7 * Z) continue;
+          if (rnd(id) > 0.86) { c.fillStyle = '#7d9a2c'; c.fillRect(x - 0.26, y - 0.26, 0.52, 0.52); for (var q = 0; q < 6; q++) dot(c, '#56701c', x + (rnd(id + q) - 0.5) * 0.4, y + (rnd(id + q + 9) - 0.5) * 0.4, 0.055); continue; }
+          var two = rnd(id + 3) > 0.45 ? 2 : 1; for (q = 0; q < two; q++) {
+            var hw = two > 1 ? 0.12 : 0.26, X = two > 1 ? x + (q ? 0.14 : -0.14) : x, hh = 0.26 - rnd(id + q) * 0.05, z = 1 + tall * (0.25 + rnd(id + q * 5 + 1) * 1.1), A = [[X - hw, y - hh], [X + hw, y - hh], [X + hw, y + hh], [X - hw, y + hh]], B = A.map(function (p) { return [p[0] * z, p[1] * z]; });
+            for (var e = 0; e < 4; e++) poly(c, e % 2 ? '#5c0d22' : '#7a1428', [A[e], A[(e + 1) % 4], B[(e + 1) % 4], B[e]]); poly(c, ['#c8283a', '#e0503f', '#b01f36', '#ee7550'][Math.floor(rnd(id + q + 20) * 4)], B); var v = 0.55 + rnd(id + q + 6) * 0.2; poly(c, 'rgba(70,5,25,.28)', B.map(function (p) { return [X * z + (p[0] - X * z) * v, y * z + (p[1] - y * z) * v]; }));
+          }
+        }
+        // the court in the middle of town
+        c.fillStyle = '#8f1128'; c.fillRect(-0.88, -0.6, 1.76, 1.2); c.fillStyle = '#ffcf8f'; c.fillRect(-0.76, -0.44, 1.52, 0.88); c.fillStyle = '#c8102e'; c.fillRect(-0.76, -0.15, 0.3, 0.3); c.fillRect(0.46, -0.15, 0.3, 0.3); c.strokeStyle = '#fff'; c.lineWidth = 0.018; c.strokeRect(-0.76, -0.44, 1.52, 0.88); c.beginPath(); c.moveTo(0, -0.44); c.lineTo(0, 0.44); [-1, 1].forEach(function (d) { c.moveTo(d * 0.76, -0.38); c.quadraticCurveTo(d * 0.12, 0, d * 0.76, 0.38); }); c.stroke(); dot(c, '#fff', 0, 0, 0.17); dot(c, '#c8102e', 0, 0, 0.152); c.restore();
+        var low = c.createRadialGradient(-W * 0.3, m - H * 0.4, 0, 0, m, D * 1.05); low.addColorStop(0, 'rgba(255,190,110,.42)'); low.addColorStop(0.45, 'rgba(255,90,50,.08)'); low.addColorStop(1, 'rgba(38,2,24,.88)'); full(c, W, H, m, low);
+        // clouds, flung past as you fall through them
+        for (i = 0; i < 15; i++) { var a = i * 2.4 + 0.4, from = 0.5 + rnd(i) * 1.5, far = from * (1 + 0.12 * on(t, 0, tuck)) * Math.exp(on(t, tuck + 40 + i % 5 * 55, tuck + 420 + i % 5 * 70) * 2.6), r = (0.24 + rnd(i + 4) * 0.2) * s * far / from, cx = Math.cos(a) * far * W * 0.62, cy = m + Math.sin(a) * far * H * 0.62; if (Math.abs(cx) > W + r * 2.4 || Math.abs(cy - m) > H + r * 1.6) continue; [[-0.8, 0.1, 1.1], [0.1, -0.12, 1.5], [0.95, 0.12, 1.05]].forEach(function (p) { var w = r * p[2] * 1.7; c.globalAlpha = 0.8; c.drawImage(mist, cx + p[0] * r - w, cy + p[1] * r - w * 0.62, w * 2, w * 1.24); }); c.globalAlpha = 1; }
+        if (rush) for (i = 0; i < 34; i++) { a = i * 2.4; u = (t / 210 + rnd(i)) % 1; r = D * (0.42 + 0.6 * u); c.globalAlpha = rush * (1 - u) * 0.85; limb(c, i % 3 ? '#fff' : '#ffd9a8', [[Math.cos(a) * r, m + Math.sin(a) * r], [Math.cos(a) * (r + 0.6), m + Math.sin(a) * (r + 0.6)]], 0.014 + rnd(i + 3) * 0.02); } c.globalAlpha = 1;
+        // the hawk, its own shadow running under it on the roofs
+        var open = t < snap ? 1 - ease(on(t, tuck, tuck + 150)) : out(on(t, snap, snap + 130)) * 1.06, up = on(t, snap + 60, cover), size = s * mix(0.98, 0.62, ease(on(t, tuck, snap))) * Math.exp(3.9 * Math.pow(up, 1.7)), u, beat = Math.sin(t / 95) * 0.07 * (1 - dive);
+        function hawk(x, y, z, col) { c.save(); c.translate(x, y + m * 0.5 * (1 - dive)); c.rotate(0.22 * (1 - ease(on(t, tuck, tuck + 200))) + Math.sin(t / 38) * 0.03 * rush); c.scale(z, z); [-1, 1].forEach(function (d) { poly(c, col, WIDE.map(function (p, i) { var f = FOLD[i]; return [d * mix(f[0] * (i > 3 && i < 20 ? 0.78 : 1), p[0] * (1 + beat * (p[0] > 0.4 ? -1 : 0)), open) - (col === ink ? d * 0.012 : 0), mix(f[1], p[1] + beat * (p[0] > 0.8 ? 0.8 : 0), open)]; })); }); if (col === ink) { poly(c, '#ffb81c', [[-0.045, -0.98], [0.045, -0.98], [0.02, -1.07], [0, -1.13], [-0.02, -1.07]]); } c.restore(); }
+        if (up < 0.4) hawk((0.55 - 0.5 * dive) * s, (0.62 - 0.56 * dive) * s, size * (0.5 + 0.45 * dive), 'rgba(50,4,20,.38)'); hawk(0, 0.05 * s, size, ink);
+        if (up > 0.93) full(c, W, H, m, ink);
+      } else {
+        // its feathers slide apart
+        var g = Math.pow(on(t, cover, land), 1.55) * (W + 1.6), wide = H * 2 / 8;
+        [-1, 1].forEach(function (d) { for (i = -1; i <= 9; i++) { var fy = m - H + (i + 0.5) * wide, x1 = d * (g - 0.35 + Math.abs(i - 4) * 0.13 + g * 0.05 * i), P = [[d * (W + 3), fy - 0.9 - g * 0.1], [mix(x1, d * (W + 3), 0.4), fy - 0.28], [x1 + d * wide * 0.5, fy + 0.1]]; if (d * x1 > W + 1.4) continue; limb(c, '#6d0f22', P, wide * 1.28); limb(c, ink, P, wide * 1.2); limb(c, '#2a0810', P, 0.03); } });
+        if (g < 0.02) full(c, W, H, m, ink);
+      }
+      wake(c, t, W, H, m);
     });
-    glow(k, 'rgba(200,16,46,.75)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.8, 0, 0.8, 0.4], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1350, 0);
-    // one drawing instead of a moving layer for every bird, which Safari could not keep up with
-    film(k, 2130, function (c, t) {
-      birds.forEach(function (b) {
-        [38, 0].forEach(function (late) { var u = (t - b.at - late) / b.ms; if (late && !b.blur || u <= 0 || u >= 1) return; put(c, bird, 6, (t / 50) % 6, b.x + b.dx * (u * 2 - 1), b.y + b.dy * (u * 2 - 1), b.size, b.look.turn / 57.3, late ? 0.28 : 1, b.look.flip); });
-      });
-      // the wind
-      times(16, function (i, n, s) {
-        var u = (t - i * 67 % 900) / 300; if (u <= 0 || u >= 1) return; var x = s * 1.6 * (1 - 2 * u) * W, w = 170 * z, h = (3 + i % 3 * 2) * z, g = c.createLinearGradient(x - w, 0, x + w, 0), col = i % 2 ? '255,255,255' : '255,59,85';
-        g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(0.5, 'rgba(' + col + ',.8)'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x - w, (-0.9 + n * 1.8) * H - h / 2, w * 2, h);
-      });
-      // the big one
-      var u = (t - 1010) / 480; if (u > 0 && u < 1) put(c, bird, 6, (t / 70) % 6, (W + big * 0.6) * (1 - 2 * u), 0.5 - 0.9 * u, big * (1 + 0.1 * u), 0.105, 1);
-      // feathers left in the air
-      u = (t - 1290) / 800; if (u > 0 && u < 1) times(22, function (i) { var a = i * 6.283 / 22 + i % 3 * 0.12, r = 2.8 * (0.65 + i % 4 * 0.2) * out(u), h = (90 + i % 4 * 26) * z; put(c, plume, 5, i % 4 ? 0 : 1, Math.cos(a) * r, Math.sin(a) * r * 0.8 + 0.7 * u * u, h * 0.275, (i % 2 ? 1 : -1) * (120 + i % 5 * 50) / 57.3 * out(u), 1 - on(u, 0.45, 1)); });
-    });
-    k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.6, 0, 1, 0.05], [0, 0, 0.88, 0, 1, 0.5], [0, 0]], 380, 1245); k.shake(1330); k.ring(1330, 14);
-  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
+    k.shake(snap + 10); k.shake(snap + 100); k.shake(cover);
+  }, { animal: ['falcon', 0.05], fx: function (o, at, L) { function T(ms) { return at(ms / 1780); } X.noise(o, T(0), 0.45, 0.25, 'bandpass', 500, 700, { a: 0.1 }); X.whoosh(o, T(340), 0.85, 0.9, 260, 3600); X.noise(o, T(420), 0.75, 0.5, 'highpass', 900, 4200, { a: 0.6 }); X.boom(o, T(1130), 0.6); X.flaps(o, T(1130), 2, 0.12, 0.7); X.whoosh(o, T(1390), 0.35, 0.7, 2400, 400); } });
 
   // a run over the Brooklyn Bridge at night, all in black and white: its towers and its net of cables rush past, and the logo is at the end
   add('BKN', 1540, function (k) {
