@@ -14,7 +14,7 @@
 
   var room = null, code = null, myUid = null, online = false, unsubRoom = null, unsubMoves = null;
   var moves = {}, landed = false, waitingFor = -1, applying = false, lobbySetup = null, startedRound = -1, replay = false;
-  var waitSince = 0, forceFor = -1, behind = false, rebuilds = {}, poolFrom = null, poolRows = null;
+  var kicked = null, waitSince = 0, forceFor = -1, behind = false, rebuilds = {}, poolFrom = null, poolRows = null;
   var LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', NKEY = 'rnd-online-name', RKEY = 'rnd-room';
 
   function mulberry(seed) {
@@ -161,6 +161,7 @@
     if (behind || mismatch(R.G)) { catchUp(); return; }
     var G = R.G, cur = G.currentParticipant(), n = G.pickNumber;
     if (!H.away(cur) || waitingFor !== n) return;
+    autoTurn(cur);
     if (!G.rolledTeam) {
       if (!moves[key(n, 0)]) { maybeNudge(cur); return; }
       play(R.remoteRoll);
@@ -192,7 +193,7 @@
 
   /* ---------- someone stopped playing: the host can pick for them ---------- */
   function maybeNudge(cur) {
-    if (!canPickFor(cur) || Date.now() - waitSince < 60000 || $('nudge')) return;
+    if (!canPickFor(cur) || gone[(seat(cur) || {}).uid] || Date.now() - waitSince < 60000 || $('nudge')) return;
     var b = document.createElement('button');
     b.id = 'nudge'; b.type = 'button'; b.className = 'reroll';
     b.textContent = cur.name + ' seems away. Pick for them';
@@ -211,6 +212,83 @@
     var plan = G.aiPlan(opts);
     forceFor = -1;
     send(n, 9, { type: 'pick', id: plan.player.id, slot: plan.slot, forced: true });
+  }
+
+  /* ---------- who's still here ---------- */
+  // Each phone keeps one document, rooms/{code}/here/{uid} = {s, n}: 'on' (sent again every 20 seconds), 'off' when the game
+  // goes to the background or is closed, 'left' after tapping Leave. Everyone else hears about it at the top of the draft.
+  // Phones' clocks disagree, so what counts is when a message arrived here, never the time in it.
+  var here = {}, gone = {}, autoFor = {}, stopHere = null, beat = null, wrote = 0, token = null, hereAt = 0;
+  var GRACE = 8000, SILENT = 55000;
+  function hereDoc(F, c) { return F.db.collection('rooms').doc(c).collection('here').doc(myUid); }
+  function tell(s, c) {
+    if (!c || !myUid) return;
+    var uid = myUid, n = Date.now();
+    if (s !== 'on' && token) { // closing the page cuts off the database's own connection; this kind of request still gets out
+      fetch('https://firestore.googleapis.com/v1/projects/roll-and-draft/databases/(default)/documents/rooms/' + c + '/here/' + uid, {
+        method: 'PATCH', keepalive: true, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { s: { stringValue: s }, n: { integerValue: String(n) } } })
+      }).catch(function () {});
+      return;
+    }
+    A.fb().then(function (F) {
+      return hereDoc(F, c).set({ s: s, n: n }).then(function () { wrote = Date.now(); var u = F.auth.currentUser; return u && u.getIdToken ? u.getIdToken().then(function (t) { token = t; }) : null; });
+    }).catch(function (e) { console.warn('presence', e); });
+  }
+  function watchHere(F, c) {
+    stopWatching(); here = {}; gone = {}; autoFor = {}; hereAt = Date.now();
+    var off = F.db.collection('rooms').doc(c).collection('here').onSnapshot(function (q) {
+      q.docChanges().forEach(function (ch) { if (ch.type === 'removed') delete here[ch.doc.id]; else here[ch.doc.id] = { s: ch.doc.data().s, at: Date.now() }; });
+      checkHere();
+    }, function (e) { console.warn('can\'t see who\'s here', e); });
+    var tick = setInterval(checkHere, 2000);
+    beat = setInterval(function () { if (!document.hidden && !(room && room.status === 'lobby' && Date.now() - hereAt > 40 * 60000)) tell('on', c); }, 20000);
+    stopHere = function () { off(); clearInterval(tick); clearInterval(beat); };
+    if (!document.hidden) tell('on', c);
+  }
+  function stopWatching() { if (stopHere) stopHere(); stopHere = null; hideGone(); }
+  function checkHere() {
+    if (!room || document.hidden) return;
+    var now = Date.now(), playing = online && R.G && !R.G.isComplete() && room.status === 'playing', fine = navigator.onLine !== false && now - wrote < SILENT;
+    room.players.forEach(function (p) {
+      var h = here[p.uid]; if (p.ai || p.uid === myUid || !h) return;
+      var is = h.s === 'left' ? 'left' : h.s === 'off' ? (now - h.at > GRACE ? 'off' : gone[p.uid]) : fine && now - h.at > SILENT ? 'off' : h.s === 'on' && now - h.at <= SILENT ? undefined : gone[p.uid];
+      if (is === gone[p.uid]) return;
+      var was = gone[p.uid]; gone[p.uid] = is;
+      if (!is) { delete autoFor[p.uid]; if (was && playing) R.toast(p.name + ' is back'); }
+      else if (is === 'left' || playing) { R.toast(is === 'left' ? p.name + ' left the game' : p.name + ' is away from the game'); if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {} }
+    });
+    renderGone(playing);
+  }
+  function hideGone() { var b = $('goneBar'); if (b) b.remove(); }
+  function renderGone(playing) {
+    var out = playing ? room.players.filter(function (p) { return !p.ai && gone[p.uid]; }) : [], bar = $('goneBar');
+    if (!out.length) { hideGone(); return; }
+    if (out.some(function (p) { return p === seat(R.G.currentParticipant()); })) hideNudge(); // this says it better
+    var html = out.map(function (p) {
+      var left = gone[p.uid] === 'left', can = isHost() || p.uid === room.host;
+      return '<div><p><b>' + esc(p.name) + (left ? ' left the game' : ' is away') + '</b><small>' + (autoFor[p.uid] ? 'The CPU is picking for them.' : left ? (can ? 'You can finish without them.' : 'The host can finish without them.') : 'They closed the game or lost their connection. They can still come back.') + '</small></p>' +
+        (can && !autoFor[p.uid] ? '<button type="button" class="ghost" data-gone="' + esc(p.uid) + '">Let the CPU pick</button>' : '') + '</div>';
+    }).join('');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'goneBar'; bar.setAttribute('role', 'status'); $('hint').insertAdjacentElement('afterend', bar); }
+    if (bar.drawn !== html) { bar.innerHTML = html; bar.drawn = html; }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gone]'); if (!b) return;
+    autoFor[b.getAttribute('data-gone')] = true; hideNudge(); checkHere(); pump();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!code || !stopHere) return;
+    if (document.hidden) { tell('off', code); return; }
+    Object.keys(here).forEach(function (u) { if (here[u].s === 'on') here[u].at = Date.now(); }); // nothing arrives while this phone sleeps
+    tell('on', code);
+  });
+  addEventListener('pagehide', function () { if (code && stopHere) tell('off', code); });
+  // The CPU takes the turns of someone who's gone, once a player here has said so.
+  function autoTurn(cur) {
+    var s = seat(cur), n = R.G.pickNumber;
+    if (!s || !autoFor[s.uid] || !canPickFor(cur) || forceFor === n) return;
+    forceFor = n;
+    if (!R.G.rolledTeam && !moves[key(n, 0)]) send(n, 0, { type: 'roll', forced: true });
   }
 
   /* ---------- the room: create, join, wait, start ---------- */
@@ -292,10 +370,15 @@
     history.replaceState(null, '', location.pathname + '?room=' + c + (window.RND_SPORT === 'nba' ? '&sport=nba' : ''));
     A.fb().then(function (F) {
       if (unsubRoom) unsubRoom();
+      if (code !== c) return;
+      watchHere(F, c);
       unsubRoom = F.db.collection('rooms').doc(c).onSnapshot(function (d) {
         if (!d.exists) { leave('The room closed.'); return; }
         var was = room; room = d.data();
         if (room.uids.indexOf(myUid) < 0) { leave('You\'re not in this room anymore.'); return; }
+        if (was && was.status === 'lobby' && room.status === 'lobby') was.players.forEach(function (p) { // someone gave up their seat before the start
+          if (!p.ai && p.uid !== kicked && room.uids.indexOf(p.uid) < 0) R.toast(p.name + ' left the room');
+        });
         if (room.status === 'lobby') renderRoom();
         else if (room.round !== startedRound) begin(F, !was);
       }, function () { leave('Lost the connection to the room.'); });
@@ -362,6 +445,8 @@
   function leave(msg) {
     if (unsubRoom) unsubRoom(); if (unsubMoves) unsubMoves();
     unsubRoom = unsubMoves = null;
+    if (room && room.status !== 'lobby') tell('left', code);
+    stopWatching();
     var wasHost = isHost(), c = code, uid = myUid, r = room;
     if (c && R.friends) R.friends.over(c);
     if (R.reactions) R.reactions.stop();
@@ -398,8 +483,8 @@
       var n = room.players.filter(function (p) { return p.ai; }).length + 1;
       update({ players: room.players.concat({ uid: 'cpu' + Date.now(), name: 'CPU ' + n, ai: true }) });
     } else if (what === 'kick') {
-      var i = +b.getAttribute('data-i'), gone = room.players[i];
-      update({ players: room.players.filter(function (_, j) { return j !== i; }), uids: room.uids.filter(function (u) { return u !== gone.uid; }) });
+      var i = +b.getAttribute('data-i'), out = room.players[i]; kicked = out.uid;
+      update({ players: room.players.filter(function (_, j) { return j !== i; }), uids: room.uids.filter(function (u) { return u !== out.uid; }) });
     } else if (what === 'copy') {
       var url = link(room.code);
       if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'Roll & Draft', text: 'Join my Roll & Draft room (' + room.code + ')', url: url }).catch(function () {});

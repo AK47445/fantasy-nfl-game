@@ -69,6 +69,8 @@ Friend invites and streak reminders, even with the game closed. `web/notify.js` 
 
 **Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
 
+In an online draft, the others hear about it when someone leaves, closes the game or loses their connection (`rooms/{code}/here`), and can let the CPU make that person's picks until they're back.
+
 ## Friends
 
 Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other and toward who's the king (most wins among you and your friends), and the daily leaderboard has a Friends tab. Players can add a profile picture, shrunk to a small square on their phone and shown only to friends. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.

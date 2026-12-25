@@ -187,6 +187,14 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // Who's still here: one document per person, so the others hear about it when someone leaves.
+      match /here/{uid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids
+          && request.resource.data.keys().hasOnly(['s', 'n']) && request.resource.data.s in ['on', 'off', 'left'] && request.resource.data.n is number;
+      }
+
       // Emoji reactions: one document per person, written over each time.
       match /reactions/{uid} {
         allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.uids;
