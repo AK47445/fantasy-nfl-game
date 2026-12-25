@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -473,52 +473,30 @@
       times(14, function (i) { var a = i * 0.449, r = 1 + i % 3 * 0.4; k.near(k.box(6, 6, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 10px 3px #ff7a10'), 0, [[Math.cos(a) * 0.4, Math.sin(a) * 0.4, 1, 0], [Math.cos(a) * r, Math.sin(a) * r - 0.2, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 0.6, 0.3, 0, 0]], 520, press + i * 12, { gone: true, ease: 'ease-out' }); });
       k.logo([[0, 0, 1, 0, 0], [0, 0, 1.15, 0, 1, 0.5], [0, 0]], 420, cool); k.ring(cool + 160, 12);
     },
-    // a cartoon bull charges straight at you, faster and faster, smashes into the screen, and the broken glass falls away from the logo
+    // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger; at the last moment the cape is whipped away and the logo is there
     HOU: function (k) {
-      var land = 1640, smash = 1080, fall = 1190, navy = '#03202f', mid = '#0d3f5a', bone = '#f6ecd6', cuts = [], shot;
-      times(13, function (i) { cuts.push(i * 0.4833 + (rnd(i + 2) - 0.5) * 0.24); });
-      // the bull from the front, its nose near 0, 0 and its horns 2.8 across. ph: its run
-      function bull(c, ph) {
-        [-1, 1].forEach(function (d) { var u = ease((Math.sin(ph + (d > 0 ? 0 : 3.14)) + 1) / 2), kx = d * (0.5 + 0.08 * u), ky = 0.95 - 0.35 * u, hy = 1.55 - 0.6 * u; limb(c, '#000', [[d * 0.45, 0.2], [kx, ky], [d * 0.46, hy]], 0.36); limb(c, navy, [[d * 0.45, 0.2], [kx, ky], [d * 0.46, hy]], 0.26); poly(c, bone, [[d * 0.46 - 0.13, hy - 0.02], [d * 0.46 + 0.13, hy - 0.02], [d * 0.46 + 0.17, hy + 0.17], [d * 0.46 - 0.17, hy + 0.17]]); });
-        dot(c, '#000', 0, -0.32, 0.98, 0.98); dot(c, navy, 0, -0.32, 0.93, 0.93); path(c, mid, 'M-.55 -1C-.2 -1.26 .2 -1.26 .55 -1C.3 -1.1 -.3 -1.1 -.55 -1Z');
-        [-1, 1].forEach(function (d) {
-          c.save(); c.scale(d, 1); path(c, '#000', 'M.26 -.8C.7 -.84 .98 -.78 1.08 -1.06C1.14 -1.28 1.2 -1.46 1.38 -1.66C1.54 -1.16 1.5 -.58 1.1 -.42C.8 -.32 .5 -.36 .3 -.42Z'); path(c, bone, 'M.3 -.74C.72 -.78 1.04 -.72 1.14 -1.02C1.18 -1.2 1.22 -1.34 1.34 -1.5C1.46 -1.12 1.42 -.62 1.07 -.48C.8 -.38 .5 -.42 .34 -.48Z'); path(c, '#d9c49a', 'M.34 -.48C.5 -.42 .8 -.38 1.07 -.48C1.32 -.58 1.42 -.86 1.42 -1.14C1.36 -.86 1.24 -.68 1.02 -.6C.8 -.53 .5 -.56 .33 -.58Z');
-          path(c, '#000', 'M.36 -.42C.6 -.42 .86 -.34 .98 -.1C.8 0 .54 -.04 .36 -.2Z'); path(c, mid, 'M.42 -.36C.6 -.35 .78 -.28 .88 -.12C.74 -.07 .56 -.1 .42 -.22Z'); c.restore();
-        });
-        path(c, '#000', 'M-.5 -.68C-.24 -.84 .24 -.84 .5 -.68C.58 -.4 .5 -.1 .4 .16C.4 .32 .44 .42 .4 .58C.3 .82 -.3 .82 -.4 .58C-.44 .42 -.4 .32 -.4 .16C-.5 -.1 -.58 -.4 -.5 -.68Z'); path(c, mid, 'M-.45 -.64C-.22 -.78 .22 -.78 .45 -.64C.52 -.4 .45 -.1 .35 .16L-.35 .16C-.45 -.1 -.52 -.4 -.45 -.64Z'); path(c, navy, 'M0 -.74C.2 -.74 .32 -.7 .45 -.64C.52 -.4 .45 -.1 .35 .16L0 .16Z');
-        path(c, '#a71930', 'M-.35 .14C-.2 .06 .2 .06 .35 .14C.36 .32 .4 .42 .36 .55C.26 .76 -.26 .76 -.36 .55C-.4 .42 -.36 .32 -.35 .14Z');
-        [-1, 1].forEach(function (d) { dot(c, '#000', d * 0.17, 0.36, 0.08, 0.055, d * -0.5); path(c, '#000', d > 0 ? 'M.1 -.2L.42 -.42L.36 -.14Z' : 'M-.1 -.2L-.42 -.42L-.36 -.14Z'); path(c, '#ff4a2a', d > 0 ? 'M.17 -.2L.37 -.33L.33 -.17Z' : 'M-.17 -.2L-.37 -.33L-.33 -.17Z'); });
-        c.strokeStyle = '#000'; c.lineWidth = 0.12; c.beginPath(); c.arc(0, 0.56, 0.17, 0.1, 3.04); c.stroke(); c.strokeStyle = '#ffc62f'; c.lineWidth = 0.065; c.stroke();
-        var P = []; for (var i = 0; i < 10; i++) { var r = i % 2 ? 0.05 : 0.125; P.push([Math.sin(i * 0.6283) * r, -0.54 - Math.cos(i * 0.6283) * r]); } poly(c, '#fff', P);
-      }
-      function scene(c, t, W, H, m) {
-        var i, a, p = on(t, 60, smash), s = 0.2 + 2.5 * Math.pow(p, 2.7), y = m * (1 - p) * 0.9 + 0.1 * p, ph = t / 58, q, z;
-        full(c, W, H, m, '#c8203a'); for (i = 0; i < 14; i++) { a = i * 0.4488 + 0.1; poly(c, '#a71930', [[0, y - 0.1], [Math.cos(a) * 12, y + Math.sin(a) * 12], [Math.cos(a + 0.22) * 12, y + Math.sin(a + 0.22) * 12]]); }
-        dot(c, '#e8445a', 0, y - 0.1, 0.5 + s * 1.1);
-        // dust thrown up on both sides
-        for (i = 0; i < 26; i++) { q = (t / 420 + rnd(i)) % 1; z = i % 2 ? 1 : -1; dot(c, i % 3 ? '#f3b3a8' : '#ffd9cd', z * (0.35 + q * (1.1 + rnd(i + 5))) * s * 1.1, y + (1.45 - q * (0.5 + rnd(i + 3) * 0.8)) * s, s * 0.34 * (1 - q * 0.6) * on(q, 0, 0.15)); }
-        c.save(); c.translate(Math.sin(ph / 2) * 0.05 * s, y - Math.abs(Math.sin(ph / 2)) * 0.14 * s); c.rotate(Math.sin(ph / 2) * 0.05); c.scale(s, s); bull(c, ph); c.restore();
-      }
-      reveal(k, smash, land + 40, '#fff,#f6dfe2 32%,#d8606f 72%,#a71930', 0.86, 460, { at: fall + 60 });
+      var land = 1460, whip = 990, run = img('toonbull'), shade;
+      reveal(k, 200, land + 40, '#fff,#eef4f7 32%,#7fa3b6 72%,#0b3a53', 0.86, 460, { at: whip + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var D = Math.hypot(W, H + Math.abs(m)) + 0.6, n = cuts.length, g;
-        if (t < smash) { scene(c, t, W, H, m); return wake(c, t, W, H, m); }
-        // the last picture is kept, so the pieces don't each have to draw it again
-        if (!shot) { scene(c, smash, W, H, m); shot = document.createElement('canvas'); shot.width = c.canvas.width; shot.height = c.canvas.height; shot.getContext('2d').drawImage(c.canvas, 0, 0); c.clearRect(-W - 1, m - H - 1, W * 2 + 2, H * 2 + 2); }
-        var tall = W * 2 * shot.height / shot.width;
-        // pieces of glass around the point it hit, two rings of them, each with its part of the picture
-        g = on(t, fall, land - 50);
-        function P(i, r) { var a = cuts[(i + n) % n] + (i >= n ? 6.283 : 0); r *= r > 2 ? 1 : 0.8 + rnd((i % n) + 11) * 0.5; return [Math.cos(a) * r, Math.sin(a) * r]; }
-        for (var j = 1; j >= 0; j--) for (var i = 0; i < n; i++) {
-          var A = j ? P(i, 1.05) : [0, 0], B = P(i, j ? D * 1.1 : 1.05), C = P(i + 1, j ? D * 1.1 : 1.05), E = j ? P(i + 1, 1.05) : [0, 0], x = (B[0] + C[0]) / 2, y = (B[1] + C[1]) / 2, l = Math.hypot(x, y) || 1, u = on(g, rnd(i + j * 20) * 0.18, 1), cx = (A[0] + B[0] + C[0] + E[0]) / 4, cy = (A[1] + B[1] + C[1] + E[1]) / 4; if (u === 1) continue;
-          c.save(); c.translate(cx + x / l * u * 1.6, cy + y / l * u * 0.8 + u * u * (H * 2 + 2.6)); c.rotate((rnd(i + j * 9) - 0.5) * u * 2.2); c.translate(-cx, -cy);
-          function edge() { c.beginPath(); [A, B, C, E].forEach(function (v, q) { c[q ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); }
-          edge(); c.fillStyle = '#a71930'; c.fill(); c.save(); c.clip(); c.drawImage(shot, -W, m - tall / 2, W * 2, tall); if ((i + j) % 3 === 0) { c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(-W - 5, m - H - 5, W * 2 + 10, H * 2 + 10); } c.restore();
-          edge(); c.strokeStyle = '#fff'; c.lineWidth = 0.05; c.lineJoin = 'round'; c.stroke(); c.restore();
+        var i, j, x, y, n = 11, g = Math.pow(on(t, whip, land), 1.5), pull = ease(on(t, whip - 130, whip)) * (1 - g) * 0.12, D = W * 2 + 1, reds = ['#a71930', '#c4213c', '#8c1026'];
+        shade = shade || flat(run, '#4d0512');
+        // the cape's edge at height y: straight at first, then it runs off to the right, the bottom last
+        function edge(y) { var v = (y - m + H) / (H * 2); return -W - 0.5 - pull * 3 + g * (D + 3.4) * (1.35 - v * 0.55) + Math.sin(v * 5 + t / 110) * 0.28 * Math.min(1, g * 6); }
+        c.save(); c.beginPath(); c.moveTo(W + 5, m - H - 0.6); for (i = 0; i <= 20; i++) { y = m - H - 0.6 + i * (H * 2 + 1.2) / 20; c.lineTo(edge(y), y); } c.lineTo(W + 5, m + H + 0.6); c.closePath(); c.save(); c.clip();
+        full(c, W + 2, H, m, reds[0]);
+        // folds that sway, and gather as the cape is pulled
+        for (i = 0; i < n; i++) {
+          var A = [], B = []; for (j = 0; j <= 16; j++) { var v = j / 16; y = m - H - 0.6 + v * (H * 2 + 1.2); var f = i / (n - 1), e = edge(y), X = mix(e, W + 0.6 + g * 1.5, f) + Math.sin(v * 3.2 + t / 170 + i * 0.9) * 0.16 * (0.4 + v), w = (W + 0.6 - e) / n * (0.24 + 0.13 * Math.sin(v * 4 + i * 2 + t / 210)); A.push([X - w, y]); B.unshift([X + w * (i % 2 ? 1.2 : 0.5), y]); }
+          poly(c, reds[1 + i % 2], A.concat(B));
         }
-        if (t < smash + 70) { c.globalAlpha = 0.7 * (1 - on(t, smash, smash + 70)); full(c, W, H, m, '#fff'); c.globalAlpha = 1; }
+        // the shadow, galloping up behind it
+        if (shade) { var p = on(t, 90, whip + 40), z = Math.min(1.1, W / 2.2) * (0.45 + 4.6 * Math.pow(p, 2.3)); c.globalAlpha = 0.85 * on(t, 90, 200); put(c, shade, 8, t / 48 % 8, Math.sin(t / 150) * 0.06 * z, mix(m + 0.1, 0.2, p) + z * 0.12, z * 1.3, 0, 1); c.globalAlpha = 1; }
+        c.restore();
+        // gold hem along the edge
+        [['#4d0512', 0.34], ['#ffc62f', 0.2], ['#e09a10', 0.07]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.lineJoin = 'round'; c.beginPath(); for (i = 0; i <= 20; i++) { y = m - H - 0.6 + i * (H * 2 + 1.2) / 20; c.lineTo(edge(y), y); } c.stroke(); });
+        c.restore(); wake(c, t, W, H, m);
       });
-      [420, 640, 820, 960].forEach(k.shake); k.shake(smash); k.shake(smash + 90);
+      [300, 480, 640, 780, 900].forEach(k.shake);
     },
     // the first herd in one solid color: horses gallop straight at you out of a white moon, the leader always in front, until it fills the screen; the rest run by on both sides of you and the logo is in the gap
     IND: function (k) {
