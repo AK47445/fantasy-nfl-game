@@ -563,39 +563,40 @@
     burst(k, 28, function (i) { return spark(k, ['#ff4fb0', '#ffb02e', '#2ee6ff'][i % 3], 32); }, 3, 700, land - 10);
   }, { hit: X.crash, lead: 1.2, fx: function (o, at, L) { times(12, function (i) { X.note(o, at(i / 12), [55, 55, 65.4, 55, 73.4, 55, 65.4, 82.4, 55, 55, 98, 110][i], L / 13, 0.3, { type: 'sawtooth', a: 0.005, lp: [500 + i * 130, 260] }); if (i % 3 === 0) X.kick(o, at(i / 12), 0.8); if (i % 6 === 3) X.clap(o, at(i / 12), 0.5); }); times(9, function (i, t) { X.whoosh(o, at(0.1 + Math.sqrt(t) * 0.78), 0.2, 0.3 + t * 0.3, 1800, 500, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.whoosh(o, at(0.72), L * 0.28, 0.9, 200, 4800); X.blast(o, at(0.97), 0.6); } });
 
-  // big bucks: a blizzard of green banknotes blows at the screen, piles up, and the last one lands with the logo as its portrait
-  add('MIL', 1520, function (k) {
-    var land = 1520, note = document.createElement('canvas'), n = note.getContext('2d'), i;
-    // the note: made up, 640 by 274
-    note.width = 640; note.height = 274;
-    function print() {
-      var g = n.createLinearGradient(0, 0, 640, 274); g.addColorStop(0, '#dfeacb'); g.addColorStop(0.5, '#f3f3dc'); g.addColorStop(1, '#cfe0ba'); n.fillStyle = g; n.fillRect(0, 0, 640, 274);
-      n.strokeStyle = 'rgba(0,71,27,.22)'; n.lineWidth = 1.5; for (var j = 0; j < 46; j++) { n.beginPath(); for (var x = 0; x <= 640; x += 16) n.lineTo(x, 137 + Math.sin(x / 46 + j * 0.32) * (18 + j * 2.7)); n.stroke(); }
-      n.strokeStyle = '#00471b'; n.lineWidth = 16; n.strokeRect(12, 12, 616, 250); n.lineWidth = 3; n.strokeRect(28, 28, 584, 218); n.setLineDash([4, 6]); n.strokeStyle = '#eee1c6'; n.lineWidth = 7; n.strokeRect(12, 12, 616, 250); n.setLineDash([]);
-      n.fillStyle = '#00471b'; [[72, 66], [568, 66], [72, 210], [568, 210]].forEach(function (p) { n.beginPath(); n.ellipse(p[0], p[1], 44, 30, 0, 0, 7); n.fill(); }); n.fillStyle = '#f3f3dc'; n.textAlign = 'center'; n.textBaseline = 'middle'; n.font = '900 34px Georgia,serif'; [[72, 67], [568, 67], [72, 211], [568, 211]].forEach(function (p) { n.fillText('100', p[0], p[1]); });
-      n.fillStyle = '#00471b'; n.beginPath(); n.ellipse(320, 137, 118, 112, 0, 0, 7); n.fill(); n.fillStyle = '#eee1c6'; n.beginPath(); n.ellipse(320, 137, 107, 101, 0, 0, 7); n.fill();
-      // a buck in the middle
-      n.strokeStyle = n.fillStyle = '#00471b'; n.lineCap = 'round'; n.beginPath(); n.moveTo(290, 140); n.quadraticCurveTo(320, 122, 350, 140); n.lineTo(338, 190); n.quadraticCurveTo(320, 216, 302, 190); n.fill(); [-1, 1].forEach(function (d) { n.beginPath(); n.ellipse(320 + d * 46, 140, 20, 9, d * -0.35, 0, 7); n.fill(); n.lineWidth = 8; n.beginPath(); n.moveTo(320 + d * 14, 132); n.quadraticCurveTo(320 + d * 74, 112, 320 + d * 60, 54); n.moveTo(320 + d * 40, 116); n.lineTo(320 + d * 28, 66); n.moveTo(320 + d * 60, 92); n.lineTo(320 + d * 84, 72); n.stroke(); });
-      n.font = '900 30px Georgia,serif'; n.fillText('BIG', 157, 128); n.fillText('BUCKS', 157, 160); n.fillText('BIG', 483, 128); n.fillText('BUCKS', 483, 160);
-    }
-    print(); var pile = 13;
+  // Milwaukee's cream bricks: something rams the wall, harder every time, until the buck comes straight through it
+  add('MIL', 1500, function (k) {
+    var land = 1500, hits = [230, 540, 830], smash = 1110, L = k.size / k.unit, bw = 0.74, bh = 0.32, wall = document.createElement('canvas'), x = wall.getContext('2d'), i;
+    // eight kinds of brick
+    wall.width = 1480; wall.height = 80;
+    for (i = 0; i < 8; i++) { var v = [0, -14, 10, -26, 6, -8, 16, -34][i], X0 = i * 185; x.fillStyle = 'rgb(' + [232 + v, 213 + v, 168 + v] + ')'; x.fillRect(X0 + 3, 3, 179, 74); x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(X0 + 3, 3, 179, 7); x.fillStyle = 'rgba(80,50,10,.35)'; x.fillRect(X0 + 3, 69, 179, 8); x.fillRect(X0 + 175, 3, 7, 74); for (var j = 0; j < 40; j++) { x.fillStyle = j % 2 ? 'rgba(120,85,40,.28)' : 'rgba(255,250,225,.5)'; x.fillRect(X0 + 8 + rnd(i * 50 + j) * 165, 10 + rnd(i * 70 + j) * 56, 2 + rnd(j) * 9, 2 + rnd(j + 9) * 4); } }
     film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H), up = out(on(t, 0, 160)), g = c.createRadialGradient(0, m, 0, 0, m, D * 1.1), i, w = Math.min(2.7, W * 1.45), T, q, a, r, e;
-      g.addColorStop(0, '#0f8a3e'); g.addColorStop(0.6, '#00471b'); g.addColorStop(1, '#001a0a'); c.globalAlpha = up * (1 - on(t, land - 30, land + 60)); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-      function bill(x, y, w, turn, fx, fy, shade) { c.save(); c.translate(x, y); c.rotate(turn); c.scale(fx, fy); c.drawImage(note, -w / 2, -w * 0.214, w, w * 0.428); if (shade > 0) { c.fillStyle = 'rgba(0,30,10,' + shade + ')'; c.fillRect(-w / 2, -w * 0.214, w, w * 0.428); } c.restore(); }
-      // the ones in the air, tumbling out of the distance and past you
-      var fly = []; for (i = 0; i < 120; i++) { T = i * 9 - 330; q = (t - T) / (430 + rnd(i) * 160); if (q > 0 && q < 1) fly.push([q, i]); }
-      fly.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (f) { var i = f[1], q = f[0], a = i * 2.4 + q * 1.3, r = Math.pow(q, 1.7) * D * 1.5 + 0.25, z = w * (0.14 + q * q * 1.35), flip = Math.cos(t / (62 + rnd(i) * 50) + i); bill(Math.cos(a) * r, m * 0.5 + Math.sin(a) * r, z, rnd(i) * 6.28 + t / 300 * (i % 2 ? 1 : -1), 1, Math.abs(flip) * 0.92 + 0.08, 0.5 * (1 - Math.abs(flip)) + 0.35 * (1 - q)); });
-      // the pile: they slap down one after another from every side
-      for (i = 0; i < pile; i++) { T = 520 + i * 46; q = on(t, T - 150, T); if (!q) continue; a = i * 2.4 + 0.5; r = (1 - q * q) * D * 1.4; e = q === 1 ? 1 + 0.07 * Math.sin(on(t, T, T + 90) * 3.14) : 1.7 - 0.7 * q; c.fillStyle = 'rgba(0,20,8,.3)'; bill(Math.cos(a) * r + (rnd(i) - 0.5) * 0.3, Math.sin(a) * r + (rnd(i + 7) - 0.5) * 0.3, w * e, (rnd(i + 20) - 0.5) * 1.5 + (1 - q) * 4, 1, 1, i < pile - 1 ? 0.04 : 0); }
-      // the last one comes from behind you, flat and huge
-      q = on(t, 1130, 1290); if (!q) return; var zoom = 5 - 3.6 * q * (2 - q) + Math.pow(on(t, 1290, land - 10), 2) * (Math.max(H * 2 / 0.428, W * 2) / w * 1.25), spin = (1 - q) * 0.7; bill(0, 0, w * zoom, spin, 1, 1, 0);
-      c.fillStyle = '#eee1c6'; c.save(); c.rotate(spin); c.beginPath(); c.ellipse(0, 0, w * zoom * 0.167, w * zoom * 0.158, 0, 0, 7); c.fill(); c.restore(); // room for the logo, in place of the portrait
+      var D = Math.hypot(W, H), i, j, g, a = 1 - on(t, land - 30, land + 60), force = 0, jolt = 0, broke = t - smash;
+      hits.forEach(function (h, n) { var u = t - h; if (u >= 0) { force = n + out(on(u, 0, 60)); jolt = Math.exp(-u / 70) * Math.sin(u / 11) * (n + 1); } });
+      // green light behind the wall
+      c.globalAlpha = a; g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, broke > 0 ? '#eafff0' : '#6dff9d'); g.addColorStop(0.35, '#0f9a48'); g.addColorStop(1, '#00301a'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      if (broke > 0) { c.fillStyle = 'rgba(238,255,225,.3)'; for (i = 0; i < 14; i++) { var q = i * 0.4488 + t / 900; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * D * 1.3, Math.sin(q) * D * 1.3); c.lineTo(Math.cos(q + 0.2) * D * 1.3, Math.sin(q + 0.2) * D * 1.3); c.fill(); } }
+      var rows = Math.ceil((H + 0.4) / bh) + 1, cols = Math.ceil((W + 0.4) / bw) + 1, mid = Math.round(m / bh), fly = [];
+      for (j = mid - rows; j <= mid + rows; j++) for (i = -cols; i <= cols; i++) {
+        var bx = (i + (j & 1) / 2) * bw, by = j * bh, r = Math.hypot(bx, by), n = (i + 50) * 31 + (j + 90) * 17, way = Math.atan2(by, bx) + (rnd(n) - 0.5) * 0.5;
+        if (broke <= 0) {
+          // each hit pushes the middle out at you and shakes the rest loose
+          var push = force * Math.exp(-r * r / (0.5 + force * 0.9)), z = 1 + push * 0.075 + jolt * 0.012 * Math.exp(-r / 2), tilt = (rnd(n + 5) - 0.5) * push * 0.16; if (push > 0.06) fly.push([z, bx, by, n, tilt, push]); else brick(bx * z, by * z, 1, tilt, n, 0);
+        } else { var late = Math.max(0, r - 0.6) * 34, u = Math.max(0, broke - late) / 1000, sp = (3.4 + rnd(n + 2) * 5) / (0.7 + r * 0.22), zoom = 1 + u * (4 + rnd(n + 3) * 9) / (0.8 + r * 0.4); fly.push([zoom, bx + Math.cos(way) * sp * u * 1.7, by + Math.sin(way) * sp * u * 1.3 + 9 * u * u, n, (rnd(n + 5) - 0.5) * 22 * u, 0]); }
+      }
+      function brick(x, y, z, turn, n, shade) { if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return; c.save(); c.translate(x, y); if (turn) c.rotate(turn); c.scale(z, z); c.fillStyle = '#4a3b22'; if (!turn && z === 1) c.fillRect(-bw / 2 - 0.005, -bh / 2 - 0.005, bw + 0.01, bh + 0.01); c.drawImage(wall, n * 7 % 8 * 185, 0, 185, 80, -bw / 2, -bh / 2, bw, bh); if (shade) { c.fillStyle = 'rgba(255,250,220,' + Math.min(0.3, shade * 0.1) + ')'; c.fillRect(-bw / 2, -bh / 2, bw, bh); } c.restore(); }
+      function rubble() { fly.forEach(function (b) { if (broke <= 0) { c.fillStyle = 'rgba(40,28,8,.5)'; c.save(); c.translate(b[1] * b[0] + 0.04, b[2] * b[0] + 0.07); c.rotate(b[4]); c.fillRect(-bw * b[0] / 2, -bh * b[0] / 2, bw * b[0], bh * b[0]); c.restore(); } }); fly.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (b) { brick(b[1] * (broke > 0 ? 1 : b[0]), b[2] * (broke > 0 ? 1 : b[0]), b[0], b[4], b[3], b[5]); }); }
+      if (broke <= 0) rubble();
+      // cracks, longer with each hit, with light coming through
+      if (broke <= 0) hits.forEach(function (h, n) { var u = out(on(t, h, h + 80)); if (!u) return; for (i = 0; i < 6 + n * 3; i++) { var a = i * 6.283 / (6 + n * 3) + n + rnd(i + n * 9) * 0.5, l = (0.8 + n * 1.1) * (0.6 + rnd(i * 3 + n) * 0.8) * u; for (var p = 0; p < 2; p++) { c.strokeStyle = p ? '#8dffb4' : '#1c1204'; c.lineWidth = p ? 0.012 + n * 0.008 : 0.05 + n * 0.02; c.beginPath(); c.moveTo(0, 0); for (j = 1; j < 7; j++) { var b = a + (rnd(i * 13 + j + n * 40) - 0.5) * 0.7 / Math.sqrt(j); c.lineTo(Math.cos(b) * l * j / 6, Math.sin(b) * l * j / 6); } c.stroke(); } } });
+      // dust off every hit
+      hits.concat(smash).forEach(function (h, n) { var u = (t - h) / 420; if (u <= 0 || u >= 1) return; for (i = 0; i < 16; i++) { var a = i * 0.3927 + n, r = (0.4 + (0.8 + n * 0.5) * out(u)) * (0.7 + rnd(i + n * 5) * 0.6), s = (0.16 + n * 0.09) * (0.6 + u * 1.6), g = c.createRadialGradient(Math.cos(a) * r, Math.sin(a) * r, 0, Math.cos(a) * r, Math.sin(a) * r, s); g.addColorStop(0, 'rgba(245,232,200,' + 0.75 * (1 - u) + ')'); g.addColorStop(1, 'rgba(245,232,200,0)'); c.fillStyle = g; c.fillRect(Math.cos(a) * r - s, Math.sin(a) * r - s, s * 2, s * 2); } });
+      // the buck, and the bricks that fly in front of it
+      if (broke > 0) { var e = out(on(t, smash, smash + 230)); put(c, k.mark, 1, 0, 0, 0.35 * (1 - e) * L, L * (0.5 + 1.75 * e), 0, 1); rubble(); }
+      c.globalAlpha = 1 - on(t, 0, 120); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
     }, { under: true });
-    times(pile, function (i) { if (i % 3 === 0) k.shake(520 + i * 46); }); k.shake(1290); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 2.2, 40, 0], [0, 0, 1.7, 26, 0, 0.12], [0, 0, 0.86, 0, 1, 0.38], [0, 0, 0.9, 0, 1, 0.55], [0, 0, 1.3, 0, 1, 0.84], [0, 0]], 430, land - 390);
-    burst(k, 16, function (i) { var w = 60 + i % 3 * 24, b = k.box(w, w * 0.43, 'background:linear-gradient(90deg,#00471b 8%,#e7edd0 8% 40%,#00471b 40% 60%,#e7edd0 60% 92%,#00471b 92%);border:3px solid #00471b'); return b; }, 3.1, 760, land - 30);
-  }, { hit: X.crash, fx: function (o, at, L) { times(34, function (i, t) { X.noise(o, at(t * 0.74), 0.035, 0.42, 'bandpass', 1700 + i * 7 % 5 * 420, 900, { pan: i % 2 ? [0.7, 0] : [-0.7, 0] }); }); X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 500, 1300, { a: L * 0.4 }); times(13, function (i) { X.clap(o, at((520 + i * 46) / 1520), 0.32); }); X.whoosh(o, at(0.72), 0.24, 0.7, 2600, 400); X.boom(o, at(0.85), 0.8); X.bell(o, at(0.86), 0.7, 1568); X.bell(o, at(0.9), 0.7, 2093); } });
+    hits.forEach(k.shake); k.shake(830 + 70); [0, 80, 160].forEach(function (d) { k.shake(smash + d); }); k.flash(smash - 60); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 2.25, 0, 0], [0, 0, 2.25, 0, 1, 0.05], [0, 0, 0.9, 0, 1, 0.7], [0, 0]], 300, land - 60, 'ease-in');
+  }, { hit: X.boom, animal: ['buffalo', 0.62], fx: function (o, at, L) { [230, 540, 830].forEach(function (t, i) { X.boom(o, at(t / 1500), 0.35 + i * 0.1); X.kick(o, at(t / 1500), 0.7); X.noise(o, at(t / 1500), 0.2, 0.5 + i * 0.15, 'bandpass', 900, 300); times(5 + i * 3, function (j) { X.tom(o, at(t / 1500) + 0.08 + j * 0.035, 0.12, 420 - j * 20); }); }); X.gallop(o, at(0.6), at(0.73), 0.05, 0.7); X.blast(o, at(1110 / 1500), 0.7); X.noise(o, at(1110 / 1500), 0.5, 0.7, 'lowpass', 2400, 300); times(12, function (j) { X.tom(o, at(1160 / 1500) + j * 0.028, 0.2, 380 - j * 18); }); } });
 
   // one wolf howls at the moon, the pack's eyes open all over the dark, and they come running
   add('MIN', 1520, function (k) {
