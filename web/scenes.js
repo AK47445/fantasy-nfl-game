@@ -542,39 +542,40 @@
       });
       [420, 640, 820, 970, 1100, 1210].forEach(k.shake);
     },
-    // eyes blink open all over a dark jungle, a jaguar bolts across and right past your face until its spots fill the screen, and the spots open up on the logo
+    // sharp angry eyes open all over a dark jungle, jaguars bolt across, and the spots spread out behind the biggest one until its pattern is the whole screen; then every spot opens up on the logo
     JAX: function (k) {
-      var land = 1620, close = 800, coat = 1010, open = 1100, cat = img('toonjaguar'), eyes = [[-0.78, -0.62, 1.1], [-0.3, -0.42, 0.7], [0.36, -0.7, 0.9], [0.8, -0.3, 1.2], [-0.62, 0.12, 0.8], [0.12, -0.08, 0.65], [0.55, 0.3, 0.9], [-0.86, 0.62, 1], [-0.2, 0.52, 1.1], [0.84, 0.72, 0.8]], spots = [];
+      var land = 1620, from = 600, past = 960, open = 1130, cat = img('toonjaguar'), eyes = [[-0.76, -0.62, 1.2], [-0.28, -0.4, 0.8], [0.34, -0.7, 1], [0.78, -0.3, 1.35], [-0.62, 0.1, 0.9], [0.1, -0.06, 0.75], [0.5, 0.34, 1], [-0.84, 0.62, 1.1], [-0.2, 0.5, 1.2], [0.82, 0.72, 0.9]], spots = [];
       for (var i = -6; i < 7; i++) for (var j = -6; j < 7; j++) spots.push([(i + (j % 2 ? 0.5 : 0)) * 0.92 + (rnd(i * 13 + j + 90) - 0.5) * 0.22, j * 0.8 + (rnd(i + j * 17 + 200) - 0.5) * 0.2, 0.3 + rnd(i * 3 + j + 50) * 0.08, i * 7 + j * 3 + 100]);
       function blob(c, x, y, r, n) { for (var q = 0; q < 9; q++) { var a = q * 0.698, e = r * (0.86 + rnd(n + q) * 0.28), A = (q + 0.5) * 0.698, e2 = r * 1.06; if (!q) c.moveTo(x + Math.cos(a - 0.349) * r, y + Math.sin(a - 0.349) * r); c.quadraticCurveTo(x + Math.cos(a) * e * 1.12, y + Math.sin(a) * e * 1.12, x + Math.cos(A) * e2 * 0.95, y + Math.sin(A) * e2 * 0.95); } }
-      reveal(k, coat, land + 40, '#fff,#d8f3f2 32%,#3fa9ae 72%,#006778', 0.86, 460, { at: open + 80 });
+      reveal(k, open - 60, land + 40, '#fff,#d8f3f2 32%,#3fa9ae 72%,#006778', 0.86, 460, { at: open + 80 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, p, x, y, s = Math.min(1, W / 2.5), z = on(t, close, coat + 30), w = 4.4 * s * Math.pow(9, z * z), g = on(t, open, land);
-        if (t < coat + 40) {
+        var i, p, x, y, s = Math.min(1, W / 2.5), g = on(t, open, land), hole = Math.pow(g, 1.25) * 1.02, w = 3.8 * s, lead = mix(-W - w * 0.6, W + w * 0.7, on(t, from, past));
+        if (t < open) {
           sky(c, W, H, m, ['#00171c', '#003840', '#005b66']);
           // jungle: three layers of big leaves
           [['#00444d', 0.95, 11, 3], ['#002c33', 0.75, 9, 21], ['#00161a', 0.6, 8, 47]].forEach(function (l, n) { for (i = 0; i < l[2] * 2; i++) { var top = i % 2, X = -W + (i / (l[2] * 2 - 1)) * W * 2, a = (top ? 3.14 : 0) + (rnd(i + l[3]) - 0.5) * 1.1 + Math.sin(t / 500 + i) * 0.03, h = l[1] * H * (0.55 + rnd(i + l[3] + 9) * 0.6); c.save(); c.translate(X, top ? m - H - 0.1 - n * 0.1 : m + H + 0.1 + n * 0.1); c.rotate(a); c.scale(h * 0.62, h); path(c, l[0], 'M0 0C-.34 -.3 -.3 -.75 0 -1C.3 -.75 .34 -.3 0 0Z'); c.restore(); } });
-          eyes.forEach(function (e, n) {
-            p = on(t, 60 + n * 48, 130 + n * 48); if (!p) return; var blink = Math.abs(Math.sin(t / 260 + n * 1.7)) < 0.12 ? 0.1 : 1, r = 0.17 * e[2] * s * 1.15; x = e[0] * W; y = m + e[1] * H;
-            [-1, 1].forEach(function (d) { c.save(); c.translate(x + d * r * 1.35, y); c.rotate(d * 0.28); c.scale(r, r * p * blink); path(c, '#ffd23f', 'M-1 .1C-.5 -.75 .5 -.75 1 -.1C.5 .6 -.5 .6 -1 .1Z'); dot(c, '#00161a', 0, -0.03, 0.2, 0.5); c.restore(); });
-          });
-          // the jaguar: across once, far off, then back and past your face
-          p = on(t, 330, 720); if (p && p < 1) put(c, cat, 8, t / 42 % 8, mix(W + 1.6 * s, -W - 1.6 * s, p), m + H * 0.42, 2.7 * s, 0, 1);
-          if (t > close - 200) { p = on(t, close - 200, coat); put(c, cat, 8, t / 42 % 8, mix(-W - 2.3 * s, 0, out(p)) - z * z * w * 0.05, m + H * 0.05, w, 0, 1, true); }
+          // the eyes: slits that slant down to the middle, sharp at both ends
+          eyes.forEach(function (e, n) { p = out(on(t, 60 + n * 42, 170 + n * 42)); if (!p) return; var r = 0.23 * e[2] * s; x = e[0] * W; y = m + e[1] * H; [-1, 1].forEach(function (d) { c.save(); c.translate(x + d * r * 1.25, y); c.scale(d * r, r * p); path(c, '#ffd23f', 'M-1 .42L1.1 -.62C1.02 .1 .5 .62 -.1 .6C-.5 .6 -.8 .52 -1 .42Z'); path(c, '#00161a', 'M.16 -.16L.34 -.25C.4 .1 .34 .4 .24 .58C.12 .4 .1 .1 .16 -.16Z'); c.restore(); }); });
+          // two run across further off, one each way
+          [[210, 560, -1, 1.9, 0.12], [360, 740, -1, 2.5, 0.46]].forEach(function (q) { p = on(t, q[0], q[1]); if (p && p < 1) put(c, cat, 8, (t / 42 + q[0]) % 8, q[2] * mix(-W - q[3] * 0.6, W + q[3] * 0.6, p), m + H * q[4], q[3] * s, 0, 1, q[2] > 0); });
         }
-        // its coat, close up; then every spot becomes a hole
-        if (t > coat - 60) {
-          var zoom = 0.62 + 0.38 * out(on(t, coat - 60, open + 60)), hole = Math.pow(g, 1.25) * 1.02;
-          c.globalAlpha = on(t, coat - 60, coat); c.save(); c.translate(0, m * 0.6); c.scale(zoom, zoom); if (hole < 0.95) full(c, W / zoom, H / zoom, m, '#f2a71b');
-          c.fillStyle = '#ffc64a'; c.beginPath(); if (!g) spots.forEach(function (q) { blob(c, q[0] + 0.42, q[1] + 0.36, 0.09, q[3] + 4); }); c.fill();
-          [['#1a1206', 1.25, 0], ['#c97a10', 0.62, 1]].forEach(function (l) { if (l[2] && g > 0.02) return; c.fillStyle = l[0]; c.beginPath(); spots.forEach(function (q) { if (Math.abs(q[0]) < (W + 0.8) / zoom && Math.abs(q[1]) < (H + 1) / zoom) blob(c, q[0], q[1], q[2] * l[1] + hole * 1.05, q[3]); }); if (hole < 0.95) c.fill(); });
-          if (g < 0.02) { c.fillStyle = '#1a1206'; c.beginPath(); spots.forEach(function (q) { blob(c, q[0] + 0.03, q[1] - 0.02, 0.055, q[3] + 2); }); c.fill(); c.strokeStyle = '#f2a71b'; c.lineWidth = 0.09; c.beginPath(); spots.forEach(function (q) { [0, 2.3, 4].forEach(function (o) { var a = o + rnd(q[3]) * 6; c.moveTo(q[0] + Math.cos(a) * q[2] * 0.6, q[1] + Math.sin(a) * q[2] * 0.6); c.lineTo(q[0] + Math.cos(a) * q[2] * 1.4, q[1] + Math.sin(a) * q[2] * 1.4); }); }); c.stroke(); }
-          if (g > 0) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); spots.forEach(function (q) { blob(c, q[0], q[1], 0.02 + hole * 1.25, q[3]); }); c.fill('nonzero'); c.globalCompositeOperation = 'source-over'; }
-          c.restore(); c.globalAlpha = 1;
+        // the coat spreads from where the big one has just been: each spot grows with a patch of gold around it
+        if (t > from) {
+          var grow = spots.map(function (q) { return t >= open ? 1 : out(on(lead - w * 0.15 - q[0] - Math.abs(q[1] - m) * 0.35, 0, 2.2)); }), all = t >= open;
+          if (all && hole < 0.95) full(c, W, H, m, '#f2a71b');
+          function each(col, fn) { c.fillStyle = col; c.beginPath(); spots.forEach(function (q, n) { if (grow[n] && Math.abs(q[0]) < W + 0.9 && Math.abs(q[1] - m) < H + 0.9) fn(q, grow[n]); }); c.fill(); }
+          if (!all) each('#f2a71b', function (q, u) { blob(c, q[0], q[1], u * 0.74, q[3]); });
+          if (hole < 0.95) each('#1a1206', function (q, u) { blob(c, q[0], q[1], u * q[2] * 1.25 + hole * 1.05, q[3]); });
+          if (g < 0.02) {
+            each('#c97a10', function (q, u) { blob(c, q[0], q[1], u * q[2] * 0.62, q[3]); }); each('#1a1206', function (q, u) { blob(c, q[0] + 0.03, q[1] - 0.02, u * 0.055, q[3] + 2); });
+            c.strokeStyle = '#f2a71b'; c.lineWidth = 0.09; c.beginPath(); spots.forEach(function (q, n) { var u = grow[n]; if (u) [0, 2.3, 4].forEach(function (o) { var a = o + rnd(q[3]) * 6; c.moveTo(q[0] + Math.cos(a) * q[2] * 0.6 * u, q[1] + Math.sin(a) * q[2] * 0.6 * u); c.lineTo(q[0] + Math.cos(a) * q[2] * 1.4 * u, q[1] + Math.sin(a) * q[2] * 1.4 * u); }); }); c.stroke();
+          }
+          if (g) { c.globalCompositeOperation = 'destination-out'; each('#000', function (q) { blob(c, q[0], q[1], 0.02 + hole * 1.25, q[3]); }); c.globalCompositeOperation = 'source-over'; }
+          if (t < past) put(c, cat, 8, t / 42 % 8, lead, m + H * 0.04, w, 0, 1, true);
         }
         wake(c, t, W, H, m);
       });
-      k.shake(coat - 40);
+      k.shake(700); k.shake(840);
     },
     // a black Kansas twister lit red from inside tears across the plain and spits the logo out
     KC: function (k) {
