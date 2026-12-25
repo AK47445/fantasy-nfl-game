@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1760, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1760, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -157,38 +157,27 @@
       k.logo([[-0.5, 0, 0.9, 0, 0], [-0.5, 0, 0.9, 0, 1, 0.02], [0.12, 0, 1.12, 4, 1, 0.55], [0, 0]], 420, 1150, OUT);
       times(14, function (i) { var a = -3 + i * 0.22; k.near('puff', 150 + i % 3 * 60, [[0, 0.4, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 0.8 + 0.7, 1, 120, 0.8, 0.4], [Math.cos(a) * 2.6, 0.9, 1.5, 200, 0]], 850, 1210, { ease: OUT }); });
     },
-    // a panther's paw swipes twice, and the logo is there behind the claw marks
+    // black panthers leap in from both sides over electric blue, bigger every time, until two giant ones cross and black out the screen; they run on and the logo is behind them
     CAR: function (k) {
-      var B = 1500, edge = '#bfe9ff', cut = 210, rips = [[1, 300], [-1, 720]], end = 1230;
-      // one claw mark, drawn as far as "to" along its length, w wide in percent of the box
-      function mark(i, dir, to, w) {
-        var a = [], b = [], n = 12, x0 = 50 + dir * 22, x1 = 50 - dir * 22, gap = (i - 1.5) * 8.5;
-        for (var j = 0; j <= n; j++) {
-          var t = Math.min(j / n, to), y = 30 + t * 40 + Math.abs(i - 1.5) * (t - 0.5) * 3, x = x0 + (x1 - x0) * t + gap + Math.sin(t * 3.14) * dir * 3, s = w * Math.pow(Math.sin(Math.min(t + 0.02, 1) * 3.1), 0.7) * (j % 2 ? 1 : 0.86);
-          a.push((x - s).toFixed(2) + '% ' + (y - s * 0.3).toFixed(2) + '%'); b.unshift((x + s).toFixed(2) + '% ' + (y + s * 0.3).toFixed(2) + '%');
+      var land = 1700, dark = 1200, cat = img('toonjaguar'), black, pairs = [[40, 0.55, 0.9, 0.7], [220, 0.2, 1.25, 1], [420, 0.8, 1.8, 0.9]];
+      reveal(k, dark, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: dark + 90 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1, W / 2.5), z, y, u, w = H * 8;
+        if (t < dark) {
+          sky(c, W, H, m, ['#0070b0', '#0095e0', '#3cc3ff']);
+          for (i = 0; i < 7; i++) { z = (i - 3) * W * 0.36; c.globalAlpha = 0.35 + 0.35 * Math.sin(t / 130 + i * 2); limb(c, '#9fe2ff', [[z, m - H - 0.2], [z + 0.25, m - H * 0.6], [z - 0.12, m - H * 0.5], [z + 0.2, m - H * 0.05], [z - 0.05, m + H * 0.02], [z + 0.15, m + H * 0.5]], 0.05); } c.globalAlpha = 1;
         }
-        return 'polygon(' + a.concat(b).join(',') + ')';
-      }
-      // bright torn edges first, then the views through the tears, so crossing marks open into one bigger hole
-      [1, 0].forEach(function (glow) {
-        rips.forEach(function (rip) {
-          times(4, function (i) {
-            var d = k.box(B, B, 'background:' + (glow ? edge : 'radial-gradient(closest-side,#0a94d6,#00456b 55%,#001a2b)')), w = glow ? 2.9 : 2.4, dir = rip[0], ms = end - rip[1];
-            if (!glow) { var l = k.paint('../logos/CAR'); l.style.cssText += ';position:absolute;left:50%;top:50%;width:' + k.size * 1.4 + 'px;height:' + k.size * 1.4 + 'px;margin:' + -k.size * 0.7 + 'px'; d.appendChild(l); }
-            k.raw(d, 0, 0, [{ clipPath: mark(i, dir, 0, w), opacity: 1 }, { clipPath: mark(i, dir, 1, w), opacity: 1, offset: cut / ms }, { clipPath: mark(i, dir, 1, w * 1.2), opacity: 1, offset: 0.9 }, { clipPath: mark(i, dir, 1, 6.5), opacity: 1, offset: 0.995 }, { clipPath: mark(i, dir, 1, 6.5), opacity: 0 }], ms, rip[1] + i * 18, { ease: 'linear' });
-          });
+        black = black || flat(cat); if (!black) return;
+        pairs.forEach(function (b) {
+          u = on(t, b[0], b[0] + 680); var v = b[2] * 1.5 * s + 0.4; if (!u || u === 1) return;
+          [-1, 1].forEach(function (d) { put(c, black, 8, (3 + u * 5) % 8, d * (W + v * 0.6) * (1 - u * 2), m + H * b[1] - Math.sin(u * 3.14) * b[3] * H * 0.7, v, -d * Math.cos(u * 3.14) * 0.42, 1, d < 0); });
         });
+        if (t < dark) for (i = 0; i < 46; i++) { z = -W - 0.2 + i * (W * 2 + 0.4) / 45; y = 0.35 + rnd(i) * 0.5; poly(c, '#000', [[z - 0.12, m + H + 0.3], [z + (rnd(i + 5) - 0.5) * 0.3 + Math.sin(t / 160 + i) * 0.04, m + H - y], [z + 0.12, m + H + 0.3]]); }
+        // the two giants, in the middle of the screen together at "dark"
+        u = (t - dark) / (t < dark ? 480 : 370); if (u > -1) [-1, 1].forEach(function (d) { put(c, black, 8, (6 + u * 3 + 8) % 8, -d * u * (W + w * 0.52), m + H * 0.35 + u * u * 0.6, w, 0, 1, d < 0); });
+        wake(c, t, W, H, m);
       });
-      // the paw: its claws ride the front of the marks, in and out along the same line
-      rips.forEach(function (rip) {
-        var dir = rip[0], P = 540, paw = k.pic('claws', P, P * 2.08), pt = function (t) { return [(22 - 44 * t) * dir * B / 100, (-20 + 40 * t) * B / 100]; }, ms = cut * 3.1;
-        paw.style.cssText += ';filter:contrast(1.3) brightness(.82);margin:' + -0.9 * P * 2.08 * k.zoom + 'px 0 0 ' + -P / 2 * k.zoom + 'px;transform-origin:50% 90%;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)';
-        k.raw(paw, 0, 0, [[-0.95, 1.12, 0], [0, 1, 1.05 / 3.1 + 0.001], [1, 1, 2.05 / 3.1], [2.7, 1.1, 1]].map(function (p) { var q = pt(p[0]); return { transform: 'translate(' + q[0] * k.zoom + 'px,' + q[1] * k.zoom + 'px) scaleX(' + dir + ') rotate(' + (38 + p[0] * 10) + 'deg) scale(' + p[1] + ')', offset: p[2] }; }), ms, rip[1] - cut * 1.05, { ease: 'linear' });
-        k.shake(rip[1] + 60);
-      });
-      k.shake(1140);
-      k.logo([[0, 0, 1.4, 0, 0], [0, 0, 1.4, 0, 1, 0.1], [0, 0, 1.55, -3, 1, 0.4], [0, 0]], 460, end - 60); k.ring(end - 30, 12);
-      times(20, function (i) { var a = i * 0.314, r = 1.6 + i % 4 * 0.5; k.near(k.box(18 + i % 3 * 16, 26 + i % 4 * 10, 'background:' + (i % 2 ? '#0b1116' : '#0085CA') + ';clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%)'), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 1, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 200, 1, 0.4], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 1.6, 0.6, 520, 0]], 800, end - 70, { ease: OUT }); });
+      k.shake(dark - 40);
     },
     // a rush through a dark pine forest towards a huge orange sun, a shadow bear walks out in front of it and roars, and the last pines close in and part on the logo
     CHI: function (k) {
