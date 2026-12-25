@@ -799,25 +799,33 @@
       });
       k.shake(fire + 40); k.shake(fire + 160);
     },
-    // French Quarter at midnight: the iron gates creak open in the fog and the gold pours through
+    // the great gates of a New Orleans garden shake three times and burst open, and the light behind them is the logo
     NO: function (k) {
-      var z = k.zoom, low = (innerHeight - k.top) / k.unit, top = -k.top / k.unit, mid = (low + top) / 2, H = innerHeight / z * 1.0, gh = Math.min(H, innerWidth / z / 2 / 0.33), gw = gh * 430 / 940;
-      k.near(k.box(900, 900, 'border-radius:50%;background:radial-gradient(closest-side,#fff8dc,#ffd97a 22%,rgba(211,188,141,.55) 48%,rgba(160,110,30,.2) 72%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 0.28, 0, 0.5, 0.3], [0, 0, 0.5, 0, 0.8, 0.5], [0, 0, 1.7, 0, 1, 0.85], [0, 0, 2.6, 0, 0]], 1650, 60, { under: true });
-      k.near(k.box(2000, 2000, 'border-radius:50%;background:repeating-conic-gradient(rgba(255,220,140,.42) 0 4deg,transparent 7deg 13deg,rgba(255,220,140,.25) 16deg 18deg,transparent 22deg 30deg);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)'), 0, [[0, 0, 0.3, 0, 0], [0, 0, 0.6, 6, 0.3, 0.4], [0, 0, 1, 18, 1, 0.85], [0, 0, 1.3, 26, 0]], 1650, 60, { under: true });
-      function fog(n, front) { times(n, function (i) { var x = -2.6 + i * 5.2 / (n - 1), s = i % 2 ? 1 : -1; k.near(k.paint('puff', 'sepia(.55) brightness(' + (front ? 0.75 : 0.5) + ')'), 560, [[x, low * 0.8, 1, i * 47, 0], [x + s * 0.15, low * 0.74, 1.25, i * 47 + 12, 0.7, 0.25], [x + s * 0.4, low * 0.7, 1.4, i * 47 + 25, 0.65, 0.7], [x * 2, low * 0.9, 1.7, i * 47 + 40, 0]], 1700, i * 20, { under: !front }); }); }
-      fog(3, false);
-      // each half hangs on its outer post; both swing towards you
-      var wall = k.box(0, 0, 'perspective:' + 1100 * z + 'px;transform-style:preserve-3d');
-      [1, -1].forEach(function (s) {
-        var g = k.pic('gate', gw, gh), hold = k.box(0, 0, 'position:absolute;transform-style:preserve-3d;transform:scaleX(' + s + ')'); g.style.cssText += ';position:absolute;left:0;margin:' + -gh * z / 2 + 'px 0 0 ' + -gw * z * 0.867 + 'px;transform-origin:14.7% 50%';
-        g.animate([{ transform: 'rotateY(0)', offset: 0 }, { transform: 'rotateY(0)', offset: 0.27 }, { transform: 'rotateY(4deg)', offset: 0.31 }, { transform: 'rotateY(1deg)', offset: 0.36 }, { transform: 'rotateY(7deg)', offset: 0.42, easing: 'cubic-bezier(.5,0,.4,1)' }, { transform: 'rotateY(88deg)', offset: 0.92 }, { transform: 'rotateY(92deg)', offset: 1 }], { duration: 1450, fill: 'both' });
-        hold.appendChild(g); wall.appendChild(hold);
+      var land = 1420, open = 640, ink = '#0b0a08', gold = '#d3bc8d', lit = '#f3e3bd', dim = '#9c8350';
+      // a fleur-de-lis, about 1 tall, its middle at 0, 0
+      function lily(c, col) { path(c, col, 'M0 -.55C.16 -.34 .2 -.18 .1 .06L.05 .14L-.05 .14L-.1 .06C-.2 -.18 -.16 -.34 0 -.55Z'); path(c, col, 'M.1 .12C.12 -.1 .28 -.26 .42 -.16C.54 -.06 .46 .12 .33 .08C.4 .02 .34 -.06 .27 0C.2 .06 .2 .1 .19 .14ZM-.1 .12C-.12 -.1 -.28 -.26 -.42 -.16C-.54 -.06 -.46 .12 -.33 .08C-.4 .02 -.34 -.06 -.27 0C-.2 .06 -.2 .1 -.19 .14Z'); path(c, col, 'M-.25 .14L.25 .14L.25 .22L-.25 .22ZM-.06 .22L.06 .22L.12 .4L0 .5L-.12 .4ZM.1 .22C.12 .34 .24 .36 .28 .28L.2 .22ZM-.1 .22C-.12 .34 -.24 .36 -.28 .28L-.2 .22Z'); }
+      reveal(k, 300, land + 60, '#fff,#fff6df 30%,#ecd59c 70%,#c2a25e', 0.72, 620, { at: open + 40, ease: 'cubic-bezier(.3,.1,.3,1)' });
+      film(k, land + 80, function (c, t, W, H, m) {
+        var i, j, bang = 0, g = on(t, open, land - 40), sw = g * g * (3 - 2 * g), n = Math.max(3, Math.round(W / 0.62)), gap = W / n;
+        [60, 255, 450].forEach(function (b, q) { var a = on(t, b, b + 185); if (a && a < 1) bang += Math.sin(a * 22) * (1 - a) * (0.03 + q * 0.012); });
+        [-1, 1].forEach(function (d) {
+          // each gate turns on its hinge at the side of the screen
+          c.save(); c.translate(d * (W + 0.05), 0); c.transform(Math.max(0.001, Math.cos(sw * 1.5)), d * sw * -0.12, 0, 1 + sw * 0.28, 0, 0); c.translate(-d * (W + 0.05), 0); c.translate(d * Math.abs(bang), bang * 0.4);
+          var L = d > 0 ? 0 : -W - 0.6; c.fillStyle = '#1c1830'; c.fillRect(L, m - H - 1, W + 0.6, H * 2 + 2);
+          // night behind the bars: a moonlit garden
+          c.save(); c.beginPath(); c.rect(L, m - H - 1, W + 0.6, H * 2 + 2); c.clip(); c.fillStyle = '#2a2447'; for (i = 0; i < 7; i++) dot(c, '#2a2447', (rnd(i + (d > 0 ? 9 : 0)) * W) * d, m + H * (0.55 + rnd(i) * 0.3), 0.8); c.restore();
+          function bar(x, y, w, h) { c.fillStyle = '#000'; c.fillRect(x - w / 2 - 0.035, y - 0.035, w + 0.07, h + 0.07); c.fillStyle = gold; c.fillRect(x - w / 2, y, w, h); c.fillStyle = lit; c.fillRect(x - w / 2 + w * 0.12, y, w * 0.25, h); }
+          for (i = 0; i <= n; i++) { var x = d * (i * gap + 0.09), top = m - H * (0.62 + 0.26 * Math.pow(1 - i / n, 1.6)); if (i) { bar(x, top, 0.085, H * 3); c.save(); c.translate(x, top - 0.16); c.scale(0.62, 0.62); lily(c, '#000'); c.scale(0.86, 0.86); lily(c, gold); c.restore(); } }
+          // the rails, and a ring with a lily in it
+          [[-0.38, 0.13], [0.36, 0.13], [0.5, 0.08], [0.92, 0.16]].forEach(function (r) { c.fillStyle = '#000'; c.fillRect(L, m + H * r[0] - 0.035, W + 0.6, r[1] + 0.07); c.fillStyle = gold; c.fillRect(L, m + H * r[0], W + 0.6, r[1]); c.fillStyle = dim; c.fillRect(L, m + H * r[0] + r[1] * 0.65, W + 0.6, r[1] * 0.35); });
+          var X = d * W * 0.5, r = Math.min(0.62, W * 0.4); dot(c, '#000', X, m, r + 0.13); dot(c, gold, X, m, r + 0.09); dot(c, '#000', X, m, r - 0.03); dot(c, '#1c1830', X, m, r - 0.07); c.save(); c.translate(X, m); c.scale(r * 1.7, r * 1.7); lily(c, '#000'); c.scale(0.9, 0.9); lily(c, gold); c.restore();
+          bar(d * 0.1, m - H * 1.2, 0.17, H * 3); c.restore();
+        });
+        // the lock, until it breaks
+        if (t < open + 260) { var f = on(t, open - 20, open + 260); c.save(); c.translate(bang * 2 + f * 0.6, m + 0.08 + f * f * (H + 1.5) - Math.sin(f * 3.14) * 0.3); c.rotate(f * 2.4 + bang * 3); c.strokeStyle = '#000'; c.lineWidth = 0.17; c.beginPath(); c.arc(0, -0.2, 0.17, 3.14, 0); c.stroke(); c.strokeStyle = lit; c.lineWidth = 0.09; c.stroke(); poly(c, '#000', [[-0.33, -0.23], [0.33, -0.23], [0.33, 0.33], [-0.33, 0.33]]); poly(c, gold, [[-0.28, -0.18], [0.28, -0.18], [0.28, 0.28], [-0.28, 0.28]]); poly(c, dim, [[-0.28, 0.16], [0.28, 0.16], [0.28, 0.28], [-0.28, 0.28]]); dot(c, '#000', 0, -0.02, 0.07); poly(c, '#000', [[-0.035, 0], [0.035, 0], [0.055, 0.16], [-0.055, 0.16]]); c.restore(); }
+        wake(c, t, W, H, m);
       });
-      k.near(wall, 0, [[0, mid, 0.94, 0, 0], [0, mid, 0.96, 0, 1, 0.16], [0, mid, 1, 0, 1, 0.5], [0, mid * 0.5, 1.5, 0, 1, 0.88], [0, 0, 2.1, 0, 0]], 1450, 0);
-      fog(4, true); k.shake(60); k.shake(255); k.shake(450); k.shake(1180);
-      times(40, function (i) { var a = i * 2.4, r = 1.1 + i % 6 * 0.4, s = 5 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff1c4;box-shadow:0 0 14px 4px #e2a93a'), 0, [[Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.5, Math.sin(a) * r - 0.7, 0.3, 0, 0]], 1000, 900 + i * 14, { ease: 'ease-out' }); });
-      k.near(k.paint('../logos/NO', 'brightness(0)'), k.size / z, [[0, 0, 0.1, 0, 0], [0, 0, 0.16, 0, 1, 0.3], [0, 0, 1.25, 0, 1, 0.95], [0, 0, 1.3, 0, 0]], 800, 640, { ease: 'ease-in', gone: true }); // first only its shadow, walking out of the light
-      k.flash(1370); k.logo([[0, 0, 1.25, 0, 0], [0, 0, 1.32, 0, 1, 0.3], [0, 0]], 420, 1380); k.shake(1420); k.ring(1420, 14);
+      [60, 255, 450, open].forEach(k.shake);
     },
     // a giant walks through from left to right: only the legs fit on screen, every step shakes it, and the logo drops in behind
     NYG: function (k) {
