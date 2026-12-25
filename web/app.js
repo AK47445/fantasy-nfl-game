@@ -201,8 +201,8 @@
     return F.db.collection('users').doc(user.uid).get().then(function (d) {
       if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
-      var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
       syncLook(d.exists && d.data().look);
+      var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
       Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
       keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
@@ -348,7 +348,7 @@
     if (!signedIn()) { try { localStorage.setItem(PKEY, JSON.stringify(s)); } catch (e) {} return; }
     fb().then(function (F) {
       return F.db.collection('daily').doc(boardDay(s.day)).collection('scores').doc(user.uid).set({
-        name: user.displayName || 'Player', photo: user.photoURL || '', points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
+        name: look.name ? P.nice(look.name) : P.short(user.displayName), photo: P.pack(look.icon, look[SPORT], user.photoURL), points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
       });
     }).then(function () { try { localStorage.removeItem(PKEY); } catch (e) {} }).catch(function () { /* already on the board today: the first try is the one that counts */ });
   }
@@ -364,7 +364,8 @@
     }).then(function (all) {
       var rows = all.filter(function (r) { return r.x; }).sort(function (a, b) { return b.x.points - a.x.points; }), rest = all.filter(function (r) { return !r.x; });
       return '<ol class="lboard">' + rows.map(function (r, i) {
-        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
+        var l = P.row(r.x);
+        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (P.face(l.icon, l.team) || R.friends.face(r.uid)) + '<b>@' + esc(r.name) + '</b>' + P.logo(l.team) + '<span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
       }).join('') + rest.map(function (r) {
         return '<li class="wait"><span class="rk">–</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
       }).join('') + '</ol>' + (all.length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you stack up.</p>' : '');
@@ -390,8 +391,9 @@
       var rows = q.docs.map(function (d) { var x = d.data(); x.uid = d.id; return x; });
       var mine = user && rows.filter(function (r) { return r.uid === user.uid; })[0];
       put((rows.length ? '<ol class="lboard">' + rows.map(function (r, i) {
-        return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>') +
-          '<b>' + esc((r.name || 'Player').split(' ')[0] + ((r.name || '').split(' ')[1] ? ' ' + r.name.split(' ')[1][0] + '.' : '')) + '</b><span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
+        var l = P.row(r);
+        return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (P.face(l.icon, l.team) || (l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>')) +
+          '<b>' + esc(l.name) + '</b>' + P.logo(l.team) + '<span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
       }).join('') + '</ol>' : '<p class="muted">Nobody\'s on the board yet today. Be the first.</p>') +
         (signedIn() ? (mine ? '' : '<p class="muted">Play today\'s challenge to get on the board. Your first try is the one that counts.</p>')
           : '<p class="muted"><button type="button" class="linkish" id="boardSign">Sign in with Google</button> to put your score on the board.</p>'));
@@ -515,7 +517,7 @@
       var day = todayDay();
       return fb().then(function (F) { return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(1).get(); }).then(function (q) {
         var x = q.docs[0] && q.docs[0].data();
-        return x ? { day: day, name: (x.name || 'Player').split(' ')[0], points: x.points || 0 } : null;
+        return x ? { day: day, name: P.row(x).name, points: x.points || 0 } : null;
       });
     } };
 })();
