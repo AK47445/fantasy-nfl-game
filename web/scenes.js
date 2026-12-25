@@ -892,7 +892,7 @@
       });
       [430, 580, 720, 830].forEach(k.shake); k.shake(boom1); k.shake(boom1 + 90);
     },
-    // the Liberty Bell as a big flat shape swings across the sky; each ring cracks it more, the third splits the bell and the whole screen, and shadow eagles pour out past you with the logo behind them
+    // the Liberty Bell in bronze swings across a clear bright sky; each ring cracks it more, the third splits the bell and the whole screen, and shadow eagles pour out past you with the logo behind them
     PHI: function (k) {
       var land = 1640, rings = [330, 650, 970], split = 1040, bird = img('tooneagle'), shade, ink = '#01191d';
       reveal(k, rings[2], land + 40, '#fff,#e3f1f0 32%,#5f9c9b 72%,#004c54', 0.86, 460, { at: split + 40 });
@@ -901,19 +901,19 @@
         // it hangs from above and swings; it strikes at the end of each swing, and at the third stops in the middle
         swing = t < rings[2] ? Math.cos((t - rings[0]) / 320 * 3.1416) * 0.36 * (t < rings[0] ? out(on(t, 0, 260)) : t > rings[1] ? 1 - ease(on(t, rings[1], rings[2])) : 1) : 0;
         if (t > rings[1] && t < rings[2]) swing = -0.36 * (1 - ease(on(t, rings[1], rings[2])));
+        swing *= Math.min(1, W * 0.55 / ((H + 1.35 - m) * 0.36)); // a long rope on a tall screen would swing it off the sides
         var drop = (1 - out(on(t, 0, 300))) * (H * 2 + 1), py = m - H - 1.1 - drop, len = H + 1.35 - m;
         rings.forEach(function (r) { last = Math.max(last, on(t, r, r + 30) * (1 - on(t, r, r + 260))); });
         for (i = 0; i <= n; i++) zig.push([(rnd(i + 3) - 0.5) * 0.45 + (i % 2 ? 0.08 : -0.08), m - H - 0.3 + i * (H * 2 + 0.6) / n]);
         function scene() {
-          sky(c, W, H, m, ['#00333a', '#0a6b70', '#a8d8c8']); dot(c, 'rgba(230,250,240,.3)', 0, 0, 1.95 * s); dot(c, '#e9f7ee', 0, 0, 1.65 * s);
+          sky(c, W, H, m, ['#1f9a98', '#6fcabd', '#dff6ec']); dot(c, 'rgba(255,255,255,.35)', 0, 0, 1.95 * s); dot(c, '#fff', 0, 0, 1.65 * s);
+          for (i = 0; i < 6; i++) { var X = ((rnd(i) * 2 - 1) * (W + 1) + t / 2600 + W + 1.5) % (W * 2 + 3) - W - 1.5, Y = m + (i / 5 * 1.7 - 0.85) * H; [[-0.4, 0.06, 0.2], [0, -0.08, 0.3], [0.42, 0.05, 0.22]].forEach(function (q) { dot(c, '#f4fffb', X + q[0], Y + q[1], q[2]); }); c.fillStyle = '#f4fffb'; c.fillRect(X - 0.42, Y + 0.02, 0.86, 0.24); }
           rings.forEach(function (r) { for (i = 0; i < 2; i++) { var u = on(t, r + i * 70, r + 420 + i * 70); if (u && u < 1) { c.globalAlpha = 1 - u; c.strokeStyle = '#fff'; c.lineWidth = 0.09; c.beginPath(); c.arc(0, 0.2, (0.9 + u * 2.6) * s, 0, 7); c.stroke(); } } }); c.globalAlpha = 1;
-          // skyline, a row of old roofs with one clock tower
-          c.fillStyle = ink; c.fillRect(-W - 0.3, m + H - 0.35, W * 2 + 0.6, 1); for (i = 0; i < 15; i++) { var x = (i / 14 * 2 - 1) * W, h = 0.2 + rnd(i) * 0.35; poly(c, ink, [[x - 0.26, m + H], [x - 0.26, m + H - 0.3 - h], [x, m + H - 0.5 - h], [x + 0.26, m + H - 0.3 - h], [x + 0.26, m + H]]); } [-0.72].forEach(function (f) { var x = f * W, y = m + H - 0.6; poly(c, ink, [[x - 0.2, m + H], [x - 0.2, y - 0.5], [x - 0.13, y - 0.55], [x - 0.13, y - 0.85], [x, y - 1.35], [x + 0.13, y - 0.85], [x + 0.13, y - 0.55], [x + 0.2, y - 0.5], [x + 0.2, m + H]]); dot(c, '#ffe9a8', x, y - 0.28, 0.1); });
           // the bell
           c.save(); c.translate(0, py); c.rotate(swing + last * Math.sin(t / 11) * 0.012); limb(c, ink, [[0, -1], [0, len - 1.25 * s]], 0.14 * s); c.translate(0, len); c.scale(s, s);
           c.save(); c.rotate(-swing * 0.8); limb(c, ink, [[0, -0.2], [0, 1.02]], 0.1); dot(c, ink, 0, 1.06, 0.17); c.restore();
-          poly(c, ink, [[-0.75, -1.2], [0.75, -1.2], [0.62, -0.98], [-0.62, -0.98]]); [[ink, 0.07], ['#a5acaf', 0]].forEach(function (l) { c.fillStyle = c.strokeStyle = l[0]; c.lineWidth = l[1] * 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-0.38, -0.94); c.quadraticCurveTo(0, -1.12, 0.38, -0.94); c.bezierCurveTo(0.62, -0.4, 0.56, 0.4, 1.02, 0.84); c.lineTo(1.02, 0.96); c.lineTo(-1.02, 0.96); c.lineTo(-1.02, 0.84); c.bezierCurveTo(-0.56, 0.4, -0.62, -0.4, -0.38, -0.94); c.closePath(); c.fill(); if (l[1]) c.stroke(); });
-          path(c, '#d5dadc', 'M-.3 -.88C-.48 -.3 -.42 .4 -.8 .82L-.6 .82C-.28 .4 -.34 -.3 -.16 -.92Z'); [[-0.62, 0.45], [-0.5, 0.49], [0.5, 0.71], [0.62, 0.79]].forEach(function (q) { limb(c, ink, [[-q[1], q[0]], [q[1], q[0]]], 0.03); });
+          poly(c, ink, [[-0.75, -1.2], [0.75, -1.2], [0.62, -0.98], [-0.62, -0.98]]); [[ink, 0.07], ['#c98f45', 0]].forEach(function (l) { c.fillStyle = c.strokeStyle = l[0]; c.lineWidth = l[1] * 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-0.38, -0.94); c.quadraticCurveTo(0, -1.12, 0.38, -0.94); c.bezierCurveTo(0.62, -0.4, 0.56, 0.4, 1.02, 0.84); c.lineTo(1.02, 0.96); c.lineTo(-1.02, 0.96); c.lineTo(-1.02, 0.84); c.bezierCurveTo(-0.56, 0.4, -0.62, -0.4, -0.38, -0.94); c.closePath(); c.fill(); if (l[1]) c.stroke(); });
+          path(c, '#efc685', 'M-.3 -.88C-.48 -.3 -.42 .4 -.8 .82L-.6 .82C-.28 .4 -.34 -.3 -.16 -.92Z'); [[-0.62, 0.45], [-0.5, 0.49], [0.5, 0.71], [0.62, 0.79]].forEach(function (q) { limb(c, ink, [[-q[1], q[0]], [q[1], q[0]]], 0.03); });
           // the crack, further with every ring
           var far = Math.max(on(t, rings[0], rings[0] + 60) * 0.35, on(t, rings[1], rings[1] + 60) * 0.7, on(t, rings[2], rings[2] + 60)), P = [[0.02, 0.98], [0.12, 0.7], [-0.06, 0.45], [0.1, 0.15], [-0.05, -0.15], [0.08, -0.45], [-0.03, -0.75], [0.03, -1.05]], cut = P.slice(0, 1 + Math.ceil(far * 7)); if (far) { limb(c, ink, cut, 0.09); if (far > 0.6) limb(c, '#fff6cf', cut, 0.035); } c.restore();
         }
