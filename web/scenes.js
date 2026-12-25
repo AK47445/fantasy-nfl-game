@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1560, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -318,31 +318,42 @@
       });
       hits.forEach(k.shake); k.shake(burst + 90);
     },
-    // a shadow cowboy spins a lasso in front of a silver moon, faster and wider, then throws it at you: the loop flies open around you and the logo is inside it
+    // a white star runs for it; the lasso catches it and hauls it back to the middle, and a white swirl spins it open into the Cowboys star
     DAL: function (k) {
-      var land = 1560, toss = 940, ink = '#020d22', stars = times2(50, function (i) { return [rnd(i) * 2 - 1, rnd(i + 60) * 1.3 - 1, 0.014 + rnd(i + 20) * 0.02]; });
-      reveal(k, toss, land + 40, '#fff,#eef2f8 32%,#8aa3cc 72%,#003594', 0.86, 460, { at: toss + 130 });
+      var land = 1700, T = 1190, C = 0.56, open = 1290, ink = '#020d22', edge = innerWidth / 2 / k.unit, f = Math.min(edge - 0.5, 2.6);
+      var way = [[edge + 0.8, -0.9], [f * 0.5, 0.5], [-f * 0.1, 0.95], [-f * 0.75, 0.3], [-f * 0.5, -0.9], [f * 0.35, -0.95], [f * 0.5, 0.1], [-f * 0.35, 0.75], [-f * 0.95, 0.15]];
+      function at(t) { // a smooth line through the points above
+        var s = Math.max(0, Math.min(0.9999, t)) * (way.length - 1), i = Math.floor(s), q = s - i, p = [i - 1, i, i + 1, i + 2].map(function (n) { return way[Math.max(0, Math.min(way.length - 1, n))]; });
+        return [0, 1].map(function (c) { return 0.5 * (2 * p[1][c] + (p[2][c] - p[0][c]) * q + (2 * p[0][c] - 5 * p[1][c] + 4 * p[2][c] - p[3][c]) * q * q + (3 * p[1][c] - p[0][c] - 3 * p[2][c] + p[3][c]) * q * q * q); });
+      }
+      // where the star is: free until C, then dragged in three hard pulls, fighting back in between
+      function star(t) {
+        if (t < C) { var p = at(t / C); return [p[0], p[1] - Math.abs(Math.sin(t * 26)) * 0.12]; }
+        var s = (t - C) / (0.96 - C), e = Math.min(1, s), pull = e === 1 ? 1 : (Math.floor(e * 3) + Math.pow(e * 3 % 1, 0.45) - 0.12 * Math.sin((e * 3 % 1) * 3.14)) / 3;
+        return [way[8][0] * (1 - pull), way[8][1] * (1 - pull) + (pull < 1 ? Math.sin(s * 40) * 0.05 : 0)];
+      }
+      function loop(t) { if (t >= C) return star(t).concat(Math.max(0.62, 1 - (t - C) * 9)); var q = t / C, p = at(q - 0.2 * Math.pow(1 - q, 0.6)), h = Math.pow(1 - q, 0.7); return [p[0], p[1] - 0.75 * h, 1.25 + 0.35 * h]; }
+      function points(x, y, r, turn) { return times2(10, function (i) { var a = turn + i * 0.62832, q = i % 2 ? r * 0.4 : r; return [x + Math.sin(a) * q, y - Math.cos(a) * q]; }); }
+      function shape(c, col, x, y, r, turn, line) { poly(c, col, points(x, y, r, turn)); if (line) { c.strokeStyle = line; c.lineWidth = Math.min(0.09, r * 0.16); c.lineJoin = 'round'; c.stroke(); } }
+      reveal(k, open - 20, land + 40, '#fff,#eef2f8 32%,#8aa3cc 72%,#003594', 0.86, 460, { at: open + 40 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1.25, W * 0.62), fy = m + H * 0.74, R = Math.min(1.55, W * 0.95), D = Math.hypot(W, H + Math.abs(m)) + 0.5, turn = t / 1000 * 9 + Math.pow(t / 1000, 3) * 7, hx = 0.34 * s, hy = fy - 2.18 * s, g = on(t, toss, land - 30), rise = 1 - out(on(t, 0, 320));
-        sky(c, W, H, m, ['#041e42', '#26508f', '#a9bfdf']); stars.forEach(function (q) { dot(c, '#fff', q[0] * W, m + q[1] * H, q[2]); }); dot(c, 'rgba(230,238,250,.25)', 0, m - H * 0.1, R * 1.2); dot(c, '#eef3fa', 0, m - H * 0.1, R);
-        // flat-topped hills, the ground and two cactuses
-        [[-0.75, 1, 0.55], [0.8, 1.2, 0.7]].forEach(function (q) { var x = q[0] * W, w = q[1], y = fy + 0.1; poly(c, '#143467', [[x - w, y], [x - w * 0.7, y - q[2]], [x + w * 0.65, y - q[2]], [x + w, y]]); });
-        c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.3, m + H + 0.5); for (i = 0; i <= 20; i++) { var X = -W - 0.3 + i * (W * 2 + 0.6) / 20; c.lineTo(X, fy + 0.02 + X * X * 0.02 + Math.sin(X * 2.1) * 0.03); } c.lineTo(W + 0.3, m + H + 0.5); c.fill();
-        [[-0.72, 1], [0.78, 0.8]].forEach(function (q) { var x = q[0] * W, z = q[1] * s, y = fy + 0.15; limb(c, ink, [[x, y], [x, y - 1.35 * z]], 0.24 * z); limb(c, ink, [[x, y - 0.5 * z], [x - 0.4 * z, y - 0.5 * z], [x - 0.4 * z, y - 0.95 * z]], 0.17 * z); limb(c, ink, [[x, y - 0.7 * z], [x + 0.38 * z, y - 0.7 * z], [x + 0.38 * z, y - 1.1 * z]], 0.17 * z); });
-        // the cowboy
-        c.save(); c.translate(0, fy + rise * 2.4 * s); c.scale(s, s); c.rotate(Math.sin(turn) * 0.02);
-        limb(c, ink, [[-0.12, -0.85], [-0.3, -0.42], [-0.24, 0]], 0.23); limb(c, ink, [[0.12, -0.85], [0.3, -0.42], [0.24, 0]], 0.23); limb(c, ink, [[-0.24, 0], [-0.42, 0.02]], 0.13); limb(c, ink, [[0.24, 0], [0.42, 0.02]], 0.13);
-        path(c, ink, 'M-.24 -.8L.24 -.8L.36 -1.52C.2 -1.62 -.2 -1.62 -.36 -1.52Z'); limb(c, ink, [[-0.3, -1.45], [-0.55, -1.1], [-0.3, -0.86]], 0.15); limb(c, ink, [[0.28, -1.46], [0.5, -1.72], [0.34 + Math.cos(turn) * 0.04, -2.12]], 0.15);
-        dot(c, ink, 0, -1.76, 0.19, 0.22); path(c, ink, 'M-.52 -1.92C-.3 -1.8 .3 -1.8 .52 -1.92C.5 -1.8 .3 -1.72 0 -1.72C-.3 -1.72 -.5 -1.8 -.52 -1.92Z'); path(c, ink, 'M-.25 -1.84C-.24 -2.1 -.18 -2.24 -.08 -2.22C-.02 -2.18 .02 -2.18 .08 -2.22C.18 -2.24 .24 -2.1 .25 -1.84Z'); c.restore();
-        // the rope: a tilted loop that swings round over his hat, then comes at you
-        hy += rise * 2.4 * s; var wide = mix(0.55, 1.25, ease(on(t, 150, toss - 80))) * s, cx = hx + Math.cos(turn) * wide * 0.32, cy = hy - 0.16 * s + Math.sin(turn) * 0.05 * s, tilt = Math.sin(turn) * 0.16, rx = wide, ry = wide * 0.27, th = 0.055 * s;
-        if (g) { var q = Math.pow(g, 1.8), fly = ease(on(t, toss, toss + 240)); cx = mix(cx, 0, fly); cy = mix(cy, 0, fly); tilt *= 1 - fly; rx = mix(wide, 0.6 * s, Math.sin(fly * 3.14) * 0.3) + q * D * 1.15; ry = mix(wide * 0.27, 1, fly) * mix(1, rx, fly); th *= 1 + g * 5; c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, toss, toss + 110); dot(c, '#000', cx, cy, rx, ry, tilt); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
-        var ka = 2.2, kx = cx + Math.cos(ka) * rx * Math.cos(tilt) - Math.sin(ka) * ry * Math.sin(tilt), ky = cy + Math.cos(ka) * rx * Math.sin(tilt) + Math.sin(ka) * ry * Math.cos(tilt);
-        [[ink, 1.9], ['#d9b97a', 1]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = th * l[1]; c.lineCap = 'round'; c.beginPath(); var drop = g ? ease(on(t, toss, toss + 170)) : 0; c.moveTo(mix(hx + Math.cos(turn) * 0.04 * s, kx + 0.4, drop), mix(hy + 0.06 * s, Math.max(ky, m + H) + 1, drop)); c.quadraticCurveTo(mix(hx, kx, 0.5) - 0.1 * (1 - drop), mix(mix(hy, ky, 0.5), ky + 0.6, drop), kx, ky); c.stroke(); c.beginPath(); c.ellipse(cx, cy, rx, ry, tilt, 0, 6.2832); c.stroke(); });
-        c.setLineDash([th * 1.1, th * 1.6]); c.strokeStyle = '#a8844a'; c.lineWidth = th * 0.55; c.lineCap = 'butt'; c.beginPath(); c.ellipse(cx, cy, rx, ry, tilt, 0, 6.2832); c.stroke(); c.setLineDash([]); dot(c, ink, kx, ky, th * 1.5); dot(c, '#d9b97a', kx, ky, th * 1.05);
+        var i, u = on(t, 40, 40 + T), p = star(u), l = loop(u), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.5, tilt = u < C ? Math.sin(u * 60) * 0.16 : -0.1, rx = l[2] * 1.05, ry = l[2] * 0.42, ly = l[1] + 0.1, th = 0.085, spin = u < C ? -u * 19 : -10.7 + Math.sin(u * 70) * 0.28 * (1 - on(u, 0.9, 0.96)), whirl = on(t, 1120, open), size = 0.62 + whirl * 0.2;
+        sky(c, W, H, m, ['#041e42', '#0b3a86', '#2f6bc4']); [2.6, 1.75].forEach(function (r, i) { shape(c, i ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.05)', 0, 0, r * Math.min(1.2, W / 2.2), 0); });
+        // one half of the loop: 0 the back, 1 the front, so that the star is inside it
+        function rope(half) { [[ink, 1.9], ['#d9b97a', 1]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = th * q[1]; c.lineCap = 'round'; c.beginPath(); c.ellipse(l[0], ly, rx, ry, tilt, half ? 0 : 3.1416, half ? 3.1416 : 6.2832); c.stroke(); }); c.setLineDash([th, th * 1.5]); c.lineCap = 'butt'; c.strokeStyle = '#a8844a'; c.lineWidth = th * 0.5; c.beginPath(); c.ellipse(l[0], ly, rx, ry, tilt, half ? 0 : 3.1416, half ? 3.1416 : 6.2832); c.stroke(); c.setLineDash([]); }
+        var held = t < open - 60; if (held) rope(0);
+        // flat streaks behind it, then the star
+        if (u > 0.01 && u < C) for (i = 5; i > 0; i--) { var q = star(Math.max(0, u - i * 0.013)); dot(c, ['#fff', '#cfe0ff', '#9dbcf0', '#6d97de', '#467bcf'][i - 1], q[0], q[1], 0.3 - i * 0.045); }
+        if (t < open) shape(c, '#fff', p[0], p[1], size, spin * (1 - whirl), ink);
+        if (held) { // the front of the loop, its knot, and the rope off to the right: slack while it chases, tight once it has caught
+          rope(1); var kx = l[0] + Math.cos(tilt) * rx, ky = ly + Math.sin(tilt) * rx, ex = W + 0.7, ey = 1.1, slack = u < C ? 0.7 + Math.sin(u * 30) * 0.3 : 0; [[ink, 1.9], ['#d9b97a', 1]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = th * q[1]; c.lineCap = 'round'; c.beginPath(); c.moveTo(kx, ky); c.quadraticCurveTo((kx + ex) / 2, (ky + ey) / 2 + slack, ex, ey); c.stroke(); }); dot(c, ink, kx, ky, th * 1.7); dot(c, '#d9b97a', kx, ky, th * 1.15);
+        }
+        // the swirl: fat white arms that wind in on the star, then it opens as a star-shaped window
+        if (whirl && t < open + 90) { c.save(); c.rotate(whirl * 4 + g * 2); var out1 = mix(D, 0.7, ease(whirl)); for (i = 0; i < 5; i++) { var A = [], B = []; for (var j = 0; j <= 16; j++) { var v = j / 16, a = i * 1.2566 + v * 2.4, r = mix(0.55, out1 + 0.4, v), w = 0.34 * Math.sin(v * 3.14) * (0.4 + r * 0.35); A.push([Math.cos(a) * (r + w), Math.sin(a) * (r + w)]); B.unshift([Math.cos(a) * (r - w), Math.sin(a) * (r - w)]); } poly(c, i % 2 ? '#cfe0ff' : '#fff', A.concat(B)); } c.restore(); }
+        if (t >= open) { var R = size + g * D * 2.7; [[ink, 0.42], ['#fff', 0.28]].forEach(function (q) { shape(c, q[0], 0, 0, R + q[1] * (0.3 + g * 3), 0); }); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, open, open + 110); shape(c, '#000', 0, 0, R, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
         wake(c, t, W, H, m);
       });
-      k.shake(toss + 20);
+      [C, C + 0.13, C + 0.27].forEach(function (q) { k.shake(40 + T * q); });
     },
     // stars come out over the Rockies and join up into a wild horse; the horse wakes, gallops across the sky and leaps right at you, and its whole body is a window onto the logo
     DEN: function (k) {
