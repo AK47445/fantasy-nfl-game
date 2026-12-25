@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'slot', 'splash', 'spraycan', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -78,28 +78,48 @@
     burst(k, 22, function (i) { var s = 90 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', i % 4 ? 0 : 1); }, 2.8, 800, 1290);
   }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
 
-  // a Brooklyn shop shutter gets tagged BK in white spray paint, then it rattles up and the logo is behind it
-  add('BKN', 1480, function (k) {
-    var side = Math.max(innerWidth, innerHeight) * 1.12, w = px(k, 3), v = k.box(w, w * 0.8, ''), NS = 'http://www.w3.org/2000/svg', up = -(innerHeight + side) / 2 / k.unit - 1, mid = (innerHeight / 2 - k.top) / k.unit, up1 = 0.83;
-    v.innerHTML = '<svg viewBox="-150 -120 300 240" width="100%" height="100%" style="overflow:visible" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path/><path/></svg>';
-    var tag = v.firstChild.firstChild, mist = tag.nextSibling, D = 'M-118 -78L-122 80M-120 -76C-20 -96 -12 -8 -112 -2C8 -6 4 88 -122 80M42 -84L36 84M124 -84L42 6L132 86';
-    [mist, tag].forEach(function (p, i) { p.setAttribute('d', D); p.setAttribute('stroke-width', i ? 21 : 44); p.setAttribute('stroke-opacity', i ? 1 : 0.16); });
-    var len = tag.getTotalLength(), t0 = 330, t1 = 1040, wall = k.box(0, 0, ''), door = k.pic('shutter', side / k.zoom, side / k.zoom), can = [], z = w * k.zoom / 300 / k.unit;
-    [mist, tag].forEach(function (p) { p.style.strokeDasharray = len + ' ' + len; p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: t1 - t0, delay: t0, fill: 'both' }); });
-    door.style.position = 'absolute'; door.style.top = mid * k.unit + 'px'; v.style.position = 'absolute'; wall.append(door, v);
-    // paint runs
-    [[-119, 62], [-40, 60], [38, 74], [118, 78], [-66, -4]].forEach(function (p, i) { var d = k.box(px(k, 0.07), px(k, 0.5 + i % 3 * 0.2), 'position:absolute;transform-origin:50% 0;border-radius:0 0 9px 9px;background:#fff;left:' + p[0] * z * k.unit + 'px;top:' + (p[1] * z + 0.25) * k.unit + 'px'); wall.appendChild(d); d.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: 620 + i * 90, easing: 'ease-out', fill: 'both' }); });
-    k.near(wall, 0, [[0, 0, 1], [0, 0, 1, 0, 1, 0.77], [0, 0.07, 1, 0, 1, 0.8], [0, -0.05, 1, 0, 1, 0.83], [0, 0.04, 1, 0, 1, 0.86], [0, up, 1]], 1500, 0, { ease: 'linear', gone: true });
-    // the can: in, two shakes, then its nozzle follows the letters
-    times(5, function (i) { can.push([1.35 - i * 0.05, (i % 2 ? -0.35 : 0.1), 1, i % 2 ? 16 : -8, 1, 0.05 + i * 0.045]); });
-    times(26, function (i, t) { var p = tag.getPointAtLength(len * t); can.push([p.x * z + 0.42, p.y * z + 0.32, 1, -10, 1, (t0 + t * (t1 - t0)) / 1250]); });
-    k.near(k.pic('spraycan', px(k, 1), px(k, 1.733)), 0, [[4.5, 1, 1, 30]].concat(can, [[4.5, 2.4, 1, 60]]), 1250, 0, { ease: 'linear', gone: true });
-    k.logo([[0, 0, 0.9, 0, 0], [0, 0, 0.9, 0, 1, 0.01], [0, 0, 0.9, 0, 1, 0.55], [0, 0, 1.12, 0, 1, 0.75], [0, 0]], 560, 1180); k.shake(1160); k.shake(1480); k.ring(1480, 14);
-    burst(k, 20, function (i) { var s = 10 + i % 4 * 9; return k.box(s, s, 'border-radius:50%;background:#fff'); }, 2.6, 700, 1470);
-  }, { lead: 1.3, fx: function (o, at, L) {
-    times(5, function (i) { X.clang(o, at(0.05 + i * 0.035), 0.35, 2600 + i % 2 * 500); }); [[0.24, 0.17], [0.42, 0.13], [0.56, 0.14]].forEach(function (p) { X.noise(o, at(p[0]), L * p[1], 0.75, 'bandpass', 5200, 4200, { q: 0.8, a: 0.02 }); });
-    times(12, function (i, t) { X.noise(o, at(0.79 + t * 0.21), 0.04, 0.8, 'bandpass', 900 + i * 90); }); X.whoosh(o, at(0.82), L * 0.18, 0.6, 300, 2200);
-  } });
+  // a run over the Brooklyn Bridge at night, all in black and white: its towers and its net of cables rush past, and the logo is at the end
+  add('BKN', 1540, function (k) {
+    var land = 1540, GAP = 7;
+    film(k, land + 60, function (c, t, W, H, m) {
+      var p = t / land, z0 = GAP * 4.35 * (0.35 * p + 0.65 * p * p), f = Math.max(H, W) * 0.95, hy = m * 0.55, sway = Math.sin(p * 7) * 0.1 * (1 - p), i, j, s, z, a;
+      function at(x, y, z) { var q = f / Math.max(0.12, z); return [(x + sway) * q, hy + y * q]; }
+      function line(a, b, w, col) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+      c.globalAlpha = on(t, 0, 120) * (1 - on(t, land - 40, land + 50));
+      c.fillStyle = '#030304'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // the city, far off
+      for (i = 0; i < 46; i++) { var bw = W * 2 / 44, bh = (0.12 + rnd(i) * 0.5 + (i % 9 === 4 ? 0.35 : 0)) * (1 + p * 0.5), bx = -W + i * bw; c.fillStyle = '#1b1b20'; c.fillRect(bx, hy - bh, bw * 0.86, bh); c.fillStyle = 'rgba(255,255,255,.75)'; for (j = 0; j < 5; j++) if (rnd(i * 7 + j) > 0.45) c.fillRect(bx + rnd(i + j * 3) * bw * 0.6, hy - bh * (0.15 + 0.75 * rnd(i * 3 + j)), 0.022, 0.03); }
+      // the deck: boards rushing under you
+      for (i = 44; i > 0; i--) { z = i * 0.5 - z0 % 1; if (z < 0.25) continue; a = Math.min(1, 1.6 / z + 0.05); var l = at(-1.15, 1, z), r = at(1.15, 1, z), l2 = at(-1.15, 1, z + 0.36), r2 = at(1.15, 1, z + 0.36); c.fillStyle = 'rgba(' + (i % 2 ? '205,205,212,' : '150,150,158,') + a * 0.85 + ')'; c.beginPath(); c.moveTo(l[0], l[1]); c.lineTo(r[0], r[1]); c.lineTo(r2[0], r2[1]); c.lineTo(l2[0], l2[1]); c.fill(); }
+      [-1.2, 1.2].forEach(function (x) { line(at(x, 0.62, 0.2), at(x, 0.62, 60), 0.02, '#fff'); });
+      // towers and cables, the farthest first
+      for (j = 5; j >= 0; j--) {
+        var tz = (Math.floor(z0 / GAP) + 1 + j) * GAP - z0, q;
+        [-1, 1].forEach(function (d) {
+          var X0 = d * 1.75, was = null;
+          for (i = 0; i <= 14; i++) { // the main cable hangs between two towers, with ropes down to the deck
+            s = i / 14; z = tz - GAP * (1 - s); if (z < 0.16) { was = null; continue; }
+            var cy = -2.9 + 3.1 * (1 - Math.pow(2 * s - 1, 2)), q = at(X0, cy, z), b = at(X0, 1, z), al = Math.min(1, 5 / z); if (was) line(was, q, Math.min(0.09, 0.16 / z + 0.012), 'rgba(255,255,255,' + al + ')'); was = q;
+            line(q, b, Math.min(0.035, 0.05 / z + 0.004), 'rgba(255,255,255,' + al * 0.8 + ')');
+            if (i > 6 && tz > 0.16) line(at(X0, -2.8, tz), b, Math.min(0.03, 0.04 / z + 0.003), 'rgba(255,255,255,' + al * 0.65 + ')'); // stays, fanning out of the tower: with the ropes they make the net
+            if (i < 7 && tz - GAP > 0.16) line(at(X0, -2.8, tz - GAP), b, 0.012, 'rgba(255,255,255,' + al * 0.5 + ')');
+          }
+        });
+        if (tz < 0.2) continue;
+        // the tower, with its pointed arch cut out
+        q = f / tz; c.save(); c.translate(sway * q, hy); c.scale(q, q);
+        var wall = new Path2D(); wall.rect(-2.7, -4.1, 5.4, 6.4); wall.moveTo(-1.45, 2.4); wall.lineTo(-1.45, -1.3); wall.quadraticCurveTo(-1.4, -2.5, 0, -3.3); wall.quadraticCurveTo(1.4, -2.5, 1.45, -1.3); wall.lineTo(1.45, 2.4); wall.closePath();
+        var v = Math.round(Math.min(1, 0.25 + 2.2 / (tz + 1)) * 120); c.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 6) + ')'; c.fill(wall, 'evenodd');
+        c.save(); c.clip(wall, 'evenodd'); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 0.035; c.beginPath(); for (i = 0; i < 20; i++) { s = -4.1 + i * 0.32; c.moveTo(-2.7, s); c.lineTo(2.7, s); for (var n = 0; n < 9; n++) { c.moveTo(-2.6 + n * 0.62 + i % 2 * 0.31, s); c.lineTo(-2.6 + n * 0.62 + i % 2 * 0.31, s + 0.32); } } c.stroke(); c.restore();
+        c.strokeStyle = '#fff'; c.lineWidth = 0.06; c.stroke(new Path2D('M-2.7 1V-4.1H2.7V1M-1.45 1V-1.3Q-1.4 -2.5 0 -3.3Q1.4 -2.5 1.45 -1.3V1')); c.fillStyle = '#fff'; c.fillRect(-2.85, -4.25, 5.7, 0.2); c.restore();
+      }
+      // the end of the bridge is one white light
+      p = on(t, 1180, land); if (p > 0) { a = Math.pow(p, 3) * Math.max(W, H) * 1.8 + 0.05; var g = c.createRadialGradient(0, hy * (1 - p), 0, 0, hy * (1 - p), a); g.addColorStop(0, '#fff'); g.addColorStop(0.55, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+    }, { under: true });
+    [540, 890, 1170, 1390].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.05, 0, 0], [0, 0, 0.1, 0, 1, 0.1], [0, 0, 1.4, 0, 1, 0.6], [0, 0, 0.93, 0, 1, 0.82], [0, 0]], 440, land - 260);
+    burst(k, 22, function (i) { return spark(k, i % 2 ? '#fff' : '#8a8a92', 34); }, 2.8, 650, land);
+  }, { hit: X.kick, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 0.35, 'bandpass', 300, 1800, { a: L * 0.8 }); [540, 890, 1170, 1390].forEach(function (t, i) { X.whoosh(o, at((t - 110) / 1540), 0.26, 0.8, 2600, 260, [i % 2 ? 0.5 : -0.5, 0]); }); times(26, function (i, t) { X.noise(o, at(Math.sqrt(t) * 0.95), 0.03, 0.3, 'bandpass', 700 + i % 2 * 200); }); X.crash(o, at(0.97), 0.5); } });
 
   // jackpot: three slot machine reels fill the screen, spin, and stop on the logo one by one, and the coins pour out
   add('BOS', 1560, function (k) {
