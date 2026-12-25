@@ -127,9 +127,9 @@
     try { localStorage.setItem(LKEY, JSON.stringify(all.slice(0, 10))); } catch (e) {}
   }
   function saveLeague(l) { keep(l); renderTile(); }
-  // Once signed in: this week's team goes into the account.
+  // Once signed in: this week's team goes into the account, and onto the leaderboard when the player has a name.
   // Only after the account's own teams have arrived, so a second draft on a new device can't get there first.
-  var synced = null;
+  var synced = null, posting = false;
   function publish() {
     var l = A.signedIn() && synced === A.user.uid && mine(), uid = l && A.user.uid;
     if (!l) return;
@@ -139,6 +139,15 @@
         return F.db.collection('users').doc(uid).collection('weekly').doc(String(l.made)).set({ made: l.made, json: JSON.stringify(l) });
       }).catch(function () { delete l.saved; keep(l); });
     }
+    var people = l.teams.filter(function (t) { return !t.ai; }), name = A.name(), look = A.look() || {};
+    if (l.posted || posting || !name || people.length !== 1) return; // several people on one team sheet: no telling who's who
+    posting = true;
+    A.fb().then(function (F) {
+      var ref = F.db.collection('weekly').doc(l.id).collection('teams').doc(uid);
+      return ref.get().then(function (d) { // the first one posted stays
+        return d.exists || ref.set({ name: name, photo: window.RND_PROFILE.pack(look.icon, look.team, A.user.photoURL), picks: people[0].slots.map(function (s) { return [s[0], s[3], s[4] || '', s[1]].join('|'); }), at: F.FieldValue.serverTimestamp() });
+      });
+    }).then(function () { l.posted = true; keep(l); board.at = 0; refresh(); }).catch(function () {}).then(function () { posting = false; });
   }
   A.onUser(function () {
     renderTile();
@@ -155,6 +164,7 @@
   });
 
   function refresh() { renderTile(); if (!$('weekly').hidden && week && mine()) draw(mine()); }
+  A.named.push(refresh);
 
   /* ---------- live scoring ---------- */
   function n(x) { return +x || 0; }
@@ -230,7 +240,7 @@
     if (!l) return;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1>' + esc(l.label) + ' live</h1><p class="muted" id="wkNote">Loading this week\'s box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="btn" type="button" id="wkRefresh">Refresh</button></div></div><div id="wkBody"></div>';
+    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1>' + esc(l.label) + ' live</h1><p class="muted" id="wkNote">Loading this week\'s box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="btn" type="button" id="wkRefresh">Refresh</button></div></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     clearInterval(timer);
@@ -257,8 +267,50 @@
             return '<div class="wk-row"><span class="sl">' + R.sl(r.slot) + '</span><span class="who"><b>' + esc(r.name) + '</b><small>' + esc(when(r.g)) + '</small></span><span class="p">' + (r.pts == null ? '–' : fmt(r.pts)) + '</span></div>';
           }).join('') + '</div></div>';
       }).join('');
+      if (inWeek) drawBoard(live);
     }).catch(function () { $('wkNote').textContent = 'Couldn\'t reach the live scores. Check your connection and hit Refresh.'; });
   }
+
+  /* ---------- the leaderboard: everyone's team, scored here from the same box scores ---------- */
+  // The database only holds who picked whom, so scores move for people who aren't online, and nobody can post a made-up score.
+  // shortcut: the first 200 teams it returns, sorted here. Past that, a server has to add up the scores.
+  var board = { id: '', at: 0, rows: [] }, GRACE = 60 * 60000;
+  function loadBoard(id) {
+    if (board.id === id && Date.now() - board.at < 5 * 60000) return Promise.resolve(board.rows);
+    return A.fb().then(function (F) { return F.db.collection('weekly').doc(id).collection('teams').limit(200).get(); }).then(function (q) {
+      board = { id: id, at: Date.now(), rows: q.docs.map(function (d) { return { uid: d.id, x: d.data() }; }) };
+      return board.rows;
+    });
+  }
+  // Someone else's picks: one player a spot, nobody twice, and nobody whose game was well under way when the team was posted.
+  function total(x, live) {
+    var at = x.at && x.at.toMillis ? x.at.toMillis() : 0, spots = {}, used = {}, sum = 0;
+    (Array.isArray(x.picks) ? x.picks : []).forEach(function (t) {
+      var p = String(t).split('|'), dst = p[0] === 'DST', who = dst ? p[1] : p[2], g = gameFor(p[1], live.week);
+      if (window.FNG.STARTING_SLOTS.indexOf(p[0]) < 0 || spots[p[0]] || used[who]) return;
+      spots[p[0]] = used[who] = true;
+      if (g && at < Date.parse(g.date) + GRACE) sum += spotPts([p[0], '', dst ? 'DST' : '', p[1], p[2]], live) || 0;
+    });
+    return sum;
+  }
+  function drawBoard(live) {
+    var id = live.week.id, P = window.RND_PROFILE;
+    loadBoard(id).then(function (rows) {
+      if (!$('wkBoard')) return;
+      var all = rows.map(function (r) { return { me: A.user && r.uid === A.user.uid, x: r.x, pts: Math.round(total(r.x, live) * 10) / 10 }; }).sort(function (a, b) { return b.pts - a.pts; }), place = 0;
+      var ask = !A.signedIn() ? '<p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="sign">Sign in</button>'
+        : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
+      $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + esc(live.week.label) + ' leaderboard</h2>' + (all.length ? '<ol class="lboard">' + all.map(function (r, i) {
+        var l = P.row(r.x);
+        if (!i || r.pts !== all[i - 1].pts) place = i + 1; // ties share a place
+        return '<li' + (r.me ? ' class="me"' : '') + '><span class="rk">' + place + '</span>' + (P.face(l.icon, l.team) || (l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer">' : '<i></i>')) + '<b>' + esc(l.name) + '</b>' + P.logo(l.team) + '<span class="pt">' + fmt(r.pts) + '</span></li>';
+      }).join('') + '</ol>' : '<p class="muted">Nobody is on it yet this week.</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
+    }).catch(function () { if ($('wkBoard')) $('wkBoard').innerHTML = ''; }); // the database rules for it aren't published yet, or no connection
+  }
+  $('weekly').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-wk]'); if (!b) return;
+    if (b.getAttribute('data-wk') === 'sign') A.signIn().catch(function () {}); else A.pickName();
+  });
 
   /* ---------- your players, under the button on the main menu ---------- */
   function renderBar() {
