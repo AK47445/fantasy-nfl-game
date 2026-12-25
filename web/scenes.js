@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
+  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -574,9 +574,10 @@
       k.near(k.paint('../logos/LAC', 'brightness(0) invert(1) drop-shadow(0 0 22px #8fd0ff)'), k.size / k.zoom, [[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.2], [0, 0, 1.2, 0, 1, 0.5], [0, 0, 1, 0, 0]], 520, 1000);
       k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 1010); k.ring(1060, 12);
     },
-    // raiders swing in on ropes from both sides, each one slashes the giant black sail, and it falls to pieces in front of the logo
+    // raiders come fast from every angle, and every slash cuts another piece off the black sail, until the last one splits what is left and the logo is all there is
     LV: function (k) {
-      var land = 1680, fall = 1170, cuts = [[330, 1, 0.38, 0.5], [590, -1, -0.5, -0.3], [830, 1, -0.12, 0.05], [1050, -1, 1.15, 0]]; // when, which way, angle, height
+      // each slash: when, the side of the sail it cuts off (an angle), how far out (0 is the middle), and which way the raider goes
+      var land = 1600, cuts = [[170, -0.75, 0.62, 1], [310, 2.45, 0.6, -1], [440, 3.75, 0.56, 1], [550, 0.7, 0.55, -1], [660, -1.45, 0.42, 1], [760, 1.75, 0.4, -1], [860, 0.1, 0.36, 1], [960, 3.05, 0.34, -1], [1090, -0.95, 0, 1]];
       function sail(c, W, H, m, t) {
         full(c, W + 1, H + 1, m, '#0b0c0e');
         for (var i = -5; i <= 5; i++) { var x = i * 0.95, b = Math.sin(t / 240 + i * 0.7) * 0.16; c.strokeStyle = i % 2 ? '#24272b' : '#33373c'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(x, m - H - 1); c.quadraticCurveTo(x + b + i * 0.12, m, x, m + H + 1); c.stroke(); }
@@ -594,34 +595,32 @@
         });
         limb(c, '#000', [[0.1, 0.27], [0.27, 0.23]], 0.05); // eye patch
       }
-      reveal(k, 200, land + 40, '#fff,#eef1f3 35%,#b9c0c5 75%,#8a9299', 0.86, 460, { at: fall + 60 });
+      reveal(k, 200, land + 40, '#fff,#eef1f3 35%,#b9c0c5 75%,#8a9299', 0.86, 380, { at: 950 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var s = Math.min(1.15, W / 2.4), R = W + H + 2, g = on(t, fall, land), polys;
-        if (t < fall) sail(c, W, H, m, t);
-        else {
-          // the sail cut along every slash; each piece falls by itself
-          polys = [[[-W - 0.4, m - H - 0.5], [W + 0.4, m - H - 0.5], [W + 0.4, m + H + 0.5], [-W - 0.4, m + H + 0.5]]];
-          cuts.forEach(function (q) {
-            var nx = -Math.sin(q[2]), ny = Math.cos(q[2]), next = [];
-            polys.forEach(function (p) { [1, -1].forEach(function (d) { var o = []; p.forEach(function (v, i) { var w = p[(i + 1) % p.length], a = d * (v[0] * nx + (v[1] - m - q[3] * H) * ny), b = d * (w[0] * nx + (w[1] - m - q[3] * H) * ny); if (a >= 0) o.push(v); if (a * b < 0) o.push([v[0] + (w[0] - v[0]) * a / (a - b), v[1] + (w[1] - v[1]) * a / (a - b)]); }); if (o.length > 2) next.push(o); }); }); polys = next;
-          });
-          polys.forEach(function (p, n) {
-            var x = 0, y = 0; p.forEach(function (v) { x += v[0] / p.length; y += v[1] / p.length; }); var h = Math.max(0, g - rnd(n) * 0.12) / 0.88;
-            c.save(); c.translate(x + x * h * 0.9, y + (y - m) * h * 0.5 + h * h * (H * 2 + 2.6)); c.rotate((x > 0 ? 1 : -1) * h * (0.5 + rnd(n + 3) * 0.8)); c.scale(1 - h * 0.12, 1); c.translate(-x, -y);
-            c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.strokeStyle = '#6b7178'; c.lineWidth = 0.07; c.stroke(); c.clip(); sail(c, W, H, m, fall); c.restore();
-          });
-        }
-        // the slashes: long thin holes that open behind each blade
-        if (t < fall) cuts.forEach(function (q) { var p = on(t, q[0] - 70, q[0] + 60), w = 0.035 + on(t, q[0], fall) * 0.07; if (!p) return; c.save(); c.translate(0, m + q[3] * H); c.rotate(q[2]); c.scale(q[1], q[1] * (Math.abs(q[2]) > 1 ? -1 : 1)); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(-R, 0); c.quadraticCurveTo(-R + p * R, -w * 2, -R + p * R * 2, 0); c.quadraticCurveTo(-R + p * R, w * 2, -R, 0); c.fill(); c.restore(); });
+        var s = Math.max(0.9, Math.min(1.15, W / 2.4)), R = Math.hypot(W, H) + 0.5, left = [[-W - 0.4, m - H - 0.5], [W + 0.4, m - H - 0.5], [W + 0.4, m + H + 0.5], [-W - 0.4, m + H + 0.5]], off = [];
+        function side(p, nx, ny, d, e) { var o = []; p.forEach(function (v, i) { var w = p[(i + 1) % p.length], a = e * (v[0] * nx + (v[1] - m) * ny - d), b = e * (w[0] * nx + (w[1] - m) * ny - d); if (a >= 0) o.push(v); if (a * b < 0) o.push([v[0] + (w[0] - v[0]) * a / (a - b), v[1] + (w[1] - v[1]) * a / (a - b)]); }); return o; }
+        function piece(p) { c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.save(); c.strokeStyle = '#8f979d'; c.lineWidth = 0.08; c.stroke(); c.clip(); sail(c, W, H, m, t); c.restore(); }
+        cuts.forEach(function (q, n) {
+          if (t < q[0]) return; var nx = Math.cos(q[1]), ny = Math.sin(q[1]), d = q[2] * (Math.abs(nx) * W + Math.abs(ny) * H);
+          off.push([side(left, nx, ny, d, 1), nx, ny, t - q[0], n]); left = side(left, nx, ny, d, -1); if (n === cuts.length - 1) { off.push([left, -nx, -ny, t - q[0], n + 1]); left = []; }
+        });
+        if (left.length > 2) piece(left);
+        // the pieces already cut off drop away
+        off.forEach(function (o) {
+          var p = o[0], x = 0, y = 0, u = o[3] / 460; if (p.length < 3 || u > 1.3) return; p.forEach(function (v) { x += v[0] / p.length; y += v[1] / p.length; });
+          c.save(); c.translate(x + o[1] * u * 1.5, y + o[2] * u * 0.7 + u * u * (H * 1.7 + 1.2)); c.rotate((o[4] % 2 ? 1 : -1) * u * (0.5 + rnd(o[4]) * 0.7)); c.translate(-x, -y); piece(p); c.restore();
+        });
+        // a white flash of steel along the cut, then the raider who made it
         cuts.forEach(function (q) {
-          var p = on(t, q[0] - 290, q[0] + 330), d = q[1], u = p * 2 - 1, x, y; if (!p || p === 1) return;
-          x = d * u * (W + 1.6 * s); y = m + q[3] * H * 0.5 - 0.9 * s - u * u * H * 0.55;
-          limb(c, '#000', [[x * 0.25, m - H - 2], [x, y]], 0.1); limb(c, '#d9c08a', [[x * 0.25, m - H - 2], [x, y]], 0.055);
-          c.save(); c.translate(x, y); c.scale(d * s, s); c.rotate(-u * 0.45); limb(c, '#d9c08a', [[0, 0], [-0.1, 0.5]], 0.05); raider(c, mix(-1.9, 0.9, ease(on(t, q[0] - 110, q[0] + 70)))); c.restore();
+          var u = (t - q[0]) / 170, nx = Math.cos(q[1]), ny = Math.sin(q[1]), d = q[2] * (Math.abs(nx) * W + Math.abs(ny) * H), g = q[3] * (-ny > 0 ? 1 : -1), dx = -ny * g, dy = nx * g, p = on(t, q[0] - 170, q[0] + 210), z, x, y, f;
+          if (u > -0.4 && u < 1) { c.save(); c.translate(nx * d, m + ny * d); c.rotate(Math.atan2(dy, dx)); c.fillStyle = '#fff'; z = Math.min(1, (u + 0.4) / 0.5); x = mix(-R, R, on(u, 0.1, 1)); y = mix(-R, R, z); c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo((x + y) / 2, -0.11, y, 0); c.quadraticCurveTo((x + y) / 2, 0.11, x, 0); c.fill(); c.restore(); }
+          if (!p || p === 1) return; f = dx < 0 ? -1 : 1; z = mix(-R - 1.2, R + 1.4, p); x = nx * d + dx * z; y = m + ny * d + dy * z - 0.62 * s;
+          limb(c, '#000', [[x * 0.4 + nx, m - H - 3], [x, y]], 0.1); limb(c, '#d9c08a', [[x * 0.4 + nx, m - H - 3], [x, y]], 0.055);
+          c.save(); c.translate(x, y); c.scale(f * s * 0.92, s * 0.92); c.rotate(Math.max(-0.7, Math.min(0.7, Math.atan2(dy, Math.abs(dx)) * 0.6)) - 0.25); raider(c, mix(-1.7, 0.8, ease(on(p, 0.25, 0.6)))); c.restore();
         });
         wake(c, t, W, H, m);
       });
-      k.shake(fall);
+      k.shake(1100);
     },
     // the sun comes up out of a rising sea and a pod of dolphins breaches across it
     MIA: function (k) {
