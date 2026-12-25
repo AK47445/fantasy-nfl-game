@@ -771,9 +771,9 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     reveal(k, down - 30, land + 170, '#fff,#fff', 0.78, 420, { at: land - 90, fade: true, ease: 'ease-out' });
   }, { hit: X.bell, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 1, 'bandpass', 260, 2600, { a: L * 0.7 }); X.noise(o, at(0.2), L * 0.8, 0.4, 'highpass', 1500, 4800, { a: L * 0.6 }); times(13, function (i, t) { X.whoosh(o, at(0.12 + Math.pow(t, 0.62) * 0.8), 0.16, 0.25 + t * 0.4, 900, 2600, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.note(o, at(0.1), 880, L * 0.88, 0.07, { type: 'triangle', a: 0.2, to: 170 }); } });
 
-  // a hammer drops out of a storm onto the plains, one huge bolt comes down on it and turns the whole screen white, and the logo comes out of the white
-  add('OKC', 960, function (k) {
-    var land = 960, hit = 610, white = 790;
+  // nothing but a storm over the plains, until a hammer drops out of nowhere, one huge bolt comes down on it and turns the whole screen white, and the logo comes out of the white
+  add('OKC', 1050, function (k) {
+    var land = 1050, hit = 700, white = 880;
     function bolt(c, x0, y0, x1, y1, seed, w, a) { var n = 10, l = [[x0, y0]], d = Math.hypot(x1 - x0, y1 - y0), i; for (i = 1; i < n; i++) l.push([x0 + (x1 - x0) * i / n + (rnd(seed + i) - 0.5) * d * 0.15, y0 + (y1 - y0) * i / n + (rnd(seed + i + 40) - 0.5) * d * 0.1]); l.push([x1, y1]); c.save(); c.globalAlpha *= a; c.lineJoin = 'round'; [[6, 'rgba(0,122,193,.35)'], [2.4, 'rgba(120,210,255,.9)'], [1, '#fff']].forEach(function (p) { c.strokeStyle = p[1]; c.lineWidth = w * p[0]; c.beginPath(); l.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.stroke(); }); c.restore(); }
     // steel head with cut corners, orange bands and a wrapped handle. 0, 0 is the middle of the head.
     function hammer(c, x, y, s, turn, a) {
@@ -785,7 +785,7 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       c.fillStyle = steel(0.62); slab(-1, 1, 0.62, 0.05); c.fillStyle = steel(0.78); slab(-1.35, -0.78, 0.78, 0.16); slab(0.78, 1.35, 0.78, 0.16); c.fillStyle = '#ef6a24'; c.fillRect(-0.7, -0.62, 0.12, 1.24); c.fillRect(0.58, -0.62, 0.12, 1.24); c.fillStyle = '#fdbb30'; c.beginPath(); c.arc(0, 0, 0.32, 0, 7); c.fill(); c.stroke(); c.fillStyle = steel(0.22); c.beginPath(); c.arc(0, 0, 0.21, 0, 7); c.fill(); c.restore();
     }
     film(k, white + 30, function (c, t, W, H, m) {
-      var i, g, r, s = Math.min(1.15, W * 0.56), ground = Math.min(1.45, m + H * 0.55), fall = Math.pow(on(t, 300, hit), 2.6), power = on(t, 40, 560), after = on(t, hit, hit + 180), top = m - H - 0.2, hy = top + H * 0.5 + (ground - 0.62 * s - top - H * 0.5) * fall, z = s * (0.55 + 0.45 * fall), shut = Math.pow(on(t, hit + 20, white), 1.8);
+      var i, g, r, s = Math.min(1.15, W * 0.56), ground = Math.min(1.45, m + H * 0.55), fall = Math.pow(on(t, 470, hit), 1.5), power = on(t, 40, 470), after = on(t, hit, hit + 180), top = m - H - 0.2, hy = top - 1.4 * s + (ground - 0.62 * s - top + 1.4 * s) * fall, z = s * (0.7 + 0.3 * fall), shut = Math.pow(on(t, hit + 20, white), 1.8);
       c.globalAlpha = 1; g = c.createLinearGradient(0, top, 0, ground); g.addColorStop(0, '#030a18'); g.addColorStop(0.55, '#0b3562'); g.addColorStop(1, '#5b9fce'); c.fillStyle = g; c.fillRect(-W - 0.1, top, W * 2 + 0.2, H * 2 + 0.4);
       // clouds turning round the place it comes from, brighter the nearer it is to falling
       for (i = 0; i < 46; i++) { var an = i * 2.4 + t / 900, d = 0.3 + rnd(i) * (W + 1.4), cx = Math.cos(an) * d, cy = top + H * 0.32 + Math.sin(an) * d * 0.28, l = Math.max(0, 1 - d / 2.4) * power; r = 0.6 + rnd(i + 9) * 0.8; g = c.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(' + Math.round(20 + l * 130) + ',' + Math.round(42 + l * 160) + ',' + Math.round(76 + l * 175) + ',.8)'); g.addColorStop(1, 'rgba(6,18,40,0)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2); }
@@ -793,11 +793,9 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       // the plains, and the cracks the hit leaves in them
       g = c.createLinearGradient(0, ground, 0, m + H); g.addColorStop(0, '#12304a'); g.addColorStop(1, '#030a14'); c.fillStyle = g; c.beginPath(); c.moveTo(-W - 0.2, m + H + 0.3); for (i = 0; i <= 50; i++) { x = -W - 0.1 + i / 50 * (W * 2 + 0.2); c.lineTo(x, ground + Math.sin(x * 1.7) * 0.03 - rnd(i) * 0.05); } c.lineTo(W + 0.2, m + H + 0.3); c.fill();
       if (after) for (i = 0; i < 11; i++) { an = 0.08 + i / 10 * 2.98; d = (1.2 + rnd(i) * 2.6) * out(after); bolt(c, 0, ground, Math.cos(an) * d * 1.3, ground + Math.sin(an) * d * 0.62, i * 7, 0.035, 1); }
-      // lightning runs into the hammer while it hangs there, one bolt after another
-      for (i = 0; i < 3; i++) if (t > 90 + i * 90 && t < 230 + i * 90) bolt(c, [-0.8, 0.9, -0.1][i] * W, top, 0, hy - z, i * 9, 0.03, 1 - on(t, 120 + i * 90, 230 + i * 90));
-      r = z * (2 + power); g = c.createRadialGradient(0, hy, 0, 0, hy, r); g.addColorStop(0, 'rgba(120,215,255,' + power * 0.85 + ')'); g.addColorStop(1, 'rgba(0,122,193,0)'); c.fillStyle = g; c.fillRect(-r, hy - r, r * 2, r * 2);
+      if (fall) { r = z * 3; g = c.createRadialGradient(0, hy, 0, 0, hy, r); g.addColorStop(0, 'rgba(120,215,255,' + power * 0.85 + ')'); g.addColorStop(1, 'rgba(0,122,193,0)'); c.fillStyle = g; c.fillRect(-r, hy - r, r * 2, r * 2); }
       if (fall > 0.02) { g = c.createLinearGradient(0, top, 0, hy); g.addColorStop(0, 'rgba(120,215,255,0)'); g.addColorStop(1, 'rgba(190,235,255,' + 0.75 * fall + ')'); c.fillStyle = g; c.beginPath(); c.moveTo(-0.2 * z, top); c.lineTo(0.2 * z, top); c.lineTo(1.3 * z, hy); c.lineTo(-1.3 * z, hy); c.fill(); }
-      for (i = fall > 0 && fall < 1 ? 4 : 0; i >= 0; i--) hammer(c, 0, hy - i * 0.3 * fall, z, 0, i ? 0.14 : 1);
+      if (fall) for (i = fall < 1 ? 5 : 0; i >= 0; i--) hammer(c, 0, hy - i * 0.36, z, 0, i ? 0.14 : 1);
       // earth thrown up on both sides
       if (after) for (i = 0; i < 50; i++) { var u = after * (0.7 + rnd(i + 3) * 0.5), v = (rnd(i) - 0.5) * 2; r = 0.05 + rnd(i + 6) * 0.13; c.save(); c.translate(v * (0.8 + u * 3.4), ground - Math.sin(Math.min(1, u) * 2.4) * (0.4 + rnd(i + 8) * 1.7)); c.rotate(i + u * 5); c.fillStyle = i % 4 ? '#0a1d30' : '#ef6a24'; c.beginPath(); c.moveTo(-r, -r * 0.4); c.lineTo(r * 0.3, -r); c.lineTo(r, r * 0.3); c.lineTo(-r * 0.2, r * 0.8); c.fill(); c.restore(); }
       // the huge bolt: it only ever gets wider and brighter, until there is nothing but white
@@ -808,7 +806,7 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, top, W * 2, H * 2 + 0.4); }
     }, { under: true });
     k.shake(hit); k.shake(hit + 90); reveal(k, white - 10, land + 170, '#fff,#fff 30%,#e2f4ff', 0.78, 420, { at: land - 110, fade: true, ease: 'ease-out' });
-  }, { hit: X.boom, lead: 1.3, fx: function (o, at) { function T(ms) { return at(ms / 960); } X.rumble(o, T(0), 0.6, 0.35); [90, 180, 270].forEach(function (t, i) { X.noise(o, T(t), 0.1, 0.4 + i * 0.1, 'highpass', 2200, 4200); }); X.whoosh(o, T(330), 0.28, 1, 2600, 300); X.clang(o, T(610), 0.6, 170); X.kick(o, T(610), 0.9); X.thunder(o, T(625), 0.65); } });
+  }, { hit: X.boom, lead: 1.3, fx: function (o, at) { function T(ms) { return at(ms / 1050); } X.rumble(o, T(0), 0.6, 0.35); X.noise(o, T(0), 0.6, 0.25, 'bandpass', 500, 1300, { a: 0.4 }); X.whoosh(o, T(450), 0.25, 1, 2600, 300); X.clang(o, T(700), 0.6, 170); X.kick(o, T(700), 0.9); X.thunder(o, T(715), 0.65); } });
 
   // pick a card: the deck fans out, whirls up into a ring, and folds into one card that turns over and bursts
   add('ORL', 1500, function (k) {
