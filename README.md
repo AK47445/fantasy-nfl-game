@@ -21,6 +21,7 @@ Highest total fantasy points wins.
   - `web/music.js` — all the music and sound: two background songs, sound effects and then a short tune for each team's animation, and the results countdown. The browser plays it from notes in the code; only the animals, the Saints door, the Giants stomp and the Titans fist are recordings (`web/animals.js`, with sources and licenses in `web/animals.txt`). The speaker button or M turns it off.
   - `web/share.js` — draws a team and its grade as a picture. **Share team** on the results screen opens it, to send or save.
   - The results screen loads player photos from ESPN. For players ESPN has no picture of, `pipeline/data/photos.csv` says where to look: NFL.com, Wikipedia (with the author and license, credited under the results), or nowhere, in which case the game draws a card with their initials in team colors.
+  - `web/profile.js` — the icons, titles and bad-word check for player profiles
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
 - `backend/app/domain/` — core game logic in Python (players, rosters, turn engine)
 - `backend/app/api/` — FastAPI routes (planned)
@@ -58,6 +59,14 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 `web/home.js` builds it. A team rolls by itself at the top and shows its three best players; tap the logo to roll again. Under it: Draft your team (CPU level and Hard mode are behind Options), friends, the daily challenge with its countdown, your streak and today's top score, and the weekly league. `web/live.js` shows the day's real games with logos to swipe through, the full schedule in a pop-up when one is tapped, and the top performers while games are on. It comes from ESPN's public scoreboard and hides itself when there's nothing.
 
 There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're kept on the device and in the player's own account (`users/{uid}.badges`), and people who played before badges existed get the ones their stats already prove.
+
+## Profiles
+
+Sign in and tap your name at the top to see your card, stats, best team and badges. **Edit profile** changes your player name, icon, favorite team (one for each sport) and title. Each badge unlocks a title. The look is saved on the device and in `users/{uid}.look`, and the newer one wins.
+
+Others see it in online rooms, on the results and on the daily leaderboard. When someone walks into a room, their favorite team's animation plays for everyone there; a tap skips it. A leaderboard row has no field for an icon or team, so they travel in its `photo` text (`pack` and `row` in `web/profile.js`), which needs no change to the database rules. A score can't be changed once posted, so a new look shows from the next daily on.
+
+`web/profile.js` also blocks bad words, both when a name is typed and when someone else's is shown. Test: `node web/tests/profile.test.js`.
 
 ## Notifications
 
