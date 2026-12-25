@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'sunrays', 'titanfire', 'wheel', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'sunrays', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -774,32 +774,38 @@
     k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 100);
   }, { lead: 1.8, fx: function (o, at, L) { [50, 57, 62, 69].forEach(function (m, i) { X.note(o, at(i * 0.12), X.hz(m), L * (1.02 - i * 0.12), 0.2, { type: 'sawtooth', a: L * 0.5, hold: 1, lp: [300, 2600, L * (1 - i * 0.12)] }); }); X.rumble(o, at(0.1), L * 0.9, 0.8); X.sizzle(o, at(0.5), L * 0.5, 0.2); X.blast(o, at(1), 0.8); X.crash(o, at(1), 0.3); } });
 
-  // blazing the trail: fire runs down a winding forest path from the mountain to your feet, and the logo steps out of it
-  add('POR', 1480, function (k) {
-    var W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, hz = -0.15, n = 34, end = 1130, mw = 5.6;
-    function at(t) { var p = 0.06 + 0.94 * t * t; return [Math.sin(t * 8.6 + 0.4) * 1.25 * p * Math.min(1.3, W / 1.9) * (1 - Math.pow(t, 6)), hz + (low - hz) * p, p]; }
-    glow(k, 'rgba(224,58,62,.6)', 1600, [[0, hz - 0.5, 0.4, 0, 0], [0, hz - 0.4, 0.8, 0, 0.8, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.7, 0, 0]], 1500, 0);
-    k.near(k.pic('mthood', px(k, mw), px(k, mw * 0.4)), 0, [[0, hz - mw * 0.2 + 0.22, 1, 0, 0], [0, hz - mw * 0.2 + 0.2, 1, 0, 1, 0.2], [0, hz - mw * 0.2 + 0.18, 1.03, 0, 1, 0.8], [0, hz - mw * 0.2, 1.15, 0, 0]], 1440, 0, { under: true });
-    k.near(k.box(px(k, W * 2 + 1), px(k, low - hz + 1), 'background:linear-gradient(#070d0b,#0d1512)'), 0, [[0, (low + hz + 1) / 2, 1, 0, 0], [0, (low + hz + 1) / 2, 1, 0, 1, 0.15], [0, (low + hz + 1) / 2, 1, 0, 1, 0.85], [0, (low + hz + 1) / 2, 1, 0, 0]], 1440, 0, { under: true });
-    // firs, small and far first; each one is lit as the fire goes by
-    times(20, function (i, t, s) {
-      var p = at(0.1 + t * 0.82), h = 0.35 + p[2] * 3.3, x = s * (0.5 + i % 4 * 0.3) * (0.45 + p[2] * 1.7) * Math.min(1.35, W / 1.7) + p[0] * 0.35 + s * 0.12, y = p[1] - h * 0.46, when = Math.min(0.8, (120 + (0.1 + t * 0.82) * end) / 1440);
-      function tree(css, o) { k.near(k.box(px(k, h * 0.42), px(k, h), 'background:url(web/props/fir.webp) 50% 50%/100% 100%;' + css), 0, o.map(function (v) { return [x, y, 1, 0, v[0], v[1]]; }), 1440, 0, { under: true, ease: 'linear' }); }
-      tree('filter:brightness(.55)', [[0], [1, 0.15], [1, 0.86], [0]]); tree('filter:sepia(1) saturate(4) hue-rotate(-28deg) brightness(1.5)', [[0], [0, when - 0.05], [0.85, when + 0.03], [0.6, 0.86], [0]]);
-    });
-    // the fire, and the light it throws on the ground
-    times(9, function (i, t) { var p = at(0.1 + t * 0.88), g = px(k, 0.5 + p[2] * 2.4); k.near(k.box(g, g * 0.36, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,130,40,.6),transparent)'), 0, [[p[0], p[1], 0.3, 0, 0], [p[0], p[1], 1, 0, 1, 0.15], [p[0], p[1], 1, 0, 1, 0.8], [p[0], p[1], 1, 0, 0]], 1340 - (0.1 + t * 0.88) * end, 90 + (0.1 + t * 0.88) * end, { under: true, gone: true }); });
-    times(n, function (i, t) {
-      var p = at(t), late = 90 + t * end, u = (0.2 + p[2] * 1.7) * [1, 0.62, 1.25, 0.8, 1.1, 0.7][i % 6], h = px(k, u), y = p[1] - u * 0.36, x = p[0] + [0, 0.14, -0.05, -0.16, 0.08][i % 5] * p[2], stay = 1400 - late + t * 80;
-      k.near(k.seq('titanfire', 20, h / 2, h, times2(Math.ceil(stay / 45) + 1, function (j) { return [j < 6 ? 3 + j + i % 4 : 9 + (j + i * 5) % 10, late + j * 45]; })), 0, [[x, y + 0.1, 0.4, 0, 0], [x, y, 1.1, 0, 1, Math.min(0.3, 90 / stay)], [x, y, 1, 0, 1, 0.85], [x, y, 1.1, 0, 0]], stay, late, { ease: 'linear', gone: true });
-    });
-    times(14, function (i, t, s) { var p = at(0.3 + t * 0.6); k.near(spark(k, '#ff7a1e', 16), 0, [[p[0], p[1], 0.4, 0, 0], [p[0] + s * 0.3, p[1] - 0.8 * p[2] - 0.3, 1, s * 60, 1, 0.4], [p[0] + s * 0.5, p[1] - 1.6 * p[2] - 0.6, 0.4, s * 160, 0]], 480, 110 + (0.3 + t * 0.6) * end, { gone: true }); });
-    k.shake(980); k.shake(1130); k.shake(1230);
-    // it reaches you and fills the screen
-    var c = Math.ceil(W / 0.55) * 2 + 1; times(c, function (i) { var x = (i - (c - 1) / 2) * 0.55, late = 1180 + Math.abs(x) * 40, h = px(k, 4.6 + i % 3 * 0.9); k.near(k.seq('titanfire', 20, h / 2, h, times2(13, function (j) { return [Math.min(19, 7 + j + i % 3), late + j * 36]; })), 0, [[x, low, 0.4, 0, 0], [x, low - 1.9, 1, 0, 1, 0.3], [x, low - 2.1, 1.05, 0, 1, 0.6], [x, low - 1.8, 1.1, 0, 0]], 400, late, { under: true, gone: true, ease: 'linear' }); });
-    k.logo([[0, low, 0.8, 0, 0], [0, low * 0.8, 0.9, 0, 1, 0.1], [0, -0.3, 1.25, 0, 1, 0.6], [0, 0.04, 0.95, 0, 1, 0.82], [0, 0]], 400, 1220); k.shake(1480); k.ring(1480, 14);
-    burst(k, 24, function (i) { return spark(k, i % 2 ? '#e03a3e' : '#ffb84a', 28); }, 2.9, 700, 1450);
-  }, { hit: X.boom, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0.05), L * 0.9, 0.7, 'bandpass', 350, 1900, { a: L * 0.7 }); X.noise(o, at(0.05), 0.2, 0.5, 'highpass', 3000); times(16, function (i, t) { X.noise(o, at(0.1 + t * 0.75), 0.02, 0.3 + t * 0.5, 'highpass', 2600 + i * 377 % 1800); }); X.whoosh(o, at(0.72), L * 0.25, 0.9, 400, 3400); X.blast(o, at(0.86), 0.7); X.sizzle(o, at(0.95), 0.6, 0.25); } });
+  // five on five, what the pinwheel stands for: ten streaks of light, five red and five white, spin into one giant pinwheel
+  add('POR', 1500, function (k) {
+    var land = 1500;
+    film(k, land + 60, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.3, spin = 1.2 * t / 1000 + 5.2 * Math.pow(on(t, 420, land), 2.4), twist = 0.62 + 0.25 * on(t, 700, 1200), fill = Math.pow(on(t, 640, 1060), 1.6), shrink = Math.pow(on(t, 1170, land - 30), 1.7), rim = D * 1.07 * (1 - shrink) + 0.05, i, j, r, a, p, g;
+      c.globalAlpha = 1; c.fillStyle = '#050507'; if (t < land - 30) { c.globalAlpha = on(t, 0, 120); c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, 'rgba(224,58,62,' + 0.55 * on(t, 200, 700) + ')'); g.addColorStop(1, 'rgba(60,4,8,0)'); c.fillStyle = g; c.fillRect(-W, m - H, W * 2, H * 2);
+      function angle(i, r) { return i * 0.6283 - r * twist + spin; }
+      c.save(); c.beginPath(); c.arc(0, 0, rim * 0.94, 0, 7); c.clip();
+      for (i = 0; i < 10; i++) {
+        var late = i * 37 % 10 * 26, q = on(t, late, late + 560), tip = D * Math.pow(1 - q, 1.35), red = i % 2 === 0, left = [], right = [], glow = [], glow2 = []; if (!q || tip > rim) continue;
+        for (j = 0; j <= 26; j++) {
+          r = tip + (rim - tip) * j / 26; var w = Math.min(0.3142, (0.05 + 0.13 * Math.min(1, j / 9)) * (red ? 1.25 : 1) / Math.max(r, 0.05)) * Math.min(1, 0.15 + j / 5 + fill); w += (0.3172 - w) * fill; a = angle(i, r);
+          left.push([Math.cos(a - w) * r, Math.sin(a - w) * r]); right.unshift([Math.cos(a + w) * r, Math.sin(a + w) * r]); var o = w + 0.16 / Math.max(r, 0.3); glow.push([Math.cos(a - o) * r, Math.sin(a - o) * r]); glow2.unshift([Math.cos(a + o) * r, Math.sin(a + o) * r]);
+        }
+        function shape(l) { c.beginPath(); l.forEach(function (p, n) { c[n ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.closePath(); c.fill(); }
+        if (fill < 1) { c.globalAlpha = 0.3 * (1 - fill); c.fillStyle = red ? '#ff4a3c' : '#bcd3ff'; shape(glow.concat(glow2)); }
+        c.globalAlpha = 1; g = c.createRadialGradient(0, 0, 0, 0, 0, D); if (red) { g.addColorStop(0, '#ff5a4a'); g.addColorStop(0.3, '#e03a3e'); g.addColorStop(1, '#8c1016'); } else { g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#eef1f5'); g.addColorStop(1, '#9aa3b0'); } c.fillStyle = g; shape(left.concat(right));
+        // the head of the streak, and what flies off it
+        if (q < 1) { a = angle(i, tip); g = c.createRadialGradient(Math.cos(a) * tip, Math.sin(a) * tip, 0, Math.cos(a) * tip, Math.sin(a) * tip, 0.55); g.addColorStop(0, '#fff'); g.addColorStop(0.3, red ? 'rgba(255,150,90,.9)' : 'rgba(215,230,255,.9)'); g.addColorStop(1, 'rgba(255,90,60,0)'); c.fillStyle = g; c.fillRect(Math.cos(a) * tip - 0.6, Math.sin(a) * tip - 0.6, 1.2, 1.2); }
+        c.fillStyle = red ? '#ffb27a' : '#fff'; for (j = 0; j < 9; j++) { var u = (j + 0.5) / 9, born = late + u * 560, age = (t - born) / 380; if (age < 0 || age > 1 || fill === 1) continue; r = D * Math.pow(1 - u, 1.35); a = angle(i, r) + (rnd(i * 9 + j) - 0.5) * 0.9 * age / Math.max(r, 0.5); r += age * (rnd(i + j * 7) - 0.3) * 1.2; c.globalAlpha = 1 - age; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r, 0.045 * (1 - age * 0.6), 0, 7); c.fill(); }
+      }
+      c.restore();
+      // speed lines along the turn, once it is whole
+      if (fill === 1 && rim > 0.3) { c.lineCap = 'round'; for (i = 0; i < 26; i++) { r = rim * (0.15 + 0.85 * rnd(i)); a = spin * 1.15 + i * 2.4; c.globalAlpha = 0.3; c.strokeStyle = i % 2 ? '#fff' : '#3a0508'; c.lineWidth = 0.03; c.beginPath(); c.arc(0, 0, r, a, a + 0.5); c.stroke(); } }
+      // white heat where they meet
+      p = on(t, 520, 1060) * (1 - on(t, land - 20, land + 60)); if (p) { r = 0.35 + p * 0.5 + 0.08 * Math.sin(t / 22) + on(t, 1330, land) * 1.7; g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,225,205,.9)'); g.addColorStop(1, 'rgba(255,90,60,0)'); c.globalAlpha = p; c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); }
+    }, { under: true });
+    [560, 700, 1060, 1300].forEach(k.shake); k.shake(land); k.ring(land, 14); k.ring(land + 90, 6);
+    k.logo([[0, 0, 0.1, -540, 0], [0, 0, 0.3, -380, 1, 0.2], [0, 0, 1.4, -30, 1, 0.66], [0, 0, 0.93, 4, 1, 0.84], [0, 0]], 430, land - 260);
+    burst(k, 30, function (i) { return spark(k, i % 2 ? '#e03a3e' : '#fff', 34); }, 3.1, 720, land - 10);
+  }, { hit: X.boom, lead: 1.2, fx: function (o, at, L) { times(10, function (i) { X.whoosh(o, at((i * 37 % 10 * 26) / 1500), 0.5, 0.42, 500 + i * 60, 3200 + i * 180, [i % 2 ? 1 : -1, 0]); X.note(o, at((i * 37 % 10 * 26) / 1500), 196 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15, 17, 19, 22][i] / 12), 0.5, 0.05, { type: 'sawtooth', a: 0.05, lp: [900, 3000] }); }); times(15, function (i, t) { X.noise(o, at(0.45 + Math.sqrt(t) * 0.45), 0.09, 0.35 + t * 0.4, 'bandpass', 500 + t * 900, 300 + t * 500, { a: 0.03, pan: [i % 2 ? 0.8 : -0.8, i % 2 ? -0.8 : 0.8] }); }); X.boom(o, at(0.7), 0.7); X.whoosh(o, at(0.78), L * 0.2, 0.9, 4200, 300); } });
 
   // the crown drops onto the button, and the kings light the beam
   add('SAC', 1450, function (k) {
