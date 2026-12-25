@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1560, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -402,31 +402,39 @@
       });
       [650, 780, 910, 1040].forEach(k.shake);
     },
-    // a red-hot iron swings in over your shoulder and burns a G into the leather, and the burn eats outwards until the leather is gone and the logo is there
+    // the Lambeau Leap: under the lights and the falling snow a shadow player runs at you with the ball, leaps into the stands, right into you, and the dark opens on the logo
     GB: function (k) {
-      var land = 1500, hit = 540, lift = 780, burn = 900, pic = img('gbrand'), hot, core, char;
-      reveal(k, burn, land + 40, '#fff,#e9f3ec 32%,#5f9a78 72%,#203731', 0.86, 460, { at: burn + 110 });
+      var land = 1700, jump = 800, full1 = 1220, ink = '#0b1a14', flakes = times2(70, function (i) { return [rnd(i) * 2.2 - 1.1, rnd(i + 80), 0.018 + rnd(i + 40) * 0.035, 0.6 + rnd(i + 20)]; });
+      // the player from the front, his feet at 0, 0, 2.5 tall. a is the stride; j is 0 running, 1 in the air with his arms out
+      function player(c, a, j) {
+        [-1, 1].forEach(function (e) { var u = Math.max(0, Math.sin(a + (e > 0 ? 3.14 : 0))) * (1 - j), kx = e * mix(0.22, 0.42, j), ky = mix(-0.5 - u * 0.32, -0.62, j), fx = e * mix(0.2, 0.62, j), fy = mix(-0.04 - u * 0.62, -0.16 - (e > 0 ? 0.25 : 0), j); limb(c, ink, [[e * 0.15, -1], [kx, ky]], 0.27); limb(c, ink, [[kx, ky], [fx, fy]], 0.19); dot(c, ink, fx + e * 0.03, fy + 0.02, 0.13, 0.08); });
+        path(c, ink, 'M-.28 -.9L.28 -.9C.32 -1.2 .42 -1.4 .5 -1.62L-.5 -1.62C-.42 -1.4 -.32 -1.2 -.28 -.9Z'); path(c, ink, 'M-.58 -1.5C-.64 -1.82 -.4 -1.92 0 -1.92C.4 -1.92 .64 -1.82 .58 -1.5C.4 -1.42 -.4 -1.42 -.58 -1.5Z');
+        var sw = Math.sin(a) * 0.1 * (1 - j); limb(c, ink, [[-0.5, -1.62], [mix(-0.72, -0.95, j), mix(-1.22 - sw, -1.95, j)], [mix(-0.42, -1.3, j), mix(-1.02 - sw * 2, -2.3, j)]], 0.2); limb(c, ink, [[0.5, -1.62], [mix(0.74, 0.95, j), mix(-1.24, -1.95, j)], [mix(0.42, 1.28, j), mix(-1.2, -2.32, j)]], 0.2);
+        // the ball: tucked in, then held high
+        c.save(); c.translate(mix(0.4, 1.36, j), mix(-1.24, -2.5, j)); c.rotate(mix(0.7, -0.5, j)); path(c, '#ffb612', 'M-.27 0C-.14 -.2 .14 -.2 .27 0C.14 .2 -.14 .2 -.27 0Z'); limb(c, ink, [[-0.1, 0], [0.1, 0]], 0.03); c.restore();
+        dot(c, ink, 0, -2.14, 0.27, 0.29); path(c, '#ffb612', 'M-.17 -2.17C-.1 -2.12 .1 -2.12 .17 -2.17L.16 -2.09C.08 -2.05 -.08 -2.05 -.16 -2.09Z'); [-1, 1].forEach(function (e) { limb(c, ink, [[e * 0.2, -2], [e * 0.12, -1.86]], 0.07); });
+      }
+      reveal(k, full1 - 20, land + 40, '#fff,#e9f3ec 32%,#5f9a78 72%,#203731', 0.86, 460, { at: full1 + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, a, r, x, y, size = Math.max(k.size / k.unit * 1.25, Math.min(3, W * 1.35)), D = Math.hypot(W, H + Math.abs(m)) + 0.5, g = Math.pow(on(t, burn, land - 20), 1.5) * (D + 1), into = Math.pow(on(t, 90, hit), 1.6), off = Math.pow(on(t, lift, lift + 300), 1.6), up = (1 - into) * 1.3 + off * 1.7, buzz = into === 1 && !off ? Math.sin(t / 10) * 0.012 : 0;
-        hot = hot || flat(pic, '#ff5a0a'); core = core || flat(pic, '#ffd23f'); char = char || flat(pic, '#1c0d05'); if (!hot || !core || !char) return full(c, W, H, m, '#8a4f24');
-        // leather, with a stitched edge
-        full(c, W, H, m, '#a5612c'); for (i = 0; i < 26; i++) dot(c, i % 2 ? '#9a5826' : '#b06a33', (rnd(i) * 2 - 1) * W, m + (rnd(i + 40) * 2 - 1) * H, 0.3 + rnd(i + 9) * 0.5, 0.18 + rnd(i + 5) * 0.25, rnd(i) * 3);
-        c.setLineDash([0.26, 0.17]); [['#5b2f12', 0.13, 0.03], ['#f0d9a8', 0.09, 0]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.lineCap = 'round'; c.strokeRect(-W + 0.3, m - H + 0.3 + l[2], W * 2 - 0.6, H * 2 - 0.6); }); c.setLineDash([]);
-        dot(c, 'rgba(40,15,0,.3)', 0.25 * up, 0.35 * up + 0.05, size * (0.55 + up * 0.5), size * (0.36 + up * 0.35)); // its shadow
-        if (t > hit) { put(c, core, 1, 0, 0, 0, size * 1.06, 0, 1); put(c, char, 1, 0, 0, 0, size, 0, 1); }
-        // the burn: a ragged hole, black at the edge, then fire
-        if (g) [['#1c0d05', 0.42], ['#d63a05', 0.27], ['#ff9420', 0.17], ['#ffe07a', 0.07], [0, 0]].forEach(function (l) { if (!l[0]) c.globalCompositeOperation = 'destination-out'; c.fillStyle = l[0] || '#000'; c.beginPath(); for (i = 0; i <= 60; i++) { a = i * 0.10472; j = i % 60; r = g * (0.86 + 0.26 * rnd(j) + 0.04 * Math.sin(t / 40 + j * 2)) + l[1] * Math.min(1, g * 3) * (0.7 + 0.6 * rnd(j + 70)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.globalCompositeOperation = 'source-over'; });
-        // the iron: its handle runs back past you
-        if (up < 1.7) {
-          var z = 1 + up * 2.6; x = up * up * W * 0.55 + buzz; y = up * up * (H + 1.6) + buzz; c.save(); c.translate(x, y); c.rotate(up * 0.35); c.scale(z, z);
-          poly(c, '#0c0f14', [[-0.13, 0.05], [0.13, -0.08], [1.75, 6], [0.75, 6.3]]); poly(c, '#4b5563', [[-0.07, 0.06], [0.08, -0.03], [1.55, 6], [0.9, 6.2]]); poly(c, '#7b8794', [[-0.05, 0.06], [0, 0.02], [1.15, 6.1], [0.92, 6.2]]);
-          [[0, 0.07], [0.07, 0], [0, -0.07], [-0.07, 0]].forEach(function (o) { put(c, char, 1, 0, o[0], o[1], size, 0, 1); }); put(c, hot, 1, 0, 0, 0, size, 0, 1); put(c, core, 1, 0, 0, -0.02, size * 0.985, 0, 0.35 + 0.15 * Math.sin(t / 45)); c.restore();
+        var i, r, x, y, hy = m - H * 0.02, s = Math.min(1, W / 1.7), p = on(t, 0, jump), j = ease(on(t, jump, jump + 200)), fly = Math.pow(on(t, jump, full1), 3), z = t < jump ? s * 0.32 / (1 - 0.68 * p) : s * mix(1, 15, fly), fy = mix(mix(hy + 0.12, m + H * 0.86, Math.pow(p, 2.2)), z * 1.35, ease(on(t, jump, jump + 200))), a = t / 62, g = Math.pow(on(t, full1, land), 1.5), D = Math.hypot(W, H + Math.abs(m)) + 0.5;
+        if (t < full1) {
+          sky(c, W, H, m, ['#08130f', '#17382d', '#2f6b52']);
+          // two banks of lights, the stands full of heads, and the field running up to you
+          [-1, 1].forEach(function (d) { x = d * W * 0.66; y = m - H * 0.66; poly(c, 'rgba(255,240,190,.13)', [[x - 0.5, y], [x + 0.5, y], [-d * W * 0.1 + 1.6, m + H + 0.5], [-d * W * 0.1 - 1.9, m + H + 0.5]]); limb(c, ink, [[x, y], [x, hy]], 0.09); c.fillStyle = ink; c.fillRect(x - 0.56, y - 0.3, 1.12, 0.6); for (i = 0; i < 8; i++) dot(c, '#fff3c4', x - 0.39 + i % 4 * 0.26, y - 0.13 + (i >> 2) * 0.26, 0.1); });
+          for (r = 0; r < 4; r++) { c.fillStyle = ['#1f4a3a', '#1a3f31', '#153428', '#102a20'][r]; c.fillRect(-W - 0.3, hy - 0.75 + r * 0.19, W * 2 + 0.6, 1); for (i = 0; i < 46; i++) { x = ((i + r % 2 * 0.5) / 45 * 2 - 1) * (W + 0.2); if (Math.abs(x) < W + 0.1) dot(c, i * 7 % 5 === r % 5 ? '#ffb612' : ['#1f4a3a', '#1a3f31', '#153428', '#102a20'][r], x, hy - 0.77 + r * 0.19 - Math.abs(Math.sin(t / 110 + i * 1.7 + r)) * 0.05, 0.075); } }
+          c.fillStyle = '#e6f0ea'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 3); for (i = 0; i < 9; i++) { var q = 0.25 / (1 - ((i + t / 260 % 1) / 9) * 0.97); y = hy + q * 0.62; c.fillStyle = '#c3d8cb'; c.fillRect(-W - 0.3, y, W * 2 + 0.6, 0.07 * q); } [-1, 1].forEach(function (d) { poly(c, '#c3d8cb', [[d * 0.35, hy], [d * 0.4, hy], [d * 3.6, m + H + 0.4], [d * 3.3, m + H + 0.4]]); });
+          // his shadow and the snow he kicks up, then him
+          if (t < jump) { dot(c, 'rgba(11,26,20,.25)', 0, fy + 0.02, z * 0.7, z * 0.12); for (i = 0; i < 8; i++) { var u = (t / 230 + i / 8) % 1; dot(c, '#fff', (i % 2 ? 1 : -1) * z * (0.25 + u * 0.7), fy - Math.sin(u * 3.14) * z * 0.35, z * 0.11 * (1 - u) + 0.01); } }
+          c.save(); c.translate(Math.sin(a) * 0.03 * z * (1 - j), fy - Math.abs(Math.sin(a)) * 0.1 * z * (1 - j)); c.scale(z, z); c.rotate(-0.1 * j); player(c, a, j); c.restore();
+          c.globalAlpha = on(t, full1 - 70, full1 - 10); full(c, W, H, m, ink); c.globalAlpha = 1;
+        } else {
+          // the dark opens in the shape of the logo's oval, with a gold rim
+          full(c, W, H, m, ink); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, g * D * 1.5, g * D * 1.02); c.globalCompositeOperation = 'source-over'; c.strokeStyle = '#ffb612'; c.lineWidth = 0.05 + g * 0.35; c.beginPath(); c.ellipse(0, 0, g * D * 1.5, g * D * 1.02, 0, 0, 7); if (g) c.stroke();
         }
-        // smoke, in round white balls
-        for (i = 0; i < 30; i++) { var u = on(t, hit + 10 + i * 6, hit + 380 + i * 6); if (!u || u === 1) continue; a = rnd(i) * 6.28; dot(c, i % 3 ? '#fff' : '#e8ddd0', Math.cos(a) * size * 0.5 * (1 + u * 0.7) + Math.sin(t / 160 + i) * 0.1, Math.sin(a) * size * 0.3 - u * u * (H + 1.2), (0.1 + u * 0.5) * (1 - Math.pow(u, 4))); }
+        flakes.forEach(function (f) { y = m - H - 0.1 + (f[1] + t / 1000 * f[3]) % 1 * (H * 2 + 0.2); x = f[0] * W + Math.sin(t / 300 + f[1] * 9) * 0.1; if (!g || Math.hypot(x / 1.5, y / 1.02) > g * D) dot(c, '#fff', x, y, f[2]); });
         wake(c, t, W, H, m);
       });
-      k.shake(hit); k.shake(hit + 90);
+      k.shake(jump); k.shake(full1 - 40);
     },
     // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger, until it hits the cape and rips it apart from the middle, and the logo is there
     HOU: function (k) {
