@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1290, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -165,20 +165,35 @@
       });
       k.shake(up + 30); k.shake(shut - 120);
     },
-    // a herd thunders through a blizzard, then one giant bull buffalo charges right across the screen with the logo in its wake
+    // shadow buffalo pound through a blizzard, then a giant one charges across right in front of you with a red streak behind it, and the snow it kicks up blows off the logo
     BUF: function (k) {
-      function run(size, y, delay, ms, dim, o) {
-        var b = k.sprite('buffalo', 8, size, size * 0.733, 420, dim < 1 ? 'filter:brightness(' + dim + ')' : ''), far = 1 + size / innerWidth;
-        k.go(b, 0, [[-far, y, 1], [far, y, 1]], ms, delay, { ease: 'linear', flip: true, under: o });
-        times(3, function (i) { k.go(k.paint('puff', 'none'), size * 0.6, [[-far - 0.05 - i * 0.12, y + size / innerHeight * 0.5, 0.5, i * 80, 0.9], [far - 0.05 - i * 0.12, y + size / innerHeight * 0.38, 1.4, i * 80 + 60, 0]], ms, delay + 30, { ease: 'linear', under: o }); });
-      }
-      times(26, function (i) { var y = -1.1 + (i * 0.37) % 2.1; k.go(k.box(60 + i % 4 * 40, 3, 'border-radius:9px;background:linear-gradient(90deg,transparent,rgba(225,238,255,.75))'), 0, [[-1.3, y - 0.12, 1, 10], [1.3, y + 0.2, 1, 10]], 420 + i % 5 * 90, (i * 67) % 1200, { ease: 'linear', under: i % 2 > 0 }); });
-      times(6, function (i) { run(190, -0.2 + i % 3 * 0.12, i * 70, 1250, 0.45, true); });
-      times(5, function (i) { run(330, 0.16 + i % 2 * 0.16, 120 + i * 130, 1000, 0.8, true); });
-      run(980, 0.02, 880, 620, 1);
-      [150, 420, 680, 960, 1090, 1210].forEach(k.shake);
-      k.logo([[-0.5, 0, 0.9, 0, 0], [-0.5, 0, 0.9, 0, 1, 0.02], [0.12, 0, 1.12, 4, 1, 0.55], [0, 0]], 420, 1150, OUT);
-      times(14, function (i) { var a = -3 + i * 0.22; k.near('puff', 150 + i % 3 * 60, [[0, 0.4, 0.3, 0, 0], [Math.cos(a) * 2, Math.sin(a) * 0.8 + 0.7, 1, 120, 0.8, 0.4], [Math.cos(a) * 2.6, 0.9, 1.5, 200, 0]], 850, 1210, { ease: OUT }); });
+      var land = 1700, big = 780, blue = '#00338d', herd = [], shade = {}, bull = img('toonbuffalo');
+      times(17, function (i) { herd.push({ row: i % 3, at: 20 + (i / 3 | 0) * 118 + rnd(i) * 70, ph: rnd(i + 2) * 8 }); }); herd.sort(function (a, b) { return a.row - b.row; });
+      reveal(k, big, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: 1200 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1, W / 2.6), w = Math.min(6.4, 3 * H), p = on(t, big, land), x = mix(-W - w * 0.55, W + w * 0.85, 0.8 * p + 0.2 * p * p), tail = x - w * 0.36, y, q;
+        ['#7f9fd2', '#3a62a8', '#0b2a63', blue].forEach(function (h) { shade[h] = shade[h] || flat(bull, h); }); if (!shade[blue]) return full(c, W, H, m, '#eaf1fb');
+        function snow(n, col, size, fast) { for (var i = 0; i < n; i++) { var u = (rnd(i + n) + t / fast) % 1; c.fillStyle = col; c.beginPath(); c.ellipse(-W - 0.4 + u * (W * 2 + 0.8), m - H + ((rnd(i * 3 + n) + u * 0.35) % 1) * H * 2, size * 2.6, size * 0.6, 0.22, 0, 7); c.fill(); } }
+        if (tail < W + 1) {
+          c.save(); c.beginPath(); c.rect(Math.max(-W - 0.3, tail), m - H - 0.4, W * 2 + 2, H * 2 + 0.8); c.clip();
+          sky(c, W, H, m, ['#9db9e3', '#d3e0f4', '#ffffff']); dot(c, '#fff', 0, m - H * 0.2, 0.95);
+          [['#b7cbea', 0.18, 0.5], ['#cddcf2', 0.32, 0.28]].forEach(function (l, n) { c.fillStyle = l[0]; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.5); for (i = 0; i <= 24; i++) { q = -W - 0.4 + i * (W * 2 + 0.8) / 24; c.lineTo(q, m + H * l[1] - Math.abs(Math.sin(q * (1.1 + n * 0.5) + n)) * l[2]); } c.lineTo(W + 0.4, m + H + 0.5); c.fill(); });
+          [0, 1, 2].forEach(function (r) {
+            y = m + H * [0.2, 0.42, 0.74][r]; q = [1, 1.6, 2.4][r] * s; c.fillStyle = ['#dbe6f6', '#eaf1fb', '#ffffff'][r]; c.fillRect(-W - 0.3, y + q * 0.3, W * 2 + 0.6, H * 2);
+            herd.forEach(function (h, n) { if (h.row !== r) return; var u = (t - h.at) / [1500, 1250, 1000][r]; if (u <= 0 || u >= 1) return; var X = mix(-W - q, W + q, u), yy = y + (rnd(n) - 0.5) * 0.16; put(c, shade[['#7f9fd2', '#3a62a8', '#0b2a63'][r]], 8, (t / 48 + h.ph) % 8, X, yy, q, 0, 1, true); for (i = 0; i < 6; i++) dot(c, i % 2 ? '#fff' : '#d5e2f5', X - q * (0.1 + i * 0.13), yy + q * 0.36 - i * 0.03 * q, q * (0.06 + i * 0.022)); });
+          });
+          snow(60, '#fff', 0.03, 900); c.restore();
+        }
+        // the giant one: its red streak, and the wall of snow behind it
+        if (p) {
+          for (i = 0; i < 46; i++) { q = (i % 23) / 22; y = m - H - 0.3 + q * (H * 2 + 0.6); var back = i < 23 ? 0 : 1; dot(c, back ? '#d3e0f4' : ['#ffffff', '#eaf1fb', '#c2d4ef'][i % 3], tail - back * 0.55 - Math.sin(q * 9 + t / 90) * 0.18 + rnd(i) * 0.5 - (back ? rnd(i + 7) * 1.2 : 0), y, (back ? 0.42 : 0.72) + rnd(i + 3) * 0.25); }
+          put(c, shade[blue], 8, (t / 58) % 8, x, m + 0.02 * H, w, 0, 1, true);
+          path2(c, x, m + 0.02 * H, w);
+        }
+        function path2(c, x, y, w) { c.save(); c.translate(x, y); c.scale(w, w); path(c, '#c60c30', 'M.3 -.1C.1 -.16 -.2 -.13 -.62 -.17L-.55 -.13L-.7 -.115L-.52 -.085L-.64 -.06C-.2 -.06 .1 -.07 .3 -.1Z'); path(c, '#fff', 'M.29 -.115C.3 -.16 .33 -.19 .365 -.2C.36 -.15 .37 -.11 .34 -.08Z'); dot(c, '#fff', 0.385, -0.02, 0.012, 0.008, 0.5); c.restore(); }
+        snow(16, '#fff', 0.05, 520); wake(c, t, W, H, m);
+      });
+      [180, 380, 560, 720, 900, 1040, 1180, 1320].forEach(k.shake);
     },
     // keep pounding: two mallets beat a giant drum, faster and faster, every hit sends rings of black and blue out past you, and the last one bursts the drum open on the logo
     CAR: function (k) {
