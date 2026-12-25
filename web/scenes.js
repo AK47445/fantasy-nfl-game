@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonbuffalo', 'tooncrow', 'toonfalcon', 'toonredbird', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonbuffalo', 'tooncrow', 'toondolphin', 'toonfalcon', 'toonjaguar', 'toonredbird', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -528,20 +528,39 @@
       });
       [420, 640, 820, 970, 1100, 1210].forEach(k.shake);
     },
-    // blue eyes open all over the dark; then one of them runs, left to right, and the logo is there behind it
+    // eyes blink open all over a dark jungle, a jaguar bolts across and right past your face until its spots fill the screen, and the spots open up on the logo
     JAX: function (k) {
-      var z = k.zoom, W = innerWidth / 2 / k.unit, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, at = 560, ms = 640, from = -W - 2.1, to = W + 2.1;
-      [[-0.72, -0.62, 0.8], [0.62, -0.72, 0.65], [0.1, -0.5, 0.45], [-0.3, 0.66, 0.6], [0.78, 0.42, 0.95], [-0.82, 0.3, 0.5], [0.34, 0.74, 0.75], [-0.28, -0.8, 0.4]].forEach(function (p, i) {
-        var d = k.box(0, 0, 'filter:drop-shadow(0 0 10px #1a9dff) drop-shadow(0 0 26px #0a5cff)'), s = p[2] * 1.35;
-        [-1, 1].forEach(function (q) { d.appendChild(k.box(38, 20, 'position:absolute;left:' + q * 36 * z + 'px;border-radius:50% 50% 50% 50%/75% 75% 35% 35%;transform:rotate(' + q * 16 + 'deg);background:radial-gradient(ellipse at 50% 50%,#02060f 0 14%,#d8f4ff 19%,#38b4ff 58%,#0a4fc0)')); });
-        k.raw(d, p[0] * W, p[1] * (p[1] < 0 ? -top : low), [[0, 0], [1, 0.1], [1, 0.36 + i % 3 * 0.08], [0.05, 0.4 + i % 3 * 0.08], [1, 0.44 + i % 3 * 0.08], [1, 0.88], [0, 1]].map(function (q) { return { transform: 'scale(' + s + ',' + s * q[0] + ')', opacity: q[0] ? 1 : 0, offset: q[1] }; }), 1080 - i * 45, i * 45, { under: true });
+      var land = 1620, close = 800, coat = 1010, open = 1100, cat = img('toonjaguar'), eyes = [[-0.78, -0.62, 1.1], [-0.3, -0.42, 0.7], [0.36, -0.7, 0.9], [0.8, -0.3, 1.2], [-0.62, 0.12, 0.8], [0.12, -0.08, 0.65], [0.55, 0.3, 0.9], [-0.86, 0.62, 1], [-0.2, 0.52, 1.1], [0.84, 0.72, 0.8]], spots = [];
+      for (var i = -6; i < 7; i++) for (var j = -6; j < 7; j++) spots.push([(i + (j % 2 ? 0.5 : 0)) * 0.92 + (rnd(i * 13 + j + 90) - 0.5) * 0.22, j * 0.8 + (rnd(i + j * 17 + 200) - 0.5) * 0.2, 0.3 + rnd(i * 3 + j + 50) * 0.08, i * 7 + j * 3 + 100]);
+      function blob(c, x, y, r, n) { for (var q = 0; q < 9; q++) { var a = q * 0.698, e = r * (0.86 + rnd(n + q) * 0.28), A = (q + 0.5) * 0.698, e2 = r * 1.06; if (!q) c.moveTo(x + Math.cos(a - 0.349) * r, y + Math.sin(a - 0.349) * r); c.quadraticCurveTo(x + Math.cos(a) * e * 1.12, y + Math.sin(a) * e * 1.12, x + Math.cos(A) * e2 * 0.95, y + Math.sin(A) * e2 * 0.95); } }
+      reveal(k, coat, land + 40, '#fff,#d8f3f2 32%,#3fa9ae 72%,#006778', 0.86, 460, { at: open + 80 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, p, x, y, s = Math.min(1, W / 2.5), z = on(t, close, coat + 30), w = 4.4 * s * Math.pow(9, z * z), g = on(t, open, land);
+        if (t < coat + 40) {
+          sky(c, W, H, m, ['#00171c', '#003840', '#005b66']);
+          // jungle: three layers of big leaves
+          [['#00444d', 0.95, 11, 3], ['#002c33', 0.75, 9, 21], ['#00161a', 0.6, 8, 47]].forEach(function (l, n) { for (i = 0; i < l[2] * 2; i++) { var top = i % 2, X = -W + (i / (l[2] * 2 - 1)) * W * 2, a = (top ? 3.14 : 0) + (rnd(i + l[3]) - 0.5) * 1.1 + Math.sin(t / 500 + i) * 0.03, h = l[1] * H * (0.55 + rnd(i + l[3] + 9) * 0.6); c.save(); c.translate(X, top ? m - H - 0.1 - n * 0.1 : m + H + 0.1 + n * 0.1); c.rotate(a); c.scale(h * 0.62, h); path(c, l[0], 'M0 0C-.34 -.3 -.3 -.75 0 -1C.3 -.75 .34 -.3 0 0Z'); c.restore(); } });
+          eyes.forEach(function (e, n) {
+            p = on(t, 60 + n * 48, 130 + n * 48); if (!p) return; var blink = Math.abs(Math.sin(t / 260 + n * 1.7)) < 0.12 ? 0.1 : 1, r = 0.17 * e[2] * s * 1.15; x = e[0] * W; y = m + e[1] * H;
+            [-1, 1].forEach(function (d) { c.save(); c.translate(x + d * r * 1.35, y); c.rotate(d * 0.28); c.scale(r, r * p * blink); path(c, '#ffd23f', 'M-1 .1C-.5 -.75 .5 -.75 1 -.1C.5 .6 -.5 .6 -1 .1Z'); dot(c, '#00161a', 0, -0.03, 0.2, 0.5); c.restore(); });
+          });
+          // the jaguar: across once, far off, then back and past your face
+          p = on(t, 330, 720); if (p && p < 1) put(c, cat, 8, t / 42 % 8, mix(W + 1.6 * s, -W - 1.6 * s, p), m + H * 0.42, 2.7 * s, 0, 1);
+          if (t > close - 200) { p = on(t, close - 200, coat); put(c, cat, 8, t / 42 % 8, mix(-W - 2.3 * s, 0, out(p)) - z * z * w * 0.05, m + H * 0.05, w, 0, 1, true); }
+        }
+        // its coat, close up; then every spot becomes a hole
+        if (t > coat - 60) {
+          var zoom = 0.62 + 0.38 * out(on(t, coat - 60, open + 60)), hole = Math.pow(g, 1.25) * 1.02;
+          c.globalAlpha = on(t, coat - 60, coat); c.save(); c.translate(0, m * 0.6); c.scale(zoom, zoom); if (hole < 0.95) full(c, W / zoom, H / zoom, m, '#f2a71b');
+          c.fillStyle = '#ffc64a'; c.beginPath(); if (!g) spots.forEach(function (q) { blob(c, q[0] + 0.42, q[1] + 0.36, 0.09, q[3] + 4); }); c.fill();
+          [['#1a1206', 1.25, 0], ['#c97a10', 0.62, 1]].forEach(function (l) { if (l[2] && g > 0.02) return; c.fillStyle = l[0]; c.beginPath(); spots.forEach(function (q) { if (Math.abs(q[0]) < (W + 0.8) / zoom && Math.abs(q[1]) < (H + 1) / zoom) blob(c, q[0], q[1], q[2] * l[1] + hole * 1.05, q[3]); }); if (hole < 0.95) c.fill(); });
+          if (g < 0.02) { c.fillStyle = '#1a1206'; c.beginPath(); spots.forEach(function (q) { blob(c, q[0] + 0.03, q[1] - 0.02, 0.055, q[3] + 2); }); c.fill(); c.strokeStyle = '#f2a71b'; c.lineWidth = 0.09; c.beginPath(); spots.forEach(function (q) { [0, 2.3, 4].forEach(function (o) { var a = o + rnd(q[3]) * 6; c.moveTo(q[0] + Math.cos(a) * q[2] * 0.6, q[1] + Math.sin(a) * q[2] * 0.6); c.lineTo(q[0] + Math.cos(a) * q[2] * 1.4, q[1] + Math.sin(a) * q[2] * 1.4); }); }); c.stroke(); }
+          if (g > 0) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); spots.forEach(function (q) { blob(c, q[0], q[1], 0.02 + hole * 1.25, q[3]); }); c.fill('nonzero'); c.globalCompositeOperation = 'source-over'; }
+          c.restore(); c.globalAlpha = 1;
+        }
+        wake(c, t, W, H, m);
       });
-      [0, 1].forEach(function (g) { k.near(k.sprite('jaguar', 8, 1040, 673, 340, g ? 'filter:blur(8px) brightness(.6)' : 'filter:brightness(1.1)'), 0, [[from, 0.08, 1, 0], [0, -0.03, 1.04, 0, 1, 0.5], [to, 0.05, 1.08, 0]], ms, at + g * 30, { ease: 'linear', fade: 1 - g * 0.4, gone: true, flip: true }); });
-      k.shake(at + 180); k.shake(at + 350);
-      // the logo shows from the left, just behind its shoulders
-      k.logo([[0, 0, 1.12, 0, 1], [0, 0, 1.12, 0, 1, 0.6], [0, 0]], ms + 200, at);
-      k.mark.animate(times2(21, function (i, t) { return { clipPath: 'inset(-40% ' + Math.max(-40, Math.min(150, (0.735 - (from + (to - from) * t - 0.35) / 1.12) / 1.47 * 100)) + '% -40% -40%)' }; }), { duration: ms, delay: at, fill: 'both' });
-      k.ring(at + ms - 40, 10);
+      k.shake(coat - 40);
     },
     // a black Kansas twister lit red from inside tears across the plain and spits the logo out
     KC: function (k) {
