@@ -415,14 +415,14 @@
     },
     // a shadow lion looks straight at you out of the dark; its mane grows, lock after lock, until it is all over the screen, it roars, and you go in through its mouth, where the logo is
     DET: function (k) {
-      var land = 1820, roar = 860, open = 1200, ink = '#010d17', cols = [ink, '#00456e', '#0076b6', '#003353', '#0a8fd8', '#00558a', '#012a45', '#0076b6'];
+      var land = 1820, roar = 860, open = 1200, ink = '#010d17', MOUTH = 'M-.34 0C-.2 -.09 .2 -.09 .34 0C.38 .4 .24 .74 0 .74C-.24 .74 -.38 .4 -.34 0Z', cols = [ink, '#00456e', '#0076b6', '#003353', '#0a8fd8', '#00558a', '#012a45', '#0076b6'];
       // one ring of locks, r long, all curling the same way
       function ring(c, color, r, n, turn) { var i, a, w = 3.1416 / n; c.fillStyle = color; c.strokeStyle = ink; c.lineWidth = 0.05; c.lineJoin = 'round'; c.beginPath(); for (i = 0; i < n; i++) { a = turn + i * 2 * w; c[i ? 'lineTo' : 'moveTo'](Math.cos(a - w) * r * 0.72, Math.sin(a - w) * r * 0.72); c.quadraticCurveTo(Math.cos(a - w * 0.7) * r * 0.97, Math.sin(a - w * 0.7) * r * 0.97, Math.cos(a + w * 0.35) * r * 1.14, Math.sin(a + w * 0.35) * r * 1.14); c.quadraticCurveTo(Math.cos(a + w * 0.6) * r * 0.9, Math.sin(a + w * 0.6) * r * 0.9, Math.cos(a + w) * r * 0.72, Math.sin(a + w) * r * 0.72); } c.closePath(); c.fill(); c.stroke(); }
-      reveal(k, open - 80, land + 40, '#fff,#dbf0fb 32%,#4aaee0 72%,#0076b6', 0.86, 460, { at: open + 120 });
+      reveal(k, open - 80, land + 40, '#fff,#dbf0fb 32%,#4aaee0 72%,#0076b6', 0.86, 460, { at: open + 270 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, p, D = Math.hypot(W, H + Math.abs(m)) + 0.6, s = Math.min(1.15, W / 1.75), o = out(on(t, roar, roar + 130)), breath = Math.sin(on(t, roar - 230, roar) * 3.14), go = on(t, open, land), z = Math.pow(30, Math.pow(go, 1.7)), hole = out(on(t, open - 60, open + 240)), buzz = o * Math.sin(t / 12) * 0.014, n = 8, R0 = 0.95 * s;
+        var i, p, D = Math.hypot(W, H + Math.abs(m)) + 0.6, s = Math.min(1.15, W / 1.75), o = out(on(t, roar, roar + 130)), breath = Math.sin(on(t, roar - 230, roar) * 3.14), go = on(t, open, land), z = Math.pow(30, Math.pow(go, 1.45)), hole = ease(on(t, open - 80, open + 200)), buzz = o * Math.sin(t / 12) * 0.014, n = 8, R0 = 0.95 * s;
         if (z > 28) return;
-        full(c, W, H, m, ink); c.save(); c.scale(z, z); c.translate(0, mix(0, -(m * 0.3 + 0.75 * s * 1.1), ease(on(t, open - 160, open + 200))));
+        full(c, W, H, m, ink); c.save(); c.scale(z, z); c.translate(0, mix(0, -(m * 0.3 + 0.75 * s * 1.1), ease(on(t, open - 60, open + 340))));
         // the mane, back to front; the roar pushes every lock out
         for (i = n - 1; i >= 0; i--) { p = out(on(t, 110 + i * 78, 560 + i * 78)); if (p) { var r = (R0 + i / (n - 1) * (D + 0.4 - R0)) * p * (1 + o * 0.13 - breath * 0.05) * (1 + (t > roar && t < open ? Math.sin(t / 17 + i) * 0.008 : 0)); if (r * 0.72 * z < 60) ring(c, cols[i], r, 13 + i * 2, i * 0.4 + Math.sin(t / 260 + i) * 0.05); } }
         // the face: one black shape with ears, two white slits, and when it roars, a mouth
@@ -430,9 +430,9 @@
           [-1, 1].forEach(function (d) { dot(c, ink, d * 0.62, -0.7, 0.25); dot(c, '#00456e', d * 0.62, -0.69, 0.13); });
           c.save(); c.translate(0, o * 0.26); path(c, ink, 'M-.52 .1C-.5 .7 -.34 1.02 -.12 1.06L0 1.2L.12 1.06C.34 1.02 .5 .7 .52 .1Z'); c.restore();
           path(c, ink, 'M0 -.98C.4 -.98 .74 -.74 .8 -.36C.86 -.08 .74 .2 .58 .4C.44 .62 .2 .72 0 .72C-.2 .72 -.44 .62 -.58 .4C-.74 .2 -.86 -.08 -.8 -.36C-.74 -.74 -.4 -.98 0 -.98Z');
-          if (o) { c.save(); c.translate(0, 0.36); c.scale(1, o); path(c, '#0076b6', 'M-.34 0C-.2 -.09 .2 -.09 .34 0C.38 .4 .24 .74 0 .74C-.24 .74 -.38 .4 -.34 0Z'); path(c, '#fff', 'M-.31 0L-.16 -.04L-.21 .3ZM.31 0L.16 -.04L.21 .3ZM-.23 .6L-.11 .7L-.16 .42ZM.23 .6L.11 .7L.16 .42Z');
-            // the light at the back of its throat, between the teeth, opens on the logo
-            if (hole) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0.39, 0.27 * hole, 0.3 * hole); c.globalCompositeOperation = 'source-over'; path(c, '#fff', 'M-.31 0L-.16 -.04L-.21 .3ZM.31 0L.16 -.04L.21 .3Z'); } c.restore(); }
+          if (o) { c.save(); c.translate(0, 0.36); c.scale(1, o); path(c, '#0076b6', MOUTH);
+            // the whole mouth fills with light, and its own edge and teeth are the frame you go through
+            if (hole) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = hole; path(c, '#000', MOUTH); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } path(c, '#fff', 'M-.33 -.02L-.15 -.06L-.22 .27ZM.33 -.02L.15 -.06L.22 .27ZM-.26 .6L-.12 .73L-.17 .45ZM.26 .6L.12 .73L.17 .45Z'); c.restore(); }
           var see = out(on(t, 200, 330)); if (see) [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.36, -0.2); c.scale(1, see); path(c, '#fff', 'M-.24 .13C-.1 -.06 .1 -.17 .27 -.19C.22 .02 .04 .17 -.24 .13Z'); c.restore(); });
           path(c, '#00456e', 'M-.17 .12C-.08 .07 .08 .07 .17 .12C.15 .22 .06 .26 0 .31C-.06 .26 -.15 .22 -.17 .12Z'); c.restore(); c.restore();
         wake(c, t, W, H, m);
