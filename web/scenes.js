@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 2040, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1640, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -547,12 +547,12 @@
     },
     // a shadow jaguar runs to the bank of a river and leaps it, right across the sun; as it jumps the moon slides over the sun behind it and day turns to night, and when the moon moves off, the logo is in the sun, which grows over the whole screen
     JAX: function (k) {
-      var land = 2040, jump = 520, down = 1180, total = 1225, leave = 1330, cat = img('toonjaguar'), shade, ink = '#00161a';
+      var land = 1640, jump = 380, down = 860, total = 900, leave = 980, cat = img('toonjaguar'), shade, ink = '#00161a';
       reveal(k, total, land + 40, '#fffdf2,#fff0b8 30%,#5fbcb6 74%,#006778', 0.86, 300, { at: total });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1, W / 1.35), R = 1.22 * s, ry = 1.12 * s, sea = 1.42 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, z = Math.pow(D * 1.12 / R, Math.pow(on(t, leave - 60, land - 20), 1.7)), w = 1.75 * s, u = on(t, jump, down), bank = 1.05 * s, from = -bank - 0.45 * s, to = bank + 0.75 * s, x = t < jump ? mix(-W - w * 0.7, from, Math.pow(t / jump, 0.9)) : u < 1 ? mix(from, to, u) : to + (t - down) * 0.0045 * s; shade = shade || flat(cat, ink);
+        var i, s = Math.min(1, W / 1.35), R = 1.22 * s, ry = 1.12 * s, sea = 1.42 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, z = Math.pow(D * 1.12 / R, Math.pow(on(t, leave - 60, land - 20), 1.7)), w = 1.75 * s, u = on(t, jump, down), bank = 1.05 * s, from = -bank - 0.45 * s, to = bank + 0.75 * s, x = t < jump ? mix(-W - w * 0.7, from, Math.pow(t / jump, 0.9)) : u < 1 ? mix(from, to, u) : to + (t - down) * 0.0065 * s; shade = shade || flat(cat, ink);
         // the day goes dark with the sun
-        var dark = ease(on(t, jump + 180, total)) * (1 - ease(on(t, leave, leave + 340))); sky(c, W, H, m, ['#006778', '#3fa9ae', '#ffe3a3']); if (dark) { c.globalAlpha = dark; sky(c, W, H, m, ['#020a10', '#04222b', '#0d4a52']); for (i = 0; i < 40; i++) dot(c, '#fff', (rnd(i) * 2 - 1) * W, m - H + rnd(i + 50) * H * 1.3, 0.012 + rnd(i + 9) * 0.014); c.globalAlpha = 1; } c.save(); c.scale(z, z);
+        var dark = ease(on(t, jump + 130, total)) * (1 - ease(on(t, leave, leave + 340))); sky(c, W, H, m, ['#006778', '#3fa9ae', '#ffe3a3']); if (dark) { c.globalAlpha = dark; sky(c, W, H, m, ['#020a10', '#04222b', '#0d4a52']); for (i = 0; i < 40; i++) dot(c, '#fff', (rnd(i) * 2 - 1) * W, m - H + rnd(i + 50) * H * 1.3, 0.012 + rnd(i + 9) * 0.014); c.globalAlpha = 1; } c.save(); c.scale(z, z);
         // the sun, and round it the glow you only see when it is covered
         dot(c, 'rgba(255,240,190,.35)', 0, 0, R * 1.2); var g;
         if (dark) { c.globalAlpha = dark; g = c.createRadialGradient(0, 0, R * 0.95, 0, 0, R * 1.75); g.addColorStop(0, '#fff'); g.addColorStop(0.12, 'rgba(255,240,200,.85)'); g.addColorStop(0.4, 'rgba(255,205,110,.3)'); g.addColorStop(1, 'rgba(255,190,90,0)'); dot(c, g, 0, 0, R * 1.75); c.globalAlpha = 1; }
@@ -567,7 +567,7 @@
         // the two banks
         [-1, 1].forEach(function (d) { poly(c, ink, [[W + 1, ry - 0.1 * s], [bank + 0.8 * s, ry - 0.03 * s], [bank, ry], [bank - 0.1 * s, ry + 0.07 * s], [bank + 0.03 * s, ry + 0.2 * s], [bank + 0.08 * s, ry + 0.42 * s], [bank + 0.3 * s, ry + 0.75 * s], [bank + 0.42 * s, m + H + 1.4], [W + 1, m + H + 1.4]].map(function (p) { return [p[0] * d, p[1]]; })); });
         // the jaguar: one stride into the leap, highest in the middle of the moon, down on the far bank and on
-        var foot = ry - 0.24 * w, y = foot - 4 * u * (1 - u) * (foot + 0.06 * s), f = t < jump ? t / 42 % 8 : u < 0.14 ? 3 : u < 0.72 ? 4 : u < 1 ? 5 : (6 + (t - down) / 42) % 8;
+        var foot = ry - 0.24 * w, y = foot - 4 * u * (1 - u) * (foot + 0.06 * s), f = t < jump ? t / 30 % 8 : u < 0.14 ? 3 : u < 0.72 ? 4 : u < 1 ? 5 : (6 + (t - down) / 30) % 8;
         if (shade) put(c, shade, 8, f, x, y, w, u > 0 && u < 1 ? mix(-0.5, 0.5, ease(u)) : 0, 1, true);
         c.restore(); wake(c, t, W, H, m);
       });
