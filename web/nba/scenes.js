@@ -713,53 +713,44 @@
     k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.2, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 520, land - 360, OUT);
   }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 110, 210, 290, 360, 430, 490, 550, 600, 650, 700, 760].forEach(function (d, i) { var p = i % 2 ? -0.6 : 0.6; X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, -p / 3]); X.noise(o, at((d + 330) / 1500), 0.32, i === 11 ? 0.9 : 0.5, 'bandpass', 2600 - i % 3 * 500, 500, { a: 0.008 }); if (i % 3 === 0 || i === 11) X.boom(o, at((d + 330) / 1500), 0.35); }); X.noise(o, at(0.76), 0.5, 0.7, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
-  // rush hour from above: yellow cabs tear through the city at night, then eight of them skid into a ring and light up the logo
+  // off the roof and straight down between the skyscrapers, windows streaking past, onto the logo on the street
   add('NY', 1540, function (k) {
-    var land = 1540, tile = document.createElement('canvas'), cab = document.createElement('canvas'), P = 3.2, c0 = tile.getContext('2d'), b = cab.getContext('2d'), i, j;
-    // four city blocks, 2 x 3.2 units across, 100 pixels a unit. The streets cross at its corners and its middle.
-    tile.width = tile.height = 640; c0.fillStyle = '#141b2c'; c0.fillRect(0, 0, 640, 640);
-    c0.fillStyle = '#e8edf7'; for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) for (var z = -4; z < 5; z++) { c0.fillRect(i * 320 + z * 13 - 4, j * 320 - 82, 8, 22); c0.fillRect(i * 320 + z * 13 - 4, j * 320 + 60, 8, 22); c0.fillRect(i * 320 - 82, j * 320 + z * 13 - 4, 22, 8); c0.fillRect(i * 320 + 60, j * 320 + z * 13 - 4, 22, 8); }
-    c0.fillStyle = '#f58426'; for (i = 0; i < 3; i++) for (z = 0; z < 640; z += 40) if (z % 320 > 85 && z % 320 < 230) { c0.fillRect(i * 320 - 3, z, 6, 22); c0.fillRect(z, i * 320 - 3, 22, 6); }
-    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) {
-      c0.fillStyle = '#27324c'; c0.fillRect(i * 320 + 56, j * 320 + 56, 208, 208);
-      for (z = 0; z < 4; z++) { var x = i * 320 + 64 + z % 2 * 98, y = j * 320 + 64 + (z >> 1) * 98, n = i * 8 + j * 4 + z; c0.fillStyle = '#05080f'; c0.fillRect(x + 6, y + 8, 92, 92); c0.fillStyle = ['#0b3f73', '#13294d', '#0f335f', '#1a2238'][n % 4]; c0.fillRect(x, y, 92, 92); c0.strokeStyle = '#3f6fa8'; c0.lineWidth = 3; c0.strokeRect(x + 5, y + 5, 82, 82); c0.fillStyle = '#ffb45e'; for (var q = 0; q < 9; q++) if (rnd(n * 9 + q) > 0.45) c0.fillRect(x + 16 + q % 3 * 22, y + 16 + (q / 3 | 0) * 22, 14, 12); }
-    }
-    // the cab, nose up
-    cab.width = 120; cab.height = 260; b.fillStyle = 'rgba(0,0,0,.5)'; b.beginPath(); b.ellipse(66, 136, 54, 122, 0, 0, 7); b.fill(); b.fillStyle = '#0a0a0c'; [[8, 44], [100, 44], [8, 178], [100, 178]].forEach(function (p) { b.fillRect(p[0], p[1], 12, 42); });
-    b.fillStyle = '#ffc400'; b.beginPath(); b.moveTo(24, 26); b.quadraticCurveTo(60, 0, 96, 26); b.lineTo(106, 60); b.lineTo(106, 226); b.quadraticCurveTo(60, 262, 14, 226); b.lineTo(14, 60); b.fill(); b.fillStyle = '#ffdc55'; b.fillRect(28, 96, 64, 96); b.fillStyle = '#10151f'; b.beginPath(); b.moveTo(24, 74); b.quadraticCurveTo(60, 56, 96, 74); b.lineTo(88, 100); b.lineTo(32, 100); b.fill(); b.beginPath(); b.moveTo(32, 188); b.lineTo(88, 188); b.lineTo(94, 210); b.lineTo(26, 210); b.fill(); b.fillRect(18, 104, 8, 78); b.fillRect(94, 104, 8, 78);
-    for (i = 0; i < 8; i++) { b.fillStyle = i % 2 ? '#fff' : '#111'; b.fillRect(14, 106 + i * 10, 6, 10); b.fillRect(100, 106 + i * 10, 6, 10); } b.fillStyle = '#fff'; b.fillRect(38, 132, 44, 20); b.fillStyle = '#111'; b.font = '900 17px Arial'; b.textAlign = 'center'; b.fillText('TAXI', 60, 148); b.fillStyle = '#fff'; b.fillRect(24, 18, 18, 9); b.fillRect(78, 18, 18, 9); b.fillStyle = '#ff2a2a'; b.fillRect(20, 232, 20, 8); b.fillRect(80, 232, 20, 8);
+    var land = 1540, L = k.size / k.unit, F = 6, B = 4.7, towers = [];
+    for (var i = -7; i < 7; i++) for (var j = -7; j < 7; j++) { var n = (i + 9) * 23 + (j + 9) * 57, x = (i + 0.5) * B, y = (j + 0.5) * B, h = (Math.abs(i + 0.5) < 1 && Math.abs(j + 0.5) < 1 ? 17 : 9) + rnd(n) * 9, s = B / 2 - 0.62 - rnd(n + 3) * 0.2; towers.push([x, y, s, h, n, Math.hypot(x, y)]); }
+    towers.sort(function (a, b) { return b[5] - a[5]; });
     film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H) + 1, R = Math.min(1.75, W * 0.98), s = Math.min(0.62, W * 0.34), view = 1.35 - 0.35 * out(on(t, 0, 700)), park = 1130, i, j, g, a, q, u, p, w;
-      if (t > land - 45) { c.globalAlpha = 1 - on(t, land - 30, land + 60); c.fillStyle = '#fffbe6'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); return; }
-      function lamp(x, y, turn, l, p) { c.save(); c.translate(x, y); c.rotate(turn); c.globalAlpha *= p; var g = c.createLinearGradient(0, 0, 0, -l); g.addColorStop(0, 'rgba(255,246,205,.85)'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.4, -s * 0.9); c.lineTo(-s * 1.1, -l); c.lineTo(s * 1.1, -l); c.lineTo(s * 0.4, -s * 0.9); c.fill(); c.restore(); }
-      function taxi(x, y, turn) { lamp(x, y, turn, s * 4.2, 0.8); c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(cab, -s / 2, -s * 1.08, s, s * 2.17); c.restore(); }
-      c.globalAlpha = 1; c.save(); c.rotate(0.16 * (1 - out(on(t, 0, 900)))); c.scale(view, view);
-      for (i = -2; i < 2; i++) for (j = -2; j < 2; j++) c.drawImage(tile, i * P * 2, j * P * 2, P * 2 + 0.01, P * 2 + 0.01);
-      c.fillStyle = '#141b2c'; c.beginPath(); c.arc(0, 0, R + s * 1.35, 0, 7); c.fill(); c.strokeStyle = '#f58426'; c.lineWidth = 0.05; c.beginPath(); c.arc(0, 0, R + s * 1.25, 0, 7); c.stroke();
-      // through traffic, on every street, both ways
-      for (i = 0; i < 56; i++) { var mid = i > 35, T = mid ? (i - 36 >> 1) * 112 - 380 : i * 23 - 260; q = (t - T) / (mid ? 500 : 430 + rnd(i) * 130); if (q < 0 || q > 1) continue; var way = mid ? [0, 2, 1, 3][i % 4] : (i * 7 >> 1) % 4, line = mid ? 0.27 : [1, -1, 2, -2, 1, -1][i % 6] * P + 0.27, l = (q * 2 - 1) * (D + 1.2); a = way * 1.5708; taxi(Math.sin(a) * l + Math.cos(a) * line, -Math.cos(a) * l + Math.sin(a) * line, a); }
-      // the eight that stop: two from each street, tails swinging out
-      for (i = 0; i < 8; i++) {
-        var from = (i >> 1) * 1.5708, side = i % 2 ? 1 : -1, at = from + side * 0.3927, late = 560 + i * 5 % 8 * 26; q = on(t, late, late + 400); if (!q) continue;
-        function spot(q) { var e = out(q), far = (1 - e) * D * 1.15, x = Math.sin(at) * R, y = -Math.cos(at) * R; return [x + Math.sin(from) * far - Math.cos(from) * side * 0.12 * (1 - e), y - Math.cos(from) * far]; }
-        var here = spot(q), drift = Math.sin(on(q, 0.3, 1) * 3.14) * side * 0.95; a = from + 3.1416 + (at - from) * out(q) + drift;
-        if (q > 0.3) [-1, 1].forEach(function (d) { c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = s * 0.13; c.beginPath(); for (j = 0; j <= 10; j++) { u = 0.3 + (q - 0.3) * j / 10; p = spot(u); w = from + 3.1416 + (at - from) * out(u) + Math.sin(on(u, 0.3, 1) * 3.14) * side * 0.95; c[j ? 'lineTo' : 'moveTo'](p[0] + Math.cos(w) * s * 0.36 * d - Math.sin(w) * s * 0.7, p[1] + Math.sin(w) * s * 0.36 * d + Math.cos(w) * s * 0.7); } c.stroke(); });
-        for (j = 0; j < 4; j++) { u = on(t, late + 170 + j * 50, late + 560 + j * 50); if (u > 0 && u < 1) { p = spot(0.45 + j * 0.13); c.fillStyle = 'rgba(210,222,240,' + 0.18 * (1 - u) + ')'; c.beginPath(); c.arc(p[0] + Math.sin(from) * s * 0.8, p[1] - Math.cos(from) * s * 0.8, s * (0.3 + u), 0, 7); c.fill(); } }
-        taxi(here[0], here[1], a);
-      }
+      var D = Math.hypot(W, H), a = 1 - on(t, land - 30, land + 60), q = on(t, 0, land - 40), low = F * 2.7 / (1.85 * L), up = low + (31 - low) * (1 - Math.pow(q, 1.75)), i, g, turn = 0.75 * Math.pow(1 - q, 1.4);
+      function sc(h) { return F / Math.max(0.42, up - h); }
+      c.globalAlpha = 1; c.save(); c.rotate(turn);
+      var z = sc(0), e = D * 1.5; c.fillStyle = '#10182b'; c.fillRect(-e, -e, e * 2, e * 2);
+      // the streets, with traffic
+      c.fillStyle = '#f58426'; for (i = -7; i <= 7; i++) { c.fillRect(i * B * z - 0.03 * z, -e, 0.06 * z, e * 2); c.fillRect(-e, i * B * z - 0.03 * z, e * 2, 0.06 * z); }
+      for (i = 0; i < 120; i++) { var lane = (i % 12 - 6) * B + (i % 2 ? 0.26 : -0.26), run = ((rnd(i) * 60 + t / 260) % 60 - 30) * (i % 2 ? 1 : -1), v = i % 24 < 12, cx = (v ? lane : run) * z, cy = (v ? run : lane) * z; if (Math.hypot(cx, cy) > D + z) continue; c.fillStyle = i % 3 ? '#ffc400' : '#dfe6f5'; c.fillRect(cx - (v ? 0.13 : 0.27) * z, cy - (v ? 0.27 : 0.13) * z, (v ? 0.26 : 0.54) * z, (v ? 0.54 : 0.26) * z); c.fillStyle = 'rgba(255,240,190,.35)'; var d = i % 2 ? 1 : -1; if (v) c.fillRect(cx - 0.12 * z, cy + d * 0.62 * z - 0.34 * z, 0.24 * z, 0.68 * z); else c.fillRect(cx + d * 0.62 * z - 0.34 * z, cy - 0.12 * z, 0.68 * z, 0.24 * z); }
+      // the logo is painted on the crossing, in a pool of light
+      g = c.createRadialGradient(0, 0, 0, 0, 0, 2.4 * z); g.addColorStop(0, '#fff'); g.addColorStop(0.62, '#e6eefc'); g.addColorStop(1, 'rgba(150,190,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 2.4 * z, 0, 7); c.fill(); put(c, k.mark, 1, 0, 0, 0, 2.7 * z, 0, 1);
+      // the towers, farthest out first. Walls run from the street up to the roof, or past you.
+      towers.forEach(function (T) {
+        var x = T[0], y = T[1], s = T[2], zr = sc(T[3]), over = up > T[3] + 0.42, sx = x < 0 ? -1 : 1, sy = y < 0 ? -1 : 1, ix = x - sx * s, iy = y - sy * s, ox = x + sx * s, oy = y + sy * s; if (Math.abs(ix) * z > D && Math.abs(iy) * z > D || Math.hypot(ix, iy) * z > D * 1.05) return;
+        var tone = T[4] % 3, fog = Math.min(1, z / 1.4);
+        function quad(ax, ay, bx, by, col) { c.fillStyle = col; c.beginPath(); c.moveTo(ax * z, ay * z); c.lineTo(bx * z, by * z); c.lineTo(bx * zr, by * zr); c.lineTo(ax * zr, ay * zr); c.fill(); }
+        quad(ix, iy, ix, oy, ['#1a2c55', '#1f2647', '#143563'][tone]); quad(ix, iy, ox, iy, ['#101d3c', '#141a33', '#0d2547'][tone]);
+        // lit windows down both walls
+        if (T[5] < B * 3.1) { var floors = Math.floor(T[3] / 0.85), top = Math.min(T[3], up - 0.45); for (var w = 0; w < 2; w++) { c.fillStyle = w ? '#f79a45' : '#ffd79a'; c.beginPath(); for (var f = 0; f < floors; f++) { var h0 = f * 0.85 + 0.25, h1 = h0 + 0.45; if (h0 > top) break; var z0 = sc(h0), z1 = sc(Math.min(h1, top)); for (var n = 0; n < 5; n++) { if (rnd(T[4] * 3 + f * 11 + n * 5 + w) < 0.42) continue; var u0 = (n + 0.22) / 5 * 2 * s, u1 = (n + 0.78) / 5 * 2 * s, ax = w ? ix + sx * u0 : ix, ay = w ? iy : iy + sy * u0, bx = w ? ix + sx * u1 : ix, by = w ? iy : iy + sy * u1; if (Math.abs(ax * z0) > W + H || Math.abs(ay * z0) > W + H) continue; c.moveTo(ax * z0, ay * z0); c.lineTo(bx * z0, by * z0); c.lineTo(bx * z1, by * z1); c.lineTo(ax * z1, ay * z1); } } c.fill(); } }
+        // the roof, while it is still below you
+        if (over) { c.fillStyle = ['#33508c', '#3b4371', '#2a5f9e'][tone]; c.fillRect((x - s) * zr, (y - s) * zr, s * 2 * zr, s * 2 * zr); c.strokeStyle = '#7fa6e6'; c.lineWidth = 0.06 * zr; c.strokeRect((x - s + 0.1) * zr, (y - s + 0.1) * zr, (s * 2 - 0.2) * zr, (s * 2 - 0.2) * zr); c.fillStyle = '#17233f'; c.fillRect((x - s * 0.45) * zr, (y - s * 0.4) * zr, s * 0.7 * zr, s * 0.55 * zr); if (T[4] % 4 === 0) { c.fillStyle = Math.floor(t / 130) % 2 ? '#ff3b2a' : '#7a1510'; c.beginPath(); c.arc((x + s * 0.5) * zr, (y + s * 0.5) * zr, 0.16 * zr, 0, 7); c.fill(); } }
+      });
       c.restore();
-      // every headlight on one spot
-      q = on(t, park, land); if (q) { var full = Math.pow(on(t, 1300, land - 10), 2) * D * 1.6, r = R * (0.5 + 0.5 * out(q)) + full; g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(0.55, 'rgba(255,248,215,.95)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.globalAlpha *= Math.min(1, q * 4); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
-      c.globalAlpha = 1 - on(t, 0, 160); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      // the wind going past
+      c.strokeStyle = 'rgba(210,230,255,.5)'; c.lineWidth = 0.018; c.beginPath(); for (i = 0; i < 56; i++) { var u = (rnd(i) + t / 330 * (0.5 + q)) % 1, an = i * 2.4, r = 0.7 + u * u * D * 1.2, l = (0.1 + u * 0.9) * q; c.moveTo(Math.cos(an) * r, Math.sin(an) * r); c.lineTo(Math.cos(an) * (r + l), Math.sin(an) * (r + l)); } c.stroke();
+      // at the very end the light on the street is everywhere
+      u = on(t, land - 170, land - 50); if (u) { c.globalAlpha = u * a; c.fillStyle = '#eef3fd'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); if (t < land + 15) put(c, k.mark, 1, 0, 0, 0, 2.7 * z, turn, 1); }
+      c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      if (t > land - 50) { c.clearRect(-W - 1, m - H - 1, W * 2 + 2, H * 2 + 2); c.globalAlpha = a; c.fillStyle = '#eef3fd'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); if (t < land + 15) put(c, k.mark, 1, 0, 0, 0, 2.7 * z, 0, 1); }
     }, { under: true });
-    [760, 900, 1040, 1150].forEach(k.shake); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 0.3, -30, 0], [0, 0, 0.5, -20, 1, 0.15], [0, 0, 1.35, 4, 1, 0.6], [0, 0, 0.93, 0, 1, 0.82], [0, 0]], 380, land - 230);
-    burst(k, 28, function (i) { return spark(k, ['#f58426', '#1d8ae0', '#fff'][i % 3], 32); }, 3, 700, land - 10);
-  }, { hit: X.crash, lead: 1.2, fx: function (o, at, L) {
-    function honk(p, f, d, v, s) { [1, 1.26].forEach(function (m) { X.note(o, at(p), f * m, d, v, { type: 'square', a: 0.01, hold: 1, lp: [1900, 1700], pan: s }); }); }
-    X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 260, 620); times(11, function (i, t) { X.whoosh(o, at(t * 0.55), 0.22, 0.4, 1500, 420, [i % 2 ? 1 : -1, i % 2 ? -1 : 1]); }); honk(0.06, 392, 0.12, 0.07, -0.6); honk(0.17, 349, 0.09, 0.07, 0.6); honk(0.24, 349, 0.2, 0.07, 0.6); honk(0.4, 440, 0.16, 0.07, -0.3);
-    times(6, function (i) { X.note(o, at(0.46 + i * 0.035), 1500 + i % 3 * 260, 0.24, 0.035, { type: 'sawtooth', a: 0.03, to: 1100 + i % 3 * 200, vib: [28, 0.03], lp: [3600, 2200] }); X.noise(o, at(0.46 + i * 0.035), 0.26, 0.3, 'bandpass', 2600, 1500, { q: 3 }); }); honk(0.8, 392, 0.3, 0.09, 0); X.whoosh(o, at(0.8), L * 0.2, 0.7, 300, 5000);
-  } });
+    k.shake(1180); k.shake(1330); k.shake(land); k.shake(land + 90); k.ring(land, 14); k.ring(land + 80, 6);
+    k.logo([[0, 0, 1.85, 0, 0], [0, 0, 1.85, 0, 1, 0.05], [0, 0, 0.86, 0, 1, 0.6], [0, 0]], 320, land - 40, 'ease-in');
+    burst(k, 28, function (i) { return spark(k, ['#f58426', '#1d8ae0', '#fff'][i % 3], 32); }, 3, 700, land);
+  }, { hit: X.boom, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 1, 'bandpass', 260, 2600, { a: L * 0.7 }); X.noise(o, at(0.2), L * 0.8, 0.4, 'highpass', 1500, 4800, { a: L * 0.6 }); times(13, function (i, t) { X.whoosh(o, at(0.12 + Math.pow(t, 0.62) * 0.8), 0.16, 0.25 + t * 0.4, 900, 2600, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.note(o, at(0.1), 880, L * 0.88, 0.07, { type: 'triangle', a: 0.2, to: 170 }); } });
 
   // flying through a storm in the dark, then one bolt splits the whole sky in two and the halves slide apart
   add('OKC', 1520, function (k) {
