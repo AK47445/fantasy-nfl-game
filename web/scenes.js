@@ -582,31 +582,29 @@
       });
       k.shake(700); k.shake(840);
     },
-    // a cartoon twister in ribbons of red and gold spins down out of the clouds, zips right and left across a Kansas sunset, then comes at you, slowly and then all at once, until its ribbons are the whole screen; every ribbon parts in the middle, the same on both sides
+    // a cartoon twister in ribbons of red and gold spins down out of the clouds, zips right and left across a Kansas sunset, then comes at you until it is wider than the screen; there every ribbon of it parts in the middle, the same on both sides
     KC: function (k) {
       var land = 2060, all = 1540, ink = '#1a0509', reds = ['#e31837', '#b3102a', '#ffb81c', '#c91530', '#8f0c20'];
       reveal(k, all, land + 40, '#fff,#fde3e6 32%,#ef6076 72%,#c8102e', 0.86, 460, { at: all + 120 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, v, x, y, w, gy = m + H * 0.72, near = Math.pow(on(t, 900, all), 1.9), form = ease(on(t, 20, 380)), s = Math.min(1, W / 2.2) * (0.9 + near * 6.5), h = Math.max(3.1 * s, H * 1.8), cx = zip(t), base = mix(gy, m + H + h * 0.32, near), n = 26;
+        var i, j, v, x, y, w, gy = m + H * 0.72, near = Math.pow(ease(on(t, 880, all - 40)), 1.5), form = ease(on(t, 20, 380)), s0 = Math.min(1, W / 2.2), s = s0 * 0.9 + near * Math.max(5.5 * s0, W * 2.6), h = Math.max(3.1 * s, H * 1.8), cx = zip(t), base = mix(gy, m + H + h * 0.46, near), n = 26, split = t > all;
         function zip(t) { return W * (0.62 * ease(on(t, 380, 570)) - 1.24 * ease(on(t, 590, 810)) + 0.62 * ease(on(t, 830, 1020))); }
-        if (t < all) {
+        if (!split) {
           sky(c, W, H, m, ['#4a0a18', '#c8323c', '#ffb14a']); dot(c, '#ffe2a0', -W * 0.45, gy - 0.35, 0.75);
           [0, 1, 2].forEach(function (r) { for (i = 0; i < 8; i++) dot(c, ['#2a0710', '#3d0a17', '#5c0f20'][2 - r], (i / 7 * 2 - 1) * (W + 0.3) + Math.sin(t / 500 + i + r) * 0.1, m - H + 0.75 - r * 0.33 - 0.1, 0.62 + rnd(i + r * 9) * 0.25); });
           c.fillStyle = ink; c.fillRect(-W - 0.3, gy, W * 2 + 0.6, H * 2); for (i = 0; i < 40; i++) { x = (i / 39 * 2 - 1) * W; limb(c, ink, [[x, gy + 0.05], [x + 0.06 + 0.05 * Math.sin(t / 70 + i), gy - 0.16 - rnd(i) * 0.12]], 0.035); }
-          // the ribbons, from the tip up; the top trails behind the tip
-          for (i = 0; i < n; i++) { v = i / (n - 1); w = (0.1 + 1.45 * Math.pow(v, 1.5)) * s * mix(0.25, 1, form); x = zip(t - v * 70) + (Math.sin(v * 4.2 - t / 85) * 0.16 * (1.2 - v * 0.6) + v * 0.25) * s; y = base - h * (1 - (1 - v) * form); var ry = h / n * 1.25 + w * 0.13; dot(c, ink, x, y, w + 0.045, ry + 0.045); dot(c, reds[i % 5], x, y, w, ry); c.strokeStyle = 'rgba(255,240,220,.65)'; c.lineWidth = 0.035 * Math.sqrt(s); c.lineCap = 'round'; var a = t / 60 + i * 1.9; if (Math.sin(a) > -0.3) { c.beginPath(); c.ellipse(x, y, w * 0.86, ry * 0.62, 0, 0.5 + a % 1.4, 1.1 + a % 1.4); c.stroke(); } }
-          var dust = on(t, 300, 420); for (i = 0; i < 12; i++) dot(c, i % 2 ? '#7a3a22' : '#a65a30', cx + Math.sin(t / 90 + i * 2) * (0.5 + rnd(i) * 0.4) * s, base + 0.02 - rnd(i + 5) * 0.2 * s, (0.13 + rnd(i) * 0.12) * s * dust);
+        }
+        // the ribbons, from the tip up; the top trails behind the tip. Up close they stop swaying, so that both sides are the same
+        for (i = 0; i < n; i++) { v = i / (n - 1); w = (0.1 + 1.45 * Math.pow(v, 1.5)) * s * mix(0.25, 1, form); x = zip(t - v * 70) + (Math.sin(v * 4.2 - t / 85) * 0.16 * (1.2 - v * 0.6) + v * 0.25) * s * Math.pow(1 - near, 1.5); y = base - h * (1 - (1 - v) * form); var ry = h / n * 1.25 + w * 0.13; if (split) {
+            // the same ribbon in two halves with pointed ends, running off to the sides; the ones in the middle of the screen go first
+            if (Math.abs(y - m) > H + ry + 0.1) continue; var late = Math.abs(y) / H * 90, g = Math.pow(on(t, all + late, land - 100 + late), 1.7), o = g * (W + 2.4); if (g === 1) continue;
+            [-1, 1].forEach(function (e) { [[ink, 0.06], [reds[i % 5], 0]].forEach(function (l) { var A = [], B = []; for (j = 0; j <= 18; j++) { v = j / 18 * Math.min(w, W + 0.8); var q = Math.sqrt(Math.max(0, 1 - v * v / w / w)) * mix(1, Math.min(1, v / 1.9), Math.min(1, g * 25)); A.push([e * (v + o - (g ? 0 : 0.02)), y - (ry + l[1]) * q]); B.unshift([e * (v + o - (g ? 0 : 0.02)), y + (ry + l[1]) * q]); } poly(c, l[0], A.concat(B)); }); }); continue;
+          }
+          dot(c, ink, x, y, w + 0.045, ry + 0.045); dot(c, reds[i % 5], x, y, w, ry); c.strokeStyle = 'rgba(255,240,220,.65)'; c.lineWidth = 0.035 * Math.sqrt(s); c.lineCap = 'round'; var a = t / 60 + i * 1.9; if (Math.sin(a) > -0.3) { c.beginPath(); c.ellipse(x, y, w * 0.86, ry * 0.62, 0, 0.5 + a % 1.4, 1.1 + a % 1.4); c.stroke(); } }
+        if (!split) {
+          var dust = on(t, 300, 420) * (1 - on(near, 0.25, 0.7)); for (i = 0; i < 12; i++) dot(c, i % 2 ? '#7a3a22' : '#a65a30', cx + Math.sin(t / 90 + i * 2) * (0.5 + rnd(i) * 0.4) * s, base + 0.02 - rnd(i + 5) * 0.2 * s, (0.13 + rnd(i) * 0.12) * s * dust);
           // what it has picked up goes round it: a house, a cow, arrowheads and planks
           for (i = 0; i < 9; i++) { a = t / 170 + i * 0.7; v = 0.2 + (i * 0.37 % 1) * 0.7; w = (0.5 + 1.35 * v) * s; if (Math.sin(a) < -0.15) continue; c.save(); c.translate(cx + Math.cos(a) * w + v * 0.25 * s, base - v * h + Math.sin(a) * 0.2 * s); c.rotate(t / 200 + i); c.scale(s * 0.75 * dust, s * 0.75 * dust); if (i === 0) { poly(c, ink, [[-0.28, -0.1], [0, -0.38], [0.28, -0.1], [0.22, -0.1], [0.22, 0.25], [-0.22, 0.25], [-0.22, -0.1]]); poly(c, '#ffb81c', [[-0.06, 0], [0.06, 0], [0.06, 0.12], [-0.06, 0.12]]); } else if (i === 4) { path(c, ink, 'M-.4 -.16L.28 -.18L.34 -.3L.4 -.2L.56 -.14L.54 .02L.36 .02L.3 .12L.28 .38L.2 .38L.18 .16L-.22 .16L-.24 .38L-.32 .38L-.36 .06L-.46 .2L-.44 -.08Z'); } else if (i % 2) poly(c, ink, [[0.34, 0], [-0.1, -0.2], [-0.04, -0.09], [-0.3, -0.13], [-0.22, 0], [-0.3, 0.13], [-0.04, 0.09], [-0.1, 0.2]]); else poly(c, ink, [[-0.34, -0.05], [0.34, -0.07], [0.32, 0.06], [-0.32, 0.05]]); c.restore(); }
-          c.globalAlpha = on(t, all - 110, all - 20);
-        }
-        // the ribbons up close, stacked over the whole screen. Each one is cut in the middle and its halves run off to the sides with pointed tails, the middle ribbon first; left and right are mirror images
-        if (t > all - 110) for (n = 9, w = (H * 2 + 1) / n, i = 0; i < n; i++) {
-          var late = Math.abs(i - 4) * 34, g = Math.pow(on(t, all + 20 + late, land - 80 + late), 1.7), o = g * (W + 2.2); y = m - H - 0.5 + (i + 0.5) * w; if (g === 1) continue;
-          [-1, 1].forEach(function (e) {
-            [[ink, 0.07], [reds[(i < 5 ? i : 8 - i) % 5], 0]].forEach(function (l) { var A = [], B = []; for (j = 0; j <= 14; j++) { x = j / 14 * (W + 0.6); v = Math.sin(x * 1.6 - t / 90 + late) * 0.07; var thin = Math.min(1, mix(1, x / 1.7, Math.min(1, g * 60))); A.push([e * (x + o - 0.01), y + v - (w * 0.56 + l[1]) * thin]); B.unshift([e * (x + o - 0.01), y + v + (w * 0.56 + l[1]) * thin]); } poly(c, l[0], A.concat(B)); });
-            for (j = 0; j < 2; j++) { x = 0.9 + (rnd(late + j) + t / 420) % 1 * W; limb(c, 'rgba(255,240,220,.6)', [[e * (x + o), y + w * (j ? 0.2 : -0.2)], [e * (x + o + 0.7), y + w * (j ? 0.2 : -0.2)]], 0.045); }
-          });
         }
         c.globalAlpha = 1; wake(c, t, W, H, m);
       });
