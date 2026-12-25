@@ -9,10 +9,10 @@ Dak Prescott,QB,299.2,DAL,14
 CeeDee Lamb,WR,297.6,DAL,14
 Brock Purdy,QB,296.5,SF,13
 Jordan Love,QB,284.8,GB,14
+C.J. Stroud,QB,277.5,HOU,15
 Ja'Marr Chase,WR,275.7,CIN,14
 Bryce Young,QB,269.7,CAR,14
 Bijan Robinson,RB,265.1,ATL,14
-C.J. Stroud,QB,263.5,HOU,14
 Amon-Ra St. Brown,WR,263.4,DET,14
 James Cook,RB,259.3,BUF,14
 Christian Watson,WR,254.8,GB,14
@@ -57,32 +57,32 @@ Bhayshul Tuten,RB,183.6,JAX,12
 Tyler Shough,QB,183.1,NO,11
 Drake Maye,QB,182.2,NE,10
 Travis Kelce,TE,181.4,KC,14
+Nico Collins,WR,179.8,HOU,13
 Rome Odunze,WR,179.4,CHI,14
 Justin Herbert,QB,179.3,LAC,13
 Brock Bowers,TE,178.3,LV,10
 Jacoby Brissett,QB,178.0,BAL,13
-Nico Collins,WR,175.5,HOU,12
 Harold Fannin Jr.,TE,175.3,CLE,14
 Garrett Wilson,WR,174.9,NYJ,13
 Carnell Tate,WR,172.2,TEN,12
 Khalil Shakir,WR,171.6,BUF,14
+DeVonta Smith,WR,164.4,PHI,10
 Parker Washington,WR,164.4,JAX,11
 DJ Moore,WR,162.3,BUF,12
 Stefon Diggs,WR,159.9,WAS,13
 Sam Darnold,QB,159.7,SEA,11
 Jonah Coleman,RB,158.4,DEN,10
 Braelon Allen,RB,157.3,NYJ,14
-DeVonta Smith,WR,157.0,PHI,9
 Aaron Jones,RB,156.5,MIN,14
 T.J. Hockenson,TE,151.4,MIN,13
 KC Concepcion,WR,151.3,CLE,14
 Tre Tucker,WR,150.8,LV,14
+Ka'imi Fairbairn,K,150.0,HOU,15
 Jalen Coker,WR,149.0,CAR,13
 Emmett Johnson,RB,148.1,KC,14
 Jason Sanders,K,148.0,NYJ,14
 Jakobi Meyers,WR,147.6,JAX,14
 Cam Little,K,147.0,JAX,14
-Ka'imi Fairbairn,K,146.0,HOU,14
 Mike Evans,WR,145.6,SF,11
 Omarion Hampton,RB,142.3,LAC,14
 Matt Gay,K,142.0,LV,14
@@ -108,25 +108,26 @@ Ollie Gordon II,RB,127.7,MIA,11
 Quinshon Judkins,RB,127.2,CLE,11
 DeMario Douglas,WR,127.0,NE,14
 Hunter Henry,TE,126.7,NE,14
+Xavier Hutchinson,WR,126.4,HOU,15
 Emeka Egbuka,WR,125.9,TB,12
 Chase McLaughlin,K,125.0,TB,14
 Pittsburgh Steelers D/ST,DST,125.0,PIT,14
 Josh Downs,WR,124.5,KC,15
 Andre Szmyt,K,123.0,CLE,14
 Chris Boswell,K,123.0,PIT,13
-Xavier Hutchinson,WR,122.9,HOU,14
+Makai Lemon,WR,122.7,PHI,15
 Tyler Warren,TE,120.9,IND,12
 Tommy Tremble,TE,120.7,CAR,14
 Ryan Flournoy,WR,120.5,DAL,13
 Cairo Santos,K,120.0,CHI,14
 Dalton Kincaid,TE,119.5,BUF,13
 Brandon Aubrey,K,119.0,DAL,14
+Woody Marks,RB,118.1,HOU,14
 Ladd McConkey,WR,117.6,LAC,11
 Malik Willis,QB,117.2,MIA,9
 Jason Myers,K,117.0,SEA,14
 Seattle Seahawks D/ST,DST,116.0,SEA,14
 Antonio Williams,WR,115.6,WAS,12
-Makai Lemon,WR,115.3,PHI,14
 Tampa Bay Buccaneers D/ST,DST,115.0,TB,14
 Wil Lutz,K,115.0,DEN,14
 Kyle Pitts,TE,114.8,ATL,14
@@ -142,13 +143,13 @@ Rashee Rice,WR,112.0,KC,11
 RJ Harvey,RB,111.8,DEN,9
 Caleb Douglas,WR,110.6,MIA,11
 Juwan Johnson,TE,109.5,NO,13
-Dalton Schultz,TE,109.4,HOU,14
-Woody Marks,RB,108.2,HOU,13
+Dalton Schultz,TE,109.4,HOU,15
 Cooper Kupp,WR,108.0,SEA,14
 Dominic Zvada,K,108.0,NYG,13
 Trey Smack,K,107.0,GB,14
 Elic Ayomanor,WR,106.8,TEN,14
 Andy Borregales,K,106.0,NE,14
+Marvin Harrison Jr.,WR,105.8,HOU,12
 Mike Gesicki,TE,105.0,CIN,13
 Breece Hall,RB,104.8,NYJ,9
 Emanuel Wilson,RB,104.8,SEA,10
@@ -166,6 +167,8 @@ Travis Etienne,RB,99.5,NO,9
 Ted Hurst III,WR,99.1,TB,13
 Malachi Fields,WR,97.4,NYG,14
 Denver Broncos D/ST,DST,97.0,DEN,14
+Houston Texans D/ST,DST,97.0,HOU,15
+Jake Elliott,K,96.0,PHI,15
 Kansas City Chiefs D/ST,DST,96.0,KC,14
 Colston Loveland,TE,94.7,CHI,11
 Detroit Lions D/ST,DST,94.0,DET,14
@@ -192,9 +195,7 @@ Xavier Worthy,WR,89.3,KC,14
 Cleveland Browns D/ST,DST,89.0,CLE,14
 Mason Taylor,TE,88.3,NYJ,11
 Konata Mumpfield,WR,88.1,LA,13
-Houston Texans D/ST,DST,88.0,HOU,14
-Marvin Harrison Jr.,WR,87.2,HOU,11
-Jake Elliott,K,87.0,PHI,14
+Dallas Goedert,TE,87.6,PHI,10
 Chris Rodriguez Jr.,RB,86.5,JAX,13
 Los Angeles Rams D/ST,DST,86.0,LA,14
 Zach Charbonnet,RB,86.0,SEA,7
@@ -208,7 +209,6 @@ Darius Cooper,WR,82.5,PHI,13
 Gunnar Helm,TE,82.1,TEN,13
 Kaelon Black,RB,81.6,SF,14
 Jerry Jeudy,WR,81.3,CLE,13
-Dallas Goedert,TE,80.7,PHI,9
 Tre Harris,WR,80.2,LAC,11
 Buffalo Bills D/ST,DST,80.0,BUF,14
 Daniel Carlson,K,80.0,MIA,12
@@ -251,8 +251,8 @@ John Metchie III,WR,61.3,CAR,12
 MarShawn Lloyd,RB,61.3,GB,10
 Anthony Richardson,QB,61.2,IND,5
 Atlanta Falcons D/ST,DST,61.0,ATL,14
+Philadelphia Eagles D/ST,DST,61.0,PHI,15
 Austin Ekeler,RB,60.1,WAS,11
-Philadelphia Eagles D/ST,DST,60.0,PHI,14
 Brian Robinson,RB,59.9,ATL,7
 Kevin Coleman Jr.,WR,59.8,MIA,13
 Seth McGowan,RB,59.7,IND,12
@@ -276,6 +276,7 @@ Marcus Mariota,QB,54.6,WAS,6
 Kyle McCord,QB,54.4,MIA,5
 Tennessee Titans D/ST,DST,54.0,TEN,14
 Rashid Shaheed,WR,53.7,SEA,12
+Jeremiyah Love,RB,53.4,ARI,6
 Reggie Virgil,WR,52.7,ARI,5
 Jack Bech,WR,52.2,LV,7
 Brian Thomas Jr.,WR,52.1,JAX,13
@@ -293,6 +294,7 @@ Mason Rudolph,QB,48.5,PIT,7
 Ja'Kobi Lane,WR,48.3,BAL,8
 Tyrone Tracy Jr.,RB,47.2,NYG,9
 Myles Price,WR,47.1,MIN,12
+Foster Moreau,TE,46.6,HOU,9
 Cody White,WR,46.0,MIN,12
 Zachariah Branch,WR,45.7,ATL,11
 Sean Tucker,RB,45.6,TB,9
@@ -309,7 +311,7 @@ David Njoku,TE,40.8,LAC,7
 Dawson Knox,TE,39.3,BUF,14
 KaVontae Turpin,WR,39.2,DAL,10
 Arizona Cardinals D/ST,DST,39.0,ARI,14
-Foster Moreau,TE,38.0,HOU,8
+Tanner McKee,QB,38.0,PHI,6
 Anthony Gould,WR,37.7,IND,11
 Zavion Thomas,WR,37.6,CHI,12
 Jalen Nailor,WR,37.4,LV,10
@@ -325,8 +327,8 @@ Tai Felton,WR,34.8,MIN,10
 Ashton Dulin,WR,33.5,IND,10
 Marvin Mims Jr.,WR,33.5,DEN,12
 Kaleb Johnson,RB,33.1,GB,11
-Tanner McKee,QB,32.8,PHI,5
 Travis Hunter,WR,32.8,JAX,14
+Tank Bigsby,RB,32.6,PHI,7
 Jalen Tolbert,WR,32.4,MIA,9
 Roschon Johnson,RB,31.9,CHI,9
 Ian Thomas,TE,31.5,LV,7
@@ -361,24 +363,25 @@ Van Jefferson,WR,21.9,WAS,6
 Andrei Iosivas,WR,21.7,CIN,5
 Khalil Herbert,RB,21.7,ATL,7
 Kaytron Allen,RB,21.5,MIA,11
-Eli Stowers,TE,20.8,PHI,6
+Eli Stowers,TE,20.8,PHI,7
 Ben Sinnott,TE,20.7,WAS,6
 Tyler Badie,RB,20.4,DEN,9
 Dylan Laube,RB,20.2,LV,14
 Charlie Woerner,TE,19.8,ATL,11
 Theo Johnson,TE,19.8,NYG,6
+Emari Demercado,RB,19.5,HOU,7
 J. Michael Sturdivant,WR,19.5,GB,12
 Luke Farrell,TE,19.3,SF,11
-Tank Bigsby,RB,18.9,PHI,6
 Jonnu Smith,TE,18.7,GB,6
 Brock Wright,TE,18.6,DET,9
 Deion Burks,WR,18.6,IND,12
 KeAndre Lambert-Smith,WR,18.6,LAC,7
 Bauer Sharp,TE,18.4,TB,12
-Elijah Moore,WR,18.2,PHI,6
 Ben Yurosek,TE,18.1,MIN,7
+Elijah Moore,WR,18.0,PHI,7
 Salvon Ahmed,RB,17.5,CHI,4
 Andrew Armstrong,WR,17.2,KC,10
+AJ Dillon,RB,17.0,PHI,6
 Brandin Cooks,WR,16.8,SF,5
 Tylan Wallace,WR,16.7,CLE,9
 Barion Brown,WR,16.4,NO,11
@@ -404,7 +407,6 @@ Carson Beck,QB,13.0,ARI,2
 Luke Schoonmaker,TE,12.7,DAL,6
 Trevor Etienne,RB,12.6,CAR,10
 Tyler Conklin,TE,12.4,DET,7
-Emari Demercado,RB,12.3,HOU,6
 Olamide Zaccheaus,WR,12.3,ATL,11
 Tyson Bagent,QB,12.2,CHI,3
 Jahdae Walker,WR,12.0,CHI,9
@@ -423,7 +425,6 @@ Tyrell Shavers,WR,10.0,BUF,5
 Josh Johnson,QB,9.8,ARI,3
 Hunter Long,TE,9.3,ARI,9
 Jonathan Mingo,WR,9.3,DAL,7
-AJ Dillon,RB,9.2,PHI,5
 LeQuint Allen Jr.,RB,9.1,JAX,11
 DJ Giddens,RB,8.9,IND,4
 DJ Uiagalelei,QB,8.7,LAC,2
@@ -438,7 +439,7 @@ Jordan James,RB,8.0,SF,11
 Jelani Woods,TE,7.9,NYJ,6
 Jake Briningstool,TE,7.8,KC,10
 Aidan O'Connell,QB,7.7,LV,1
-Cade Stover,TE,7.2,HOU,10
+Cade Stover,TE,7.2,HOU,11
 Brady Russell,RB,7.0,SEA,10
 Andrew Beck,RB,6.6,NYJ,9
 Mark Redman,TE,6.6,GB,4
@@ -448,7 +449,7 @@ James Mitchell,TE,6.0,DAL,2
 Jeshaun Jones,WR,6.0,MIN,4
 Kenny Pickett,QB,5.9,CAR,4
 Thomas Fidone II,TE,5.7,NYG,4
-Britain Covey,WR,5.6,PHI,12
+Britain Covey,WR,5.6,PHI,13
 Dareke Young,WR,5.6,LV,11
 Velus Jones Jr.,RB,5.4,SEA,6
 Colson Yankoff,TE,5.2,WAS,12
@@ -464,7 +465,7 @@ Jam Miller,RB,3.6,ATL,2
 Carlos Washington,RB,3.5,MIA,3
 Jackson Hawes,TE,3.5,BUF,8
 Nicholas Singleton,RB,3.4,TEN,5
-Brevin Jordan,TE,3.2,HOU,6
+Brevin Jordan,TE,3.2,HOU,7
 Jaydn Ott,RB,3.1,KC,6
 Reggie Gilliam,RB,3.0,NE,4
 Camden Brown,WR,2.9,DAL,4
@@ -484,11 +485,12 @@ Pharaoh Brown,TE,1.7,IND,3
 Quintin Morris,TE,1.7,JAX,9
 Grant Calcaterra,TE,1.6,PHI,3
 Jalen Reagor,WR,1.6,MIA,3
+Carson Steele,RB,1.4,PHI,3
 Jalin Hyatt,WR,1.4,NYG,4
 Joe Flacco,QB,1.4,CIN,2
 Stetson Bennett,QB,1.4,LA,1
 Cedric Tillman,WR,1.2,NO,1
-Nikko Remigio,WR,1.2,HOU,13
+Nikko Remigio,WR,1.2,HOU,14
 Sam Howell,QB,0.8,DAL,1
 Greg Dortch,WR,0.7,BUF,14
 Craig Reynolds,RB,0.4,TB,1
@@ -503,6 +505,7 @@ Cameron Latu,TE,0.0,NE,7
 Carter Runyon,TE,0.0,LV,1
 David Martin-Robinson,TE,0.0,TEN,2
 Eli Heidenreich,RB,0.0,PIT,2
+Erik Ezukanma,WR,0.0,PHI,1
 Irvin Charles,WR,0.0,SEA,7
 Ja'Tavion Sanders,TE,0.0,CAR,1
 Jack Stoll,TE,0.0,LA,1
