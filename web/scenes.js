@@ -826,19 +826,20 @@
     },
     // a white stairway builds itself up through golden clouds, step after step, and you climb it; at the top the gates of heaven swing open by themselves, light pours out, and you go through it to the logo
     NO: function (k) {
-      var land = 1900, top = 940, open = 960, gold = '#d3bc8d', lit = '#f3e3bd', dim = '#a88c52', ink = '#1b150a', f = 1.35, STEPS = 8, puffs = [];
+      var land = 1900, top = 940, open = 960, gold = '#d3bc8d', lit = '#f3e3bd', dim = '#b3965a', ink = '#7d6230', mist, f = 1.35, STEPS = 8, puffs = [];
       times(24, function (i) { var e = i % 2 ? 1 : -1; puffs.push([e * (2 + rnd(i) * 1.4), 0.1 + rnd(i + 9) * 1.5, 0.6 + i * 0.32, 0.55 + rnd(i + 4) * 0.35]); });
       // a fleur-de-lis, about 1 tall, its middle at 0, 0
       function lily(c, col) { path(c, col, 'M0 -.55C.16 -.34 .2 -.18 .1 .06L.05 .14L-.05 .14L-.1 .06C-.2 -.18 -.16 -.34 0 -.55Z'); path(c, col, 'M.1 .12C.12 -.1 .28 -.26 .42 -.16C.54 -.06 .46 .12 .33 .08C.4 .02 .34 -.06 .27 0C.2 .06 .2 .1 .19 .14ZM-.1 .12C-.12 -.1 -.28 -.26 -.42 -.16C-.54 -.06 -.46 .12 -.33 .08C-.4 .02 -.34 -.06 -.27 0C-.2 .06 -.2 .1 -.19 .14Z'); path(c, col, 'M-.25 .14L.25 .14L.25 .22L-.25 .22ZM-.06 .22L.06 .22L.12 .4L0 .5L-.12 .4ZM.1 .22C.12 .34 .24 .36 .28 .28L.2 .22ZM-.1 .22C-.12 .34 -.24 .36 -.28 .28L-.2 .22Z'); }
-      function cloud(c, x, y, r) { [['#e6cd94', 0.1], ['#fffaf0', 0]].forEach(function (l) { [[-0.9, 0, 0.55], [-0.35, -0.3, 0.72], [0.4, -0.18, 0.66], [0.95, 0.06, 0.5], [0, 0.12, 0.7]].forEach(function (q) { dot(c, l[0], x + q[0] * r, y + (q[1] + l[1]) * r, q[2] * r); }); }); }
+      // a ball of light that fades to nothing at its edge, painted once; clouds and glows are made of it
+      function soft() { var d = document.createElement('canvas'), x = d.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); d.width = d.height = 256; g.addColorStop(0, 'rgba(255,243,214,.85)'); g.addColorStop(0.35, 'rgba(255,232,186,.5)'); g.addColorStop(0.7, 'rgba(244,208,140,.14)'); g.addColorStop(1, 'rgba(240,200,130,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return d; }
+      function cloud(c, x, y, r) { [[-0.9, 0, 0.95], [-0.35, -0.25, 1.2], [0.4, -0.15, 1.1], [0.95, 0.06, 0.9], [0, 0.15, 1.2]].forEach(function (q) { var R = q[2] * r * 1.15; c.drawImage(mist, x + q[0] * r - R, y + q[1] * r - R * 0.7, R * 2, R * 1.4); }); }
       // how many steps are climbed: each one is a push and a rest
       function climbed(t) { var u = on(t, 60, top) * STEPS, w = Math.floor(u); return w + ease(Math.min(1, (u - w) * 1.35)); }
       reveal(k, 300, land + 40, '#fff,#fffaf0 34%,#f6e6bd 72%,#e0c587', 0.8, 640, { at: open + 230, ease: 'cubic-bezier(.3,.1,.3,1)' });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, n, up = climbed(t), end = f / (1.25 * Math.max(W / 0.95, H + Math.abs(m))), near = 2.35, start = near + STEPS * 0.5, thru = on(t, open + 130, land), d = t < open + 130 ? start - up * 0.5 : near * Math.pow(end / near, Math.pow(thru, 1.4)), S = f / d, sw = ease(on(t, open, open + 420)), part = out(on(t, 60, 520)), bob = Math.abs(Math.sin(up * 3.1416)) * 0.05 * (1 - on(t, top, top + 60));
-        c.save(); c.translate(0, bob); sky(c, W, H, m, ['#6f5522', '#d3b571', '#f8ebc8']);
-        for (i = 0; i < 14; i++) { var a = i * 0.4488 + t / 4200; poly(c, 'rgba(255,248,224,.38)', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.2) * 12, Math.sin(a + 0.2) * 12]]); }
-        dot(c, 'rgba(255,250,235,.6)', 0, -0.2 * S, 2.3 * S); cloud(c, -2 * S, 1 * S, 1.1 * S); cloud(c, 2 * S, 1 * S, 1.1 * S);
+        c.save(); c.translate(0, bob); sky(c, W, H, m, ['#0d0904', '#3a2a10', '#8a6a30', '#c9a662']); mist = mist || soft();
+        c.globalAlpha = 0.95; c.drawImage(mist, -5.2 * S, -5.4 * S, 10.4 * S, 10.4 * S); c.drawImage(mist, -2.6 * S, -2.9 * S, 5.2 * S, 5.2 * S); c.globalAlpha = 1; cloud(c, -2 * S, 1 * S, 1.1 * S); cloud(c, 2 * S, 1 * S, 1.1 * S);
         // the gate, its middle at 0, 0: behind it the light, then two leaves on their hinges, then the pillars
         c.save(); c.scale(S, S);
         function arch() { c.beginPath(); c.moveTo(-1, 1.02); c.lineTo(-1, -0.75); c.bezierCurveTo(-1, -1.75, 1, -1.75, 1, -0.75); c.lineTo(1, 1.02); c.closePath(); }
