@@ -182,17 +182,24 @@
     });
     return out;
   }
-  function liveScores() {
-    return loadWeek().then(function (w) {
-      var started = w.games.filter(function (g) { return g.state !== 'pre'; });
-      return Promise.all(started.map(function (g) {
-        return getJSON(API + 'summary?event=' + g.id).then(function (s) { return scoreGame(s, g); }).catch(function () { return { players: {}, dst: {} }; });
-      })).then(function (all) {
-        var players = {}, dst = {};
-        all.forEach(function (x) { Object.keys(x.players).forEach(function (k) { players[k] = (players[k] || 0) + x.players[k]; }); Object.keys(x.dst).forEach(function (k) { dst[k] = x.dst[k]; }); });
-        return { players: players, dst: dst, week: w };
-      });
+  var boxes = {}; // game id -> its last score sheet. A finished game isn't asked for again, and a failed request keeps the old numbers.
+  function scoresFor(w, teams) { // teams: only their games, or every game if left out
+    var started = w.games.filter(function (g) { return g.state !== 'pre' && (!teams || g.teams.some(function (t) { return teams.indexOf(t) >= 0; })); });
+    return Promise.all(started.map(function (g) {
+      var old = boxes[g.id];
+      if (old && old.done) return old;
+      return getJSON(API + 'summary?event=' + g.id).then(function (s) { var x = scoreGame(s, g); x.done = g.state === 'post'; return boxes[g.id] = x; }).catch(function () { return old || { players: {}, dst: {} }; });
+    })).then(function (all) {
+      var players = {}, dst = {};
+      all.forEach(function (x) { Object.keys(x.players).forEach(function (k) { players[k] = (players[k] || 0) + x.players[k]; }); Object.keys(x.dst).forEach(function (k) { dst[k] = x.dst[k]; }); });
+      return { players: players, dst: dst, week: w };
     });
+  }
+  function liveScores() { return loadWeek().then(function (w) { return scoresFor(w); }); }
+  // One spot's points so far, or null if his game hasn't started
+  function spotPts(s, live) {
+    var g = gameFor(s[3], live.week);
+    return !g || g.state === 'pre' ? null : s[2] === 'DST' ? (live.dst[s[3]] || 0) : (live.players[String(s[4])] || 0);
   }
   function gameFor(team, w) { return w.games.filter(function (g) { return g.teams.indexOf(team) >= 0; })[0]; }
   function when(g) {
@@ -221,7 +228,7 @@
       var teams = (people.length ? people : l.teams).map(function (t) {
         var rows = t.slots.map(function (s) {
           var team = s[3], g = inWeek ? gameFor(team, w) : null;
-          var pts = !inWeek || !g || g.state === 'pre' ? null : s[2] === 'DST' ? (live.dst[team] || 0) : (live.players[String(s[4])] || 0);
+          var pts = inWeek ? spotPts(s, live) : null;
           return { slot: s[0], name: s[1], pos: s[2], team: team, pts: pts, g: g };
         });
         return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
@@ -237,6 +244,25 @@
     }).catch(function () { $('wkNote').textContent = 'Couldn\'t reach the live scores. Check your connection and hit Refresh.'; });
   }
 
+  /* ---------- your players, under the button on the main menu ---------- */
+  function renderBar() {
+    var bar = $('mWeeklyBar'); if (!bar) return;
+    var l = mine(), t = l && (l.teams.filter(function (x) { return !x.ai; })[0] || l.teams[0]);
+    function put(live) {
+      var sum = 0;
+      var html = window.FNG.STARTING_SLOTS.map(function (slot) {
+        var s = t && t.slots.filter(function (x) { return x[0] === slot; })[0], pts = s && live ? spotPts(s, live) : null;
+        sum += pts || 0;
+        return '<span class="wk-p' + (s ? '' : ' free') + '"><small>' + R.sl(slot) + '</small>' + (s ? R.mug({ name: s[1], position: s[2], team: s[3], photo: s[4] }) : '<i></i>') +
+          '<b>' + (s ? esc(s[2] === 'DST' ? s[3] : s[1].replace(/^\S+ /, '')) : 'Open') + '</b><em>' + (pts == null ? '–' : fmt(pts)) + '</em></span>';
+      }).join('') + '<span class="wk-p sum"><small>Total</small><em>' + (t ? fmt(sum) : '–') + '</em></span>';
+      if (bar.drawn !== html) { bar.innerHTML = html; bar.drawn = html; }
+    }
+    if (!t) { put(); return; }
+    if (!bar.drawn || bar.team !== l.made) { bar.team = l.made; put(); }
+    scoresFor(week, t.slots.map(function (s) { return s[3]; })).then(function (live) { if (bar.team === l.made && mine()) put(live); });
+  }
+
   /* ---------- the tile on the main screen ---------- */
   var tile = A.extra('weeklyTile', 'Weekly league', 'Draft for this week\'s real games. Points add up live as they\'re played.', 'Draft this week');
   tile.hidden = true;
@@ -250,6 +276,7 @@
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
     tile.querySelector('small').textContent = has ? 'Your team is in. See how it\'s doing.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that haven\'t played yet. Points add up live during the games.';
     tile.querySelector('button').textContent = has ? 'See your team' : going ? 'Resume draft' : 'Draft this week';
+    renderBar();
   }
   loadWeek().then(renderTile).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);

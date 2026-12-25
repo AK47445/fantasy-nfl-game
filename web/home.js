@@ -44,7 +44,7 @@
       '<div class="fcard"><button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small id="mPalsSub">Send a link. Everyone drafts live on their own phone.</small></span></button>' +
         '<div class="crew" id="crew" hidden></div><div class="fbtns" id="fBtns"><button type="button" id="mJoin">Join with a code</button></div></div>' +
       '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small><span class="d-meta" id="mDailyMeta"></span></span><em id="mDailyTag"></em></button>' +
-      '<button type="button" class="mtile" id="mWeekly" hidden><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em id="mWeeklyTag"></em></button>' +
+      '<div class="fcard" id="wkCard" hidden><button type="button" class="mtile" id="mWeekly"><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em id="mWeeklyTag"></em></button><button type="button" class="wk-bar" id="mWeeklyBar"></button></div>' + // weekly.js fills the bar with your players
     '</div>' +
     '<div class="home-row">' +
       '<button type="button" id="mSetup">' + ICON.people + '<span>Players</span></button>' +
@@ -111,7 +111,7 @@
     if ($('mDailyTag').className !== (done ? 'done' : '')) $('mDailyTag').className = done ? 'done' : '';
     var wk = $('weeklyTile');
     if (wk) {
-      hide('mWeekly', wk.hidden);
+      hide('wkCard', wk.hidden);
       var live = !!wk.dataset.live, tag = $('mWeeklyTag');
       text('mWeeklyT', 'Weekly league');
       text('mWeeklySub', wk.querySelector('small').textContent);
@@ -231,9 +231,7 @@
   $('mFriends').addEventListener('click', function () { press('#onlineTile .ghost'); });
   $('mJoin').addEventListener('click', function () { var b = document.querySelectorAll('#onlineTile .ghost'); if (b[1]) b[1].click(); });
   $('mDaily').addEventListener('click', function () { if (R.dailyDone(todayDay()) && R.app) R.app.openBoard(); else press('#dailyBtn'); });
-  $('mWeekly').addEventListener('click', function () {
-    press('#weeklyTile .ghost');
-  });
+  $('wkCard').addEventListener('click', function () { press('#weeklyTile .ghost'); });
   $('mSetup').addEventListener('click', function () { openSheet(false); });
   $('mSettings').addEventListener('click', function () { openSheet(true); });
   $('mHow').addEventListener('click', function () { press('#howBtn'); });
