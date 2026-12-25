@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1700, CIN: 1470, CLE: 1510, DAL: 1700, DEN: 1560, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1700, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1560, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -212,25 +212,30 @@
       });
       bites.forEach(function (b) { k.shake(b[3]); }); k.shake(shut); k.shake(shut + 90);
     },
-    // a snarling tiger so close it fills the screen, forehead to nose; its eyes open first, and they are the last thing to go
+    // black tiger stripes whip in from both sides until the orange is gone, then all of them rip back out at once and the logo is there
     CIN: function (k) {
-      var u = Math.min(innerWidth / 1.16, Math.max(innerHeight / 1.27, innerWidth / 2)), w = u * 2.2, z = k.zoom, tall = innerHeight / u > 1.5, y = innerHeight * (tall ? 0.55 : 0.5) - k.top, gone = 1180;
-      var head = document.createElement('div'); head.style.cssText = 'width:0;height:0;transform-origin:0 0';
-      function put(el, x, w, h, turn) { el.style.cssText += ';position:absolute;margin:0;left:' + (x - w / 2) + 'px;top:' + -h / 2 + 'px;width:' + w + 'px;height:' + h + 'px;transform:' + turn; head.appendChild(el); return el; }
-      var face = put(k.pic('tigerface', w / z, w / z), 0, w, w, ''); face.style.top = -1.2 * u + 'px';
-      // the dark lies over the face but under the eyes
-      var dark = put(k.box(1, 1, 'background:#000'), 0, w, w, ''); dark.style.top = -1.2 * u + 'px';
-      dark.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 0.42 }, { opacity: 0, offset: 0.84 }, { opacity: 1, offset: 0.97 }, { opacity: 0 }], { duration: gone, fill: 'both' });
-      face.animate([{ opacity: 1 }, { opacity: 1, offset: 0.97 }, { opacity: 0, offset: 0.971 }, { opacity: 0 }], { duration: gone, fill: 'both' });
-      [-1, 1].forEach(function (s) {
-        var hold = put(document.createElement('div'), s * 0.36 * u, 0.46 * u, 0.2 * u, 'rotate(' + s * -22.9 + 'deg) scaleX(' + s + ')'), e = k.pic('glare', 1, 1); e.style.cssText += ';position:absolute;inset:0;margin:0;width:100%;height:100%'; hold.appendChild(e);
-        // they open narrow, flare, and narrow again
-        e.animate([[0, 0], [0, 0.05], [62, 0.17], [62, 0.44], [30, 0.5], [70, 0.57], [48, 0.74], [48, 0.93], [0, 1]].map(function (p) { return { clipPath: 'ellipse(62% ' + p[0] + '% at 50% 56%)', offset: p[1] }; }), { duration: gone + 90, fill: 'both' });
+      var land = 1560, rip = 1230;
+      reveal(k, rip - 60, land + 40, '#fff,#ffe1d0 32%,#ff8f5c 70%,#fb4f14', 0.86, 420, { at: rip + 10 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var N = Math.max(7, Math.round(H * 3.4)), step = H * 2 / (N - 1), i, j, d, open = on(t, rip, rip + 150), shut = Math.pow(on(t, 960, rip - 60), 1.6) * (1 - 1.25 * open), gone = Math.pow(on(t, rip + 40, land + 40), 1.6), walk = Math.sin(t / 150) * 0.1;
+        if (t < rip - 50) {
+          full(c, W, H, m, '#fb4f14');
+          // lighter fur down the middle, in tufts
+          for (d = -1; d < 2; d += 2) for (j = 0; j < 2; j++) { c.fillStyle = ['#ff6e2e', '#ff9a55'][j]; c.beginPath(); c.moveTo(0, m - H - 0.5); for (i = 0; i <= 22; i++) { var y = m - H - 0.3 + i * (H * 2 + 0.6) / 22, w = W * (0.62 - j * 0.3) + Math.sin(i * 0.8 + t / 170) * 0.12; c.lineTo(d * w, y); c.lineTo(d * (w + 0.28), y + 0.16); } c.lineTo(0, m + H + 0.5); c.fill(); }
+        }
+        // the stripes: thick at the edge of the screen, bent, ragged, and ending in a point past the middle
+        for (var layer = 0; layer < 2; layer++) for (i = -2; i <= N; i++) for (d = -1; d < 2; d += 2) { // the same on both sides, like a real tiger's back
+          var id = i + layer * 40, T = 110 + layer * 360 + ((i + 2) * 3 % (N + 3)) * 42, p = on(t, T, T + 230); if (!p) continue;
+          p = out(p); var reach = W * ((layer ? 0.5 : 0.8) + rnd(id + 50) * 0.16 + Math.max(0, shut) * 0.9) * p, y = m - H + (i + layer * 0.5) * step + walk, th = Math.max(0, step * ((layer ? 0.22 : 0.42) + shut * 0.75) * (0.85 + rnd(id + 9) * 0.3)), bend = 0.35 + (rnd(id + 70) - 0.5) * 0.3, X = d * (W + 0.3 + gone * (W * 1.9 + 0.6)), up = [], lo = [];
+          for (j = 0; j <= 14; j++) { var q = j / 14, x = X - d * q * (reach + 0.3), yy = y + bend * q * q - 0.09 * Math.sin(q * 5 + t / 190), e = th * (0.62 + 0.38 * Math.sin(q * 4.2 + id * 2)) * Math.pow(1 - q, 0.6); up.push([x, yy - e]); if (j === 3 || j === 7) up.push([x - d * 0.2, yy - e - th * 0.3]); lo.unshift([x + d * 0.07, yy + e]); }
+          poly(c, '#0a0503', up.concat(lo));
+        }
+        if (t > rip - 120 && t < rip) { c.globalAlpha = on(t, rip - 120, rip - 60); full(c, W, H, m, '#0a0503'); c.globalAlpha = 1; }
+        // orange tufts torn loose
+        if (gone) for (i = 0; i < 44; i++) { p = on(t, rip, rip + 260 + rnd(i) * 160); if (p >= 1) continue; d = i % 2 ? 1 : -1; c.save(); c.translate(d * (0.2 + out(p) * (W + 0.5) * (0.4 + rnd(i + 3))), m + (rnd(i + 8) - 0.5) * H * 2 + p * p * 0.6); c.rotate(p * 5 * d + i); poly(c, i % 3 ? '#fb4f14' : '#0a0503', [[-0.2, 0], [0, -0.06], [0.24, 0.02], [0, 0.06]]); c.restore(); }
+        wake(c, t, W, H, m);
       });
-      // it leans in, and the snarl shakes it
-      var list = [[0, 0, 1, 0], [0, 0, 1.01, 0.4]]; times(12, function (i) { list.push([(i % 2 ? 1 : -1) * 0.005, (i % 3 - 1) * 0.004, 1.045 + i * 0.002, 0.5 + i * 0.028]); }); list.push([0, 0, 1.09, 0.9], [0, 0, 1.12, 1]);
-      k.raw(head, 0, y / k.unit, list.map(function (p) { return { transform: 'translate(' + p[0] * u + 'px,' + p[1] * u + 'px) scale(' + p[2] + ')', offset: p[3] }; }), gone + 90, 0, { ease: 'linear' });
-      k.logo([[0, 0, 1.25, 0, 0], [0, 0, 0.97, 0, 1, 0.65], [0, 0]], 430, gone + 60, 'ease-out'); k.ring(gone + 320, 10);
+      [320, 560, 800, 1000].forEach(k.shake); k.shake(rip); k.shake(rip + 90);
     },
     // Cleveland steel: a ladle fills the mould with molten metal, the mould splits, and the orange helmet comes out glowing
     CLE: function (k) {
