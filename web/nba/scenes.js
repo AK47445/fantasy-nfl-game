@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim, film = S.film, img = S.img, put = S.put, flat = S.flat, reveal = S.reveal, on = S.on, out = S.out, rnd = S.rnd;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'howl', 'moon', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'howl', 'moon', 'nugget', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -38,32 +38,52 @@
   function ease(p) { return p * p * (3 - 2 * p); }
 
   /* ---------------- the teams ---------------- */
-  // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
-  add('ATL', 1330, function (k) {
-    var bird = img('hawk'), plume = img('plume'), U = k.unit, z = k.zoom / U, W = innerWidth / 2 / U, H = innerHeight / 2 / U, big = Math.max(4.6, Math.min(8, W * 2.6)), birds = [];
+  // cartoon hawks race across a big sun from every side, then a giant one tears past and pulls the whole scene off the logo behind it
+  add('ATL', 1500, function (k) {
+    var land = 1500, giant = 960, ink = '#2b0710', birds = [];
     // each flies straight across, heading a (radians), passing off to one side of the logo
-    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1, 0.2, 2.7].forEach(function (a, i) {
-      var c = Math.cos(a), s = Math.sin(a), size = [230, 330, 270, 400][i % 4] * z, off = [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], far = Math.min((W + size) / Math.max(0.01, Math.abs(c)), (H + size) / Math.max(0.01, Math.abs(s))) + 0.8;
-      birds.push({ x: -s * off, y: c * off, dx: c * far, dy: s * far, size: size, look: aim(c, s), ms: 470 + i % 3 * 60, at: i * 38, blur: i % 3 === 1 });
-    });
-    glow(k, 'rgba(200,16,46,.75)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.8, 0, 0.8, 0.4], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1350, 0);
-    // one drawing instead of a moving layer for every bird, which Safari could not keep up with
-    film(k, 2130, function (c, t) {
+    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1].forEach(function (a, i) { birds.push({ a: a, size: [0.42, 0.62, 0.5, 0.78][i % 4], off: [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], ms: 480 + i % 3 * 60, at: i * 40 }); });
+    // a hawk facing right, about 2.3 long, 0, 0 the middle of its body. flap: 1 wings up, -1 wings down
+    function hawk(c, flap) {
+      function shape(col, d, w) { path(c, col, d); c.strokeStyle = ink; c.lineWidth = w || 0.05; c.lineJoin = 'round'; c.stroke(PATHS[d]); }
+      function wing(x, col, band, far) {
+        c.save(); c.translate(x, -0.06); c.transform(1, 0, flap * 0.18, flap > 0 ? 0.45 + flap * 0.75 : -0.45 + flap * 0.75, 0, 0);
+        shape(col, 'M.46 .04C.56 -.3 .5 -.62 .24 -.9L-.1 -1.42C-.16 -1.3 -.18 -1.2 -.16 -1.08L-.42 -1.34C-.46 -1.2 -.44 -1.1 -.38 -.98L-.68 -1.14C-.7 -1 -.64 -.9 -.54 -.8L-.84 -.84C-.82 -.72 -.74 -.62 -.62 -.55L-.8 -.48C-.72 -.36 -.6 -.3 -.5 -.26L-.46 .04Z');
+        if (!far) { path(c, band, 'M.34 .02C.42 -.26 .34 -.52 .12 -.74L-.3 -.9L-.52 -.6L-.42 0Z'); c.strokeStyle = col; c.lineWidth = 0.07; c.beginPath(); [0.22, 0.44, 0.66].forEach(function (v) { c.moveTo(0.4 - v * 0.2, -v); c.lineTo(-0.52 + v * 0.05, -v + 0.06); }); c.stroke(); }
+        c.restore();
+      }
+      wing(0.2, '#5c1a16', 0, 1);
+      shape('#f0432f', 'M-.6 -.06L-1.16 -.3L-1.12 -.12L-1.34 -.06L-1.18 .06L-1.34 .2L-1.1 .2L-1.1 .36L-.6 .16Z'); limb(c, ink, [[-1.02, -0.22], [-1.03, 0.29]], 0.07);
+      shape('#ffc72c', 'M-.32 .22L-.5 .42L-.36 .4L-.34 .5L-.22 .4L-.1 .44L-.12 .22Z', 0.035);
+      shape('#93301f', 'M-.78 .04C-.48 -.24 .16 -.36 .54 -.36C.84 -.36 1 -.2 .99 -.04C.96 .1 .8 .16 .66 .22C.32 .38 -.34 .34 -.78 .14Z');
+      path(c, '#ffe9cf', 'M.88 .09C.72 .14 .66 .2 .56 .24C.24 .34 -.24 .3 -.56 .17C-.2 .18 .3 .12 .62 -.02Z');
+      shape('#ffc72c', 'M.93 -.2C1.14 -.22 1.32 -.08 1.26 .16C1.2 .06 1.08 .06 .93 .07C.9 -.02 .9 -.12 .93 -.2Z', 0.04);
+      path(c, '#fff', 'M.6 -.2L.87 -.1C.86 .02 .68 .02 .6 -.2Z'); dot(c, ink, 0.78, -0.07, 0.045); limb(c, ink, [[0.54, -0.25], [0.9, -0.1]], 0.06);
+      wing(-0.02, '#93301f', '#ffe9cf');
+    }
+    reveal(k, giant, land + 60, '#fff,#ffe6dc 32%,#ef5a4c 74%,#c8102e', 0.84, 460, { at: giant + 190 });
+    film(k, land + 80, function (c, t, W, H, m) {
+      var i, R = Math.min(1.5, W * 0.95), go = on(t, giant, land + 40), L = W * 2 + 7, bx = W + 2 - go * L, s = Math.max(1.5, Math.min(2.5, W * 1.15));
+      sky(c, W, H, m, ['#6d0520', '#c8102e', '#ff6a3a']);
+      // the sun, with its rays turning
+      c.fillStyle = 'rgba(255,190,90,.16)'; for (i = 0; i < 14; i++) { var a = i * 0.4488 + t / 5200; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, W + H + 2, a, a + 0.2); c.fill(); }
+      dot(c, 'rgba(255,214,140,.28)', 0, 0, R * 1.42); dot(c, '#ffb84d', 0, 0, R * 1.16); dot(c, '#fff0cf', 0, 0, R);
+      // speed lines
+      times(16, function (i, n, e) { var u = on(t, i * 67 % 900, i * 67 % 900 + 300); if (!u || u === 1) return; var x = e * 1.7 * (1 - 2 * u) * W, y = m + (-0.94 + n * 1.88) * H; limb(c, i % 2 ? '#fff' : '#ffd08a', [[x - 0.45, y], [x + 0.45, y]], 0.018 + i % 3 * 0.012); });
       birds.forEach(function (b) {
-        [38, 0].forEach(function (late) { var u = (t - b.at - late) / b.ms; if (late && !b.blur || u <= 0 || u >= 1) return; put(c, bird, 6, (t / 50) % 6, b.x + b.dx * (u * 2 - 1), b.y + b.dy * (u * 2 - 1), b.size, b.look.turn / 57.3, late ? 0.28 : 1, b.look.flip); });
+        var u = on(t, b.at, b.at + b.ms); if (!u || u === 1) return; var co = Math.cos(b.a), si = Math.sin(b.a), z = b.size * Math.min(1, W / 2.2 + 0.2), far = Math.min((W + z * 1.6) / Math.max(0.01, Math.abs(co)), (H + z * 1.6) / Math.max(0.01, Math.abs(si))) + 0.3;
+        c.save(); c.translate(-si * b.off + co * far * (u * 2 - 1), co * b.off + si * far * (u * 2 - 1)); c.rotate(b.a); c.scale(z, co < 0 ? -z : z); hawk(c, Math.sin(t / 48 + b.at)); c.restore();
       });
-      // the wind
-      times(16, function (i, n, s) {
-        var u = (t - i * 67 % 900) / 300; if (u <= 0 || u >= 1) return; var x = s * 1.6 * (1 - 2 * u) * W, w = 170 * z, h = (3 + i % 3 * 2) * z, g = c.createLinearGradient(x - w, 0, x + w, 0), col = i % 2 ? '255,255,255' : '255,59,85';
-        g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(0.5, 'rgba(' + col + ',.8)'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x - w, (-0.9 + n * 1.8) * H - h / 2, w * 2, h);
-      });
-      // the big one
-      var u = (t - 1010) / 480; if (u > 0 && u < 1) put(c, bird, 6, (t / 70) % 6, (W + big * 0.6) * (1 - 2 * u), 0.5 - 0.9 * u, big * (1 + 0.1 * u), 0.105, 1);
-      // feathers left in the air
-      u = (t - 1290) / 800; if (u > 0 && u < 1) times(22, function (i) { var a = i * 6.283 / 22 + i % 3 * 0.12, r = 2.8 * (0.65 + i % 4 * 0.2) * out(u), h = (90 + i % 4 * 26) * z; put(c, plume, 5, i % 4 ? 0 : 1, Math.cos(a) * r, Math.sin(a) * r * 0.8 + 0.7 * u * u, h * 0.275, (i % 2 ? 1 : -1) * (120 + i % 5 * 50) / 57.3 * out(u), 1 - on(u, 0.45, 1)); });
+      if (go) {
+        // everything the giant has passed is gone, down to the ragged streaks that trail behind it
+        var n = 11, h = (H * 2 + 0.8) / n, p = []; for (i = 0; i <= n; i++) { var y = m - H - 0.4 + i * h, mid = 1 - Math.abs(i / n * 2 - 1); p.push([bx + 0.1 + (1 - mid) * 0.9, y]); if (i < n) p.push([bx + 1.5 + rnd(i) * 1.5 + (1 - mid) * 0.9, y + h * 0.5]); } p.push([W + 9, m + H + 0.4], [W + 9, m - H - 0.4]);
+        c.save(); c.translate(-0.14, 0); poly(c, '#ffc72c', p); c.restore(); c.globalCompositeOperation = 'destination-out'; poly(c, '#000', p); c.globalCompositeOperation = 'source-over';
+        c.save(); c.translate(bx, 0.35 - go * 0.5 + m * 0.4); c.rotate(-0.04); c.scale(-s, s); hawk(c, Math.cos(on(go, 0.1, 0.9) * 6.283)); c.restore();
+      }
+      wake(c, t, W, H, m);
     });
-    k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.6, 0, 1, 0.05], [0, 0, 0.88, 0, 1, 0.5], [0, 0]], 380, 1245); k.shake(1330); k.ring(1330, 14);
-  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
+    k.shake(giant + 200); k.shake(giant + 290);
+  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.58), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.66), L * 0.28, 0.9, 300, 3200, [0.8, -0.8]); } });
 
   // a run over the Brooklyn Bridge at night, all in black and white: its towers and its net of cables rush past, and the logo is at the end
   add('BKN', 1540, function (k) {
