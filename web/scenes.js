@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1600, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1720, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1600, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1700, DEN: 1720, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -270,35 +270,36 @@
       });
       [320, 560, 800, 1000].forEach(k.shake); k.shake(rip); k.shake(rip + 90);
     },
-    // the Dawg Pound: a tall wooden fence, and something big behind it. Its eyes come up over the top, it rams the boards once, twice, and the third time the whole fence flies at you and the logo is there
+    // the Dawg Pound: a furious dog behind a wooden fence. Every time it slams the boards they snap and splinter, its head comes further through, and then it blows the whole fence to pieces and jumps over you
     CLE: function (k) {
-      var land = 1620, hits = [560, 790, 1040], burst = hits[2], ink = '#170b04', wood = ['#6b3a1a', '#7d4520', '#5f3216'];
-      reveal(k, 200, land + 40, '#fff,#ffeadd 32%,#ff8d4f 72%,#d63a00', 0.86, 460, { at: burst + 40 });
+      var land = 1560, hits = [330, 530, 720, 950], last = hits[3], ink = '#170b04', wood = ['#6b3a1a', '#7d4520', '#5f3216'], left = [[1, 1, 1, 1, 1], [0.72, 0.93, 1, 1, 1], [0.42, 0.6, 0.9, 1, 1], [0.12, 0.26, 0.52, 0.84, 1]];
+      reveal(k, last - 20, land + 40, '#fff,#ffeadd 32%,#ff8d4f 72%,#d63a00', 0.86, 460, { at: last + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, n = Math.max(5, Math.round(W * 2 / 0.85)), w = (W * 2 + 0.3) / n, s = Math.min(1.15, W / 1.6), top = m + H * 0.02, g = on(t, burst, land), bump = 0, side = 0, up = out(on(t, 170, 430));
-        hits.forEach(function (h, j) { if (j < 2) { var p = on(t, h - 30, h + 190); bump = Math.max(bump, Math.sin(Math.pow(p, 0.6) * 3.14)); if (p) side = j ? 1 : -1; } });
-        if (t < burst + 50) {
-          c.save(); if (t > burst) { c.globalAlpha = 1 - on(t, burst, burst + 50); }
-          sky(c, W, H, m, ['#b93400', '#ff6a1f', '#ffc27a']); dot(c, '#ffe9c4', 0, top - 0.25, 1.35 * s); dot(c, 'rgba(255,233,196,.3)', 0, top - 0.25, 1.65 * s);
-          // the dog, front on: ears, a wide head, heavy jowls, a spiked collar, two eyes
-          var run = on(t, hits[1] + 170, burst), dy = top - 0.5 * s + (1 - up) * 2.2 * s - bump * 0.12 - Math.sin(run * 3.14) * 0.35 + run * 0.2; c.save(); c.translate(side * bump * 0.05, dy); c.scale(s * (1 + run * 0.25), s * (1 + run * 0.25));
-          path(c, ink, 'M-1.3 2.2C-1.25 1 -1 .62 -.7 .5L.7 .5C1 .62 1.25 1 1.3 2.2Z'); path(c, ink, 'M0 -.92C.3 -.92 .5 -.86 .62 -.72C.82 -.5 .84 -.2 .92 .1C1 .5 .82 .8 .5 .78C.3 .84 -.3 .84 -.5 .78C-.82 .8 -1 .5 -.92 .1C-.84 -.2 -.82 -.5 -.62 -.72C-.5 -.86 -.3 -.92 0 -.92Z');
+        var i, j, n = Math.max(7, Math.round(W * 2 / 0.72)), s = Math.min(1.15, W / 1.6), top = m + H * 0.02, bottom = m + H + 0.1, tall = bottom - top, bump = 0, lvl = 0, up = out(on(t, 60, 260)), leap = Math.pow(on(t, last - 30, last + 260), 1.5); if (n % 2 === 0) n++; var w = (W * 2 + 0.3) / n, mid = (n - 1) / 2;
+        hits.forEach(function (h, q) { if (t >= h) lvl = q + 1; bump = Math.max(bump, Math.sin(Math.pow(on(t, h - 45, h + 130), 0.55) * 3.14)); });
+        // a broken piece of board, r long, with split ends
+        function piece(col, x, y, r, b, turn, seed) { c.save(); c.translate(x, y); c.rotate(turn); var P = [[-b, -r], [-b * 0.4, -r - b * (0.5 + rnd(seed))], [-b * 0.1, -r + b * 0.3], [b * 0.5, -r - b * (0.3 + rnd(seed + 1) * 0.9)], [b, -r + b * 0.2], [b, r], [b * 0.45, r + b * (0.4 + rnd(seed + 2))], [b * 0.1, r - b * 0.2], [-b * 0.5, r + b * (0.4 + rnd(seed + 3) * 0.8)], [-b, r - b * 0.1]]; poly(c, col, P); c.strokeStyle = ink; c.lineWidth = Math.min(0.09, b * 0.3); c.lineJoin = 'round'; c.stroke(); limb(c, 'rgba(255,200,140,.3)', [[-b * 0.6, -r * 0.8], [-b * 0.6, r * 0.8]], b * 0.18); c.restore(); }
+        c.globalAlpha = 1 - on(t, last, last + 90);
+        if (t < last + 90) { sky(c, W, H, m, ['#b93400', '#ff6a1f', '#ffc27a']); dot(c, 'rgba(255,233,196,.3)', 0, top - 0.35 * s, 1.65 * s); dot(c, '#ffe9c4', 0, top - 0.35 * s, 1.35 * s); } c.globalAlpha = 1;
+        // the dog, front on: ears, a wide head, heavy jowls, burning eyes, and a bark with every hit
+        if (leap < 1) {
+          var bark = Math.max(bump, lvl > 2 ? 0.75 : 0.1), z = s * (1 + 0.1 * Math.max(0, lvl - 1) + bump * 0.14) * (1 + leap * 4.2); c.save(); c.translate(Math.sin(t / 19) * 0.018 * (lvl > 0 ? 1 : 0), top + (-0.45 + [0, 0.12, 0.34, 0.55, 0.55][lvl]) * s + (1 - up) * 2.2 * s - leap * (H + 6.5) * 0.9); c.rotate([0, -0.08, 0.09, -0.05, 0][lvl]); c.scale(z, z);
+          path(c, ink, 'M-1.3 2.6C-1.25 1.1 -1 .72 -.7 .5L.7 .5C1 .72 1.25 1.1 1.3 2.6Z'); path(c, ink, 'M0 -.92C.3 -.92 .5 -.86 .62 -.72C.82 -.5 .84 -.2 .92 .1C1 .5 .82 .8 .5 .82C.3 .88 -.3 .88 -.5 .82C-.82 .8 -1 .5 -.92 .1C-.84 -.2 -.82 -.5 -.62 -.72C-.5 -.86 -.3 -.92 0 -.92Z');
           path(c, ink, 'M-.36 -.84C-.44 -1.04 -.62 -1.14 -.8 -1.06C-.96 -.98 -1.08 -.78 -1.12 -.5C-1 -.46 -.88 -.52 -.8 -.6L-.6 -.6ZM.36 -.84C.44 -1.04 .62 -1.14 .8 -1.06C.96 -.98 1.08 -.78 1.12 -.5C1 -.46 .88 -.52 .8 -.6L.6 -.6Z');
-          path(c, '#ff5a0a', 'M-.52 -.5L-.16 -.3C-.2 -.16 -.44 -.18 -.52 -.5ZM.52 -.5L.16 -.3C.2 -.16 .44 -.18 .52 -.5Z'); path(c, '#fff3dc', 'M-.42 .44L-.34 .16L-.26 .42ZM.42 .44L.34 .16L.26 .42Z'); path(c, '#6b2a08', 'M-.2 -.12C-.12 -.2 .12 -.2 .2 -.12C.18 .02 .08 .08 0 .1C-.08 .08 -.18 .02 -.2 -.12Z'); c.restore(); c.restore();
+          c.save(); c.translate(0, 0.2); c.scale(1, bark); path(c, ink, 'M-.66 0L.66 0C.7 .5 .5 .98 0 .98C-.5 .98 -.7 .5 -.66 0Z'); path(c, '#a3200a', 'M-.5 .04C-.3 -.04 .3 -.04 .5 .04C.52 .5 .36 .82 0 .82C-.36 .82 -.52 .5 -.5 .04Z'); path(c, '#ff7a5a', 'M-.24 .78C-.26 .52 .26 .52 .24 .78C.1 .84 -.1 .84 -.24 .78Z'); path(c, '#fff3dc', 'M-.46 .02L-.36 .36L-.25 0ZM.46 .02L.36 .36L.25 0ZM-.2 -.01L-.13 .15L-.05 -.01ZM.2 -.01L.13 .15L.05 -.01ZM-.36 .72L-.29 .42L-.2 .78ZM.36 .72L.29 .42L.2 .78Z'); c.restore();
+          path(c, '#ff5a0a', 'M-.56 -.54L-.14 -.3C-.18 -.12 -.46 -.14 -.56 -.54ZM.56 -.54L.14 -.3C.18 -.12 .46 -.14 .56 -.54Z'); path(c, '#ffe08a', 'M-.42 -.4L-.24 -.29C-.27 -.2 -.38 -.24 -.42 -.4ZM.42 -.4L.24 -.29C.27 -.2 .38 -.24 .42 -.4Z'); path(c, '#6b2a08', 'M-.2 -.1C-.12 -.18 .12 -.18 .2 -.1C.18 .04 .08 .1 0 .12C-.08 .1 -.18 .04 -.2 -.1Z'); c.restore();
         }
-        // the boards: each one jumps when it is rammed, and at last they all fly off at you
-        for (i = 0; i < n; i++) {
-          var x = -W - 0.15 + (i + 0.5) * w, f = x / W, close = Math.exp(-f * f * 5), late = Math.abs(f) * 90, p = on(t, burst + late * 0.6, burst + 430 + late), z = 1 + Math.pow(p, 1.5) * 4 + bump * close * 0.09, a = Math.atan2(-0.3 + rnd(i) * 0.9, f + 0.001), far = Math.pow(p, 1.3) * (W + H + 4), h = H + 0.9 - (top - m); if (p === 1) continue;
-          c.save(); c.translate(x + Math.cos(a) * far + side * bump * close * 0.05, m + H + 0.5 - h / 2 + Math.sin(a) * far * 0.8); c.rotate((rnd(i + 5) - 0.5) * 7 * p + (rnd(i + 3) - 0.5) * 0.16 * bump * close + (t > hits[1] ? (rnd(i + 30) - 0.5) * 0.07 : 0)); c.scale(z, z);
-          var b = w / 2 - 0.025, H2 = h / 2 + (rnd(i + 8) - 0.5) * 0.12; [[ink, 0.045], [wood[i % 3], 0]].forEach(function (l) { var e = l[1]; poly(c, l[0], [[-b - e, H2 + 0.6], [-b - e, -H2 + 0.24 - e], [0, -H2 - e * 1.4], [b + e, -H2 + 0.24 - e], [b + e, H2 + 0.6]]); });
-          poly(c, 'rgba(255,190,120,.16)', [[-b, H2 + 0.6], [-b, -H2 + 0.24], [-b + 0.09, -H2 + 0.17], [-b + 0.09, H2 + 0.6]]); limb(c, 'rgba(23,11,4,.35)', [[w * 0.12, -H2 + 0.55], [w * 0.15, -H2 + 1.2 + rnd(i)], [w * 0.1, H2]], 0.03);
-          [0.62, h - 0.95].forEach(function (y) { [-1, 1].forEach(function (e) { dot(c, ink, e * w * 0.24, -H2 + y, 0.045); }); }); c.restore();
+        // the boards that still stand, shorter and more ragged after every hit
+        if (t < last) for (i = 0; i < n; i++) {
+          var dist = Math.min(4, Math.abs(i - mid)), f = left[lvl][dist], x = -W - 0.15 + (i + 0.5) * w, b = w / 2 - 0.02, y = bottom - tall * f + (rnd(i + 8) - 0.5) * 0.1, near = Math.max(0, 1 - dist / 4), whole = f === 1; c.save(); c.translate(x + (x < 0 ? -1 : 1) * near * bump * 0.07, bottom); c.rotate((x < -0.01 ? -1 : 1) * near * lvl * 0.035 + (rnd(i + 3) - 0.5) * 0.2 * bump * near); c.translate(0, -bottom);
+          var P = whole ? [[-b, bottom + 0.6], [-b, y + 0.24], [0, y], [b, y + 0.24], [b, bottom + 0.6]] : [[-b, bottom + 0.6], [-b, y + rnd(i + lvl) * 0.3], [-b * 0.55, y - 0.22], [-b * 0.3, y + 0.16], [0, y - 0.1 - rnd(i + lvl * 3) * 0.25], [b * 0.35, y + 0.2], [b * 0.7, y - 0.12], [b, y + rnd(i + lvl * 5) * 0.3], [b, bottom + 0.6]];
+          poly(c, wood[i % 3], P); c.strokeStyle = ink; c.lineWidth = 0.06; c.lineJoin = 'round'; c.stroke(); limb(c, 'rgba(23,11,4,.4)', [[w * 0.12, y + 0.45], [w * 0.16, y + 0.9], [w * 0.1, bottom]], 0.03); if (!whole) limb(c, ink, [[-b * 0.2, y + 0.18], [-b * 0.05, y + 0.42], [-b * 0.22, y + 0.66]], 0.035); [bottom - 0.45, y + 0.5].forEach(function (Y) { if (Y < bottom - 0.2) [-1, 1].forEach(function (e) { dot(c, ink, e * w * 0.24, Y, 0.04); }); }); c.restore();
         }
-        // splinters and sparks of light through the gaps on every hit
-        hits.forEach(function (h, j) { for (i = 0; i < 12; i++) { var u = on(t, h, h + 330), a = i * 0.5236 + j; if (!u || u === 1) continue; var r = u * (1.2 + rnd(i + j * 12) * 1.3) * (j === 2 ? 2.6 : 1); c.save(); c.translate(Math.cos(a) * r, 0.2 + Math.sin(a) * r * 0.8 + u * u * 0.8); c.rotate(i + u * 8); poly(c, i % 2 ? '#c98147' : ink, [[-0.17, 0], [0, -0.035], [0.17, 0.01], [0, 0.04]]); c.restore(); } });
+        // what each hit breaks off, thrown at you; the last hit throws everything
+        hits.forEach(function (h, q) { var cnt = q === 3 ? 46 : 9 + q * 4; for (j = 0; j < cnt; j++) { var id = q * 50 + j, u = on(t, h, h + (q === 3 ? 380 : 420) + rnd(id) * 130); if (!u || u === 1) continue; var x0 = q === 3 ? (rnd(id + 4) * 2 - 1) * W : (rnd(id + 4) - 0.5) * (1 + q) * 1.1, y0 = q === 3 ? top + rnd(id + 7) * tall : top + rnd(id + 7) * 0.7, a = Math.atan2(y0 - 0.2 - 0.3 * rnd(id), x0 + 0.01) - (q === 3 ? 0 : 0.5 * (x0 > 0 ? 1 : -1)), r = Math.pow(u, 1.15) * (W + H + 1.5) * (q === 3 ? 1.05 : 0.7), zz = (0.35 + rnd(id + 9) * 0.65) * (1 + u * (q === 3 ? 2.6 : 1.7)); piece(wood[j % 3], x0 + Math.cos(a) * r, y0 + Math.sin(a) * r * 0.9 + u * u * 0.9, 0.3 * zz, 0.13 * zz, rnd(id + 2) * 6 + u * (rnd(id + 6) - 0.5) * 14, id); } });
         wake(c, t, W, H, m);
       });
-      hits.forEach(k.shake); k.shake(burst + 90);
+      hits.forEach(k.shake); k.shake(last + 70); k.shake(last + 150);
     },
     // a white star runs for it; the lasso catches it and hauls it back to the middle, and a white swirl spins it open into the Cowboys star
     DAL: function (k) {
