@@ -131,6 +131,9 @@
     return F.db.collection('users').doc(user.uid).get().then(function (d) {
       if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
+      var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
+      Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
+      keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
   }
   function dayBefore(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); // in UTC throughout, or places far ahead of it (New Zealand) land two days back
@@ -139,14 +142,57 @@
     var tiles = [[s.games, 'Drafts'], [s.wins, 'Wins'], [s.best ? fmt(s.best) : '–', 'Best score'], [s.bestGrade || '–', 'Best grade'], [s.daily.streak, 'Daily streak']];
     return '<div class="stat-tiles">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
   }
+  /* ---------- badges: the same set for both sports, on this device and in the account ---------- */
+  var BKEY = 'rnd-badges', BADGES = [
+    ['first', '🏈', 'First draft', 'Finish a draft'],
+    ['win', '🏆', 'Winner', 'Win a draft'],
+    ['s', '💎', 'S grade', 'Get an S grade: nearly every point, with no weak picks'],
+    ['hardcpu', '🤖', 'Bot beater', 'Beat a CPU set to Hard'],
+    ['hardmode', '🧠', 'Big brain', 'Win a draft in Hard mode, with no stats showing'],
+    ['friend', '🤝', 'Bragging rights', 'Win an online draft against a friend'],
+    ['king', '👑', 'The king', 'Have the most wins of all your friends'],
+    ['streak', '🔥', 'On fire', 'Play the daily challenge 7 days in a row'],
+    ['both', '🌟', 'Two-sport star', 'Finish a draft in both NFL and NBA'],
+    ['regular', '🎖️', 'Regular', 'Finish 25 drafts']
+  ];
+  var badges = (function () { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } })(), fresh = [], picked = null;
+  function otherGames() { try { return JSON.parse(localStorage.getItem(NBA ? 'rnd-stats-v1' : 'rnd-nba-stats-v1')).games || 0; } catch (e) { return 0; } }
+  function keepBadges(up) {
+    try { localStorage.setItem(BKEY, JSON.stringify(badges)); } catch (e) {}
+    if (up && signedIn()) fb().then(function (F) { return F.db.collection('users').doc(user.uid).set({ badges: badges }, { merge: true }); }).catch(function (e) { console.warn(e); });
+  }
+  // Earn one. Returns whether it's new.
+  function badge(id) {
+    if (badges[id]) return false;
+    badges[id] = Date.now(); fresh.push(id); keepBadges(true); renderStats();
+    return true;
+  }
+  // The ones the saved stats already prove, for people who played before there were badges.
+  function backfill() {
+    var all = stats.games + otherGames();
+    [['first', all], ['win', stats.wins], ['s', (stats.grades || {}).S], ['streak', stats.daily.bestStreak >= 7], ['both', stats.games && otherGames()], ['regular', all >= 25]].forEach(function (x) { if (x[1]) badge(x[0]); });
+  }
+  function badgeGrid() {
+    var got = BADGES.filter(function (b) { return badges[b[0]]; }).length, next = BADGES.filter(function (b) { return !badges[b[0]]; })[0], show = BADGES.filter(function (b) { return b[0] === picked; })[0] || next;
+    return '<h3 class="bd-h">Badges <span>' + got + ' of ' + BADGES.length + '</span></h3><div class="badges">' + BADGES.map(function (b) {
+      return '<button type="button" data-badge="' + b[0] + '" class="' + (badges[b[0]] ? 'got' : '') + (show === b ? ' on' : '') + '" aria-label="' + b[2] + (badges[b[0]] ? ', earned' : ', not earned yet') + '"><i aria-hidden="true">' + b[1] + '</i><span>' + b[2] + '</span></button>';
+    }).join('') + '</div>' + (show ? '<p class="bd-how" aria-live="polite"><b>' + (badges[show[0]] ? 'Earned' : picked ? 'To earn it' : 'Next up') + ':</b> ' + show[3] + '.</p>' : '<p class="bd-how"><b>You have them all.</b> Respect.</p>');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-badge]'); if (!b) return;
+    picked = b.getAttribute('data-badge'); renderStats();
+    var again = document.querySelector('[data-badge="' + picked + '"]'); if (again) again.focus({ preventScroll: true });
+  });
+  R.badge = badge;
+
   function renderStats() {
     var box = $('myStats');
     if (!box) return;
-    box.innerHTML = '<h2 id="statsT">Your stats</h2>' + statTiles(stats) +
-      (stats.games ? '' : '<p>Finish a draft to start your stats.</p>') +
-      (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep them on every device and get on the daily leaderboard.</p>');
+    box.innerHTML = '<h2 id="statsT">' + (stats.games ? 'Your stats' : 'Things to earn') + '</h2>' + (stats.games ? statTiles(stats) : '') + badgeGrid() +
+      (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep ' + (stats.games ? 'them' : 'your badges and stats') + ' on every device and get on the daily leaderboard.</p>');
   }
   document.addEventListener('click', function (e) { if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });
+  backfill(); fresh = [];
   renderStats();
   onUser(renderStats);
 
@@ -185,6 +231,17 @@
         submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
       }
       saveStats();
+      var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
+      fresh = []; badge('first'); backfill();
+      if (rev.grade === 'S') badge('s');
+      if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
+      if (won && R.setup.hard) badge('hardmode');
+      if (won && R.isOnline && R.isOnline() && humans > 1) badge('friend');
+      if (fresh.length) {
+        var b = document.createElement('div'); b.className = 'new-badges';
+        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b></span></p>'; }).join('');
+        $('winner').appendChild(b);
+      }
     }
     addShareBar(G, who, row, rev, share, st);
   };
@@ -379,5 +436,14 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard };
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard,
+    games: function () { return stats.games; },
+    streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
+    topToday: function () {
+      var day = todayDay();
+      return fb().then(function (F) { return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(1).get(); }).then(function (q) {
+        var x = q.docs[0] && q.docs[0].data();
+        return x ? { day: day, name: (x.name || 'Player').split(' ')[0], points: x.points || 0 } : null;
+      });
+    } };
 })();

@@ -343,17 +343,29 @@
 
   /* ---------- the tile on the main menu ---------- */
   var tile = document.createElement('button');
-  tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mPals'; tile.hidden = true; tile.setAttribute('data-fr', 'open');
-  tile.innerHTML = '<i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6M19 6v6M16 9h6"/></svg></i><span><b>Friends</b><small id="mPalsSub"></small></span><em id="mPalsTag"></em>';
-  var after = $('mJoin') && $('mJoin').parentNode;
-  if (after) after.parentNode.insertBefore(tile, after.nextSibling);
+  tile.type = 'button'; tile.id = 'mPals'; tile.hidden = true; tile.setAttribute('data-fr', 'open');
+  tile.innerHTML = 'Friends<em id="mPalsTag"></em>';
+  if ($('fBtns')) $('fBtns').appendChild(tile);
+  var plain = $('mPalsSub') ? $('mPalsSub').textContent : '';
+  // you and your friends in a row, the king wearing the crown. Tapping a friend invites them.
+  function crewHTML(rows) {
+    var king = rows && rows.top.length === 1 ? rows.top[0].u : null;
+    function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : at(u)) + '</span>'; }
+    var ids = friends().sort(function (a, b) { return (b === king) - (a === king); });
+    return '<button type="button" data-fr="open" aria-label="You. Open Friends">' + one(uid) + '</button>' + ids.slice(0, 12).map(function (u) {
+      return '<button type="button" data-fr="invite" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="Invite @' + esc(names[u] || '') + ' to play">' + one(u) + '</button>';
+    }).join('') + '<button type="button" data-fr="open" aria-label="Add a friend"><span class="ava plus">+</span><span class="cr-n">Add</span></button>';
+  }
   function renderTile() {
     if (tile.hidden !== !on) tile.hidden = !on;
     if (!on) return;
     var n = friends().length, a = asking().length;
-    var sub = uid && me ? (n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap to invite one to a draft.' : 'You\'re @' + me + '. Add friends and invite them in one tap.') : 'Pick a username, add friends, and invite them in one tap.';
-    var rows = uid && me && kingOn && n ? table() : null;
-    if (rows && rows.top.length === 1) sub = rows.top[0].u === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[rows.top[0].u] + ' is the king. Invite them and take the crown.';
+    var rows = uid && me && kingOn && n ? table() : null, one = rows && rows.top.length === 1 ? rows.top[0].u : null;
+    if (one === uid && one && R.badge) R.badge('king');
+    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their face to challenge them.')
+      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to invite them to a draft.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
+    var crew = $('crew');
+    if (crew) { var show = !!(uid && me); if (show) draw(crew, crewHTML(rows)); if (crew.hidden !== !show) crew.hidden = !show; }
     var tag = a ? a + ' new' : '';
     if ($('mPalsSub').textContent !== sub) $('mPalsSub').textContent = sub;
     if ($('mPalsTag').textContent !== tag) $('mPalsTag').textContent = tag;

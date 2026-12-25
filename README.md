@@ -53,6 +53,12 @@ After a roll, each player's card has a button for every open spot they fit, and 
 
 Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
+## Main menu
+
+`web/home.js` builds it. A team rolls by itself at the top and shows its three best players; tap the logo to roll again. Under it: Draft your team (CPU level and Hard mode are behind Options), friends, the daily challenge with its countdown, your streak and today's top score, and the weekly league. `web/live.js` shows the best real games going on right now, the latest ones, or what's next, from ESPN's public scoreboard, and hides itself when there's nothing.
+
+There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're kept on the device and in the player's own account (`users/{uid}.badges`), and people who played before badges existed get the ones their stats already prove.
+
 ## Leaving a draft
 
 **Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
