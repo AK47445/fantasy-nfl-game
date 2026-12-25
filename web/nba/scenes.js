@@ -73,18 +73,29 @@
   /* ---------------- the teams ---------------- */
   // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
   add('ATL', 1330, function (k) {
-    function hawk(size, a, off, ms, delay, blur) { // flies straight across, heading a (radians), passing off to one side of the logo
-      var c = Math.cos(a), s = Math.sin(a), d = aim(c, s), far = Math.min((innerWidth / 2 + size * k.zoom) / Math.max(0.01, Math.abs(c)), (innerHeight / 2 + size * k.zoom) / Math.max(0.01, Math.abs(s))) / k.unit + 0.8, x = -s * off, y = c * off;
-      times(blur ? 2 : 1, function (g) { g = !blur || g; k.near(k.sprite('hawk', 6, size, size, 300, g ? '' : 'opacity:.28'), 0, [[x - c * far, y - s * far, 1, d.turn], [x + c * far, y + s * far, 1, d.turn]], ms, delay + (g ? 0 : 38), { flip: d.flip, ease: 'linear', gone: true }); });
-    }
+    var bird = img('hawk'), plume = img('plume'), U = k.unit, z = k.zoom / U, W = innerWidth / 2 / U, H = innerHeight / 2 / U, big = Math.max(4.6, Math.min(8, W * 2.6)), birds = [];
+    // each flies straight across, heading a (radians), passing off to one side of the logo
+    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1, 0.2, 2.7].forEach(function (a, i) {
+      var c = Math.cos(a), s = Math.sin(a), size = [230, 330, 270, 400][i % 4] * z, off = [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], far = Math.min((W + size) / Math.max(0.01, Math.abs(c)), (H + size) / Math.max(0.01, Math.abs(s))) + 0.8;
+      birds.push({ x: -s * off, y: c * off, dx: c * far, dy: s * far, size: size, look: aim(c, s), ms: 470 + i % 3 * 60, at: i * 38, blur: i % 3 === 1 });
+    });
     glow(k, 'rgba(200,16,46,.75)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.8, 0, 0.8, 0.4], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1350, 0);
-    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1, 0.2, 2.7].forEach(function (a, i) { hawk([230, 330, 270, 400][i % 4], a, [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], 470 + i % 3 * 60, i * 38, i % 3 === 1); });
-    times(16, function (i, t, s) { k.go(k.box(340, 3 + i % 3 * 2, 'border-radius:9px;background:linear-gradient(90deg,transparent,' + (i % 2 ? '#fff' : '#ff3b55') + ',transparent)'), 0, [[s * 1.6, -0.9 + t * 1.8, 1, 0, 0.8], [-s * 1.6, -0.9 + t * 1.8, 1, 0, 0.8]], 300, i * 67 % 900, { ease: 'linear', gone: true }); });
-    // the big one
-    var W = innerWidth / 2 / k.unit, big = px(k, Math.max(4.6, Math.min(8, W * 2.6))), b = big * k.zoom / k.unit;
-    k.near(k.sprite('hawk', 6, big, big, 420), 0, [[W + b * 0.6, 0.5, 1, 6], [-W - b * 0.6, -0.4, 1.1, 6]], 480, 1010, { ease: 'linear', gone: true });
+    // one drawing instead of a moving layer for every bird, which Safari could not keep up with
+    film(k, 2130, function (c, t) {
+      birds.forEach(function (b) {
+        [38, 0].forEach(function (late) { var u = (t - b.at - late) / b.ms; if (late && !b.blur || u <= 0 || u >= 1) return; put(c, bird, 6, (t / 50) % 6, b.x + b.dx * (u * 2 - 1), b.y + b.dy * (u * 2 - 1), b.size, b.look.turn / 57.3, late ? 0.28 : 1, b.look.flip); });
+      });
+      // the wind
+      times(16, function (i, n, s) {
+        var u = (t - i * 67 % 900) / 300; if (u <= 0 || u >= 1) return; var x = s * 1.6 * (1 - 2 * u) * W, w = 170 * z, h = (3 + i % 3 * 2) * z, g = c.createLinearGradient(x - w, 0, x + w, 0), col = i % 2 ? '255,255,255' : '255,59,85';
+        g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(0.5, 'rgba(' + col + ',.8)'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x - w, (-0.9 + n * 1.8) * H - h / 2, w * 2, h);
+      });
+      // the big one
+      var u = (t - 1010) / 480; if (u > 0 && u < 1) put(c, bird, 6, (t / 70) % 6, (W + big * 0.6) * (1 - 2 * u), 0.5 - 0.9 * u, big * (1 + 0.1 * u), 0.105, 1);
+      // feathers left in the air
+      u = (t - 1290) / 800; if (u > 0 && u < 1) times(22, function (i) { var a = i * 6.283 / 22 + i % 3 * 0.12, r = 2.8 * (0.65 + i % 4 * 0.2) * out(u), h = (90 + i % 4 * 26) * z; put(c, plume, 5, i % 4 ? 0 : 1, Math.cos(a) * r, Math.sin(a) * r * 0.8 + 0.7 * u * u, h * 0.275, (i % 2 ? 1 : -1) * (120 + i % 5 * 50) / 57.3 * out(u), 1 - on(u, 0.45, 1)); });
+    });
     k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.6, 0, 1, 0.05], [0, 0, 0.88, 0, 1, 0.5], [0, 0]], 380, 1245); k.shake(1330); k.ring(1330, 14);
-    burst(k, 22, function (i) { var s = 90 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', i % 4 ? 0 : 1); }, 2.8, 800, 1290);
   }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
 
   // a run over the Brooklyn Bridge at night, all in black and white: its towers and its net of cables rush past, and the logo is at the end
