@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -927,21 +927,36 @@
       });
       rings.forEach(k.shake); k.shake(split + 60);
     },
-    // a ball of lava the size of the logo crashes down, a hammer pounds it twice, and it cools into the logo
+    // a huge shadow hammer pounds a glowing bar of steel: each blow throws out one of the stars of the logo, yellow, then red, then blue, and the last one keeps growing until the logo stands in it
     PIT: function (k) {
-      var glow = k.box(600, 600, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,0,.8),rgba(255,60,0,.25) 55%,transparent)');
-      k.near(glow, 0, [[0, -5, 1, 0], [0, 0, 1, 0, 1, 0.25], [0, 0, 1.15, 0, 1, 0.45], [0, 0, 1, 0, 1, 0.6], [0, 0, 1.6, 0, 1, 0.82], [0, 0, 1.4, 0, 0]], 1350, 0, { under: true, ease: 'linear' });
-      k.near(k.paint('lava', 'brightness(1.35)'), k.size / k.zoom, [[0, -5, 1, -160], [0, 0, 1, 0, 1, 0.24], [0, -0.12, 1, 5, 1, 0.31], [0, 0, 1, 8, 1, 0.38], [0, 0, 1.02, 14, 1, 0.5], [0, 0.09, 0.93, 14, 1, 0.55], [0, 0, 1, 20, 1, 0.64], [0, 0, 1.03, 24, 1, 0.89], [0, 0.09, 0.93, 24, 1, 0.94], [0, 0, 1, 24, 0]], 1300, 0, { ease: 'linear' });
-      k.shake(300);
-      k.near(k.pic('sledge', 270, 473), 0, [[3.6, -2, 1, 40, 0], [1.6, -0.9, 1, 38, 1, 0.3], [1.0, -0.1, 1, -62, 1, 0.42], [1.55, -0.9, 1, 38, 1, 0.68], [0.96, -0.06, 1.1, -66, 1, 0.8], [1.5, -0.8, 1, 10, 1, 0.9], [3.8, -2.4, 1, 40, 0]], 1300, 130, { ease: 'linear' });
-      [[670, 18], [1165, 40]].forEach(function (h) {
-        k.shake(h[0]); k.shake(h[0] + 110); k.flash(h[0] - 20);
-        times(h[1], function (i) {
-          var a = i * 6.283 / h[1] + 0.3, r = 1.7 + i % 4 * 0.5, s = 14 + i % 5 * 9;
-          k.near(k.box(s, s, 'background:radial-gradient(#fff3b0,#ff9a1f 45%,#e03a00);border-radius:50% 45% 55% 50%;box-shadow:0 0 16px #ff6a00'), 0, [[Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.4, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8 - 0.5, 1, 90, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r * 0.8 + 2.2, 0.5, 200, 0]], 800, h[0], { ease: 'ease-out', gone: true });
-        });
+      var land = 1600, hits = [330, 640, 960], cols = ['#ffb612', '#c60c30', '#00539b'], ink = '#0c0c0e';
+      // the star with four long points and hollow sides
+      function star(c, x, y, r, turn) { c.save(); c.translate(x, y); c.rotate(turn); c.beginPath(); c.moveTo(0, -r); for (var i = 1; i < 5; i++) { var a = i * 1.5708, b = a - 0.7854; c.quadraticCurveTo(Math.sin(b) * r * 0.24, -Math.cos(b) * r * 0.24, Math.sin(a) * r, -Math.cos(a) * r); } c.closePath(); c.restore(); }
+      reveal(k, hits[2], land + 40, '#fff,#f4f4f4 32%,#bfc3c8 72%,#6b7077', 0.86, 460, { at: hits[2] + 130 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1.1, W / 1.7), y = 0.35, D = Math.hypot(W, H + Math.abs(m)) + 0.5, g = Math.pow(on(t, hits[2] + 40, land), 1.6), n = hits.filter(function (h) { return t >= h; }).length, flat1 = 1 - n * 0.2, jolt = 0, h, u;
+        hits.forEach(function (q) { jolt = Math.max(jolt, 1 - on(t, q, q + 150) - (t < q ? 1 : 0)); });
+        if (g < 0.95) {
+          sky(c, W, H, m, ['#1a1a1d', '#3a2a20', '#b04a12']); dot(c, 'rgba(255,140,40,.25)', 0, y, 2.4 * s); dot(c, 'rgba(255,170,60,.35)', 0, y, 1.6 * s);
+          // the mill behind: chimneys, a saw-toothed roof, beams
+          [[-0.85, 1.5], [-0.66, 1.9], [0.7, 1.7], [0.9, 1.3]].forEach(function (q, i) { var x = q[0] * W; poly(c, '#241a16', [[x - 0.16, m + H], [x - 0.12, m + H - q[1] * H * 0.75], [x + 0.12, m + H - q[1] * H * 0.75], [x + 0.16, m + H]]); for (var j = 0; j < 4; j++) dot(c, '#33241d', x + j * 0.13 + Math.sin(t / 300 + j) * 0.04, m + H - q[1] * H * 0.75 - 0.2 - j * 0.26, 0.17 + j * 0.05); }); var roof = [[-W - 0.4, m + H + 0.4]]; for (i = 0; i < 9; i++) roof.push([-W - 0.4 + i * (W * 2 + 0.8) / 9, m + H * 0.45], [-W - 0.4 + (i + 1) * (W * 2 + 0.8) / 9, m + H * 0.45 - 0.45]); roof.push([W + 0.4, m + H + 0.4]); poly(c, '#1b1412', roof);
+          // the anvil and the hot bar on it, flatter after every blow
+          c.save(); c.translate(0, y + jolt * 0.05); c.scale(s, s); path(c, ink, 'M-1.5 .1L1.15 .1C1.12 .42 .8 .5 .5 .56L.42 1C.5 1.2 .8 1.3 .86 1.5L-.86 1.5C-.8 1.3 -.5 1.2 -.42 1L-.5 .56C-.9 .52 -1.3 .4 -1.5 .1Z'); c.fillStyle = ink; c.fillRect(-1.05, 1.45, 2.1, 6);
+          var bw = 0.62 + n * 0.17, bh = 0.4 * flat1; [[ink, 0.05], ['#ff6a12', 0]].forEach(function (l) { limb(c, l[0], [[-bw + 0.1, 0.08 - bh / 2], [bw - 0.1, 0.08 - bh / 2]], bh + l[1] * 2); }); limb(c, '#ffd24a', [[-bw + 0.16, 0.05 - bh * 0.62], [bw - 0.16, 0.05 - bh * 0.62]], bh * 0.35); c.restore();
+          // the hammer: up, a wait, then down hard
+          h = 1; hits.forEach(function (q, j) { var from = j ? hits[j - 1] : 0; if (t >= from && t <= q) { u = on(t, from + (j ? 60 : 0), q); h = u < 0.6 ? (j ? out(u / 0.6) : 1) : 1 - Math.pow((u - 0.6) / 0.4, 2.2); } }); if (t > hits[2]) h = 0;
+          if (t < 200) h += (1 - out(on(t, 0, 200))) * 0.8;
+          c.save(); c.translate(0, y - bh * s + 0.06 * s); c.translate(3.2 * s, 0.1 * s); c.rotate(h * 0.75); c.translate(-3.2 * s, -0.1 * s); c.scale(s, s); limb(c, '#5a3216', [[0.2, -0.5], [6, -0.34]], 0.24); limb(c, ink, [[3, -0.42], [6, -0.34]], 0.34); [[ink, 0.06], ['#2b2d33', 0]].forEach(function (l) { var e = l[1]; poly(c, l[0], [[-0.5 - e, 0.04 + e], [-0.5 - e, -0.22], [-0.38 - e, -0.3], [-0.38 - e, -0.8], [-0.5 - e, -0.88], [-0.5 - e, -1.1 - e], [0.5 + e, -1.1 - e], [0.5 + e, -0.88], [0.38 + e, -0.8], [0.38 + e, -0.3], [0.5 + e, -0.22], [0.5 + e, 0.04 + e]]); }); poly(c, '#5b6069', [[-0.38, -0.8], [-0.24, -0.8], [-0.24, -0.3], [-0.38, -0.3]]); c.restore();
+        }
+        // the stars that fly out, the first two past you
+        [0, 1].forEach(function (j) { u = on(t, hits[j], hits[j] + 420); if (!u || u === 1) return; var x = (j ? 1 : -1) * Math.pow(u, 1.3) * (W + 1.6), yy = y - Math.sin(u * 2.2) * 1.5 * s, r = (0.35 + u * 1.6) * s; star(c, x, yy, r * 1.14, u * 3); c.fillStyle = ink; c.fill(); star(c, x, yy, r, u * 3); c.fillStyle = cols[j]; c.fill(); });
+        // sparks
+        hits.forEach(function (q, j) { for (i = 0; i < 16; i++) { u = on(t, q, q + 260 + i * 12); if (!u || u === 1) continue; var a = -3.05 + i / 15 * 2.96, r = out(u) * (1.2 + rnd(i + j * 16) * 1.6) * s, x = Math.cos(a) * r, yy = y + Math.sin(a) * r * 0.8 + u * u * 0.9; limb(c, i % 2 ? '#ffd24a' : '#ff8a2a', [[x, yy], [x + Math.cos(a) * 0.2 * (1 - u), yy + Math.sin(a) * 0.2 * (1 - u)]], 0.05); } });
+        // the third star opens: ink, blue, red, yellow, and the light inside
+        if (t > hits[2]) { var R = out(on(t, hits[2], hits[2] + 120)) * 0.75 * s + g * D * 5.5, cy = mix(y - 0.2, 0, ease(on(t, hits[2], hits[2] + 200))); [[ink, 0.62], [cols[2], 0.52], [cols[1], 0.34], [cols[0], 0.17], [0, 0]].forEach(function (l) { star(c, 0, cy, R + l[1] * (0.7 + g * 9), 0); if (!l[0]) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, hits[2] + 40, hits[2] + 160); } c.fillStyle = l[0] || '#000'; c.fill(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }); }
+        wake(c, t, W, H, m);
       });
-      k.logo([[0, 0.09, 0.93, 0, 0], [0, 0.09, 0.93, 0, 1, 0.12], [0, 0, 1.2, 0, 1, 0.55], [0, 0]], 480, 1150); k.ring(1170, 14);
+      hits.forEach(k.shake); k.shake(hits[2] + 90);
     },
     // the seahawk bursts up out of the sea, spreads huge wings and beats them, blowing feathers everywhere
     SEA: function (k) {
