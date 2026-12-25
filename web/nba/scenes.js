@@ -547,48 +547,53 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.logo([[0, 0, 0.2, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 190);
   }, { hit: function () {}, lead: 2, fx: function (o, at, L) { times(26, function (i, t) { X.snare(o, at(0.02 + t * 0.76), 0.12 + t * 0.3); }); X.whoosh(o, at(0.12), 0.4, 0.3, 400, 1200, [-0.8, 0.8]); X.whoosh(o, at(0.45), 0.4, 0.3, 400, 1200, [0.8, -0.8]); X.noise(o, at(0.8), 0.3, 0.8, 'bandpass', 700, 2600, { a: 0.1 }); X.crash(o, at(0.8), 0.5); } });
 
-  // a wall of giant steel gears grinds round, jams, and the two halves roll apart with the logo behind them
-  add('MEM', 960, function (k) {
-    var land = 960, jam = 640, open = 790, M = 0.18, A = {};
-    // one gear seen from the front. n teeth, each 0.565 wide at any size, so they all fit into each other.
-    function gear(n, tone) {
-      var key = n + tone; if (A[key]) return A[key]; var c = document.createElement('canvas'), r = n * M / 2, R = r + 0.09, z = 300 / R, x = c.getContext('2d'), i, a, g, w = 6.2832 / n, T = [['#dfe8f8', '#7f95c0', '#33426c', '#1a2346'], ['#ffe9a8', '#f5b112', '#8f6206', '#3d2a04'], ['#46548a', '#2a3563', '#151c3d', '#0a0e24']][tone]; c.width = c.height = 600; x.translate(300, 300); x.scale(z, z);
-      x.beginPath(); for (i = 0; i < n; i++) { a = i * w; [[-0.36, -0.1], [-0.17, 0.085], [0.17, 0.085], [0.36, -0.1]].forEach(function (p) { x.lineTo(Math.cos(a + p[0] * w) * (r + p[1]), Math.sin(a + p[0] * w) * (r + p[1])); }); } x.closePath();
-      g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, T[2]); g.addColorStop(0.72, T[1]); g.addColorStop(0.84, T[0]); g.addColorStop(0.9, T[1]); g.addColorStop(1, T[2]); x.fillStyle = g; x.fill(); x.strokeStyle = T[3]; x.lineWidth = 0.03; x.stroke();
-      // the windows between the spokes
-      var s = n > 12 ? 6 : 5; for (i = 0; i < s; i++) { a = i / s * 6.2832; var d = 0.42 * 6.2832 / s; x.beginPath(); x.arc(0, 0, r * 0.7, a - d * 0.85, a + d * 0.85); x.arc(0, 0, r * 0.34, a + d * 0.6, a - d * 0.6, true); x.closePath(); x.fillStyle = '#070a1c'; x.fill(); x.strokeStyle = T[0]; x.lineWidth = 0.025; x.stroke(); }
-      [[0.27, T[1]], [0.22, T[2]], [0.12, T[0]], [0.07, '#070a1c']].forEach(function (p) { x.fillStyle = p[1]; x.beginPath(); x.arc(0, 0, r * p[0], 0, 7); x.fill(); }); for (i = 0; i < s; i++) { a = (i + 0.5) / s * 6.2832; x.fillStyle = T[3]; x.beginPath(); x.arc(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78, 0.045, 0, 7); x.fill(); }
-      c.half = R; return A[key] = c;
+  // stars rush in and join up into a giant bear, it rears up and roars, and comes down on the middle of the screen in a burst of light with the logo in it
+  add('MEM', 1060, function (k) {
+    var land = 1060, rise = 520, slam = 870, down = 970, body = document.createElement('canvas'), b = body.getContext('2d'); body.width = 900; body.height = 900;
+    // The bear from the side, facing right, its back feet at 0, 0. up: 0 on all fours, 1 standing. roar opens its mouth. Returns where its stars go.
+    function bear(c, up, roar) {
+      function mix(a, b) { return a + (b - a) * up; }
+      function limb(p) { for (var i = 0; i < p.length - 1; i++) { var a = p[i], e = p[i + 1], d = Math.atan2(e[1] - a[1], e[0] - a[0]) + 1.5708, u = Math.cos(d), v = Math.sin(d); c.beginPath(); c.arc(a[0], a[1], a[2], 0, 7); c.fill(); c.beginPath(); c.moveTo(a[0] + u * a[2], a[1] + v * a[2]); c.lineTo(e[0] + u * e[2], e[1] + v * e[2]); c.lineTo(e[0] - u * e[2], e[1] - v * e[2]); c.lineTo(a[0] - u * a[2], a[1] - v * a[2]); c.fill(); c.beginPath(); c.arc(e[0], e[1], e[2], 0, 7); c.fill(); } }
+      var turn = mix(-0.05, -1.3), hip = [mix(0, 0.05), mix(-0.95, -1.05)]; function on(l, side) { return [hip[0] + Math.cos(turn) * l - Math.sin(turn) * side, hip[1] + Math.sin(turn) * l + Math.cos(turn) * side]; }
+      function P(p, r) { return [p[0], p[1], r]; }
+      var mid = on(0.85, -0.04), sh = on(1.6, -0.06), hump = on(1.62, -0.4), neck = on(2.02, mix(-0.08, 0.02)), look = mix(0.28, -0.3 - roar * 0.25), hd = on(mix(2.42, 2.42), mix(0.02, 0.2)), nose = [hd[0] + Math.cos(look) * 0.62, hd[1] + Math.sin(look) * 0.62], jaw = [hd[0] + Math.cos(look + 0.3 + roar * 0.75) * 0.5, hd[1] + Math.sin(look + 0.3 + roar * 0.75) * 0.5], brow = [hd[0] + Math.cos(look - 1.15) * 0.3, hd[1] + Math.sin(look - 1.15) * 0.3], ear = [hd[0] + Math.cos(look - 1.95) * 0.42, hd[1] + Math.sin(look - 1.95) * 0.42];
+      function leg(from, a, l, r, foot) { var p = [P(from, r[0])], x = from[0], y = from[1]; a.forEach(function (v, i) { x += Math.cos(v) * l[i]; y += Math.sin(v) * l[i]; p.push([x, y, r[i + 1]]); }); p.push([x + Math.cos(foot) * 0.27, y + Math.sin(foot) * 0.27, r[a.length] * 0.72]); limb(p); return p; }
+      var h1 = leg(on(-0.02, 0.1), [mix(1.25, 0.95), mix(1.85, 2.05)], [0.55, 0.5], [0.46, 0.27, 0.19], 0.05), h2 = leg(on(0.02, 0.12), [mix(1.75, 1.35), mix(1.75, 1.95)], [0.52, 0.48], [0.44, 0.26, 0.19], 0.05), f1 = leg(on(1.55, 0.16), [mix(1.5, 0.35), mix(1.6, -0.35)], [0.58, 0.5], [0.36, 0.23, 0.19], mix(0.05, 0.5)), f2 = leg(on(1.5, 0.18), [mix(1.75, 0.75), mix(1.35, 0.15)], [0.56, 0.5], [0.36, 0.23, 0.19], mix(0.05, 0.9));
+      limb([P(hip, 0.56), P(mid, 0.6), P(sh, 0.58), P(neck, 0.44), P(hd, 0.37)]); limb([P(sh, 0.4), P(hump, 0.32), P(neck, 0.38)]); limb([P(hd, 0.32), P(nose, 0.15)]); limb([P(hd, 0.26), P(jaw, 0.09)]); limb([P(ear, 0.13), P(ear, 0.13)]);
+      // claws
+      [f1, f2].forEach(function (f) { var q = f[3], w = f[2], d = Math.atan2(q[1] - w[1], q[0] - w[0]); for (var i = -1; i < 2; i++) { c.beginPath(); c.moveTo(q[0] + Math.cos(d + i * 0.7 - 0.25) * 0.12, q[1] + Math.sin(d + i * 0.7 - 0.25) * 0.12); c.lineTo(q[0] + Math.cos(d + i * 0.35) * 0.34, q[1] + Math.sin(d + i * 0.35) * 0.34); c.lineTo(q[0] + Math.cos(d + i * 0.7 + 0.25) * 0.12, q[1] + Math.sin(d + i * 0.7 + 0.25) * 0.12); c.fill(); } });
+      var tail = on(-0.5, -0.2), rump = on(-0.1, -0.5), back = on(0.8, -0.58), belly = on(0.85, 0.5);
+      return { eye: [hd[0] + Math.cos(look - 0.62) * 0.24, hd[1] + Math.sin(look - 0.62) * 0.24], paw: f1[3], p: [tail, rump, back, hump, ear, brow, nose, hd, jaw, neck, f1[1], f1[2], f1[3], f2[1], f2[2], f2[3], belly, h2[1], h2[2], h2[3], h1[1], h1[2], h1[3]] };
     }
-    // each half has these: [teeth, which one turns it, in what direction from that one, color]. The first two bite into each other in the middle.
-    var set = [[16, -1, 0, 0], [10, 0, -1.72, 1], [20, 0, 1.95, 0], [22, 0, 3.25, 0], [12, 1, -2.7, 0], [14, 1, -0.95, 0], [10, 2, 2.9, 1], [12, 2, 0.75, 1], [20, 4, -2.2, 0], [18, 3, 1.9, 1], [16, 3, 3.6, 0], [16, 6, 1.7, 0]];
-    film(k, open + 480, function (c, t, W, H, m) {
-      var i, g, u = on(t, open, open + 420), off = (0.15 * u + 0.85 * u * u) * (W + 2.2), spin = 1.7 * Math.pow(on(t, 0, jam), 1.6) + (t > jam && t < open ? Math.sin(t / 7) * 0.012 : 0), rack = 0.42; c.globalAlpha = 1;
-      [-1, 1].forEach(function (side) {
-        c.save(); c.translate(side * off, 0);
-        // the plate, cut like a zipper down the middle
-        function edge() { c.beginPath(); c.moveTo(side * (W + 0.4), m - H - 0.3); for (var y = -Math.ceil((H - m + 0.5) / rack) * rack, n = 0; y < m + H + 0.8; y += rack / 2, n++) { var x = (n % 2 ? 0.11 : -0.11); c.lineTo(x, y + 0.03); c.lineTo(x, y + rack / 2 - 0.03); } c.lineTo(side * (W + 0.4), m + H + 0.8); c.closePath(); }
-        edge(); g = c.createLinearGradient(0, 0, side * W, 0); g.addColorStop(0, '#26305c'); g.addColorStop(1, '#0a0e24'); c.fillStyle = g; c.fill(); c.strokeStyle = '#8ea6d6'; c.lineWidth = 0.05; c.stroke();
-        c.save(); c.scale(side, 1);
-        // big slow ones in the dark behind
-        [[1.1, -1.6, 24], [3.4, 0.4, 28], [1.5, 2.2, 26], [4.6, -2.2, 24], [0.9, 4.2, 24], [0.9, -4, 24]].forEach(function (b, n) { var G = gear(b[2], 2); if (b[0] - G.half > W || Math.abs(b[1] - m) - G.half > H) return; put(c, G, 1, 0, b[0] + G.half * 0.5, b[1], G.half * 2, (n % 2 ? 1 : -1) * spin * 0.35, 0.75); });
-        // the ones that drive each other. A gear turns by itself as its half rolls away.
-        var at = []; set.forEach(function (s, n) {
-          var r = s[0] * M / 2, p = at[s[1]], x, y, f; if (!p) { x = r; y = 0; if (side < 0) f = 3.1416 - spin; else f = 3.1416 + spin + 3.1416 / s[0]; f += off / r; }
-          else { var d = 3.1416 - s[2]; x = p[0] + Math.cos(d) * (p[2] + r); y = p[1] + Math.sin(d) * (p[2] + r); f = d + 3.1416 - (3.1416 - p[4] * (d - p[3])) / s[0]; }
-          at.push([x, y, r, f, s[0]]); if (x - r > W + 0.2 || Math.abs(y - m) - r > H + 0.2) return;
-          var G = gear(s[0], s[3]); c.fillStyle = 'rgba(0,0,8,.45)'; c.beginPath(); c.arc(x + 0.06 * side, y + 0.1, r + 0.04, 0, 7); c.fill(); put(c, G, 1, 0, x, y, G.half * 2, f, 1);
-        });
-        c.restore(); c.restore();
-      });
-      // light pushes through the crack while it is stuck
-      var push = on(t, jam, open) * (1 - on(t, open, open + 120)); if (push) { g = c.createLinearGradient(-0.9, 0, 0.9, 0); g.addColorStop(0, 'rgba(160,200,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,' + push + ')'); g.addColorStop(1, 'rgba(160,200,255,0)'); c.fillStyle = g; c.fillRect(-0.9 * push, m - H - 0.2, 1.8 * push, H * 2 + 0.4); }
-      // sparks where the steel grinds
-      for (i = 0; i < 130; i++) { var born = 60 + i * 6, v = (t - born) / (170 + rnd(i) * 190); if (v < 0 || v > 1) continue; var an = -1.57 + (rnd(i + 4) - 0.5) * 3.4, sp = (0.8 + rnd(i + 8) * 2.4) * (0.6 + on(born, 0, open)), y0 = i % 3 ? 0 : (rnd(i + 2) - 0.5) * H * 1.6 * on(born, jam - 100, open); c.strokeStyle = i % 3 ? '#ffc94a' : '#fff'; c.lineWidth = 0.04 * (1 - v); c.beginPath(); c.moveTo(Math.cos(an) * sp * v, y0 + Math.sin(an) * sp * v + 1.6 * v * v); c.lineTo(Math.cos(an) * sp * (v + 0.1), y0 + Math.sin(an) * sp * (v + 0.1) + 1.6 * (v + 0.1) * (v + 0.1)); c.stroke(); }
+    var lines = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [3, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [13, 16], [16, 17], [17, 18], [18, 19], [0, 20], [20, 21], [21, 22], [20, 17], [2, 16]];
+    film(k, down + 330, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.2, i, g, x, y, up = on(t, rise, rise + 270), fall = Math.pow(on(t, slam, down), 1.8), burst = on(t, down, down + 260), come = out(on(t, 60, 420)), roar = on(t, rise + 170, rise + 290); up = up * up * (3 - 2 * up) * (1 - fall);
+      c.globalAlpha = 1; g = c.createRadialGradient(0, m * 0.6, 0, 0, m * 0.6, D); g.addColorStop(0, '#2a3f86'); g.addColorStop(0.5, '#121a4a'); g.addColorStop(1, '#04061a'); c.fillStyle = g; c.fillRect(-W - 0.1, m - H - 0.2, W * 2 + 0.2, H * 2 + 0.4);
+      // the sky: it rushes past, then settles
+      for (i = 0; i < 230; i++) { var an = i * 2.4, d = Math.sqrt(rnd(i)) * D * (0.35 + 0.65 * come), len = (1 - come) * d * 0.55; x = Math.cos(an) * d; y = m * 0.6 + Math.sin(an) * d; c.fillStyle = c.strokeStyle = i % 9 === 0 ? '#f5b112' : i % 3 ? '#cfe0ff' : '#7f9fe0'; var r = 0.012 + rnd(i + 5) * 0.022; if (len > 0.03) { c.lineWidth = r * 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(an) * len, y + Math.sin(an) * len); c.stroke(); } else { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
+      // how big it is, and where its back feet stand. It leans in as it comes down, so its paws land in the middle.
+      var s = Math.min(1.12, W * 0.49, H * 0.5), z = s + (Math.min(1.15 * s, H * 0.45) - s) * up + 0.5 * s * fall, X0 = -1.25 * s, Y0 = m * 0.75 + 1.35 * s; Y0 += (Math.min(m + H * 0.92, m * 0.75 + 2 * s) - Y0) * up;
+      // the body: its shape filled with soft light
+      b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, 900, 900); b.setTransform(180, 0, 0, 180, 250, 820); b.globalCompositeOperation = 'source-over'; b.fillStyle = '#fff'; var B = bear(b, up, roar * (1 - fall)); X0 += (-B.paw[0] * z - X0) * fall; Y0 += (0.6 - B.paw[1] * z - Y0) * fall; b.globalCompositeOperation = 'source-in'; g = b.createLinearGradient(0, -3.6, 1.5, 0.3); g.addColorStop(0, '#c4d8ff'); g.addColorStop(0.45, '#6f8fd6'); g.addColorStop(1, '#2c418c'); b.fillStyle = g; b.fillRect(-2, -5, 6, 6);
+      var show = on(t, 300, 540); if (burst < 0.6) { c.globalAlpha = 0.85 * show * (1 - burst); c.drawImage(body, X0 - 250 / 180 * z, Y0 - 820 / 180 * z, 5 * z, 5 * z); } c.globalAlpha = 1 - on(burst, 0, 0.5);
+      var stars = B.p.map(function (p) { return [X0 + p[0] * z, Y0 + p[1] * z]; });
+      // its stars fly in from all over, and the lines run from one to the next
+      var spots = stars.map(function (p, n) { var q = out(on(t, 60 + n * 7, 330 + n * 7)), a = n * 2.4; return [p[0] + Math.cos(a) * D * (1 - q), p[1] + Math.sin(a) * D * (1 - q), q]; });
+      c.lineCap = 'round'; [[0.075, 'rgba(93,140,255,.4)'], [0.022, '#eaf2ff']].forEach(function (w) { c.lineWidth = w[0]; c.strokeStyle = w[1]; c.beginPath(); lines.forEach(function (l, n) { var q = on(t, 280 + n * 7, 390 + n * 7), a = spots[l[0]], e = spots[l[1]]; if (!q) return; c.moveTo(a[0], a[1]); c.lineTo(a[0] + (e[0] - a[0]) * q, a[1] + (e[1] - a[1]) * q); }); c.stroke(); });
+      spots.forEach(function (p, n) { if (!p[2]) return; var r = 0.2 + 0.05 * Math.sin(t / 50 + n); g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, '#fff'); g.addColorStop(0.2, 'rgba(215,230,255,.95)'); g.addColorStop(1, 'rgba(93,140,255,0)'); c.fillStyle = g; c.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); });
+      if (show) { x = X0 + B.eye[0] * z; y = Y0 + B.eye[1] * z; r = 0.26 * z * (1 + roar * 0.6); g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(0.18, '#ffc83a'); g.addColorStop(1, 'rgba(245,150,18,0)'); c.save(); c.globalAlpha *= show; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
+      // the roar, in rings
+      for (i = 0; i < 4; i++) { var u = (t - rise - 190 - i * 50) / 330; if (u <= 0 || u >= 1) continue; x = X0 + B.p[6][0] * z; y = Y0 + B.p[6][1] * z; c.strokeStyle = 'rgba(200,220,255,' + 0.75 * (1 - u) + ')'; c.lineWidth = 0.07 * (1 - u) + 0.01; c.beginPath(); c.arc(x, y, 0.2 + u * 3.4, 0, 7); c.stroke(); }
+      // where it lands, the sky opens
+      if (burst) {
+        r = 0.1 + (0.35 * burst + 0.65 * burst * burst) * D * 1.5; c.globalAlpha = 1; g = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.35); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(170,200,255,.85)'); g.addColorStop(1, 'rgba(93,140,255,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+        c.globalCompositeOperation = 'destination-out'; g = c.createRadialGradient(0, 0, r * 0.72, 0, 0, r); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); c.globalCompositeOperation = 'source-over';
+        u = on(t, down, down + 320); for (i = 0; i < 70; i++) { an = i * 2.4; d = 0.5 + out(u) * (0.8 + rnd(i) * D); c.globalAlpha = 1 - u; c.strokeStyle = i % 4 ? '#3f62b8' : '#f5b112'; c.lineWidth = 0.035; c.beginPath(); c.moveTo(Math.cos(an) * d, Math.sin(an) * d); c.lineTo(Math.cos(an) * (d + 0.28 * (1 - u)), Math.sin(an) * (d + 0.28 * (1 - u))); c.stroke(); }
+      }
       c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
     });
-    k.shake(jam); k.shake(open); reveal(k, jam, land + 60, '#fff,#d3e0f7 40%,#5d76a9 78%,#12173f', 0.8, 560, { at: open - 20 });
-  }, { hit: X.clang, lead: 1.2, fx: function (o, at) { function T(ms) { return at(ms / 960); } X.rumble(o, T(0), 0.8, 0.5); X.noise(o, T(20), 0.62, 0.4, 'bandpass', 500, 1500, { a: 0.2, q: 3 }); times(14, function (i, t) { X.clang(o, T(40 + Math.pow(t, 0.62) * 590), 0.12, 260 + i % 3 * 70); X.tom(o, T(40 + Math.pow(t, 0.62) * 590), 0.25, 80); }); X.noise(o, T(640), 0.15, 0.5, 'bandpass', 2600, 3400, { q: 6 }); X.whoosh(o, T(780), 0.45, 0.8, 200, 1600); X.rumble(o, T(790), 0.45, 0.6); } });
+    k.shake(down); k.shake(down + 90); reveal(k, down, land + 80, '#fff,#c3d6f8 30%,#5d76a9 70%,#1b2658', 0.55, 480);
+  }, { hit: X.boom, lead: 1.25, animal: ['bear', 0.62], fx: function (o, at) { function T(ms) { return at(ms / 1060); } X.whoosh(o, T(0), 0.4, 0.7, 3000, 500); times(12, function (i) { X.ping(o, T(80 + i * 26), 0.2); }); X.sparkle(o, T(290), 14, 0.35, 0.4); X.whoosh(o, T(870), 0.1, 0.8, 400, 2600); X.kick(o, T(970), 0.9); X.sparkle(o, T(985), 18, 0.6, 0.45); } });
 
   // a giant match strikes across the matchbox, flares up, and the whole screen burns away like paper from in front of the logo
   add('MIA', 1310, function (k) {
