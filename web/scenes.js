@@ -202,14 +202,14 @@
       // the panther facing right, its paws at y = 0, about 1.9 long with its tail. r: how far its head is up and its mouth open. v: 1 at full gallop, 0 standing; ph: where it is in its stride
       function panther(c, r, t, eye, v, ph) {
         c.translate(0, -Math.abs(Math.sin(ph / 2)) * 0.1 * v); c.rotate(Math.sin(ph) * 0.05 * v);
-        var run = v; limb(c, ink, times2(11, function (i, v) { return [-0.78 - v * 0.62, -0.68 + Math.sin(v * 3.1) * 0.34 * (1 - run * 0.7) - v * v * mix(0.36, 0.05, run) + Math.sin(t / 110 + v * 3) * 0.04 * v]; }), 0.09);
+        var run = v; limb(c, ink, times2(11, function (i, v) { return [-0.76 - v * mix(0.6, 0.72, run), -0.7 + mix(v * 0.62 - v * v * 0.2, v * 0.06, run) + Math.sin(t / 130 + v * 2) * 0.03 * v]; }), 0.085);
         // hip, knee and paw of each leg standing, where it is in the stride, and whether it is a hind leg; galloping, the paw swings round under the hip
-        [[[-0.5, -0.46], [-0.28, -0.27], [-0.42, -0.06], 2.5, 1], [[0.54, -0.55], [0.7, -0.32], [0.68, -0.06], 0.7, 0], [[-0.56, -0.44], [-0.5, -0.29], [-0.68, -0.06], 3.1, 1], [[0.38, -0.6], [0.4, -0.3], [0.38, -0.06], 0, 0]].forEach(function (l) {
+        [[[-0.5, -0.46], [-0.37, -0.27], [-0.42, -0.06], 2.5, 1], [[0.54, -0.55], [0.7, -0.32], [0.68, -0.06], 0.7, 0], [[-0.56, -0.44], [-0.56, -0.29], [-0.68, -0.06], 3.1, 1], [[0.38, -0.6], [0.4, -0.3], [0.38, -0.06], 0, 0]].forEach(function (l) {
           var a = ph + l[3], fx = mix(l[2][0], l[0][0] + 0.06 + Math.cos(a) * 0.42, v), fy = mix(l[2][1], -0.06 - Math.max(0, -Math.sin(a)) * 0.26, v), kx = mix(l[1][0], (l[0][0] + fx) / 2 + (l[4] ? 0.12 : 0.05), v), ky = mix(l[1][1], (l[0][1] + fy) / 2, v), P = [l[0], [kx, ky]];
           if (l[4]) P.push([mix(kx, fx, 0.75) - 0.1, mix(ky, fy, 0.5)]); P.push([fx, fy]); limb(c, ink, P, 0.145); limb(c, ink, P.slice(0, 2), 0.22); dot(c, ink, fx + 0.055, fy + 0.005, 0.125, 0.06);
         });
-        dot(c, ink, -0.6, -0.57, 0.27, 0.28);
-        path(c, ink, 'M-.86 -.58C-.86 -.8 -.7 -.88 -.52 -.86C-.3 -.84 -.14 -.77 .06 -.79C.2 -.81 .3 -.92 .44 -.95L.74 -1.1L.92 -.76C.82 -.62 .72 -.5 .62 -.4C.4 -.33 .1 -.38 -.1 -.42C-.3 -.46 -.45 -.36 -.62 -.36Z');
+        dot(c, ink, -0.6, -0.58, 0.24, 0.24);
+        path(c, ink, 'M-.84 -.54C-.87 -.72 -.76 -.82 -.6 -.84C-.32 -.87 0 -.86 .2 -.91C.42 -.96 .56 -1.04 .74 -1.12L.92 -.76C.84 -.62 .74 -.5 .62 -.4C.42 -.32 .14 -.38 -.08 -.44C-.22 -.46 -.3 -.38 -.36 -.26L-.7 -.3Z');
         c.save(); c.translate(mix(0.78, 0.86, v), mix(-0.92, -0.8, v)); c.rotate(0.12 - r * 0.5 + v * 0.1); c.scale(1.12, 1.12);
         c.save(); c.translate(0.04, 0.05); c.rotate(Math.max(0, r) * 0.72); path(c, ink, 'M-.16 -.06L.12 -.02L.27 -.02C.32 .01 .3 .08 .24 .1L.02 .14L-.14 .12Z'); path(c, ink, 'M.21 0L.25 -.08L.27 0Z'); c.restore();
         dot(c, ink, -0.03, -0.23, 0.075); path(c, ink, 'M-.18 .16C-.22 -.1 -.08 -.25 .08 -.25C.17 -.25 .23 -.2 .27 -.15L.38 -.11C.43 -.08 .43 0 .39 .03L.36 .04L.335 .14L.3 .04L.12 .06L0 .18Z');
