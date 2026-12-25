@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'ship', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'ship', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -230,22 +230,27 @@
     k.logo([[0, sea + 0.4, 0.3, -40, 0], [0, sea, 0.5, -30, 1, 0.1], [0, -0.75, 1.15, 0, 1, 0.6], [0, 0.06, 1.02, 0, 1, 0.88], [0, 0]], 380, 1150, 'linear'); k.shake(1500); k.ring(1500, 14);
   }, { lead: 1.3, hit: X.tom, fx: function (o, at, L) { [[0, 0.3], [0.22, 0.52]].forEach(function (p, i) { X.whoosh(o, at(p[0]), L * 0.3, 0.4, 500, 2600, i ? [0.8, 0.3] : [-0.8, -0.3]); X.noise(o, at(p[1]), 0.5, 0.7, 'lowpass', 4200, 300); X.kick(o, at(p[1]), 0.4); }); X.whoosh(o, at(0.62), L * 0.14, 0.6, 3000, 500); X.wave(o, at(0.74), 0.7, 1.1); X.noise(o, at(0.76), 0.7, 0.9, 'lowpass', 6000, 260); X.boom(o, at(0.76), 0.8); } });
 
-  // three, two, one, liftoff: the rocket goes straight up and the logo rides in behind it
-  add('HOU', 1500, function (k) {
-    var land = 1500, go = 780, w = px(k, 1.0), h = w * 2.5, top = -k.top / k.unit, low = (innerHeight - k.top) / k.unit, side = -Math.min(1.55, innerWidth / 2 / k.unit - 0.55);
-    glow(k, 'rgba(206,17,65,.65)', 1300, [[0, 0.6, 0.3, 0, 0], [0, 0.6, 0.6, 0, 0.6, 0.4], [0, 0.6, 1.5, 0, 1, 0.55], [0, 0, 1.6, 0, 0.8, 0.9], [0, 0, 1.6, 0, 0]], 1580, 0);
-    [3, 2, 1].forEach(function (n, i) { var d = k.box(px(k, 2.4), px(k, 2.4), 'display:grid;place-items:center;font:900 ' + px(k, 2.3) * k.zoom + 'px/1 Arial Black,Arial,sans-serif;color:#ce1141;text-shadow:0 0 30px rgba(255,60,90,.8)'); d.textContent = n; k.near(d, 0, [[side, -0.1, 1.9, 0, 0], [side, -0.1, 1, 0, 1, 0.25], [side, -0.1, 0.95, 0, 1, 0.75], [side, -0.1, 0.7, 0, 0]], 250, 30 + i * 245, { gone: true, ease: 'ease-out' }); });
-    var fly = [[0, 0.25, 1, 0, 0], [0, 0.25, 1, 0, 1, 0.1]];
-    times(9, function (i) { fly.push([i % 2 ? 0.03 : -0.03, 0.25, 1, i % 2 ? 0.7 : -0.7, 1, (400 + i * 45) / 1250]); }); fly.push([0, -0.1, 1, 0, 1, 0.72], [0, top - 2.2, 1.08, 0]);
-    k.near(k.pic('rocket', w, h), 0, fly, 1250, 0, { gone: true, ease: 'ease-in' });
-    k.near(k.sprite('titanfire', 20, px(k, 1.1), px(k, 2.2), 420, 'transform:rotate(180deg)', undefined), 0, [[0, 2.15, 0.2, 0, 0], [0, 2.4, 1, 0, 1, 0.3], [0, 2.1, 1.1, 0, 1, 0.47], [0, top - 0.1, 1.3, 0]], 640, 610, { gone: true, ease: 'ease-in' });
-    // smoke rolls out along the ground, then the column it leaves behind clears
-    times(16, function (i, t, s) { k.near(k.paint('puff', i % 3 ? 'brightness(1.25)' : 'sepia(1) saturate(3) hue-rotate(-15deg)'), 330, [[0, 1.75, 0.3, i * 40, 0], [s * (0.5 + t * 1.6), 1.75 - i % 4 * 0.12, 1, i * 40 + 30, 0.95, 0.35], [s * (1.3 + t * 2.6), 1.5 - i % 4 * 0.3, 1.8, i * 40 + 70, 0]], 800, 600 + i * 22, { ease: OUT }); });
-    times(8, function (i, t) { k.near(k.paint('puff', 'brightness(1.35)'), 270, [[0, 1.4 - t * 3.6, 0.3, i * 50, 0], [(i % 2 ? 0.16 : -0.16), 1.4 - t * 3.6, 1, i * 50 + 20, 0.8, 0.35], [(i % 2 ? 0.6 : -0.6), 1.5 - t * 3.6, 1.5, i * 50 + 60, 0]], 560, 980 + i * 28, { under: true }); });
-    [620, 760, 880, 1000, 1110].forEach(k.shake);
-    k.logo([[0, low + 1.6, 0.8], [0, -0.32, 1.12, 0, 1, 0.55], [0, 0.07, 0.97, 0, 1, 0.8], [0, 0]], 640, 1140, 'ease-out'); k.shake(land); k.ring(land, 14);
-    burst(k, 18, function (i) { return spark(k, i % 2 ? '#ff7a1a' : '#ff3158', 30); }, 2.5, 600, land - 10);
-  }, { hit: X.boom, fx: function (o, at, L) { [30, 275, 520].forEach(function (b, i) { X.note(o, at(b / 1500), i < 2 ? 880 : 1320, 0.13, 0.35, { type: 'square', hold: 1, lp: [2500, 2500] }); }); X.noise(o, at(0.4), L * 0.65, 1.3, 'lowpass', 500, 1500, { a: 0.25 }); X.rumble(o, at(0.38), L * 0.55, 1.2); X.whoosh(o, at(0.68), L * 0.34, 0.6, 400, 3600); } });
+  // liftoff: fire and smoke fill the screen, the rocket climbs out of them into space, hits the moon, and there is the logo
+  add('HOU', 1700, function (k) {
+    var w = px(k, 1.5), h = w * 1000 / 420, W = innerWidth / 2 / k.unit, top = k.top / k.unit, low = (innerHeight - k.top) / k.unit, my = Math.max(-1.45, 0.95 - top), hu = h * k.zoom / k.unit, y = Math.min(0.1, low - hu / 2 - 0.15), pad = [[0, y, 1]], fire = y + hu / 2;
+    function flame(list, ms, at, s) { k.near(k.seq('titanfire', 20, px(k, 1 * s), px(k, 2 * s), times2(18, function (i) { return [12 + i % 8, at + i * 45]; })), 0, list.map(function (f) { return [f[0], f[1], -f[2]].concat(f.slice(3)); }), ms, at, { ease: 'linear', gone: true }); }
+    glow(k, 'rgba(255,120,30,.9)', 1300, [[0, fire, 0.1, 0, 0], [0, fire, 0.8, 0, 1, 0.25], [0, fire, 1.7, 0, 1, 0.6], [0, fire, 2, 0, 0]], 900, 90);
+    // it trembles on the pad, then goes, slowly and then all at once
+    times(9, function (i, t) { pad.push([(i % 2 ? 1 : -1) * 0.03 * (0.3 + t), y, 1, (i % 2 ? 1 : -1) * 0.5, 1, 0.08 + t * 0.34]); }); pad.push([0, y - 0.25, 1, 0, 1, 0.55], [0, y - 1.1, 1, 0, 1, 0.75], [0, -top - hu * 0.8, 1]);
+    flame([[0, fire + 0.5, 0.4, 0, 0], [0, fire + 0.75, 1, 0, 1, 0.12], [0, fire + 0.75, 1, 0, 1, 0.33], [0, fire + 0.5, 1.1, 0, 1, 0.5], [0, fire - 0.35, 1.2, 0, 1, 0.73], [0, -top - hu * 0.3 + 0.75, 1.3]], 760, 90, 1);
+    k.near(k.pic('rocket', w, h), 0, pad, 850, 0, { ease: 'linear', gone: true });
+    times(30, function (i, t, s) { var hot = i % 3 === 0; k.near(k.sprite('powder', 2, 420, 382, 0, hot ? 'filter:sepia(1) saturate(3) hue-rotate(-24deg) brightness(.95)' : '', i % 2), 0, [[s * 0.15, fire + 0.3, 0.3, i * 40, 0], [s * (0.4 + i % 6 * 0.28), fire + 0.2 - i % 4 * 0.12, 1.1, i * 40 + 20, 1, 0.3], [s * (0.6 + i % 6 * 0.55), fire - 0.2 - i % 5 * 0.4, 2, i * 40 + 45, 0.95, 0.65], [s * (1 + i % 6 * 0.8), fire - i % 5 * 0.6, 2.6, i * 40 + 60, 0]], 860, 130 + i * 17, { ease: 'ease-out', gone: true }); });
+    [150, 260, 370, 480, 600].forEach(function (t) { k.shake(t); });
+    // space
+    times(34, function (i) { var x = (i * 0.618 % 1 * 2 - 1) * W, s = 1 + i % 3; k.near(k.box(s * 1.6, 40 + i % 5 * 30, 'border-radius:9px;background:linear-gradient(transparent,#fff)'), 0, [[x, -top - 1, 1, 0, 0.9], [x, low + 1, 1, 0, 0.9]], 420 + i % 4 * 110, 740 + i * 37 % 420, { under: true, ease: 'linear', gone: true }); });
+    k.near(k.pic('moon', px(k, 2.1), px(k, 2.1)), 0, [[0, my - 1.6, 0.5, -10, 0], [0, my, 0.8, 0, 1, 0.45], [0, my + 0.1, 1.05, 6, 1, 0.985], [0, my + 0.1, 1.1, 6, 0]], 730, 780, { ease: 'ease-out', gone: true });
+    var trip = [[-0.5, low + 1.4, 1.15, 14], [0.18, 0.9, 0.7, -8, 1, 0.45], [-0.06, 0.05, 0.38, 6, 1, 0.75], [0, my + 0.35, 0.12, 0]];
+    flame(trip.map(function (f) { var a = f[3] / 57.3, d = f[2] * hu * 0.72; return [f[0] - Math.sin(a) * d, f[1] + Math.cos(a) * d, f[2] * 0.9, f[3], 1].concat(f[5] ? [f[5]] : []); }), 560, 940, 0.9);
+    k.near(k.pic('rocket', w, h), 0, trip, 560, 940, { ease: 'linear', gone: true });
+    k.near(k.sprite('fireball', 10, px(k, 4.6), px(k, 4.6), 420, '', 1490), 0, [[0, my + 0.1, 0.6], [0, my + 0.2, 1.1]], 420, 1490, { under: true, gone: true }); k.flash(1430); k.shake(1500); k.shake(1560);
+    burst(k, 16, function (i) { var s = 40 + i % 4 * 20; return k.sprite('rock', 4, s, s, 0, 'filter:brightness(1.5)', i % 4); }, 2.6, 760, 1495, { y: my });
+    k.logo([[0, my, 0.1, 60, 0], [0, my + 0.1, 0.5, 40, 1, 0.15], [0, 0.1, 1.25, 0, 1, 0.65], [0, 0]], 300, 1500); k.shake(1700); k.ring(1700, 14);
+  }, { hit: X.tom, fx: function (o, at, L) { X.noise(o, at(0.05), L * 0.5, 1.1, 'lowpass', 500, 2600, { a: 0.2 }); X.rumble(o, at(0), L * 0.5, 1); times(9, function (i) { X.noise(o, at(0.08 + i * 0.045), 0.05, 0.7, 'bandpass', 900 + i * 300 % 1400); }); X.whoosh(o, at(0.38), L * 0.18, 0.8, 500, 4200); X.note(o, at(0.56), 220, L * 0.32, 0.12, { type: 'sine', to: 900, a: 0.1 }); X.jet(o, at(0.55), L * 0.32, 0.5); X.blast(o, at(0.878), 0.9); } });
 
   // green light: race cars scream past both ways, and the checkered flag sweeps the logo in
   add('IND', 1450, function (k) {
