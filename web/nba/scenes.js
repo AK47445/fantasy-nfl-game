@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -42,16 +42,28 @@
     burst(k, 22, function (i) { var s = 90 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', i % 4 ? 0 : 1); }, 2.8, 800, 1290);
   }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
 
-  // nothing but net: the logo drops clean through the hoop, the net stretches, whips back up, and the rim is gone
-  add('BKN', 900, function (k) {
-    var w = px(k, 2.5), h = w * 420 / 360, y = -0.95 + h * k.zoom / k.unit / 2 - 0.36, rim = [[0, y - 4.2, 1], [0, y, 1, 0, 1, 0.24], [0, y - 0.09, 1, 0, 1, 0.3], [0, y, 1, 0, 1, 0.36], [0, y, 1, 0, 1, 0.52], [0, y + 0.09, 1, 0, 1, 0.58], [0, y, 1, 0, 1, 0.82], [0, y - 4.6, 1]];
-    glow(k, 'rgba(255,255,255,.34)', 1300, [[0, -0.3, 0.3, 0, 0], [0, -0.3, 1, 0, 1, 0.3], [0, 0, 1.2, 0, 1, 0.75], [0, 0, 1.6, 0, 0]], 1150, 0);
-    k.near(k.sprite('net', 6, w, h, 0, '', 0), 0, rim, 1250, 0, { under: true });
-    k.near(k.seq('net', 6, w, h, [[1, 0], [2, 600], [3, 700], [4, 850], [2, 930], [5, 980], [1, 1050]]), 0, rim, 1250, 0);
-    k.logo([[0, -6, 0.92, -200], [0, -1.2, 0.92, -40, 1, 0.45], [0, -0.45, 0.82, -10, 1, 0.68], [0, 0.22, 1, 0, 1, 0.8], [0, -0.06, 1, 0, 1, 0.92], [0, 0]], 930, 160, 'linear');
-    k.shake(620); k.shake(900); k.ring(900, 14);
-    burst(k, 20, function (i) { return k.box(10 + i % 3 * 7, 10 + i % 3 * 7, 'background:' + (i % 2 ? '#fff' : '#9aa3ab') + ';border-radius:' + (i % 3 ? 2 : 50) + 'px'); }, 2.7, 720, 890);
-  }, { lead: 2.4, hit: function () {}, fx: function (o, at, L) { X.whoosh(o, at(0.2), L * 0.45, 0.4, 2200, 600); X.noise(o, at(0.68), 0.3, 1.1, 'bandpass', 5200, 1500, { q: 1.4, a: 0.03 }); X.noise(o, at(0.9), 0.12, 0.6, 'highpass', 3000); X.kick(o, at(1), 0.7); } });
+  // a Brooklyn shop shutter gets tagged BK in white spray paint, then it rattles up and the logo is behind it
+  add('BKN', 1480, function (k) {
+    var side = Math.max(innerWidth, innerHeight) * 1.12, w = px(k, 3), v = k.box(w, w * 0.8, ''), NS = 'http://www.w3.org/2000/svg', up = -(innerHeight + side) / 2 / k.unit - 1, mid = (innerHeight / 2 - k.top) / k.unit, up1 = 0.83;
+    v.innerHTML = '<svg viewBox="-150 -120 300 240" width="100%" height="100%" style="overflow:visible" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path/><path/></svg>';
+    var tag = v.firstChild.firstChild, mist = tag.nextSibling, D = 'M-118 -78L-122 80M-120 -76C-20 -96 -12 -8 -112 -2C8 -6 4 88 -122 80M42 -84L36 84M124 -84L42 6L132 86';
+    [mist, tag].forEach(function (p, i) { p.setAttribute('d', D); p.setAttribute('stroke-width', i ? 21 : 44); p.setAttribute('stroke-opacity', i ? 1 : 0.16); });
+    var len = tag.getTotalLength(), t0 = 330, t1 = 1040, wall = k.box(0, 0, ''), door = k.pic('shutter', side / k.zoom, side / k.zoom), can = [], z = w * k.zoom / 300 / k.unit;
+    [mist, tag].forEach(function (p) { p.style.strokeDasharray = len + ' ' + len; p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: t1 - t0, delay: t0, fill: 'both' }); });
+    door.style.position = 'absolute'; door.style.top = mid * k.unit + 'px'; v.style.position = 'absolute'; wall.append(door, v);
+    // paint runs
+    [[-119, 62], [-40, 60], [38, 74], [118, 78], [-66, -4]].forEach(function (p, i) { var d = k.box(px(k, 0.07), px(k, 0.5 + i % 3 * 0.2), 'position:absolute;transform-origin:50% 0;border-radius:0 0 9px 9px;background:#fff;left:' + p[0] * z * k.unit + 'px;top:' + (p[1] * z + 0.25) * k.unit + 'px'); wall.appendChild(d); d.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: 620 + i * 90, easing: 'ease-out', fill: 'both' }); });
+    k.near(wall, 0, [[0, 0, 1], [0, 0, 1, 0, 1, 0.77], [0, 0.07, 1, 0, 1, 0.8], [0, -0.05, 1, 0, 1, 0.83], [0, 0.04, 1, 0, 1, 0.86], [0, up, 1]], 1500, 0, { ease: 'linear', gone: true });
+    // the can: in, two shakes, then its nozzle follows the letters
+    times(5, function (i) { can.push([1.35 - i * 0.05, (i % 2 ? -0.35 : 0.1), 1, i % 2 ? 16 : -8, 1, 0.05 + i * 0.045]); });
+    times(26, function (i, t) { var p = tag.getPointAtLength(len * t); can.push([p.x * z + 0.42, p.y * z + 0.32, 1, -10, 1, (t0 + t * (t1 - t0)) / 1250]); });
+    k.near(k.pic('spraycan', px(k, 1), px(k, 1.733)), 0, [[4.5, 1, 1, 30]].concat(can, [[4.5, 2.4, 1, 60]]), 1250, 0, { ease: 'linear', gone: true });
+    k.logo([[0, 0, 0.9, 0, 0], [0, 0, 0.9, 0, 1, 0.01], [0, 0, 0.9, 0, 1, 0.55], [0, 0, 1.12, 0, 1, 0.75], [0, 0]], 560, 1180); k.shake(1160); k.shake(1480); k.ring(1480, 14);
+    burst(k, 20, function (i) { var s = 10 + i % 4 * 9; return k.box(s, s, 'border-radius:50%;background:#fff'); }, 2.6, 700, 1470);
+  }, { lead: 1.3, fx: function (o, at, L) {
+    times(5, function (i) { X.clang(o, at(0.05 + i * 0.035), 0.35, 2600 + i % 2 * 500); }); [[0.24, 0.17], [0.42, 0.13], [0.56, 0.14]].forEach(function (p) { X.noise(o, at(p[0]), L * p[1], 0.75, 'bandpass', 5200, 4200, { q: 0.8, a: 0.02 }); });
+    times(12, function (i, t) { X.noise(o, at(0.79 + t * 0.21), 0.04, 0.8, 'bandpass', 900 + i * 90); }); X.whoosh(o, at(0.82), L * 0.18, 0.6, 300, 2200);
+  } });
 
   // the parquet floor slams down panel by panel, and the logo is stamped on it like center court
   add('BOS', 1240, function (k) {
