@@ -44,7 +44,7 @@
     })();
   }
   var IMG = {};
-  function img(name) { var i = IMG[name]; if (!i) { i = IMG[name] = new Image(); i.src = 'web/props/' + name + '.webp'; } return i; }
+  function img(name) { var i = IMG[name]; if (!i) { i = IMG[name] = new Image(); i.src = 'web/props/' + name + '.webp'; if (i.decode) i.decode().catch(function () {}); } return i; }
   // Draws frame f of n from a picture, w units wide, turned in radians. flip mirrors it.
   function put(c, i, n, f, x, y, w, turn, alpha, flip) {
     var iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height; if (!iw || alpha <= 0) return; // i can be a canvas too
