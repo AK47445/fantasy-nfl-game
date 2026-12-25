@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'splash', 'spraycan', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'slot', 'splash', 'spraycan', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -101,24 +101,51 @@
     times(12, function (i, t) { X.noise(o, at(0.79 + t * 0.21), 0.04, 0.8, 'bandpass', 900 + i * 90); }); X.whoosh(o, at(0.82), L * 0.18, 0.6, 300, 2200);
   } });
 
-  // the end of the rainbow: it lands in a pot of gold, the pot shakes, and out come the coins and the logo
-  add('BOS', 1480, function (k) {
-    var R = 2.5, r = px(k, R * 2), arc = k.box(r * 1.16, r * 0.58, 'overflow:hidden'), ring = k.box(r * 1.16, r * 1.16, 'margin:0;border-radius:50%;background:radial-gradient(closest-side,transparent 73%,rgba(150,80,255,.0) 73%,#8a4dff 76%,#2f8bff 80%,#27d267 85%,#ffe14a 90%,#ff9a2e 94%,#ff3b3b 98%,transparent 100%)'), half = k.box(r * 1.16, r * 0.58, 'margin:0;overflow:hidden;transform-origin:50% 100%'), y = 0.75;
-    half.appendChild(ring); arc.appendChild(half);
-    half.animate([{ transform: 'rotate(-180deg)' }, { transform: 'rotate(0deg)' }], { duration: 430, delay: 60, easing: 'cubic-bezier(.4,.1,.7,1)', fill: 'both' });
-    k.near(arc, 0, [[-R, y - 0.1 - R * 0.58, 1], [-R, y - 0.1 - R * 0.58, 1, 0, 0.95, 0.5], [-R, y - 0.1 - R * 0.58, 1, 0, 0.95, 0.8], [-R, y - 0.1 - R * 0.58, 1, 0, 0]], 1420, 0, { under: true });
-    glow(k, 'rgba(0,150,70,.7)', 1500, [[0, 0.3, 0.4, 0, 0], [0, 0.3, 0.9, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1500, 0);
-    glow(k, 'rgba(255,205,70,.95)', 900, [[0, y - 0.5, 0.1, 0, 0], [0, y - 0.5, 0.5, 0, 1, 0.3], [0, y - 0.6, 1.3, 0, 1, 0.65], [0, 0, 1.6, 0, 0]], 1100, 440);
-    var pot = [[0, y - 4.5, 1], [0, y, 1, 0, 1, 0.14], [0, y - 0.08, 1, 0, 1, 0.18], [0, y, 1, 0, 1, 0.22], [0, y, 1, 0, 1, 0.42]];
-    times(9, function (i, t) { pot.push([(i % 2 ? 1 : -1) * 0.06 * (0.4 + t), y - (i % 2) * 0.05, 1 + t * 0.08, (i % 2 ? 1 : -1) * (2 + t * 5), 1, 0.45 + t * 0.2]); });
-    pot.push([0, y + 0.18, 1.18, 0, 1, 0.68], [0, y, 1, 0, 1, 0.74], [0, y + 0.1, 1, 0, 1, 0.84], [0, y + 4.5, 1, 0]);
-    k.near(k.pic('potgold', px(k, 2.5), px(k, 2.34)), 0, pot, 1560, 0, { ease: 'linear', gone: true }); k.shake(220); k.shake(1050);
-    times(30, function (i, t, s) {
-      var c = px(k, 0.42 + i % 3 * 0.14), x = s * (0.25 + i * 0.618 % 1 * 2.1), top = -1.5 - i % 5 * 0.4, big = 0.7 + i % 4 * 0.35;
-      k.near(k.sprite('coin', 6, c, c, 260 + i * 37 % 230), 0, [[s * 0.2, y - 0.6, 0.6, 0], [x * 0.6, top, big, s * 60, 1, 0.42], [x * 1.05, 3.6, big * 1.1, s * 160]], 640 + i % 3 * 70, 1040 + i % 6 * 30, { ease: 'cubic-bezier(.2,.6,.7,.6)', gone: true });
-    });
-    k.logo([[0, y - 0.5, 0.1, -200, 0], [0, y - 0.6, 0.3, -160, 1, 0.08], [0, -1.15, 1.15, -30, 1, 0.55], [0, 0.08, 1.02, 0, 1, 0.84], [0, 0]], 500, 1060, 'linear'); k.shake(1480); k.ring(1480, 14);
-  }, { lead: 1.3, hit: X.tom, fx: function (o, at, L) { times(8, function (i, t) { X.bell(o, at(0.05 + t * 0.26), 0.3, [523, 587, 659, 784, 880, 1047, 1175, 1319][i]); }); X.tom(o, at(0.15), 0.6, 110); times(7, function (i, t) { X.noise(o, at(0.44 + t * 0.24), 0.05, 0.6, 'bandpass', 2600 + i * 200); X.tom(o, at(0.44 + t * 0.24), 0.3, 150); }); times(16, function (i, t) { X.note(o, at(0.72 + t * 0.4), 2100 + i * 733 % 1900, 0.2, 0.16); }); } });
+  // jackpot: three slot machine reels fill the screen, spin, and stop on the logo one by one, and the coins pour out
+  add('BOS', 1560, function (k) {
+    var land = 1560, sym = img('slot'), coin = img('coin'), stop = [560, 1180, 850], from = [15, 31, 22];
+    film(k, land + 40, function (c, t, W, H, m) {
+      var cw = Math.min(2.3, W * 2 / 3), step = cw * 1.02, x0 = -cw * 1.5, win = on(t, 1180, 1200), i, j, g;
+      c.globalAlpha = on(t, 0, 90) * (1 - on(t, land - 50, land + 30));
+      c.fillStyle = '#04150c'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      for (i = 0; i < 3; i++) {
+        // where the reel is, in symbols: fast, then a hard stop with a little bounce
+        var p = on(t, 0, stop[i]), left = from[i] * (1 - p) * (1 - p * 0.35), bump = t > stop[i] ? Math.sin(on(t, stop[i], stop[i] + 170) * 9) * 0.13 * (1 - on(t, stop[i], stop[i] + 170)) : 0, off = left + bump, fast = Math.min(1, (left - 1) / 6), x = x0 + i * cw;
+        c.fillStyle = win && Math.floor(t / 60) % 2 ? '#fffbe2' : '#f3ecd6'; c.fillRect(x + 0.03, m - H - 0.2, cw - 0.06, H * 2 + 0.4);
+        c.save(); c.beginPath(); c.rect(x + 0.03, m - H - 0.2, cw - 0.06, H * 2 + 0.4); c.clip();
+        for (j = -4; j <= 4; j++) {
+          var n = Math.floor(off) - j, y = (j + off % 1) * step, s = cw * 0.76;
+          if (off < 0) y = (j + off) * step, n = -j;
+          if (n === 0) { if (k.mark.naturalWidth) c.drawImage(k.mark, x + cw / 2 - s / 2, y - s / 2, s, s); continue; }
+          g = ((n * 7 + i * 3) % 5 + 5) % 5;
+          for (var b = fast > 0 ? 2 : 0; b >= 0; b--) { if (g === 4) put(c, coin, 6, 0, x + cw / 2, y - b * 0.2 * fast, s, 0, b ? 0.3 : 1 - 0.45 * Math.max(0, fast)); else put(c, sym, 4, g, x + cw / 2, y - b * 0.2 * fast, s, 0, b ? 0.3 : 1 - 0.45 * Math.max(0, fast)); }
+        }
+        c.restore();
+        // the reel is round, so it darkens at the edges
+        g = c.createLinearGradient(x, 0, x + cw, 0); g.addColorStop(0, 'rgba(30,20,0,.45)'); g.addColorStop(0.14, 'rgba(30,20,0,0)'); g.addColorStop(0.86, 'rgba(30,20,0,0)'); g.addColorStop(1, 'rgba(30,20,0,.45)'); c.fillStyle = g; c.fillRect(x, m - H - 0.2, cw, H * 2 + 0.4);
+      }
+      g = c.createLinearGradient(0, -step * 1.7, 0, step * 1.7); g.addColorStop(0, 'rgba(2,20,10,.93)'); g.addColorStop(0.27, 'rgba(2,20,10,.35)'); g.addColorStop(0.36, 'rgba(0,0,0,0)'); g.addColorStop(0.64, 'rgba(0,0,0,0)'); g.addColorStop(0.73, 'rgba(2,20,10,.35)'); g.addColorStop(1, 'rgba(2,20,10,.93)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // gold rails, and lights that chase along them
+      [-1, 1].forEach(function (s) {
+        var y = s * step * 0.62; g = c.createLinearGradient(0, y - 0.1, 0, y + 0.1); g.addColorStop(0, '#7a5310'); g.addColorStop(0.4, '#ffe9a0'); g.addColorStop(1, '#8a5c10'); c.fillStyle = g; c.fillRect(-W, y - 0.09, W * 2, 0.18);
+        for (var x = -Math.ceil(W / 0.26); x <= W / 0.26; x++) { var lit = win ? Math.floor(t / 70) % 2 === 0 : (x + Math.floor(t / 45)) % 3 === 0; c.fillStyle = lit ? '#fff' : '#b8862a'; c.beginPath(); c.arc(x * 0.26, y, lit ? 0.06 : 0.045, 0, 7); c.fill(); }
+      });
+      for (i = 0; i < 4; i++) { x = x0 + i * cw; g = c.createLinearGradient(x - 0.06, 0, x + 0.06, 0); g.addColorStop(0, '#7a5310'); g.addColorStop(0.5, '#ffe9a0'); g.addColorStop(1, '#7a5310'); c.fillStyle = g; c.fillRect(x - 0.05, m - H - 0.2, 0.1, H * 2 + 0.4); }
+      stop.forEach(function (s, i) { var a = 1 - on(t, s, s + 190); if (t > s && a > 0) { c.fillStyle = 'rgba(255,240,170,' + a * 0.7 + ')'; c.fillRect(x0 + i * cw, -step * 0.55, cw, step * 1.1); } });
+    }, { under: true });
+    stop.concat([1290, 1400, 1500]).forEach(k.shake);
+    // every coin in the machine
+    film(k, land + 180, function (c, t, W, H, m) {
+      for (var i = 0; i < 96; i++) {
+        var born = 1190 + rnd(i) * 330, u = (t - born) / 1000; if (u < 0) continue;
+        var side = i % 3, vx = (rnd(i + 50) - 0.5) * W * 3.2, s = 0.36 + rnd(i + 9) * 0.5, near = i % 8 === 0 ? 2.1 : 1, x, y;
+        if (side < 2) { x = vx * u * 1.1; y = m + H + 0.4 - (8.4 + rnd(i + 20) * 5.5) * (H / 2.6) * u + 13 * (H / 2.6) * u * u; } else { x = (rnd(i + 70) - 0.5) * W * 2; y = m - H - 0.5 + 3 * u + 12 * u * u; }
+        put(c, coin, 6, (i + t / 38) % 6, x, y, s * near, rnd(i) * 6 + u * 4, 1 - on(t, land + 20, land + 170));
+      }
+    }, { under: true });
+    k.flash(1190); k.flash(land - 110); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.9, 0, 0], [0, 0, 0.95, 0, 1, 0.05], [0, 0, 1.45, 0, 1, 0.55], [0, 0, 0.94, 0, 1, 0.8], [0, 0]], 400, land - 210);
+  }, { hit: X.ping, fx: function (o, at, L) { times(30, function (i, t) { X.noise(o, at(t * 0.72), 0.02, 0.42, 'bandpass', 1500 + i % 2 * 500); }); [560, 850, 1180].forEach(function (s, i) { X.kick(o, at(s / 1560), 0.9); X.clang(o, at(s / 1560), 0.4, 420 + i * 90); X.bell(o, at(s / 1560), 0.5, [523, 659, 1047][i]); }); times(9, function (i) { X.bell(o, at(0.77 + i * 0.026), 0.3, i % 2 ? 1568 : 1319); }); X.sparkle(o, at(0.78), 30, 0.9, 0.7); times(16, function (i) { X.ping(o, at(0.8) + i * 0.045, 0.35); }); } });
 
   // a hornets' nest hums, shakes and splits, the swarm pours out at you, and the biggest one goes for the screen
   add('CHA', 1520, function (k) {
