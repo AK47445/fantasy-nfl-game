@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -426,30 +426,36 @@
       });
       k.shake(hit); k.shake(hit + 90);
     },
-    // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger; at the last moment the cape is whipped away and the logo is there
+    // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger, until it hits the cape and rips it apart from the middle, and the logo is there
     HOU: function (k) {
-      var land = 1460, whip = 990, run = img('toonbull'), shade;
-      reveal(k, 200, land + 40, '#fff,#eef4f7 32%,#7fa3b6 72%,#0b3a53', 0.86, 460, { at: whip + 60 });
+      var land = 1560, rip = 990, run = img('toonbull'), shade;
+      reveal(k, 200, land + 40, '#fff,#eef4f7 32%,#7fa3b6 72%,#0b3a53', 0.86, 460, { at: rip + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, x, y, n = 11, g = Math.pow(on(t, whip, land), 1.5), pull = ease(on(t, whip - 130, whip)) * (1 - g) * 0.12, D = W * 2 + 1, reds = ['#a71930', '#c4213c', '#8c1026'];
+        var i, j, y, n = 11, N = 17, g = Math.pow(on(t, rip + 40, land), 1.7), reach = on(t, rip, rip + 130), reds = ['#a71930', '#c4213c', '#8c1026'], hit = on(t, rip - 60, rip) * (1 - on(t, rip, rip + 200));
         shade = shade || flat(run, '#4d0512');
-        // the cape's edge at height y: straight at first, then it runs off to the right, the bottom last
-        function edge(y) { var v = (y - m + H) / (H * 2); return -W - 0.5 - pull * 3 + g * (D + 3.4) * (1.35 - v * 0.55) + Math.sin(v * 5 + t / 110) * 0.28 * Math.min(1, g * 6); }
-        c.save(); c.beginPath(); c.moveTo(W + 5, m - H - 0.6); for (i = 0; i <= 20; i++) { y = m - H - 0.6 + i * (H * 2 + 1.2) / 20; c.lineTo(edge(y), y); } c.lineTo(W + 5, m + H + 0.6); c.closePath(); c.save(); c.clip();
-        full(c, W + 2, H, m, reds[0]);
-        // folds that sway, and gather as the cape is pulled
-        for (i = 0; i < n; i++) {
-          var A = [], B = []; for (j = 0; j <= 16; j++) { var v = j / 16; y = m - H - 0.6 + v * (H * 2 + 1.2); var f = i / (n - 1), e = edge(y), X = mix(e, W + 0.6 + g * 1.5, f) + Math.sin(v * 3.2 + t / 170 + i * 0.9) * 0.16 * (0.4 + v), w = (W + 0.6 - e) / n * (0.24 + 0.13 * Math.sin(v * 4 + i * 2 + t / 210)); A.push([X - w, y]); B.unshift([X + w * (i % 2 ? 1.2 : 0.5), y]); }
-          poly(c, reds[1 + i % 2], A.concat(B));
-        }
-        // the shadow, galloping up behind it
-        if (shade) { var p = on(t, 90, whip + 40), z = Math.min(1.1, W / 2.2) * (0.45 + 4.6 * Math.pow(p, 2.3)); c.globalAlpha = 0.85 * on(t, 90, 200); put(c, shade, 8, t / 48 % 8, Math.sin(t / 150) * 0.06 * z, mix(m + 0.1, 0.2, p) + z * 0.12, z * 1.3, 0, 1); c.globalAlpha = 1; }
-        c.restore();
-        // gold hem along the edge
-        [['#4d0512', 0.34], ['#ffc62f', 0.2], ['#e09a10', 0.07]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.lineJoin = 'round'; c.beginPath(); for (i = 0; i <= 20; i++) { y = m - H - 0.6 + i * (H * 2 + 1.2) / 20; c.lineTo(edge(y), y); } c.stroke(); });
-        c.restore(); wake(c, t, W, H, m);
+        // half the gap at height i: it starts in the middle, runs up and down, then the halves swing away, the middle first
+        function gap(i) { var v = Math.abs(i / N * 2 - 1), u = Math.max(0, Math.min(1, (reach * 1.5 - v) * 2)); return u * 0.28 + g * (W + 1.8) * (1.45 - v * 0.45); }
+        function zag(i) { return (rnd(i + 3) - 0.5) * 0.75 + (i % 2 ? 0.07 : -0.07); }
+        [-1, 1].forEach(function (d) {
+          c.save(); c.beginPath(); c.moveTo(d * (W + 4), m - H - 0.7); for (i = 0; i <= N; i++) c.lineTo(reach ? zag(i) + d * gap(i) : -d * 0.02, m - H - 0.7 + i * (H * 2 + 1.4) / N); c.lineTo(d * (W + 4), m + H + 0.7); c.closePath(); c.save(); c.clip();
+          full(c, W + 2, H, m, reds[0]);
+          // folds that sway, and fly off with their half
+          for (i = 0; i < n; i++) {
+            var A = [], B = []; for (j = 0; j <= 16; j++) { var v = j / 16; y = m - H - 0.7 + v * (H * 2 + 1.4); var X = mix(-W - 0.4, W + 0.4, i / (n - 1)), bend = Math.exp(-X * X * 0.7 - (y * y) * 0.6) * hit; X += Math.sin(v * 3.2 + t / 170 + i * 0.9) * 0.16 * (0.4 + v) + X * bend * 0.7 + d * g * (W + 1.6); var w = W * 2 / n * (0.24 + 0.13 * Math.sin(v * 4 + i * 2 + t / 210)); A.push([X - w, y]); B.unshift([X + w * (i % 2 ? 1.2 : 0.5), y]); }
+            poly(c, reds[1 + i % 2], A.concat(B));
+          }
+          // the shadow, galloping up behind it, and torn in two with it
+          if (shade) { var p = on(t, 90, rip + 10), z = Math.min(1.1, W / 2.2) * (0.45 + 4.6 * Math.pow(p, 2.3)); c.globalAlpha = 0.85 * on(t, 90, 200); put(c, shade, 8, t / 48 % 8, Math.sin(t / 150) * 0.06 * z + d * g * (W + 1.6), mix(m + 0.1, 0.2, p) + z * 0.12, z * 1.3, 0, 1); c.globalAlpha = 1; }
+          c.restore();
+          // the torn edge, pale with loose threads
+          if (reach) { c.beginPath(); for (i = 0; i <= N; i++) c.lineTo(zag(i) + d * gap(i), m - H - 0.7 + i * (H * 2 + 1.4) / N); c.lineJoin = 'round'; c.strokeStyle = '#4d0512'; c.lineWidth = 0.13; c.stroke(); c.strokeStyle = '#ff9aa8'; c.lineWidth = 0.06; c.stroke(); if (reach > 0.5) for (i = 1; i < N; i += 2) limb(c, '#ff9aa8', [[zag(i) + d * gap(i), m - H - 0.7 + i * (H * 2 + 1.4) / N], [zag(i) + d * (gap(i) - 0.12 - rnd(i) * 0.22), m - H - 0.62 + i * (H * 2 + 1.4) / N + rnd(i + 9) * 0.12]], 0.025); }
+          c.restore();
+        });
+        // scraps of cloth thrown at you
+        for (i = 0; i < 16; i++) { var u = on(t, rip + 10, rip + 420 + i * 8); if (!u || u === 1) continue; var a = i * 2.4, r = Math.pow(u, 0.9) * (W + 2.5), q = 0.1 + u * 0.32; c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r * 0.8); c.rotate(i + u * 7); poly(c, reds[i % 3], [[-q, -q * 0.7], [q * 0.3, -q], [q, -q * 0.1], [q * 0.4, q * 0.9], [-q * 0.6, q * 0.6]]); c.restore(); }
+        wake(c, t, W, H, m);
       });
-      [300, 480, 640, 780, 900].forEach(k.shake);
+      [300, 480, 640, 780, 900, rip].forEach(k.shake); k.shake(rip + 90);
     },
     // the first herd in one solid color: horses gallop straight at you out of a white moon, the leader always in front, until it fills the screen; the rest run by on both sides of you and the logo is in the gap
     IND: function (k) {
