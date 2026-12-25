@@ -19,7 +19,7 @@ Highest total fantasy points wins.
   - `web/scenes.js`, `web/props/` — the roll animation for each team, with pictures from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT)
   - `web/nba/scenes.js` — the NBA teams' roll animations and their sounds, drawn by the same code and pictures
   - `web/music.js` — all the music and sound: a theme song for each sport, sound effects and then a short tune for each team's animation, and the results countdown. The browser plays it from notes in the code; only the animals, the Saints door, the Giants stomp and the Titans fist are recordings (`web/animals.js`, with sources and licenses in `web/animals.txt`). The speaker button or M turns it off.
-  - `web/share.js` — draws a team and its grade as a picture. **Share team** on the results screen opens it, to send or save.
+  - `web/share.js` — draws a team and its grade as a picture. **Share team** on the results screen opens it, to send or save. **Share** on the weekly league's scores page does the same with your team's points so far, plus a link to the game.
   - The results screen loads player photos from ESPN. For players ESPN has no picture of, `pipeline/data/photos.csv` says where to look: NFL.com, Wikipedia (with the author and license, credited under the results), or nowhere, in which case the game draws a card with their initials in team colors.
   - `web/profile.js` — the icons, titles and bad-word check for player profiles
   - `web/tests/engine.test.js` — engine tests (`node web/tests/engine.test.js`)
