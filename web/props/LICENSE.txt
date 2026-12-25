@@ -5,5 +5,5 @@ rock, rubble, scope, shards, silverlion, sledge, storm, strike1, strike2, swell,
 titanlit, twister, whitestar and workboot were drawn for this game.
 So were the NBA ones: axe, basketball, bearhead, brick, buck, checker, clipper, coin, crown, crystalball, curtain,
 desert, fir, hawk, hive, hornet, horse, jazznote, minecart, mineframe, pelican, potgold, press, racecar, rapier,
-raptoreye, rocket, rowel, runes, salmon, shutter, skyline, splash, spraycan, staff, sunrays, tophat, trunk, wand,
-wolfhead and wolfhowl.
+raptoreye, rocket, rowel, runes, salmon, shutter, skyline, splash, spraycan, staff, sunrays, supercell, tophat, trunk,
+wand, wolfhead and wolfhowl.

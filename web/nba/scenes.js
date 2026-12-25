@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'axe', 'basketball', 'bearhead', 'brick', 'buck', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'storm', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'axe', 'basketball', 'bearhead', 'brick', 'buck', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -429,25 +429,29 @@
     k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 1, 0.08], [0, 0, 1.32, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 380, 1225); k.shake(1500); k.ring(1500, 14);
   }, { hit: X.crash, fx: function (o, at, L) { [0.18, 0.387, 0.593].forEach(function (p, i) { X.bell(o, at(p), 0.7, 392 + i * 0); X.kick(o, at(p), 0.7); }); X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 700, 1300, { a: L * 0.6 }); X.glass(o, at(0.82), 0.9); X.noise(o, at(0.82), 0.9, 0.5, 'bandpass', 1000, 1500, { a: 0.08 }); times(5, function (i, t) { X.noise(o, at(0.84 + t * 0.4), 0.14, 0.6, 'lowpass', 1800, 300); }); X.sparkle(o, at(0.85), 16, 0.7, 0.5); } });
 
-  // two storm fronts charge each other and collide: the clap of thunder is the logo
-  add('OKC', 1330, function (k) {
-    var land = 1330, W = innerWidth / 2 / k.unit, size = px(k, Math.max(4.4, W * 1.35)), h = size * 0.4, meet = Math.min(W * 0.72, 2.3);
-    glow(k, 'rgba(0,122,193,.6)', 1600, [[0, 0, 0.4, 0, 0], [0, 0, 1, 0, 0.8, 0.4], [0, 0, 1.3, 0, 1, 0.9], [0, 0, 1.6, 0, 0]], 1400, 0);
-    [-1, 1].forEach(function (s) {
-      [[-0.95, 1.05, 1], [0.95, 1.1, 0.9], [0, 1.2, 1.25]].forEach(function (c, n) {
-        // back a step first, like two bulls
-        k.near(k.paint('storm', s < 0 ? 'brightness(' + c[2] * 0.62 + ') saturate(1.7)' : 'sepia(1) hue-rotate(-28deg) saturate(2.6) brightness(' + c[2] * 0.5 + ')'), size, [[s * (W + 3.2), c[0], c[1], 0, 0.4], [s * (meet + 0.9), c[0], c[1], 0, 1, 0.42], [s * (meet + 1.5), c[0], c[1], s * 4, 1, 0.72], [s * meet * 0.55, c[0], c[1] * 1.08, s * -3, 1, 0.985], [s * (W + 4), c[0] * 1.6, 1.5, s * 20, 0]], land + 330 + n * 20, 0, { flip: s > 0, ease: 'ease-in-out' });
+  // the eye of the storm: it spins overhead, lightning cracks out of it faster and faster, and the last bolt is the logo
+  add('OKC', 1500, function (k) {
+    var W = innerWidth / 2 / k.unit, s = px(k, Math.max(7, W * 2.7)), turn = [[0, 0, 0.8, 0, 0], [0, 0, 0.88, -45, 1, 0.25], [0, 0, 1, -140, 1, 0.75], [0, 0, 1.25, -210, 1, 0.92], [0, 0, 2.6, -280, 0]], hits = [330, 610, 820, 980, 1100, 1190];
+    glow(k, 'rgba(0,125,195,.7)', 1700, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 0.8, 0.3], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
+    k.near(k.sprite('supercell', 2, s, s, 0, '', 0), 0, turn, 1560, 0, { under: true, ease: 'linear' });
+    // the same cloud lit from inside, on for a blink with every bolt
+    var lit = k.sprite('supercell', 2, s, s, 0, '', 1), blink = [{ opacity: 0, offset: 0 }]; hits.forEach(function (t, i) { [[-1, 0], [0, 1], [45, 0.35], [70, 0.9], [105, i > 3 ? 0.35 : 0]].forEach(function (p) { blink.push({ opacity: p[1], offset: (t + p[0]) / 1560 }); }); }); blink.push({ opacity: 1, offset: 0.84 }, { opacity: 1, offset: 1 });
+    var last = -1; lit.firstChild.animate(blink.filter(function (b) { return b.offset > last && (last = b.offset, true); }), { duration: 1560, fill: 'both' }); k.near(lit, 0, turn, 1560, 0, { under: true, ease: 'linear' });
+    // rain driven round with it
+    times(26, function (i) { var a = i * 2.4, r = 1 + i % 5 * 0.55, f = []; times(5, function (j, t) { var b = a - t * 1.1; f.push([Math.cos(b) * r * 1.3, Math.sin(b) * r, 1, b * 57.3 - 78, j && j < 4 ? 0.65 : 0]); }); k.near(k.box(2.5, 60, 'border-radius:9px;background:linear-gradient(transparent,#bfe2ff)'), 0, f, 340, i * 41, { ease: 'linear', gone: true }); });
+    // each bolt runs from the eye to the edge of the screen
+    hits.forEach(function (t, i) {
+      times(i < 2 ? 1 : i < 4 ? 2 : 3, function (j) {
+        var a = [2.2, 0.7, 3.9, 5.3, 1.4, 2.9][i] + j * 2.2, len = 3.2 + i * 0.15, w = px(k, len * 0.78), e = k.pic(i + j & 1 ? 'strike1' : 'strike2', w, px(k, len)), x = Math.cos(a) * len * 0.52, y = Math.sin(a) * len * 0.52;
+        k.near(e, 0, [[x, y, 1, a * 57.3 - 90, 1], [x, y, 1, a * 57.3 - 90, 1, 0.28], [x, y, 1, a * 57.3 - 90, 0.2, 0.36], [x, y, 1.03, a * 57.3 - 90, 1, 0.5], [x, y, 1.03, a * 57.3 - 90, 0]], 190, t, { gone: true, ease: 'linear' });
       });
-      // lightning flickers inside each one
-      [[180, -0.5], [430, 0.5], [640, -0.1], [820, 0.6]].forEach(function (f, n) { if ((n % 2 ? 1 : -1) !== s) return; k.near(k.box(px(k, 2.2), px(k, 1.5), 'border-radius:50%;background:radial-gradient(closest-side,' + (s < 0 ? 'rgba(200,235,255,.95),rgba(70,160,255,.5)' : 'rgba(255,240,200,.95),rgba(255,120,40,.5)') + ' 45%,transparent)'), 0, [[s * (meet + 1.1), f[1], 1, 0, 0], [s * (meet + 1.1), f[1], 1.1, 0, 1, 0.15], [s * (meet + 1.1), f[1], 1, 0, 0.2, 0.35], [s * (meet + 1.1), f[1], 1.2, 0, 1, 0.5], [s * (meet + 1.1), f[1], 1, 0, 0]], 260, f[0], { gone: true }); k.near(k.pic('strike' + (n % 2 + 1), px(k, 1.1), px(k, 1.55)), 0, [[s * (meet + 0.9), 1.6, 1, 0, 0], [s * (meet + 0.9), 1.6, 1, 0, 1, 0.1], [s * (meet + 0.9), 1.6, 1, 0, 0.2, 0.4], [s * (meet + 0.9), 1.6, 1, 0, 1, 0.55], [s * (meet + 0.9), 1.6, 1, 0, 0]], 240, f[0] + 20, { gone: true }); });
+      k.shake(t);
     });
-    times(24, function (i) { var x = -W - 1 + (i * 0.618 % 1) * (W * 2 + 2); k.near(k.box(3, 64, 'border-radius:9px;background:linear-gradient(transparent,rgba(190,220,250,.6))'), 0, [[x + 0.3, -3.4, 1, 5], [x - 0.3, 4, 1, 5]], 380, (i * 47) % 900, { ease: 'linear', gone: true, under: i % 2 > 0 }); });
-    k.near(k.pic('rift', px(k, 5.6), px(k, 2.9)), 0, [[0, 0, 0.1, 0, 0], [0, 0, 1, 4, 1, 0.2], [0, 0, 1.05, -3, 0.5, 0.45], [0, 0, 1.15, 5, 1, 0.6], [0, 0, 1.5, 0, 0]], 380, land - 40, { gone: true });
-    times(2, function (i) { k.near(k.pic('strike' + (i + 1), px(k, 2.6), px(k, 3.7)), 0, [[i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 0], [i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 1, 0.12], [i ? 0.8 : -0.8, -0.3, 1, i ? -14 : 14, 0]], 300, land - 20 + i * 90, { gone: true }); });
-    times(3, function (i) { k.near(k.box(px(k, 1.5), px(k, 1.5), 'border-radius:50%;border:9px solid ' + ['#fff', '#ff8a57', '#5cc0ff'][i]), 0, [[0, 0, 0.3, 0, 0], [0, 0, 1, 0, 0.9, 0.2], [0, 0, 6, 0, 0]], 600, land + i * 90, { ease: OUT, gone: true }); });
-    k.flash(land - 130); [land, land + 90, land + 180].forEach(k.shake);
-    k.logo([[0, 0, 2.6, 0, 0], [0, 0, 2, 0, 1, 0.2], [0, 0, 0.86, 0, 1, 0.55], [0, 0, 1.06, 0, 1, 0.78], [0, 0]], 440, land - 50, 'ease-in');
-  }, { hit: X.boom, lead: 2.6, fx: function (o, at, L) { X.rumble(o, at(0), L, 1.3); [0.14, 0.33, 0.49, 0.62].forEach(function (p, i) { X.thunder(o, at(p), 0.35 + i * 0.12); }); X.whoosh(o, at(0.72), L * 0.28, 0.9, 200, 1600); X.thunder(o, at(1), 1.5); X.blast(o, at(1), 0.8); } });
+    glow(k, 'rgba(225,243,255,1)', 900, [[0, 0, 0.02, 0, 0], [0, 0, 0.2, 0, 0.8, 0.4], [0, 0, 0.35, 0, 1, 0.75], [0, 0, 2.4, 0, 1, 0.9], [0, 0, 2.6, 0, 0]], 1520, 0); k.flash(1190);
+    k.logo([[0, 0, 0, 0, 0], [0, 0, 0.15, 0, 1, 0.1], [0, 0, 1.4, 0, 1, 0.55], [0, 0, 0.92, 0, 1, 0.78], [0, 0]], 380, 1270); k.shake(1420); k.shake(1500); k.ring(1500, 14);
+    // it stays charged for a moment
+    times(7, function (i) { var a = i * 0.9, h = px(k, 1.1), e = k.pic(i % 2 ? 'strike1' : 'strike2', h * 0.78, h); k.near(e, 0, [[Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0.7, a * 57.3 - 90, 1], [Math.cos(a) * 1.3, Math.sin(a) * 1.3, 1, a * 57.3 - 90, 1, 0.5], [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 1, a * 57.3 - 90, 0]], 170, 1430 + i * 47 % 330, { gone: true, ease: 'linear' }); });
+  }, { hit: X.thunder, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0), L, 0.5, 'bandpass', 220, 700, { a: L * 0.7 }); X.noise(o, at(0), L, 0.2, 'highpass', 5000); [0.22, 0.407, 0.547, 0.653, 0.733, 0.793].forEach(function (p, i) { X.noise(o, at(p), 0.07, 0.5 + i * 0.08, 'highpass', 2400); X.noise(o, at(p + 0.01), 0.45, 0.45 + i * 0.08, 'lowpass', 900, 80); }); X.whoosh(o, at(0.8), L * 0.2, 0.8, 300, 4200); X.blast(o, at(0.94), 0.8); } });
 
   // a top hat, three taps of the wand, and the logo comes out of it instead of a rabbit
   add('ORL', 1330, function (k) {
