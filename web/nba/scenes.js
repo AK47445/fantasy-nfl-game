@@ -481,20 +481,35 @@
     X.boom(o, at(0.49), 0.6); times(9, function (i) { X.note(o, at(0.53 + i * 0.018), 1300 + i % 3 * 220, 0.03, 0.1); }); X.gallop(o, at(0.7), at(1), 0.06, 0.8); X.noise(o, at(0.68), L * 0.3, 0.6, 'bandpass', 160, 420, { a: 0.2, q: 2 }); X.noise(o, at(0.9), 0.24, 0.8, 'bandpass', 420, 240, { a: 0.03, q: 2 });
   } });
 
-  // a pelican folds up and dives into the gulf; a moment of quiet, then the logo comes up out of the splash in a shower of beads
-  add('NO', 1430, function (k) {
-    var land = 1430, W = innerWidth / 2 / k.unit, y, w = px(k, 3.6), h = w * 520 / 640;
-    glow(k, 'rgba(200,168,107,.5)', 1500, [[0, -0.6, 0.5, 0, 0], [0, -0.5, 1, 0, 1, 0.3], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1500, 0);
-    y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', 0, 1800);
-    // it glides in, flapping, hangs for a beat, then goes straight down
-    k.near(k.seq('pelican', 6, w, h, times2(9, function (i) { return [i % 6, i * 62]; }).concat([[3, 560]])), 0, [[W + 1.8, -0.7, 0.85, 4], [0.75, -1.05, 1, 6, 1, 0.5], [0.4, -1.15, 1.05, -8, 1, 0.66], [0.12, -0.5, 1, -72, 1, 0.8], [0, y + 1.3, 1, -84]], 820, 0, { under: true, ease: 'linear', gone: true });
-    k.swell([[0.25, 1.05, 0.95, true], [0.6, 1.1, 1.15, true]], 'hue-rotate(-8deg)', 40, 1800);
-    k.spray(0, y, 1.7, 700); k.shake(770);
-    times(3, function (i) { k.near(k.box(px(k, 1.2), px(k, 0.34), 'border-radius:50%;border:5px solid rgba(220,240,255,.8)'), 0, [[0, y + 0.1, 0.3, 0, 0], [0, y + 0.1, 0.9, 0, 0.9, 0.25], [0, y + 0.1, 3.4, 0, 0]], 560, 820 + i * 100, { ease: 'ease-out', gone: true }); });
-    k.spray(-0.8, y + 0.1, 1.5, land - 290); k.spray(0.8, y + 0.1, 1.5, land - 270); k.shake(land - 200); k.shake(land); k.ring(land, 12);
+  // a whole flock of pelicans hits the gulf at full speed, one after another, and the logo comes up out of all that water in a shower of beads
+  add('NO', 1500, function (k) {
+    var land = 1500, y, bird = img('pelican'), mist = img('powder');
+    // [side it comes from, where it goes in as a part of the screen's width, when, how big]
+    var dives = [[1, -0.1, 0, 1], [-1, 0.5, 110, 0.85], [1, -0.62, 210, 0.8], [-1, 0.12, 290, 1.1], [1, 0.72, 360, 0.75], [-1, -0.36, 430, 1], [1, 0.34, 490, 0.9], [-1, -0.78, 550, 0.8], [1, -0.2, 600, 1.05], [-1, 0.6, 650, 1], [1, -0.5, 700, 1.1], [-1, 0.02, 760, 1.7]], FLY = 330;
+    glow(k, 'rgba(200,168,107,.6)', 1700, [[0, -0.6, 0.5, 0, 0], [0, -0.5, 1, 0, 1, 0.2], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1560, 0);
+    y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', -330, 2200);
+    film(k, 1700, function (c, t, W, H, m) {
+      var top = m - H - 1.2, size = Math.min(2.6, W * 1.25);
+      dives.forEach(function (d, i) {
+        var p = (t - d[2]) / FLY, x1 = d[1] * W, sea = y + 0.25, i2, q;
+        for (var g = 3; g >= 0; g--) { // the bird, wings folded, with a streak of itself behind
+          q = p - g * 0.05; if (q < 0 || q > 1) continue;
+          var x = x1 + d[0] * (1 - q) * 1.5, yy = top + (sea - top) * (0.35 * q + 0.65 * q * q);
+          put(c, bird, 6, 3, x, yy, size * d[3], (d[0] > 0 ? -1 : 1) * 1.16, g ? 0.2 : 1, d[0] < 0);
+        }
+        var u = (t - d[2] - FLY) / 620; if (u < 0 || u > 1) return;
+        // the splash: a white column, spray, and a ring
+        for (i2 = 0; i2 < 3; i2++) put(c, mist, 2, i2 % 2, x1 + (i2 - 1) * 0.28 * u * d[3] * 2, sea - out(u) * (1.5 - Math.abs(i2 - 1) * 0.6) * d[3] + u * u * 0.9, (0.5 + out(u) * 1.1) * d[3], i2 + u, 0.8 * (1 - u));
+        c.fillStyle = '#eaf8ff'; for (i2 = 0; i2 < 16; i2++) { var a = (rnd(i2 + i * 20) - 0.5) * 2.2, v = (2.2 + rnd(i2 + i * 20 + 7) * 3) * d[3]; c.globalAlpha = 1 - u * u; c.beginPath(); c.ellipse(x1 + a * u * 1.3 * d[3], sea - v * u + 3.4 * u * u, 0.028 * d[3], 0.05 * d[3], a * 0.5, 0, 7); c.fill(); }
+        c.strokeStyle = 'rgba(225,245,255,' + (1 - u) + ')'; c.lineWidth = 0.05 * (1 - u) + 0.01; c.globalAlpha = 1; c.beginPath(); c.ellipse(x1, sea + 0.12, 0.2 + u * 1.4 * d[3], (0.2 + u * 1.4 * d[3]) * 0.22, 0, 0, 7); c.stroke();
+      });
+    }, { under: true });
+    k.swell([[0.45, 1.05, 0.95, true], [0.8, 1.1, 1.15, true]], 'hue-rotate(-8deg)', -290, 2200);
+    dives.forEach(function (d, i) { if (i % 2) k.shake(d[2] + FLY); });
+    k.spray(-0.5, y, 1.9, 1100); k.spray(0.5, y, 1.9, 1120); k.shake(land); k.ring(land, 12);
     burst(k, 34, function (i) { var c = ['#6a2ca0', '#1f9a4a', '#f0c23c'][i % 3]; return k.box(24, 24, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,' + c + ' 45%,#111)'); }, 3, 790, land - 40, { drop: 1.4 });
-    k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.15, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 560, land - 330, OUT);
-  }, { lead: 1.5, hit: function () {}, fx: function (o, at, L) { X.flaps(o, at(0), 4, 0.12, 0.5); X.whoosh(o, at(0.33), L * 0.21, 0.5, 500, 2800); [0.54, 0.83].forEach(function (p, i) { X.noise(o, at(p), 0.5 + i * 0.3, 1.1, 'bandpass', 2400, 500, { a: 0.02 }); X.boom(o, at(p), 0.4); }); times(6, function (i) { X.note(o, at(0.6) + i * 0.045, 420 + i * 90, 0.06, 0.16, { to: 700 + i * 90 }); }); X.wave(o, at(0), L * 0.7, 0.35); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
+    k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.2, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 520, land - 360, OUT);
+  }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 110, 210, 290, 360, 430, 490, 550, 600, 650, 700, 760].forEach(function (d, i) { var p = i % 2 ? -0.6 : 0.6; X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, -p / 3]); X.noise(o, at((d + 330) / 1500), 0.32, i === 11 ? 0.9 : 0.5, 'bandpass', 2600 - i % 3 * 500, 500, { a: 0.008 }); if (i % 3 === 0 || i === 11) X.boom(o, at((d + 330) / 1500), 0.35); }); X.noise(o, at(0.76), 0.5, 0.7, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
   // New Year's Eve over the city: three, two, one, the crystal ball comes down and bursts into confetti and the logo
   add('NY', 1500, function (k) {
