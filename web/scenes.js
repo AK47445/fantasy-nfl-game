@@ -502,7 +502,8 @@
     // the first herd in one solid color: horses gallop straight at you out of a white moon, the leader always in front, until it fills the screen; the rest run by on both sides of you and the logo is in the gap
     IND: function (k) {
       var land = 1800, shut = 1280, blue = '#002c5f', herd = [];
-      herd.push({ x: 0, z: 0, ph: 0 }); times(26, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [0.95, 1.9, 3.1, 1.35, 4.3, 2.5, 5.4][(i >> 1) % 7] * (0.9 + rnd(i) * 0.25), z: 0.4 + i * 0.19, ph: rnd(i) * 6 }); });
+      // the middle one runs at the back; the ones in front pass you on both sides first
+      herd.push({ x: 0, z: 0, ph: 0 }); times(24, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [1.05, 2, 1.45, 2.9, 1.2, 2.4, 3.6][(i >> 1) % 7] * (0.95 + rnd(i) * 0.15), z: -4.6 + i * 0.2, ph: rnd(i) * 6 }); });
       // one horse coming at you with its head turned a little to the right, 2.7 tall, its hooves at 0, 0
       function horse(c, x, y, s, ph, d) {
         var v = Math.sin(ph + 1) * 0.07;
@@ -520,19 +521,19 @@
       }
       reveal(k, shut, land + 40, '#fff,#dfeafa 35%,#6ea3e6 75%,#0a4a9c', 0.86, 460, { at: shut + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, q, x, y, hy = m + H * 0.06, f = 1.5, near = 0.3 + 5.2 * Math.pow(1 - on(t, 0, shut), 1.35), gone = Math.pow(on(t, shut + 20, land), 1.2), s = H / 2.1;
+        var i, q, x, y, hy = m + H * 0.06, f = 1.5, near = 0.26 + 9.4 * Math.pow(1 - on(t, 0, shut), 1.2), gone = Math.pow(on(t, shut + 20, land), 1.2), s = H / 2.1;
         if (t < shut) {
           sky(c, W, H, m, ['#3f86d8', '#9cc8f7', '#e9f2fd', '#c9def7', '#8fb9ea']); dot(c, '#fff', 0, hy - 0.55, Math.min(1.45, W * 0.85));
           for (i = 0; i < 9; i++) { x = (i - 4) * W * 0.27; poly(c, '#8fb9ea', [[x - 0.9, hy + 0.05], [x + (rnd(i) - 0.5) * 0.5, hy - 0.3 - rnd(i + 4) * 0.4], [x + 0.9, hy + 0.05]]); }
           c.fillStyle = '#b9d5f5'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 2);
           for (i = 0; i < 22; i++) { q = f / (0.35 + (i * 0.45 + near * 1.6) % 9.9); c.fillStyle = '#a5c7ef'; c.fillRect(-W - 0.3, hy + 0.95 * q, W * 2 + 0.6, 0.08 * q); }
-          herd.map(function (h) { return { h: h, z: h.z + near }; }).sort(function (a, b) { return b.z - a.z; }).forEach(function (o, n) {
+          herd.map(function (h) { return { h: h, z: h.z + near }; }).filter(function (o) { return o.z > 0.24; }).sort(function (a, b) { return b.z - a.z; }).forEach(function (o, n) {
             q = f / o.z; x = o.h.x * q; y = hy + 0.95 * q; if (Math.abs(x) > W + q) return;
             // dust between the rows keeps every horse apart from the ones behind it
             for (i = 0; i < 7; i++) dot(c, i % 2 ? '#f3f8ff' : '#d5e6fa', x + (i / 6 - 0.5) * q * 1.5, y - rnd(i + n) * 0.3 * q, q * (0.15 + 0.13 * rnd(i * 7 + n + Math.floor(t / 90))));
             horse(c, x, y, q * 0.8, t / 60 + o.h.ph, x < -0.01 ? -1 : 1);
           });
-          c.globalAlpha = on(t, shut - 90, shut - 20); full(c, W, H, m, blue); c.globalAlpha = 1;
+          c.globalAlpha = on(t, shut - 60, shut - 10); full(c, W, H, m, blue); c.globalAlpha = 1;
         } else [-1, 1].forEach(function (d) {
           // the back of the herd runs by on both sides of you
           x = d * (gone * (W + 1.5 * s) - 0.35 * s); q = s * (1 + gone * 0.5); c.fillStyle = blue; c.fillRect(d > 0 ? x + 0.55 * q : x - 0.55 * q - W * 2 - 5, m - H - 0.5, W * 2 + 5, H * 2 + 1);
