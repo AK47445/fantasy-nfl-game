@@ -465,9 +465,9 @@
     IND: function (k) {
       var land = 1800, shut = 1280, blue = '#002c5f', herd = [];
       // the middle one runs at the back; the ones in front pass you on both sides first
-      herd.push({ x: 0, z: 0, ph: 0 }); times(24, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [1.05, 2, 1.45, 2.9, 1.2, 2.4, 3.6][(i >> 1) % 7] * (0.95 + rnd(i) * 0.15), z: -4.6 + i * 0.2, ph: rnd(i) * 6 }); });
-      // one horse coming straight at you, looking straight at you, 2.7 tall, its hooves at 0, 0
-      function horse(c, x, y, s, ph, d) {
+      herd.push({ x: 0, z: 0, ph: 0 }); times(24, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [1.05, 2, 1.45, 2.9, 1.2, 2.4, 3.6][(i >> 1) % 7] * (0.95 + rnd(i) * 0.15), z: -4.6 + i * 0.2, ph: rnd(i) * 6, look: [0, 1, -1, 0, -1, 1, 1][i % 7] }); });
+      // one horse coming straight at you, 2.7 tall, its hooves at 0, 0. look: 0 straight at you, 1 to the side it runs on, -1 the other way
+      function horse(c, x, y, s, ph, d, look) {
         var v = Math.sin(ph + 1) * 0.07;
         c.save(); c.translate(x, y - Math.abs(Math.sin(ph / 2)) * 0.2 * s); c.scale(d * s, s);
         [-1, 1].forEach(function (e) { var u = Math.max(0, Math.sin(ph + e + 2.6)); limb(c, blue, [[e * 0.18, -1], [e * 0.32, -0.64 - u * 0.1], [e * 0.28, -0.14 - u * 0.25]], 0.11); });
@@ -477,6 +477,9 @@
         c.translate(0, Math.sin(ph) * 0.06);
         c.translate(0, 0.24); // the neck, then the long head in front of it: ears up, wide at the eyes, narrow at the nose
         path(c, blue, 'M-.37 -1.05C-.38 -1.36 -.3 -1.52 -.2 -1.72L-.1 -2.2L.1 -2.2L.2 -1.72C.3 -1.52 .38 -1.36 .37 -1.05Z');
+        if (look) { c.translate(0, -1.9); c.rotate(Math.sin(ph) * 0.08); c.translate(0, 1.9); if (look < 0) c.scale(-1, 1); // the head from the side: ears, forehead, long nose, jaw, and the mane down the back of the neck
+          path(c, blue, 'M-.16 -2.9L-.02 -2.68C.12 -2.72 .22 -2.62 .32 -2.48L.76 -2.04C.88 -1.92 .86 -1.76 .74 -1.74C.62 -1.7 .54 -1.76 .46 -1.84C.36 -1.9 .28 -1.92 .22 -1.86C.24 -1.66 .3 -1.5 .36 -1.3L-.3 -1.3C-.34 -1.7 -.34 -2.2 -.24 -2.56Z'); path(c, blue, 'M-.02 -2.66L.08 -2.92L.16 -2.62Z');
+          c.fillStyle = blue; c.beginPath(); c.moveTo(-0.08, -2.74); [[-0.46, -2.72 + v], [-0.28, -2.46], [-0.62, -2.34 - v], [-0.32, -2.1], [-0.64, -1.94 + v], [-0.32, -1.72], [-0.54, -1.52 - v], [-0.28, -1.36]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(p[0] + 0.24, p[1] - 0.06, p[0], p[1]); }); c.lineTo(0, -1.3); c.fill(); c.restore(); return; }
         path(c, blue, 'M0 -2.72C.13 -2.72 .22 -2.62 .23 -2.46C.23 -2.2 .12 -2 .11 -1.8C.17 -1.72 .17 -1.5 0 -1.5C-.17 -1.5 -.17 -1.72 -.11 -1.8C-.12 -2 -.23 -2.2 -.23 -2.46C-.22 -2.62 -.13 -2.72 0 -2.72Z');
         path(c, blue, 'M-.19 -2.58C-.23 -2.72 -.2 -2.84 -.15 -2.93C-.08 -2.86 -.04 -2.76 -.04 -2.66ZM.19 -2.58C.23 -2.72 .2 -2.84 .15 -2.93C.08 -2.86 .04 -2.76 .04 -2.66Z');
         // its mane blows out to one side, so the long face stays clear on the other
@@ -495,13 +498,13 @@
             q = f / o.z; x = o.h.x * q; y = hy + 0.95 * q; if (Math.abs(x) > W + q) return;
             // dust between the rows keeps every horse apart from the ones behind it
             for (i = 0; i < 7; i++) dot(c, i % 2 ? '#f3f8ff' : '#d5e6fa', x + (i / 6 - 0.5) * q * 1.5, y - rnd(i + n) * 0.3 * q, q * (0.15 + 0.13 * rnd(i * 7 + n + Math.floor(t / 90))));
-            horse(c, x, y, q * 0.8, t / 60 + o.h.ph, x < -0.01 ? -1 : 1);
+            horse(c, x, y, q * 0.8, t / 60 + o.h.ph, x < -0.01 ? -1 : 1, o.h.look);
           });
           c.globalAlpha = on(t, shut - 60, shut - 10); full(c, W, H, m, blue); c.globalAlpha = 1;
         } else [-1, 1].forEach(function (d) {
           // the back of the herd runs by on both sides of you
           x = d * (gone * (W + 1.5 * s) - 0.35 * s); q = s * (1 + gone * 0.5); c.fillStyle = blue; c.fillRect(d > 0 ? x + 0.35 * q : x - 0.35 * q - W * 2 - 5, m - H - 0.5, W * 2 + 5, H * 2 + 1);
-          for (i = 0; i < 6; i++) horse(c, x + d * (0.1 + i % 2 * 0.45) * q, m - H + (i + 1.1) * 0.86 * q, q * 0.8, t / 60 + i * 2, d);
+          for (i = 0; i < 6; i++) horse(c, x + d * (0.1 + i % 2 * 0.45) * q, m - H + (i + 1.1) * 0.86 * q, q * 0.8, t / 60 + i * 2, d, [0, 1, -1][i % 3]);
         });
         wake(c, t, W, H, m);
       });
