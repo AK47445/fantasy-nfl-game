@@ -62,7 +62,8 @@
     return { teams: Object.keys(teams), late: window.FNG.mostPlayers(w.rows.filter(function (r) { return open[r[2]]; })) < R.setup.players.length };
   };
   // This week's team. If there are two (a second device, before signing in), the first one drafted counts.
-  function mine() { return leagues().filter(function (l) { return l.id === week.id; }).sort(function (a, b) { return a.made - b.made; })[0]; }
+  // On a shared device, each Google account has its own.
+  function mine() { return leagues().filter(function (l) { return l.id === week.id && (!l.uid || !A.signedIn() || l.uid === A.user.uid); }).sort(function (a, b) { return a.made - b.made; })[0]; }
   function unfinished() { var s = R.resume && R.resume.saved(true); return s && s.week === week.id ? s : null; }
   function startWeekly() {
     if (mine()) { openLive(); return; }
@@ -119,26 +120,41 @@
 
   /* ---------- saved leagues (this device, and the account when signed in) ---------- */
   function leagues() { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } }
-  function saveLeague(l) {
+  function keep(l) {
     var all = leagues().filter(function (x) { return x.made !== l.made; });
     all.unshift(l);
+    all.sort(function (a, b) { return b.made - a.made; });
     try { localStorage.setItem(LKEY, JSON.stringify(all.slice(0, 10))); } catch (e) {}
-    if (A.signedIn()) A.fb().then(function (F) {
-      return F.db.collection('users').doc(A.user.uid).collection('weekly').doc(String(l.made)).set(l);
-    }).catch(function () {});
-    renderTile();
+  }
+  function saveLeague(l) { keep(l); renderTile(); }
+  // Once signed in: this week's team goes into the account.
+  // Only after the account's own teams have arrived, so a second draft on a new device can't get there first.
+  var synced = null;
+  function publish() {
+    var l = A.signedIn() && synced === A.user.uid && mine(), uid = l && A.user.uid;
+    if (!l) return;
+    if (l.saved !== uid) {
+      l.uid = l.saved = uid; keep(l);
+      A.fb().then(function (F) { // as text: the database doesn't take lists inside lists
+        return F.db.collection('users').doc(uid).collection('weekly').doc(String(l.made)).set({ made: l.made, json: JSON.stringify(l) });
+      }).catch(function () { delete l.saved; keep(l); });
+    }
   }
   A.onUser(function () {
+    renderTile();
     if (!A.signedIn()) return;
-    A.fb().then(function (F) { return F.db.collection('users').doc(A.user.uid).collection('weekly').orderBy('made', 'desc').limit(10).get(); }).then(function (q) {
-      var mine = leagues(), seen = {};
-      mine.forEach(function (l) { seen[l.made] = true; });
-      q.docs.forEach(function (d) { var l = d.data(); if (!seen[l.made]) mine.push(l); });
-      mine.sort(function (a, b) { return b.made - a.made; });
-      try { localStorage.setItem(LKEY, JSON.stringify(mine.slice(0, 10))); } catch (e) {}
-      renderTile();
+    var uid = A.user.uid;
+    A.fb().then(function (F) { return F.db.collection('users').doc(uid).collection('weekly').orderBy('made', 'desc').limit(10).get(); }).then(function (q) {
+      if (!A.signedIn() || A.user.uid !== uid) return;
+      var seen = {};
+      leagues().forEach(function (l) { seen[l.made] = true; });
+      q.docs.forEach(function (d) { try { var l = JSON.parse(d.data().json); l.uid = l.saved = uid; if (!seen[l.made]) keep(l); } catch (e) {} });
+      synced = uid;
+      refresh();
     }).catch(function () {});
   });
+
+  function refresh() { renderTile(); if (!$('weekly').hidden && week && mine()) draw(mine()); }
 
   /* ---------- live scoring ---------- */
   function n(x) { return +x || 0; }
@@ -276,7 +292,7 @@
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
     tile.querySelector('small').textContent = has ? 'Your team is in. See how it\'s doing.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that haven\'t played yet. Points add up live during the games.';
     tile.querySelector('button').textContent = has ? 'See your team' : going ? 'Resume draft' : 'Draft this week';
-    renderBar();
+    renderBar(); publish();
   }
   loadWeek().then(renderTile).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
