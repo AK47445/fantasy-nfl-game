@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -196,30 +196,48 @@
       });
       [180, 380, 560, 720, 900, 1040, 1180, 1320].forEach(k.shake);
     },
-    // keep pounding: two mallets beat a giant drum, faster and faster, every hit sends rings of black and blue out past you, and the last one bursts the drum open on the logo
+    // blue eyes open behind a waterfall, a black panther pushes through and lunges at you until there is only black and its two eyes, and the eyes open wide on the logo
     CAR: function (k) {
-      var land = 1640, blue = '#0085ca', ink = '#0b0f14', hits = [[250, -1], [500, 1], [710, -1], [880, 1], [1020, -1], [1160, 0]], burst = 1160; // when, and which mallet: left, right, both
-      reveal(k, burst - 60, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 420, { at: burst + 60 });
+      var land = 1500, ink = '#05080d', edge = '#0f3a5c', glow = '#7fdcff', EYE = 'M.14 .08L.58 -.2C.56 .02 .36 .16 .14 .08Z';
+      // from the front, its nose near 0, 0.3. about 2 wide at the shoulders
+      function panther(c, lit, reach) {
+        path(c, ink, 'M0 .2C-.4 .1 -.7 -.16 -1.02 -.12C-1.34 -.04 -1.36 .4 -1.4 .9C-1.44 1.4 -1.3 2 -1.3 4L1.3 4C1.3 2 1.44 1.4 1.4 .9C1.36 .4 1.34 -.04 1.02 -.12C.7 -.16 .4 .1 0 .2Z');
+        path(c, edge, 'M-1.3 .2C-1.24 0 -1.12 -.08 -.96 -.06C-1.1 0 -1.2 .08 -1.3 .2ZM1.3 .2C1.24 0 1.12 -.08 .96 -.06C1.1 0 1.2 .08 1.3 .2Z');
+        [-1, 1].forEach(function (d) { limb(c, ink, [[d * 0.95, 0.4], [d * (1 + reach * 0.35), 1.1 - reach * 0.4], [d * (0.8 + reach * 0.75), 1.9 - reach * 1.5]], 0.5); dot(c, ink, d * (0.8 + reach * 0.75), 1.95 - reach * 1.5, 0.36, 0.3); });
+        [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); path(c, ink, 'M.26 -.4C.36 -.66 .56 -.8 .74 -.76C.82 -.56 .78 -.3 .62 -.1Z'); path(c, edge, 'M.48 -.44C.54 -.58 .62 -.66 .7 -.66C.73 -.54 .7 -.4 .62 -.28Z'); c.restore(); });
+        path(c, ink, 'M0 -.5C.3 -.52 .58 -.44 .7 -.14C.78 .06 .72 .24 .54 .34C.42 .42 .36 .62 .24 .74C.12 .82 -.12 .82 -.24 .74C-.36 .62 -.42 .42 -.54 .34C-.72 .24 -.78 .06 -.7 -.14C-.58 -.44 -.3 -.52 0 -.5Z');
+        path(c, edge, 'M-.14 .42L.14 .42L.05 .54L-.05 .54ZM-.1 -.3L-.03 .3L-.09 .32ZM.1 -.3L.03 .3L.09 .32Z');
+        [-1, 1].forEach(function (d) { c.save(); c.scale(d, Math.max(0.03, lit)); path(c, glow, EYE); c.restore(); });
+      }
+      reveal(k, 950, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: 1130 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, D = Math.hypot(W, H + Math.abs(m)) + 0.4, R = Math.min(1.72, W * 0.93), q = on(t, burst, land), big = 1, rings = [], open = Math.pow(q, 1.25);
-        hits.forEach(function (h, n) { if (t < h[0]) return; var a = t - h[0]; big += 0.07 * Math.exp(-a / 55) * Math.cos(a / 26); for (i = 0; i < 3; i++) { var u = on(a, i * 55, 520 + i * 55); if (u) rings.push([R * 0.9 + u * (D - R * 0.5), n * 3 + i]); } });
-        // the rings, each one filled, so the screen is always solid
-        full(c, W, H, m, ink); rings.sort(function (a, b) { return a[1] - b[1]; }).forEach(function (r) { dot(c, [blue, '#d9e6ee', ink][r[1] % 3], 0, 0, r[0]); });
-        // the drum: a rim with its bolts, and the skin
-        c.save(); c.scale(big, big); dot(c, '#000', 0, 0, R * 1.06); dot(c, '#d9e6ee', 0, 0, R * 1.02); dot(c, '#000', 0, 0, R * 0.92); for (i = 0; i < 12; i++) { c.save(); c.rotate(i * 0.5236 + 0.26); poly(c, '#000', [[R * 0.9, -0.09], [R * 1.12, -0.09], [R * 1.12, 0.09], [R * 0.9, 0.09]]); dot(c, blue, R * 1.02, 0, 0.055); c.restore(); }
-        dot(c, blue, 0, 0, R * 0.88); dot(c, '#1a9be0', 0, 0, R * 0.8); dot(c, blue, 0, 0, R * 0.52); dot(c, '#d9e6ee', 0, 0, R * 0.46); dot(c, ink, 0, 0, R * 0.41);
-        hits.forEach(function (h) { var a = on(t, h[0], h[0] + 200); if (!a || a === 1) return; c.globalAlpha = 1 - a; c.strokeStyle = '#fff'; c.lineWidth = 0.1 * (1 - a) + 0.02; c.beginPath(); c.arc(h[1] * R * 0.2, 0, R * (0.1 + a * 0.65), 0, 7); c.stroke(); c.globalAlpha = 1; }); c.restore();
-        // the last hit bursts it: a star-shaped tear that grows past the edges of the screen
-        if (q) { [['source-over', '#fff', 0.14], ['destination-out', '#000', 0]].forEach(function (l) { c.globalCompositeOperation = l[0]; var P = []; for (i = 0; i < 28; i++) { var r = (0.25 + open * (D * 1.45)) * (i % 2 ? 1 : 0.68 + rnd(i) * 0.1) + l[2]; P.push([Math.cos(i * 0.2244) * r, Math.sin(i * 0.2244) * r]); } poly(c, l[1], P); }); c.globalCompositeOperation = 'source-over'; }
-        // the mallets, up beside you between hits and down on the skin
-        [-1, 1].forEach(function (d) {
-          var near = 1e4, off = Math.pow(on(t, burst + 20, burst + 260), 1.5); hits.forEach(function (h) { if (h[1] !== -d) { var a = t - h[0]; a = a < 0 ? -a / 130 : a / 170; near = Math.min(near, a); } });
-          var u = ease(Math.min(1, near)), x = d * (mix(0.3, 1.25, u) * Math.min(1, W / 2.2) + off * 4), y = mix(0.05, -0.55, u) - off * 1.5 + (1 - out(on(t, 0, 200))) * 3, z = mix(0.85, 1.35, u) * Math.min(1.1, W / 2 + 0.2), bx = d * (W * 0.75 + 1.2 + off * 4), by = m + H + 1.2;
-          limb(c, '#000', [[bx, by], [x, y]], 0.24 * z); limb(c, '#d9e6ee', [[bx, by], [x, y]], 0.13 * z); dot(c, '#000', x, y, 0.42 * z); dot(c, '#f4f8fb', x, y, 0.35 * z); dot(c, '#c3d3de', x + 0.05 * z, y + 0.07 * z, 0.27 * z); dot(c, '#f4f8fb', x - 0.02 * z, y - 0.02 * z, 0.27 * z);
-        });
+        var i, j, x, y, push = ease(on(t, 330, 700)), jump = on(t, 740, 1010), near1 = Math.min(1, W / 2.2), z = near1 * (0.72 + push * 0.28 + 3 * Math.pow(jump, 2.4)), lit = on(t, 130, 230), py = mix(m + 0.25 * (1 - push), 0, jump), over = Math.pow(on(t, 1010, land), 1.5);
+        if (t < 1010) {
+          full(c, W, H, m, '#04263f'); var part = push * 1.15 * Math.min(1, W / 2.2);
+          function cat() { c.save(); c.translate(Math.sin(t / 120) * 0.03 * (1 - jump), py); c.scale(z, z); panther(c, lit, ease(on(t, 740, 900))); c.restore(); }
+          // deep water, the panther still behind it, then the falls in front, which part round its head
+          for (i = 0; i < 9; i++) { x = -W + (i + 0.5) * W * 2 / 9; c.fillStyle = i % 2 ? '#0a4a76' : '#073757'; c.fillRect(x - W / 9 - 0.02, m - H - 0.4, W * 2 / 9 + 0.04, H * 2 + 0.8); }
+          var n = Math.round(W * 7);
+          for (i = 0; i < n; i++) {
+            var f = (i + 0.5) / n * 2 - 1, w = W / n * (1.1 + rnd(i) * 0.5), bx = f * W, A = [], B = [], fall = t / 1000 * (3.4 + rnd(i + 3) * 1.6), col = ['#0085ca', '#1b9fe0', '#0072b0', '#5cc4f2'][i % 4];
+            for (j = 0; j <= 10; j++) { y = m - H - 0.4 + j * (H * 2 + 0.8) / 10; var near = ease(on(y, py - 1.5, py - 0.5)), away = (f < 0 ? -1 : 1) * part * near * Math.max(0, 1 - Math.abs(bx) / 2.8); A.push([bx + away - w, y]); B.unshift([bx + away + w, y]); }
+            poly(c, col, A.concat(B));
+            // white streaks run down each band
+            for (j = 0; j < 2; j++) { y = m - H - 1 + (fall + rnd(i + j * 31) * (H * 2 + 2)) % (H * 2 + 2); near = ease(on(y, py - 1.5, py - 0.5)); x = bx + (f < 0 ? -1 : 1) * part * near * Math.max(0, 1 - Math.abs(bx) / 2.8); limb(c, 'rgba(225,246,255,.85)', [[x, y], [x, y + 0.35 + rnd(i) * 0.4]], 0.035); }
+          }
+          if (push < 0.55) { c.globalAlpha = 0.6 * on(t, 60, 330) + 0.4 * on(push, 0.3, 0.55); cat(); c.globalAlpha = 1; }
+          else { for (i = 0; i < 20; i++) { var a = 3.14 + i / 19 * 3.14; dot(c, i % 2 ? '#fff' : '#bfe9fb', Math.cos(a) * z * (1.05 + 0.12 * Math.sin(t / 50 + i * 2)), py + 0.1 + Math.sin(a) * z * (0.95 + 0.12 * Math.sin(t / 60 + i)), 0.09 + rnd(i) * 0.1); } cat(); }
+          for (i = 0; i < 24; i++) dot(c, i % 3 ? '#e4f6fe' : '#9fdcf7', (i / 23 * 2 - 1) * W, m + H - 0.05 + Math.sin(t / 70 + i * 2) * 0.1, 0.24 + rnd(i) * 0.2);
+          if (t > 950) { c.globalAlpha = on(t, 950, 1000); full(c, W, H, m, ink); c.globalAlpha = 1; c.save(); c.translate(0, py); [-1, 1].forEach(function (d) { c.save(); c.scale(d * z, z); path(c, glow, EYE); c.restore(); }); c.restore(); }
+        } else {
+          // only its eyes are left, and they grow until they are the whole screen
+          full(c, W, H, m, ink); z = 4 * near1;
+          ['source-over', 'destination-out'].forEach(function (mode, q) { c.globalCompositeOperation = mode; c.globalAlpha = q ? on(over, 0, 0.04) : 1; [-1, 1].forEach(function (d) { var u = 1 + over * (Math.hypot(W, H) * 5 + 5) / near1 / 2; c.save(); c.scale(d * z, z); c.translate(0.36, 0); c.scale(u, u); c.translate(-0.36, 0); path(c, glow, EYE); c.restore(); }); });
+          c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+        }
         wake(c, t, W, H, m);
       });
-      hits.forEach(function (h) { k.shake(h[0]); });
+      k.shake(480); k.shake(760); k.shake(1000);
     },
     // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, and throws its head back to roar, and the last pines close in and part on the logo
     CHI: function (k) {
