@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'axe', 'basketball', 'bearhead', 'brick', 'buck', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'axe', 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'trunk', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -453,25 +453,26 @@
     times(7, function (i) { var a = i * 0.9, h = px(k, 1.1), e = k.pic(i % 2 ? 'strike1' : 'strike2', h * 0.78, h); k.near(e, 0, [[Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0.7, a * 57.3 - 90, 1], [Math.cos(a) * 1.3, Math.sin(a) * 1.3, 1, a * 57.3 - 90, 1, 0.5], [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 1, a * 57.3 - 90, 0]], 170, 1430 + i * 47 % 330, { gone: true, ease: 'linear' }); });
   }, { hit: X.thunder, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0), L, 0.5, 'bandpass', 220, 700, { a: L * 0.7 }); X.noise(o, at(0), L, 0.2, 'highpass', 5000); [0.22, 0.407, 0.547, 0.653, 0.733, 0.793].forEach(function (p, i) { X.noise(o, at(p), 0.07, 0.5 + i * 0.08, 'highpass', 2400); X.noise(o, at(p + 0.01), 0.45, 0.45 + i * 0.08, 'lowpass', 900, 80); }); X.whoosh(o, at(0.8), L * 0.2, 0.8, 300, 4200); X.blast(o, at(0.94), 0.8); } });
 
-  // a top hat, three taps of the wand, and the logo comes out of it instead of a rabbit
-  add('ORL', 1330, function (k) {
-    var land = 1330, W = innerWidth / 2 / k.unit, y = 0.95, w = px(k, 2.1), taps = [470, 660, 850], tip = k.box(0, 0, ''), ww = px(k, 1.9);
-    glow(k, 'rgba(0,119,192,.8)', 1400, [[0, 0.4, 0.4, 0, 0], [0, 0.3, 0.9, 0, 1, 0.4], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.5, 0, 0]], 1400, 0);
-    var hat = [[0, -4, 1, -200], [0, y, 1, 0, 1, 0.17], [0, y - 0.12, 1, 5, 1, 0.21], [0, y, 1, 0, 1, 0.25]];
-    taps.forEach(function (t, i) { hat.push([0, y, 1, 0, 1, t / 1650], [0, y + 0.09, 0.95 + i * 0.03, i % 2 ? -4 : 4, 1, (t + 45) / 1650], [0, y, 1, 0, 1, (t + 120) / 1650]); });
-    hat.push([0, y, 1, 0, 1, 0.64], [0, y + 0.22, 1.12, 0, 1, 0.74], [0, y - 0.05, 0.95, 0, 1, 0.79], [0, y + 4.6, 1, 60]);
-    k.near(k.pic('tophat', w, w * 520 / 620), 0, hat, 1650, 0, { gone: true, ease: 'linear' });
-    // the wand is held at its far end, so its tip does the tapping
-    tip.appendChild(k.pic('wand', ww, ww * 0.1)).style.cssText += ';position:absolute;margin:' + -ww * 0.05 * k.zoom + 'px 0 0 0';
-    var f = [[W + 1.5, -2.6, 1, 30]]; taps.forEach(function (t) { f.push([0.6, y - 1.35, 1, -62, 1, (t - 95) / 1050], [0.42, y - 0.84, 1, -22, 1, t / 1050]); }); f.push([0.5, y - 1.4, 1, -70, 1, 0.92], [W + 1.5, -2.8, 1, 10]);
-    k.near(tip, 0, f, 1050, 0, { gone: true });
-    taps.forEach(function (t, n) { k.shake(t); burst(k, 8 + n * 4, function (i) { return i % 2 ? k.pic('whitestar', 40, 40) : spark(k, '#5cc0ff', 16); }, 1 + n * 0.35, 560, t, { x: 0.35, y: y - 0.85 }); });
-    // light, then stars, pour out of the hat
-    k.near(k.box(px(k, 1.9), px(k, 3.6), 'clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);background:linear-gradient(transparent,rgba(120,200,255,.55) 60%,rgba(255,255,255,.95))'), 0, [[0, y - 2.4, 0.9, 0, 0], [0, y - 2.4, 1, 0, 1, 0.5], [0, y - 2.4, 1.1, 0, 0]], 390, 900, { gone: true });
-    times(26, function (i, t) { var a = -2.55 + (i * 0.618 % 1) * 1.96, r = 1.8 + i % 4 * 0.6, s = 40 + i % 4 * 24; k.near(k.pic('whitestar', s, s), 0, [[0, y - 0.7, 0.2, 0, 0], [Math.cos(a) * r * 0.75, y - 0.7 + Math.sin(a) * r, 1, 160, 1, 0.42], [Math.cos(a) * r * 1.25, y + 0.9, 0.8, 400, 0]], 800, land - 280 + i * 9, { ease: OUT, gone: true }); });
-    k.shake(land); k.ring(land, 12);
-    k.logo([[0, y + 0.1, 0.15, -160, 0], [0, y - 0.4, 0.4, -120, 1, 0.15], [0, -0.75, 1.1, 12, 1, 0.58], [0, 0.08, 0.98, 0, 1, 0.85], [0, 0]], 480, land - 290, OUT);
-  }, { hit: function () {}, lead: 2.2, fx: function (o, at, L) { X.whoosh(o, at(0), 0.36, 0.4, 1800, 400); X.boom(o, at(0.21), 0.35); [470, 660, 850].forEach(function (t, i) { X.note(o, at(t / 1330), 1050 * Math.pow(1.26, i), 0.4, 0.35); X.noise(o, at(t / 1330), 0.03, 0.8, 'bandpass', 1900); X.sparkle(o, at(t / 1330) + 0.04, 4, 0.16, 0.35); }); times(14, function (i, t) { X.note(o, at(0.78) + t * 0.32, 700 * Math.pow(2, t * 2), 0.12, 0.2, { type: 'triangle' }); }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
+  // pick a card: the deck fans out, whirls up into a ring, and folds into one card that turns over and bursts
+  add('ORL', 1500, function (k) {
+    var n = 22, cw = px(k, 0.95), ch = cw * 1.4, T = 1160;
+    glow(k, 'rgba(0,119,192,.85)', 1500, [[0, 0.2, 0.4, 0, 0], [0, 0.1, 0.9, 0, 0.9, 0.3], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
+    times(n, function (i, t) {
+      var a = (t - 0.5) * 2.1, f = [[0, 3.6, 1, 0, 1], [0, 0.9, 1, 0, 1, 0.1], [Math.sin(a) * 1.5, 1.25 - Math.cos(a) * 1.35, 1, a * 57.3, 1, 0.24], [Math.sin(a) * 1.55, 1.25 - Math.cos(a) * 1.42, 1, a * 57.3, 1, 0.36]];
+      times(12, function (j, q) { var b = i / n * 6.283 + 1 + q * q * 8, r = (1.75 + Math.sin(i * 1.7) * 0.22) * (q < 0.75 ? 1 : 1 - (q - 0.75) * 4), d = Math.sin(b); f.push([Math.cos(b) * r, d * r * 0.62, 0.8 + d * 0.28 * Math.min(1, r), b * 57.3 + 90, 1, 0.44 + q * 0.56 * 0.999]); });
+      var e = k.sprite('card', 2, cw, ch, 0, '', i % 3 === 1 ? 1 : 0); f[f.length - 1][5] = undefined;
+      // in the whirl it also flips over and over
+      e.firstChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(1)', offset: 0.4 }, { transform: 'scaleX(-1)', offset: 0.55 }, { transform: 'scaleX(1)', offset: 0.7 }, { transform: 'scaleX(-1)', offset: 0.85 }, { transform: 'scaleX(1)' }], { duration: T, fill: 'both' });
+      k.near(e, 0, f, T, 0, { ease: 'linear', gone: true });
+    });
+    times(26, function (i) { var a = i * 2.4, r = 1.2 + i % 5 * 0.3, s = 14 + i % 3 * 8; k.near(k.pic('whitestar', s, s), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.65, 0.2, 0, 0], [Math.cos(a + 0.7) * r, Math.sin(a + 0.7) * r * 0.65, 1.2, 90, 1, 0.4], [Math.cos(a + 1.3) * r * 1.1, Math.sin(a + 1.3) * r * 0.7, 0.2, 200, 0]], 380, 430 + i * 25, { gone: true, ease: 'linear' }); });
+    // the one card: back, then face
+    var one = k.sprite('card', 2, cw * 1.7, ch * 1.7, 0, '', 0); one.firstChild.firstChild.animate([{ transform: 'translateX(0)', easing: 'steps(1)' }, { transform: 'translateX(-50%)', offset: 0.5 }, { transform: 'translateX(-50%)' }], { duration: 170, delay: 1185, fill: 'both' });
+    one.firstChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(.03)' }, { transform: 'scaleX(1)' }], { duration: 170, delay: 1185, fill: 'both' });
+    k.near(one, 0, [[0, 0, 0.5, 0, 0], [0, 0, 1.08, 0, 1, 0.14], [0, 0, 1, 0, 1, 0.3], [0, -0.05, 1.05, 0, 1, 0.75], [0, 0, 1.7, 0, 0]], 330, 1120, { gone: true }); k.shake(1160); k.flash(1270);
+    k.logo([[0, 0, 0.4, 0, 0], [0, 0, 0.5, 0, 1, 0.08], [0, 0, 1.35, 0, 1, 0.5], [0, 0, 0.93, 0, 1, 0.78], [0, 0]], 320, 1400); k.shake(1420); k.shake(1500); k.ring(1500, 14);
+    burst(k, 28, function (i) { var s = 26 + i % 4 * 14; return i % 4 === 3 ? k.sprite('card', 2, cw * 0.4, ch * 0.4, 0, '', i % 8 === 3 ? 1 : 0) : k.pic('whitestar', s, s); }, 2.9, 760, 1395, { drop: 0.5 });
+  }, { hit: X.crash, fx: function (o, at, L) { times(18, function (i, t) { X.noise(o, at(0.09 + t * 0.13), 0.02, 0.8, 'bandpass', 2600 + i * 60); }); X.whoosh(o, at(0.3), L * 0.45, 0.6, 400, 3400, [-0.7, 0.7]); times(22, function (i, t) { X.noise(o, at(0.32 + t * 0.42), 0.025, 0.5, 'bandpass', 2200 + i % 4 * 500); }); X.clap(o, at(0.775), 0.7); X.sparkle(o, at(0.8), 8, 0.2, 0.5); X.sparkle(o, at(0.95), 18, 0.7, 0.6); X.boom(o, at(0.95), 0.6); } });
 
   // 1776: the first flag builds itself, stripe by stripe and star by star, then the thirteen stars spin into the logo
   add('PHI', 1500, function (k) {
