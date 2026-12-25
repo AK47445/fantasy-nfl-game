@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -574,51 +574,29 @@
     burst(k, 16, function (i) { var w = 60 + i % 3 * 24, b = k.box(w, w * 0.43, 'background:linear-gradient(90deg,#00471b 8%,#e7edd0 8% 40%,#00471b 40% 60%,#e7edd0 60% 92%,#00471b 92%);border:3px solid #00471b'); return b; }, 3.1, 760, land - 30);
   }, { hit: X.crash, fx: function (o, at, L) { times(34, function (i, t) { X.noise(o, at(t * 0.74), 0.035, 0.42, 'bandpass', 1700 + i * 7 % 5 * 420, 900, { pan: i % 2 ? [0.7, 0] : [-0.7, 0] }); }); X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 500, 1300, { a: L * 0.4 }); times(13, function (i) { X.clap(o, at((520 + i * 46) / 1520), 0.32); }); X.whoosh(o, at(0.72), 0.24, 0.7, 2600, 400); X.boom(o, at(0.85), 0.8); X.bell(o, at(0.86), 0.7, 1568); X.bell(o, at(0.9), 0.7, 2093); } });
 
-  // a black wolf howls at a huge moon, everything goes dark, eyes open, and the pack comes at you as solid black shapes
-  add('MIN', 1620, function (k) {
-    var land = 1620, wolf = img('wolfhowl'), moon = img('moon'), dark = 800;
-    if (!wolf.black) wolf.decode().then(function () { wolf.black = flat(wolf); }, function () {});
-    // a wolf's head from the front, 2 wide, in one flat shape
-    var half = [[0, -0.42], [0.16, -0.5], [0.3, -0.6], [0.52, -1.12], [0.68, -0.5], [0.78, -0.22], [0.98, 0.12], [0.76, 0.14], [0.84, 0.42], [0.58, 0.42], [0.6, 0.66], [0.36, 0.62], [0.27, 0.86], [0.14, 1], [0, 1.03]];
-    function head(c, x, y, s, turn, eye, fill) {
-      c.save(); c.translate(x, y); c.rotate(turn); c.scale(s, s); c.fillStyle = fill; c.beginPath();
-      half.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); half.slice().reverse().forEach(function (p) { c.lineTo(-p[0], p[1]); }); c.fill();
-      if (eye > 0) [-1, 1].forEach(function (d) {
-        c.save(); c.scale(d, 1); c.translate(0.31, -0.08);
-        var g = c.createRadialGradient(0, 0, 0, 0, 0, 0.42); g.addColorStop(0, 'rgba(160,255,60,.55)'); g.addColorStop(1, 'rgba(120,255,40,0)'); c.fillStyle = g; c.fillRect(-0.42, -0.42, 0.84, 0.84);
-        c.scale(1, eye); c.fillStyle = '#d8ff5a'; c.beginPath(); c.moveTo(-0.17, 0.1); c.quadraticCurveTo(-0.05, -0.05, 0.2, -0.13); c.quadraticCurveTo(0.14, 0.1, -0.17, 0.1); c.fill();
-        c.fillStyle = '#0a1400'; c.beginPath(); c.ellipse(0.02, 0.02, 0.026, 0.07, 0.2, 0, 7); c.fill(); c.restore();
-      });
-      c.restore();
-    }
-    film(k, land + 120, function (c, t, W, H, m) {
-      var r = Math.min(2.5, W * 1.12), i, g, p, up = out(on(t, 0, 260)), a = 1 - on(t, dark - 40, dark + 40);
-      if (a > 0) {
-        c.globalAlpha = a; g = c.createRadialGradient(0, 0.1, r * 0.8, 0, 0.1, r * 2.3); g.addColorStop(0, 'rgba(120,190,255,' + 0.5 * up + ')'); g.addColorStop(1, 'rgba(20,60,110,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-        put(c, moon, 1, 0, 0, 0.1 + (1 - up) * 3, r * 2, t / 9000, 1);
-        c.save(); c.translate(0, (1 - up) * 2.5); if (wolf.black) c.drawImage(wolf.black, -r * 1.02, 0.1 - r * 0.42, r * 2.04, r * 2.04 * 7 / 9); c.fillStyle = '#000'; c.fillRect(-W, 0.1 + r * 1.08, W * 2, H * 3); c.restore();
-        for (i = 0; i < 4; i++) { p = on(t, 300 + i * 100, 860 + i * 100); if (p > 0 && p < 1) { c.strokeStyle = 'rgba(10,30,60,' + (1 - p) * 0.75 + ')'; c.lineWidth = 0.05; c.beginPath(); c.arc(-r * 0.45, -r * 0.42, 0.1 + p * r * 1.9, 0, 7); c.stroke(); } }
-        c.globalAlpha = 1;
-      }
-      if (t < dark) return;
-      // lights out
-      c.fillStyle = 'rgba(0,0,0,' + (1 - on(t, land - 10, land + 110)) + ')'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-      // northern lights come up behind them, so they show as black shapes
-      var glowing = on(t, 1080, 1230) * (1 - on(t, land - 60, land + 40));
-      if (glowing > 0) for (i = 0; i < 6; i++) { p = -W + (i + 0.5) * W / 3 + Math.sin(t / 260 + i) * 0.2; g = c.createLinearGradient(0, m - H, 0, m + H); g.addColorStop(0, 'rgba(20,120,90,0)'); g.addColorStop(0.45, 'rgba(' + (i % 2 ? '120,190,32' : '30,190,150') + ',' + glowing * 0.75 + ')'); g.addColorStop(1, 'rgba(10,60,60,' + glowing * 0.3 + ')'); c.fillStyle = g; c.beginPath(); c.moveTo(p - W * 0.3, m + H); c.lineTo(p - W * 0.12, m - H); c.lineTo(p + W * 0.35, m - H); c.lineTo(p + W * 0.22, m + H); c.fill(); }
-      [[-0.72, -0.35, 0.3], [0.66, -0.45, 0.28], [-0.25, -0.6, 0.24], [0.28, -0.2, 0.32], [-0.5, 0.18, 0.42], [0.62, 0.22, 0.46], [0.05, 0.3, 0.5], [-0.8, 0.55, 0.6], [0.4, 0.62, 0.62], [-0.2, 0.66, 0.7], [0.84, 0.68, 0.66]].forEach(function (w, i) {
-        var open = dark + 50 + (i * 5 % 11) * 26, run = on(t, 1130 + i * 9, land + 30), s = w[2] * (0.75 + 3.4 * run * run * run + 0.25 * on(t, open, 1130)), bob = Math.sin(t / 42 + i * 2) * 0.07 * run;
-        var blink = on(t, open, open + 70) * (i % 4 === 1 && t > open + 150 && t < open + 210 ? 0.08 : 1);
-        head(c, w[0] * W * (1 + run * run * 0.9), m + w[1] * H * (0.8 + run * run * 0.8) + bob, s, Math.sin(t / 60 + i) * 0.05 * run, blink, glowing > 0 ? '#000' : 'rgba(0,0,0,0)');
-      });
-      // the leader's jump blots out everything
-      p = on(t, 1330, land); if (p > 0) head(c, 0, m * 0.5 + 0.9 - p * 0.9, 0.5 + Math.pow(p, 3) * H * 3.4, 0, 1 - on(t, land - 50, land), '#000');
-    }, { under: true });
-    [1190, 1290, 1390, 1480].forEach(k.shake); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 2.6, 0, 0], [0, 0, 2.1, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 380, land - 90, 'ease-in');
+  // one wolf howls at the moon, the pack's eyes open all over the dark, and they come running
+  add('MIN', 1520, function (k) {
+    var land = 1520, W = innerWidth / 2 / k.unit, w = px(k, 3.7), h = w * 7 / 9;
+    // northern lights
+    times(5, function (i, t) { k.near(k.box(px(k, 1.7), px(k, 4.6), 'background:radial-gradient(closest-side,' + (i % 2 ? 'rgba(120,190,32,.6)' : 'rgba(40,200,150,.55)') + ',transparent)'), 0, [[-W + t * W * 2, -1.2, 1, 18, 0], [-W * 0.9 + t * W * 1.9, -1, 1.2, 8, 1, 0.3], [-W + t * W * 2.1, -1.1, 1.2, 20, 1, 0.75], [-W + t * W * 2, -1.4, 1, 10, 0]], land, i * 30, { under: true }); });
+    k.near(k.pic('moon', px(k, 2.5), px(k, 2.5)), 0, [[-0.2, 1.6, 1, -10, 0], [-0.2, -0.2, 1, 0, 1, 0.28], [-0.2, -0.25, 1, 2, 1, 0.76], [-0.2, -0.3, 1.5, 4, 0]], land - 60, 0, { under: true });
+    k.near(k.pic('howl', w, h), 0, [[0.1, 3.4, 1, 0], [0.1, 0.42, 1, 0, 1, 0.24], [0.1, 0.45, 1.01, 1, 1, 0.4], [0.1, 0.42, 1, 0, 1, 0.72], [0.1, 8, 1, 0]], land - 60, 0, { under: true });
+    k.near(k.box(innerWidth * 1.1 / k.zoom, px(k, 4), 'background:#05080f'), 0, [[0, 6, 1], [0, 3.75, 1, 0, 1, 0.24], [0, 3.75, 1, 0, 1, 0.72], [0, 11, 1]], land - 60, 0, { under: true });
+    // the howl, in rings from its mouth
+    times(4, function (i) { k.near(k.box(px(k, 0.8), px(k, 0.8), 'border-radius:50%;border:5px solid rgba(190,230,255,.8)'), 0, [[-0.55, -0.75, 0.1, 0, 0], [-0.65, -0.9, 0.9, 0, 0.9, 0.2], [-1, -1.1, 5.5, 0, 0]], 640, 380 + i * 110, { ease: 'ease-out', gone: true }); });
+    // the pack
+    [[-0.75, 0.9, 0.7], [0.7, 0.75, 0.6], [-0.36, 1.5, 1], [0.38, 1.35, 0.9], [-0.9, 1.7, 0.9], [0.88, 1.6, 1.1], [0.02, 1.9, 1.2], [-0.58, 0.45, 0.45], [0.56, 0.3, 0.45]].forEach(function (p, i) {
+      // fierce, not sad: the brows cut down toward the nose
+      var pair = k.box(0, 0, 'filter:drop-shadow(0 0 8px #78be20)');
+      [-1, 1].forEach(function (s) { pair.appendChild(k.box(38, 24, 'position:absolute;margin:0 0 0 ' + (s * 27 - 19) * k.zoom + 'px;transform:scaleX(' + s + ');clip-path:polygon(0 72%,22% 46%,60% 22%,100% 0,92% 48%,70% 84%,40% 98%,14% 90%);background:radial-gradient(ellipse 9% 30% at 50% 56%,#05080f 90%,transparent),radial-gradient(ellipse at 50% 60%,#f4ffd8 15%,#b5f04a 55%,#4d8f10)')); });
+      k.near(pair, 0, [[p[0] * W, p[1], p[2], 0, 0], [p[0] * W, p[1], p[2], 0, 1, 0.12], [p[0] * W, p[1], p[2], 0, 1, 0.55], [p[0] * W * 0.9, p[1] - 0.12, p[2] * 1.5, 0, 1, 0.68], [p[0] * W * 0.75, p[1] * 0.8, p[2] * 2.2, 0, 1, 0.82], [p[0] * W * 1.6, p[1] * 1.4, p[2] * 5, 0, 0]], land - 640 - i * 38 + 60, 640 + i * 38, { ease: 'linear' });
+    });
+    [1230, 1330, 1430].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    times(14, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.4)'), 200, [[s * 0.3, 0.6, 0.3, i * 40, 0], [s * (0.6 + t * 1.4), 0.4 - i % 4 * 0.3, 1, i * 40 + 30, 0.85, 0.35], [s * (1 + t * 2.4), 0.3 - i % 4 * 0.45, 1.6, i * 40 + 70, 0]], 680, land - 10, { ease: OUT, gone: true }); });
+    k.logo([[0, 0.5, 2.8, 0, 0], [0, 0.3, 2.2, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 400, land - 130, 'ease-in');
   }, { hit: X.hoof, lead: 1.4, fx: function (o, at, L) {
-    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.1), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.45, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); });
-    X.boom(o, at(0.49), 0.6); times(9, function (i) { X.note(o, at(0.53 + i * 0.018), 1300 + i % 3 * 220, 0.03, 0.1); }); X.gallop(o, at(0.7), at(1), 0.06, 0.8); X.noise(o, at(0.68), L * 0.3, 0.6, 'bandpass', 160, 420, { a: 0.2, q: 2 }); X.noise(o, at(0.9), 0.24, 0.8, 'bandpass', 420, 240, { a: 0.03, q: 2 });
+    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.23), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
+    X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.74), at(1), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
   } });
 
   // a whole flock of pelicans hits the gulf at full speed, one after another, and the logo comes up out of all that water in a shower of beads
