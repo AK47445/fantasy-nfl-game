@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -168,39 +168,39 @@
       });
       k.shake(up + 30); k.shake(shut - 120);
     },
-    // Bills fans know this one: a folding table waits in the snow, a buffalo drops out of the sky onto it, and the snow it blasts up covers the screen and clears on the logo
+    // a shadow buffalo butts a snowball off the top of a hill, it rolls down at you, bigger and bigger, until it is the whole screen, and bursts open on the logo
     BUF: function (k) {
-      var land = 1440, hit = 640, blue = '#00338d', shade, bull = img('toonbuffalo'), puffs = times2(64, function (i) { return [i * 2.4 + rnd(i) * 0.4, 0.3 + rnd(i + 9) * 0.7, 0.5 + rnd(i + 30) * 0.5]; });
-      reveal(k, hit, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: hit + 400 });
+      var land = 1600, butt = 330, hit = 1120, bull = img('toonbuffalo'), shade, bits = times2(40, function (i) { return [i * 2.4 + rnd(i) * 0.5, 0.4 + rnd(i + 9) * 0.6, 0.12 + rnd(i + 30) * 0.3]; });
+      reveal(k, hit - 30, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: hit + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, x, y, s = Math.min(1.15, W * 0.55), D = Math.hypot(W, H + Math.abs(m)) + 0.4, floor = m + H * 0.62, top = floor - 1.05 * s, fall = Math.pow(on(t, 200, hit), 1.7), after = on(t, hit, hit + 260), by = mix(m - H - 2 * s, top - 0.62 * s, fall) + after * 1.05 * s, g = Math.pow(on(t, hit + 310, land), 1.3), hop = Math.abs(Math.sin(t / 85));
-        shade = shade || flat(bull, blue);
-        if (t < hit + 330) {
-          sky(c, W, H, m, ['#5f93e0', '#a3c4f3', '#e3edfb']);
-          // the stadium's lights, and fans jumping behind the table
-          [-1, 1].forEach(function (d) { x = d * W * 0.78; c.fillStyle = '#0a2558'; c.fillRect(x - 0.05, m - H * 0.62, 0.1, H * 2); c.fillRect(x - 0.5, m - H * 0.8, 1, 0.42); for (i = 0; i < 8; i++) dot(c, '#fff6cf', x - 0.36 + i % 4 * 0.24, m - H * 0.8 + 0.12 + (i > 3) * 0.19, 0.08); });
-          for (var r = 0; r < 2; r++) for (i = -9; i < 10; i++) { var n = i + 20 + r * 40, h = Math.abs(Math.sin(t / 95 + rnd(n) * 6)) * 0.2 * s, col = r ? '#4f82d2' : '#7ba5e6'; x = (i + r * 0.5) * 0.52 * s; y = floor - (r ? 0.62 : 1) * s - h; c.fillStyle = col; c.fillRect(x - 0.17 * s, y, 0.34 * s, 3); dot(c, col, x, y - 0.12 * s, 0.17 * s); if (rnd(n) > 0.35) [-1, 1].forEach(function (d) { limb(c, col, [[x + d * 0.13 * s, y + 0.1 * s], [x + d * 0.25 * s, y - 0.2 * s], [x + d * 0.2 * s, y - 0.5 * s]], 0.09 * s); }); }
-          c.fillStyle = '#dbe7f8'; c.beginPath(); c.ellipse(0, floor + 0.6, W * 1.5, 0.95, 0, 0, 7); c.fill(); c.fillRect(-W - 0.3, floor + 0.5, W * 2 + 0.6, H * 2); c.fillStyle = '#f7faff'; c.beginPath(); c.ellipse(0, floor + 0.95, W * 1.6, 0.9, 0, 0, 7); c.fill(); c.fillRect(-W - 0.3, floor + 0.9, W * 2 + 0.6, H * 2);
-          // its shadow on the table and snow, wider as it gets close
-          dot(c, 'rgba(0,30,80,.28)', 0, floor + 0.08, (0.4 + fall * 1.5) * s, 0.12 * s);
-          // the table, in two halves that fold in the middle when it is hit
-          var bend = out(on(t, hit, hit + 130)) * 0.95, dy = bend * 0.72 * s;
-          [-1, 1].forEach(function (d) { c.save(); c.translate(0, top + dy); c.scale(d * s, s); c.rotate(-bend * 0.62); limb(c, '#0a2558', [[1.25, 0.05], [1.32, 1.05]], 0.1); limb(c, '#0a2558', [[1.0, 0.05], [0.94, 1.05]], 0.1); poly(c, '#0a2558', [[-0.02, -0.12], [1.68, -0.12], [1.68, 0.14], [-0.02, 0.14]]); poly(c, '#fff', [[0, -0.07], [1.63, -0.07], [1.63, 0.03], [0, 0.03]]); poly(c, '#b9cdec', [[0, 0.03], [1.63, 0.03], [1.63, 0.09], [0, 0.09]]); c.restore(); });
-          // the buffalo, belly first
-          if (shade && t > 200) { c.save(); c.translate(0, by); c.rotate(mix(-0.35, 0, fall)); for (i = -2; i < 3; i++) if (t < hit) limb(c, 'rgba(255,255,255,.75)', [[i * 0.62 * s, -1.0 * s - rnd(i + 5) * 0.3], [i * 0.62 * s, -1.9 * s - rnd(i + 8) * 0.8]], 0.05); put(c, shade, 8, 4, 0, 0, 3.4 * s, 0, 1, true); c.scale(3.4 * s, 3.4 * s); path(c, '#c60c30', 'M.3 -.1C.1 -.16 -.2 -.13 -.62 -.17L-.55 -.13L-.7 -.115L-.52 -.085L-.64 -.06C-.2 -.06 .1 -.07 .3 -.1Z'); path(c, '#fff', 'M.29 -.115C.3 -.16 .33 -.19 .365 -.2C.36 -.15 .37 -.11 .34 -.08Z'); dot(c, '#fff', 0.385, -0.02, 0.012); c.restore(); }
-          for (i = 0; i < 46; i++) dot(c, '#fff', (rnd(i) * 2 - 1) * W + Math.sin(t / 300 + i) * 0.1, m - H + (rnd(i + 60) * 2 * H + t / 700) % (H * 2), 0.025 + rnd(i + 7) * 0.03);
+        var i, D = Math.hypot(W, H + Math.abs(m)) + 0.4, s = Math.min(1, W / 2.2), hy = m - H * 0.12, p = on(t, butt, hit), z = Math.pow(p, 2.4), R = mix(0.2 * s, D * 1.05, z), sway = Math.sin(p * 9.4) * (1 - p) * W * 0.6, x = 0.18 * s * (1 - p) + sway, y = mix(hy - 0.12 * s, 0, z) + (m + H * 0.5 - hy) * Math.sin(Math.min(1, p * 1.25) * 3.14) * 0.62, g = Math.pow(on(t, hit, land), 1.45), roll = t / 1000 * 11;
+        shade = shade || flat(bull, '#00204f');
+        if (t < hit) {
+          sky(c, W, H, m, ['#0a2f7a', '#3f79d6', '#bcd5f7']); dot(c, '#f4f8ff', -W * 0.42, m - H * 0.52, 0.5); dot(c, 'rgba(244,248,255,.25)', -W * 0.42, m - H * 0.52, 0.68);
+          c.fillStyle = '#8fb3e8'; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.5); for (i = 0; i <= 20; i++) { var X = -W - 0.4 + i * (W * 2 + 0.8) / 20; c.lineTo(X, hy + 0.5 - Math.abs(Math.sin(X * 0.9 + 1)) * 0.55); } c.lineTo(W + 0.4, m + H + 0.5); c.fill();
+          // the hill, with pines down both sides
+          c.fillStyle = '#eaf2fd'; c.beginPath(); c.moveTo(-W - 0.5, m + H + 0.6); c.lineTo(-W - 0.5, m + H * 0.75); c.quadraticCurveTo(-W * 0.35, hy + 0.02, 0, hy); c.quadraticCurveTo(W * 0.35, hy + 0.02, W + 0.5, m + H * 0.75); c.lineTo(W + 0.5, m + H + 0.6); c.fill();
+          for (i = 0; i < 12; i++) { var e = i % 2 ? 1 : -1, v = (i >> 1) / 5, px = e * mix(0.5, 1.02, v) * W, py = mix(hy + 0.35, m + H * 1.1, v), h = mix(0.5, 1.9, v) * s; [0, 1, 2].forEach(function (q) { poly(c, '#0d2f6e', [[px, py - h * (1 - q * 0.2)], [px + h * (0.14 + q * 0.07), py - h * (0.52 - q * 0.2)], [px - h * (0.14 + q * 0.07), py - h * (0.52 - q * 0.2)]]); }); poly(c, '#fff', [[px, py - h], [px + h * 0.07, py - h * 0.77], [px - h * 0.07, py - h * 0.77]]); }
+          // the track it leaves
+          if (p) { c.fillStyle = '#c3d7f5'; c.beginPath(); var A = [], B = []; for (i = 0; i <= 24; i++) { var q = p * i / 24, zz = Math.pow(q, 2.4), r = mix(0.2 * s, D * 1.05, zz) * 0.55, tx = 0.18 * s * (1 - q) + Math.sin(q * 9.4) * (1 - q) * W * 0.6, ty = mix(hy - 0.12 * s, 0, zz) + (m + H * 0.5 - hy) * Math.sin(Math.min(1, q * 1.25) * 3.14) * 0.62 + r * 1.6; A.push([tx - r, ty]); B.unshift([tx + r, ty]); } poly(c, '#c3d7f5', A.concat(B)); }
+          // the buffalo runs up, butts it, and stops on the top
+          if (shade) { var u = on(t, 40, butt), w = 1.7 * s, bx = t < butt ? mix(-1.75 * s, -0.62 * s, u * u) : -0.62 * s - 0.12 * s * ease(on(t, butt, butt + 200)); put(c, shade, 8, t < butt + 40 ? t / 40 % 8 : 1, bx, hy - 0.35 * s + (t < butt ? Math.max(0, 1 - u * 1.6) * 0.25 : 0), w, t < butt ? 0.12 * Math.sin(u * 3) : 0, 1, true); }
+          // snow thrown up by the ball
+          if (p) for (i = 0; i < 14; i++) { var f = (t / 260 + rnd(i)) % 1, d = i % 2 ? 1 : -1; dot(c, '#fff', x + d * R * (0.7 + f * 0.9), y + R * (0.8 - f * 0.8 + f * f), R * 0.2 * (1 - f)); }
         }
-        // the blast: balls of snow thrown outwards; when they cover everything a hole opens in the middle
-        if (t > hit) {
-          var b = out(on(t, hit, hit + 330)), cy = mix(top, 0, b); if (t >= hit + 300) full(c, W, H, m, '#eef4fd');
-          puffs.forEach(function (q, n) { var d = b * q[1] * (D + 0.5) * (1 + g), R = (0.25 + b * 0.95) * q[2] * (1 + g * 0.4); dot(c, ['#ffffff', '#eef4fd', '#c9dbf5'][n % 3], Math.cos(q[0]) * d, cy + Math.sin(q[0]) * d, R); });
-          if (g) { c.globalCompositeOperation = 'destination-out'; var hole = g * (D + 1.2); dot(c, '#000', 0, 0, hole); for (i = 0; i < 18; i++) { var a = i * 0.349; dot(c, '#000', Math.cos(a) * hole, Math.sin(a) * hole, hole * (0.17 + rnd(i) * 0.1)); } c.globalCompositeOperation = 'source-over'; }
-          // pieces of the table fly at you
-          for (i = 0; i < 9; i++) { var u = on(t, hit, hit + 620), aa = i * 0.7 + 3.4, d2 = u * (D + 2.2); if (u === 1) continue; c.save(); c.translate(Math.cos(aa) * d2, mix(top, 0, u) + Math.sin(aa) * d2); c.rotate(i + u * (i % 2 ? 7 : -6)); var z = (0.35 + u * 1.3) * s; c.scale(z, z); if (i % 3 === 2) limb(c, '#0a2558', [[-0.6, 0], [0.6, 0]], 0.12); else { poly(c, '#0a2558', [[-0.6, -0.2], [0.35, -0.24], [0.55, -0.05], [0.4, 0.05], [0.6, 0.22], [-0.6, 0.22]]); poly(c, '#fff', [[-0.54, -0.14], [0.32, -0.18], [0.46, -0.05], [0.31, 0.05], [0.47, 0.15], [-0.54, 0.15]]); } c.restore(); }
+        // the ball: white, shaded below, with marks that roll towards you
+        if (t < hit) {
+          c.save(); c.translate(x, y); c.scale(R, R); dot(c, '#7fa5df', 0, 0, 1.03); dot(c, '#c9dbf5', 0, 0, 1); dot(c, '#fff', -0.08, -0.1, 0.88);
+          c.beginPath(); c.arc(0, 0, 1, 0, 7); c.clip(); for (i = 0; i < 16; i++) { var la = (rnd(i) * 6.28 + roll) % 6.28, lo = (rnd(i + 20) - 0.5) * 2.2; if (Math.cos(la) < 0.05) continue; var bx2 = Math.sin(lo) * 0.95, by = Math.sin(la) * Math.cos(lo) * 0.95, k2 = Math.cos(la); limb(c, '#a9c4ec', [[bx2 - 0.11, by], [bx2, by + 0.06 * k2], [bx2 + 0.11, by]], 0.045 * k2 + 0.01); } c.restore();
+        } else {
+          // it bursts: a ragged hole, and lumps of snow flying past
+          full(c, W, H, m, '#fff'); for (i = 0; i < 20; i++) dot(c, i % 2 ? '#e3ecfb' : '#d2e0f7', Math.cos(i * 2.4) * D * (0.3 + rnd(i) * 0.7), Math.sin(i * 2.4) * D * (0.3 + rnd(i) * 0.7), 0.5 + rnd(i + 4) * 0.5);
+          [['#a9c4ec', 0.22], ['#fff', 0.1], [0, 0]].forEach(function (l) { if (!l[0]) c.globalCompositeOperation = 'destination-out'; c.fillStyle = l[0] || '#000'; c.beginPath(); for (i = 0; i <= 26; i++) { var a = i * 0.24166, j = i % 26, r = g * (D + 1) * (0.85 + (j % 2 ? 0.28 : 0) + rnd(j) * 0.16) + l[1] * Math.min(1, g * 6); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.globalCompositeOperation = 'source-over'; });
+          bits.forEach(function (q, i) { var d = Math.pow(on(t, hit - 10, hit + 420), 0.8) * q[1] * (D + 1.6); if (t < hit + 420) dot(c, i % 3 ? '#fff' : '#c9dbf5', Math.cos(q[0]) * d, Math.sin(q[0]) * d, q[2] * (0.6 + d * 0.4)); });
         }
         wake(c, t, W, H, m);
       });
-      k.shake(hit); k.shake(hit + 90); k.shake(hit + 180);
+      k.shake(butt); k.shake(hit); k.shake(hit + 90); k.shake(hit + 170);
     },
     // a dark storm: each soft flash of blue lightning shows a black panther closer than the last one, and the third is its head right in front of you, which is the logo
     CAR: function (k) {
