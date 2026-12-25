@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'sunrays', 'titanfire', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -677,29 +677,47 @@
     times(6, function (i) { X.note(o, at(0.46 + i * 0.035), 1500 + i % 3 * 260, 0.24, 0.035, { type: 'sawtooth', a: 0.03, to: 1100 + i % 3 * 200, vib: [28, 0.03], lp: [3600, 2200] }); X.noise(o, at(0.46 + i * 0.035), 0.26, 0.3, 'bandpass', 2600, 1500, { q: 3 }); }); honk(0.8, 392, 0.3, 0.09, 0); X.whoosh(o, at(0.8), L * 0.2, 0.7, 300, 5000);
   } });
 
-  // the eye of the storm: it spins overhead, lightning cracks out of it faster and faster, and the last bolt is the logo
-  add('OKC', 1500, function (k) {
-    var W = innerWidth / 2 / k.unit, s = px(k, Math.max(7, W * 2.7)), turn = [[0, 0, 0.8, 0, 0], [0, 0, 0.88, -45, 1, 0.25], [0, 0, 1, -140, 1, 0.75], [0, 0, 1.25, -210, 1, 0.92], [0, 0, 2.6, -280, 0]], hits = [330, 610, 820, 980, 1100, 1190];
-    glow(k, 'rgba(0,125,195,.7)', 1700, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 0.8, 0.3], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
-    k.near(k.sprite('supercell', 2, s, s, 0, '', 0), 0, turn, 1560, 0, { under: true, ease: 'linear' });
-    // the same cloud lit from inside, on for a blink with every bolt
-    var lit = k.sprite('supercell', 2, s, s, 0, '', 1), blink = [{ opacity: 0, offset: 0 }]; hits.forEach(function (t, i) { [[-1, 0], [0, 1], [45, 0.35], [70, 0.9], [105, i > 3 ? 0.35 : 0]].forEach(function (p) { blink.push({ opacity: p[1], offset: (t + p[0]) / 1560 }); }); }); blink.push({ opacity: 1, offset: 0.84 }, { opacity: 1, offset: 1 });
-    var last = -1; lit.firstChild.animate(blink.filter(function (b) { return b.offset > last && (last = b.offset, true); }), { duration: 1560, fill: 'both' }); k.near(lit, 0, turn, 1560, 0, { under: true, ease: 'linear' });
-    // rain driven round with it
-    times(26, function (i) { var a = i * 2.4, r = 1 + i % 5 * 0.55, f = []; times(5, function (j, t) { var b = a - t * 1.1; f.push([Math.cos(b) * r * 1.3, Math.sin(b) * r, 1, b * 57.3 - 78, j && j < 4 ? 0.65 : 0]); }); k.near(k.box(2.5, 60, 'border-radius:9px;background:linear-gradient(transparent,#bfe2ff)'), 0, f, 340, i * 41, { ease: 'linear', gone: true }); });
-    // each bolt runs from the eye to the edge of the screen
-    hits.forEach(function (t, i) {
-      times(i < 2 ? 1 : i < 4 ? 2 : 3, function (j) {
-        var a = [2.2, 0.7, 3.9, 5.3, 1.4, 2.9][i] + j * 2.2, len = 3.2 + i * 0.15, w = px(k, len * 0.78), e = k.pic(i + j & 1 ? 'strike1' : 'strike2', w, px(k, len)), x = Math.cos(a) * len * 0.52, y = Math.sin(a) * len * 0.52;
-        k.near(e, 0, [[x, y, 1, a * 57.3 - 90, 1], [x, y, 1, a * 57.3 - 90, 1, 0.28], [x, y, 1, a * 57.3 - 90, 0.2, 0.36], [x, y, 1.03, a * 57.3 - 90, 1, 0.5], [x, y, 1.03, a * 57.3 - 90, 0]], 190, t, { gone: true, ease: 'linear' });
-      });
-      k.shake(t);
+  // flying through a storm in the dark, then one bolt splits the whole sky in two and the halves slide apart
+  add('OKC', 1520, function (k) {
+    var land = 1520, puff = document.createElement('canvas'), lit = document.createElement('canvas'), hits = [170, 430, 640, 800, 920], split = 1080, open = 1230;
+    // one cloud, twice: dark, and lit from inside
+    [[puff, [46, 58, 88], [12, 16, 30]], [lit, [205, 230, 255], [38, 84, 170]]].forEach(function (p) {
+      p[0].width = 400; p[0].height = 260; var x = p[0].getContext('2d');
+      for (var i = 0; i < 60; i++) { var a = i * 2.4 + rnd(i + 9), r = Math.sqrt((60 - i) / 60), cx = 200 + Math.cos(a) * r * 128, cy = 138 + Math.sin(a) * r * 62 + r * r * 8, s = (72 - r * 28) * (0.6 + rnd(i + 70) * 0.5), g = x.createRadialGradient(cx - s * 0.25, cy - s * 0.4, 0, cx, cy, s), w = 0.5 + 0.5 * rnd(i); function col(q, al) { return 'rgba(' + p[1].map(function (v, n) { return Math.round((v * (1 - q) + p[2][n] * q) * (0.75 + w * 0.25)); }) + ',' + al + ')'; } g.addColorStop(0, col(0.1 + 0.5 * (cy - 60) / 160, 0.6)); g.addColorStop(0.5, col(0.45 + 0.4 * (cy - 60) / 160, 0.42)); g.addColorStop(1, col(1, 0)); x.fillStyle = g; x.fillRect(cx - s, cy - s, s * 2, s * 2); }
     });
-    glow(k, 'rgba(225,243,255,1)', 900, [[0, 0, 0.02, 0, 0], [0, 0, 0.2, 0, 0.8, 0.4], [0, 0, 0.35, 0, 1, 0.75], [0, 0, 2.4, 0, 1, 0.9], [0, 0, 2.6, 0, 0]], 1520, 0); k.flash(1190);
-    k.logo([[0, 0, 0, 0, 0], [0, 0, 0.15, 0, 1, 0.1], [0, 0, 1.4, 0, 1, 0.55], [0, 0, 0.92, 0, 1, 0.78], [0, 0]], 380, 1270); k.shake(1420); k.shake(1500); k.ring(1500, 14);
-    // it stays charged for a moment
-    times(7, function (i) { var a = i * 0.9, h = px(k, 1.1), e = k.pic(i % 2 ? 'strike1' : 'strike2', h * 0.78, h); k.near(e, 0, [[Math.cos(a) * 0.95, Math.sin(a) * 0.95, 0.7, a * 57.3 - 90, 1], [Math.cos(a) * 1.3, Math.sin(a) * 1.3, 1, a * 57.3 - 90, 1, 0.5], [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 1, a * 57.3 - 90, 0]], 170, 1430 + i * 47 % 330, { gone: true, ease: 'linear' }); });
-  }, { hit: X.thunder, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0), L, 0.5, 'bandpass', 220, 700, { a: L * 0.7 }); X.noise(o, at(0), L, 0.2, 'highpass', 5000); [0.22, 0.407, 0.547, 0.653, 0.733, 0.793].forEach(function (p, i) { X.noise(o, at(p), 0.07, 0.5 + i * 0.08, 'highpass', 2400); X.noise(o, at(p + 0.01), 0.45, 0.45 + i * 0.08, 'lowpass', 900, 80); }); X.whoosh(o, at(0.8), L * 0.2, 0.8, 300, 4200); X.blast(o, at(0.94), 0.8); } });
+    film(k, land + 60, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H), go = 9 * (0.45 * t / land + 0.55 * Math.pow(t / land, 2)), i, j, N = 46, flash = 0, side = 0;
+      hits.concat(split).forEach(function (h, n) { var a = t - h; if (a >= 0 && a < 230) { flash = Math.max(flash, (a < 45 || a > 75 && a < 120 ? 1 : 0.35) * (1 - a / 230)); side = n; } });
+      function zig(x0, y0, x1, y1, n, amp, seed) { var l = [[x0, y0]], dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); for (var i = 1; i < n; i++) { var q = i / n, o = (rnd(seed + i * 3) - 0.5) * 2 * amp; l.push([x0 + dx * q - dy / d * o, y0 + dy * q + dx / d * o]); } l.push([x1, y1]); return l; }
+      function line(l) { c.beginPath(); l.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); }
+      function bolt(l, w, a) { c.lineJoin = 'round'; c.lineCap = 'round'; [[7, 'rgba(0,122,193,.22)'], [3.6, 'rgba(70,170,255,.45)'], [1.8, 'rgba(190,230,255,.9)'], [1, '#fff']].forEach(function (s) { c.save(); c.globalAlpha *= a; c.strokeStyle = s[1]; c.lineWidth = w * s[0]; line(l); c.stroke(); c.restore(); }); }
+      function sky() {
+        var g = c.createRadialGradient(0, 0, 0, 0, 0, D * 1.2), f = flash; g.addColorStop(0, 'rgb(' + [24 + f * 130, 60 + f * 130, 120 + f * 125].map(Math.round) + ')'); g.addColorStop(0.45, 'rgb(' + [8 + f * 30, 18 + f * 60, 44 + f * 110].map(Math.round) + ')'); g.addColorStop(1, '#02040a'); c.fillStyle = g; c.fillRect(-W * 2, m - H * 1.2, W * 4, H * 2.4);
+        // the clouds, farthest first
+        var l = []; for (i = 0; i < N; i++) l.push([5.5 - (go + i * 5.5 / N) % 5.5 + 0.12, i]);
+        l.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (p) { var z = p[0], n = p[1], a = n * 2.4 + 0.5, r = 1.35 + rnd(n) * 1.3, x = Math.cos(a) * r / z * 1.5, y = Math.sin(a) * r / z * 1.25, s = 3.4 / z, al = Math.min(1, (5.6 - z) * 0.9) * Math.min(1, z * 2.2); if (Math.abs(x) > W * 2 + s || al <= 0) return; c.globalAlpha = al; c.drawImage(puff, x - s / 2, y - s * 0.32, s, s * 0.65); if (flash) { c.globalAlpha = al * flash * (0.35 + 0.65 * rnd(n + side * 7)); c.drawImage(lit, x - s / 2, y - s * 0.32, s, s * 0.65); } });
+        c.globalAlpha = 1;
+        // rain, straight at you
+        c.strokeStyle = 'rgba(180,215,255,.5)'; c.lineWidth = 0.013; c.beginPath(); for (i = 0; i < 60; i++) { var q = (rnd(i) + go * 0.55) % 1, a = i * 2.4, r = 0.2 + q * q * D * 1.2; c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a) * (r + 0.05 + q * 0.5), Math.sin(a) * (r + 0.05 + q * 0.5)); } c.stroke();
+        // the small bolts
+        hits.forEach(function (h, n) { var a = t - h; if (a < 0 || a > 170) return; var x = W * [-0.62, 0.6, -0.2, 0.78, 0.25][n], l = zig(x + 0.3, m - H * 1.05, x - 0.2, m + H * (0.35 + n * 0.12), 11, 0.24, n * 40), al = (a > 50 && a < 75 ? 0.25 : 1) * (1 - Math.pow(a / 170, 3)); bolt(l, 0.028 + n * 0.006, al); for (var j = 0; j < 3; j++) { var p = l[3 + j * 2]; bolt(zig(p[0], p[1], p[0] + (j % 2 ? -0.9 : 0.9), p[1] + 0.9, 5, 0.13, n * 40 + j * 11), 0.014, al * 0.8); } });
+      }
+      var crack = zig(0.45, m - H * 1.12, -0.45, m + H * 1.12, 15, 0.42, 500); crack[7] = [0.05, 0]; crack[8] = [-0.3, 0.12];
+      var fade = 1 - on(t, land - 40, land + 60);
+      if (t < open) sky(); else {
+        // what is behind the sky
+        c.globalAlpha = fade; var g = c.createRadialGradient(0, 0, 0, 0, 0, D * 1.05); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#a9dcff'); g.addColorStop(1, '#007ac1'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+        var gap = Math.pow(on(t, open, land - 40), 2.1) * (W + 1); c.globalAlpha = 1;
+        if (gap < W + 0.95) [-1, 1].forEach(function (d) { c.save(); c.translate(d * gap, d * gap * 0.12); c.rotate(d * gap * 0.05); line(crack); c.lineTo(d * W * 2.2, m + H * 1.3); c.lineTo(d * W * 2.2, m - H * 1.3); c.closePath(); c.clip(); sky(); c.lineJoin = 'round'; [[0.34, 'rgba(0,122,193,.5)'], [0.16, 'rgba(150,215,255,.8)'], [0.06, '#fff']].forEach(function (s) { c.strokeStyle = s[1]; c.lineWidth = s[0]; line(crack); c.stroke(); }); c.restore(); });
+      }
+      // the big one, top to bottom
+      if (t > split && t < open + 60) { var q = on(t, split, split + 45), n = Math.max(2, Math.ceil(q * crack.length)), pulse = 0.75 + 0.35 * Math.sin(t / 9); bolt(crack.slice(0, n), 0.11 * pulse, 1 - on(t, open, open + 60)); if (q === 1) for (j = 0; j < 8; j++) { var p = crack[1 + j * 2 % 14], d = j % 2 ? -1 : 1; bolt(zig(p[0], p[1], p[0] + d * (1 + rnd(j) * W * 0.8), p[1] + 0.5 + rnd(j + 5) * 1.1, 7, 0.18, 700 + j * 20), 0.024, 1 - on(t, open - 60, open + 40)); } }
+      c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+    }, { under: true });
+    hits.slice(1).forEach(k.shake); [split, split + 80, open].forEach(k.shake); k.flash(split - 40); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.6, 0, 1, 0.1], [0, 0, 1.42, 0, 1, 0.58], [0, 0, 0.93, 0, 1, 0.8], [0, 0]], 400, open + 40);
+    burst(k, 28, function (i) { return spark(k, ['#7cc8ff', '#fdbb30', '#ef3b24'][i % 3], 32); }, 3, 700, land - 10);
+  }, { hit: X.boom, lead: 1.4, fx: function (o, at, L) { X.noise(o, at(0), L, 0.4, 'bandpass', 240, 800, { a: L * 0.6 }); X.noise(o, at(0), L * 0.8, 0.13, 'highpass', 5000); [170, 430, 640, 800, 920].forEach(function (t, i) { X.noise(o, at(t / 1520), 0.07, 0.6, 'highpass', 2600, 700, { pan: [[-0.6, -0.6], [0.6, 0.6], [-0.2, -0.2], [0.7, 0.7], [0.2, 0.2]][i] }); X.boom(o, at(t / 1520), 0.25 + i * 0.05); }); X.noise(o, at(0.71), 0.16, 0.7, 'highpass', 1800, 500); X.thunder(o, at(0.712), 0.65); X.boom(o, at(0.715), 0.5); X.rumble(o, at(0.81), L * 0.2, 0.4); } });
 
   // pick a card: the deck fans out, whirls up into a ring, and folds into one card that turns over and bursts
   add('ORL', 1500, function (k) {
