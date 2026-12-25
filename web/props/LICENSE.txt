@@ -4,5 +4,5 @@ ladle, lasso, lava, leather, molten, moon, nugget, oldbell, oldglory, perch, plu
 rock, rubble, scope, shards, silverlion, sledge, storm, strike1, strike2, swell, tigerface, titanfire, titanfist,
 titanlit, twister, whitestar and workboot were drawn for this game.
 So were the NBA ones: basketball, bearhead, brick, buck, card, checker, clipper, coin, crown, crystalball, curtain,
-desert, fir, goldnote, hawk, hive, hornet, horse, minecart, mineframe, mthood, pelican, press, racecar, rapier,
-raptoreye, rocket, rowel, runes, salmon, sax, skyline, slot, splash, sunrays, supercell and wolfhowl.
+desert, fir, goldnote, hawk, horse, minecart, mineframe, mthood, pelican, press, racecar, rapier, raptoreye, rocket,
+rowel, runes, salmon, sax, skyline, slot, splash, sunrays, supercell and wolfhowl.

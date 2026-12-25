@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -167,28 +167,39 @@
     k.logo([[0, 0, 0.9, 0, 0], [0, 0, 0.95, 0, 1, 0.05], [0, 0, 1.45, 0, 1, 0.55], [0, 0, 0.94, 0, 1, 0.8], [0, 0]], 400, land - 210);
   }, { hit: X.ping, fx: function (o, at, L) { times(30, function (i, t) { X.noise(o, at(t * 0.72), 0.02, 0.42, 'bandpass', 1500 + i % 2 * 500); }); [560, 850, 1180].forEach(function (s, i) { X.kick(o, at(s / 1560), 0.9); X.clang(o, at(s / 1560), 0.4, 420 + i * 90); X.bell(o, at(s / 1560), 0.5, [523, 659, 1047][i]); }); times(9, function (i) { X.bell(o, at(0.77 + i * 0.026), 0.3, i % 2 ? 1568 : 1319); }); X.sparkle(o, at(0.78), 30, 0.9, 0.7); times(16, function (i) { X.ping(o, at(0.8) + i * 0.045, 0.35); }); } });
 
-  // a hornets' nest hums, shakes and splits, the swarm pours out at you, and the biggest one goes for the screen
-  add('CHA', 1520, function (k) {
-    var W = innerWidth / 2 / k.unit, w = px(k, 2.7), h = w * 640 / 520, y = -0.35, nest = [[0, y - 4, 1], [0, y, 1, 0, 1, 0.16]];
-    glow(k, 'rgba(0,150,170,.75)', 1500, [[0, 0, 0.4, 0, 0], [0, 0, 0.8, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1540, 0);
-    times(12, function (i, t) { nest.push([(i % 2 ? 1 : -1) * 0.07 * t, y, 1 + t * 0.09, (i % 2 ? 1 : -1) * (1 + t * 5), 1, 0.2 + t * 0.55]); }); nest.push([0, y + 4.8, 1.2, 28]);
-    k.near(k.pic('hive', w, h), 0, nest, 980, 0, { ease: 'linear', gone: true, under: true });
-    function hornet(size, list, ms, delay, right) { k.near(k.sprite('hornet', 3, size, size * 0.821, 60), 0, list, ms, delay, { flip: right, ease: 'linear', gone: true }); }
-    // a few guard it
-    times(5, function (i, t, s) { var f = []; times(9, function (j, q) { var a = i * 1.26 + q * 5 * s; f.push([Math.cos(a) * 1.45, y + Math.sin(a) * 0.8 + Math.sin(j * 2.3 + i) * 0.12, 0.8 + 0.25 * Math.sin(a), Math.sin(j * 1.7) * 14, j ? 1 : 0]); }); hornet(150 + i % 3 * 40, f, 800, 60 + i * 40, i % 2); });
-    // everybody out
-    times(34, function (i) {
-      var a = i * 2.4, c = Math.cos(a), s = Math.sin(a), far = 1.25 * Math.hypot(innerWidth, innerHeight) / 2 / k.unit + 1.4, j = i % 2 ? 0.35 : -0.35;
-      hornet(px(k, 1.25), [[-0.15, y + 0.5, 0.08, 0, 0], [c * 0.5 - s * j, s * 0.5 + c * j, 0.55, c * 14, 1, 0.3], [c * 1.5 + s * j, s * 1.4 - c * j, 1.1, -c * 14, 1, 0.62], [c * far, s * far, 2 + i % 3 * 0.7, c * 20]], 560 + i % 3 * 70, 540 + i * 15, c > 0);
+  // hundreds of hornets pour in from every side and build one giant hornet, and it stings the screen
+  add('CHA', 1500, function (k) {
+    var land = 1500, bugs = [];
+    // the giant one from above, stinger down: [middle x, y, half width, half height, turn, how many, color]
+    [[0, -1.32, 0.36, 0.28, 0, 24, 1], [0, -0.72, 0.44, 0.4, 0, 34, 2], [0, 0.5, 0.5, 0.98, 0, 88, 3], [0, 1.72, 0.05, 0.34, 0, 9, 2]].forEach(function (b) { for (var i = 0; i < b[5]; i++) { var r = Math.sqrt((i + 0.5) / b[5]), a = i * 2.4; bugs.push([b[0] + Math.cos(a) * r * b[2], b[1] + Math.sin(a) * r * b[3], b[6], 0]); } });
+    [-1, 1].forEach(function (d) {
+      for (var i = 0; i < 74; i++) { var big = i < 48, n = big ? 48 : 26, r = Math.sqrt((big ? i + 0.5 : i - 47.5) / n), a = i * 2.4, x = 1 + Math.cos(a) * r, y = Math.sin(a) * r * 0.3, q = big ? -0.42 : 0.35, l = big ? 0.98 : 0.68; bugs.push([d * (0.32 + (x * Math.cos(q) - y * Math.sin(q)) * l), -0.62 + (big ? 0 : 0.35) + (x * Math.sin(q) + y * Math.cos(q)) * l, 0, d]); }
+      for (i = 0; i < 27; i++) { var g = i / 9 | 0, u = i % 9 / 8; bugs.push([d * (0.4 + Math.min(u, 0.5) * 1.1 + Math.max(0, u - 0.5) * 0.3), -0.75 + g * 0.3 + (g - 1) * u * 0.7 + Math.max(0, u - 0.5) * 0.7, 2, 0]); }
+      for (i = 0; i < 6; i++) bugs.push([d * (0.12 + i * 0.07), -1.55 - i * 0.1 + i * i * 0.006, 2, 0]);
     });
-    [300, 470, 640, 760].forEach(function (t) { k.shake(t); });
-    hornet(px(k, 3.6), [[W + 1, -2.4, 0.2, 0], [0.7, -0.5, 0.5, 14, 1, 0.4], [0.35, 0.1, 0.62, -6, 1, 0.62], [0.1, -0.1, 0.8, 4, 1, 0.76], [-0.2, 0.5, 4.2, -14]], 580, 960); k.flash(1390);
-    k.logo([[0, 0, 3, 0, 0], [0, 0, 2.6, 0, 1, 0.1], [0, 0, 0.86, 0, 1, 0.55], [0, 0]], 420, 1420); k.shake(1520); k.ring(1520, 14);
-    burst(k, 22, function (i) { return spark(k, i % 2 ? '#12b5c4' : '#7a4dff', 30); }, 2.8, 560, 1510, { drop: 0.1 });
-  }, { hit: function () {}, lead: 3, fx: function (o, at, L) {
-    times(7, function (i) { X.note(o, at(i < 3 ? 0.02 : 0.42), 165 + i * 21, L * (i < 3 ? 0.9 : 0.5), i < 3 ? 0.08 : 0.15, { type: 'sawtooth', a: 0.12, vib: [24 + i * 3, 0.06], lp: [700, 2300], to: 200 + i * 24 }); });
-    [0.2, 0.31, 0.42, 0.5].forEach(function (p) { X.tom(o, at(p), 0.5, 95); }); X.noise(o, at(0.5), 0.25, 0.7, 'bandpass', 900, 300); X.note(o, at(0.66), 120, L * 0.33, 0.42, { type: 'sawtooth', a: 0.1, vib: [30, 0.07], lp: [700, 2800], to: 230 }); X.noise(o, at(1), 0.12, 0.9, 'highpass', 2600);
-  } });
+    film(k, land + 60, function (c, t, W, H, m) {
+      var fit = Math.min(1.05, W / 2.05, H / 2.3), hit = on(t, 1190, land - 40), zoom = fit * (1 - 0.16 * Math.sin(on(t, 1080, 1240) * 3.14) + Math.pow(hit, 3) * 9), up = out(on(t, 0, 500)), i;
+      var g = c.createRadialGradient(0, m, 0, 0, m, Math.max(W, H) * 1.25); g.addColorStop(0, 'rgba(0,150,165,' + up + ')'); g.addColorStop(0.5, 'rgba(40,24,110,' + up + ')'); g.addColorStop(1, 'rgba(10,5,40,' + up + ')'); c.globalAlpha = 1 - on(t, land - 20, land + 60); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // honeycomb behind them, lighting up in a wave
+      c.lineWidth = 0.035; var R = 0.62;
+      for (var gx = -Math.ceil(W / (R * 1.5)); gx <= W / (R * 1.5) + 1; gx++) for (var gy = -Math.ceil(H / (R * 1.732)) - 1; gy <= H / (R * 1.732) + 1; gy++) { var hx = gx * R * 1.5, hy = m + (gy + (gx & 1) / 2) * R * 1.732, wave = Math.max(0, Math.sin(Math.hypot(hx, hy - m) * 1.1 - t / 95)); c.strokeStyle = 'rgba(120,235,235,' + (0.1 + wave * 0.4) * up + ')'; c.beginPath(); for (i = 0; i < 6; i++) c[i ? 'lineTo' : 'moveTo'](hx + Math.cos(i * 1.0472) * R * 0.94, hy + Math.sin(i * 1.0472) * R * 0.94); c.closePath(); c.stroke(); }
+      var flap = Math.cos(t / 16) * on(t, 850, 950);
+      c.translate(0, m * 0.35 - hit * hit * fit * 14); c.scale(zoom, zoom);
+      bugs.forEach(function (b, i) {
+        var a = rnd(i) * 6.283, far = (Math.hypot(W, H) + 0.6) / fit, p = on(t, rnd(i + 400) * 330, 640 + rnd(i + 800) * 260), e = p * p * (3 - 2 * p), swirl = Math.sin(e * 3.14) * (i % 2 ? 1.5 : -1.5);
+        var tx = b[3] ? b[3] * (0.32 + (Math.abs(b[0]) - 0.32) * (0.88 + 0.12 * flap)) : b[0], ty = b[1] + (b[3] ? (Math.abs(b[0]) - 0.32) * 0.16 * flap : 0), x = Math.cos(a) * far * (1 - e) + tx * e - Math.sin(a) * swirl, y = Math.sin(a) * far * (1 - e) + ty * e + Math.cos(a) * swirl;
+        x += Math.sin(t / 21 + i) * 0.018; y += Math.cos(t / 18 + i * 2) * 0.018;
+        var col = b[2] === 0 ? '#b9fbff' : b[2] === 1 ? '#ffc62e' : b[2] === 2 ? '#12081f' : Math.floor((b[1] + 0.5) / 0.28) % 2 ? '#12081f' : '#ffc62e', turn = p < 1 ? a + (i % 2 ? -0.7 : 0.7) * (1 - 2 * e) - 1.57 : b[3] ? b[3] * 1.3 : 0;
+        c.save(); c.translate(x, y); c.rotate(turn);
+        c.fillStyle = b[2] ? 'rgba(210,250,255,.55)' : 'rgba(210,250,255,.4)'; c.beginPath(); c.ellipse(-0.07, -0.01, 0.065, 0.03, 0.5, 0, 7); c.ellipse(0.07, -0.01, 0.065, 0.03, -0.5, 0, 7); c.fill();
+        c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, 0.05, 0.088, 0, 0, 7); c.fill(); if (p < 1) { c.fillStyle = '#12081f'; c.fillRect(-0.05, -0.015, 0.1, 0.03); }
+        c.restore();
+      });
+    }, { under: true });
+    k.shake(910); k.shake(land - 60); k.shake(land); k.flash(land - 130); k.ring(land, 14);
+    k.logo([[0, 0, 2.4, 0, 0], [0, 0, 2, 0, 1, 0.25], [0, 0, 0.88, 0, 1, 0.65], [0, 0]], 380, land - 100, 'ease-in');
+    burst(k, 24, function (i) { return spark(k, i % 2 ? '#00b7c3' : '#ffc62e', 28); }, 2.8, 700, land);
+  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [0, 7, 12].forEach(function (n, i) { X.note(o, at(0), 148 * Math.pow(2, n / 12), L * 0.98, 0.16, { type: 'sawtooth', a: L * 0.5, to: 205 * Math.pow(2, n / 12), vib: [27 + i * 4, 0.07], lp: [900, 2600] }); }); times(10, function (i, t) { X.note(o, at(t * 0.5), 260 + i % 4 * 45, 0.24, 0.1, { type: 'sawtooth', a: 0.08, to: 190, vib: [30, 0.06], lp: [1800, 900], pan: i % 2 ? 0.8 : -0.8 }); }); X.whoosh(o, at(0.8), L * 0.19, 0.9, 400, 4200); X.slash(o, at(0.95), 0.7, 0); } });
 
   // something hits a brick wall from behind: once, twice, and the third time a bull comes through it
   add('CHI', 1450, function (k) {
