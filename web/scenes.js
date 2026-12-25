@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -601,14 +601,35 @@
       });
       k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
     },
-    // just the Gjallarhorn: it lifts out of the dark, sounds once, and the logo comes out with the note
+    // a cartoon Gjallarhorn swings up, fills up with breath and sounds, and its rings of gold and purple roll out over the whole screen, the last one with the logo inside
     MIN: function (k) {
-      var z = k.zoom, m = z / k.unit, W = innerWidth / 2 / k.unit, hw = Math.min(820, innerWidth / z * 0.94), hh = hw * 0.622, blow = 760, end = 1180, mx = -hw * m * 0.3, my = -hh * m * 0.18;
-      k.near(k.box(1500, 1100, 'border-radius:50%;background:radial-gradient(closest-side,rgba(96,40,170,.55),transparent)'), 0, [[0, 0, 0.7, 0, 0], [0, 0, 0.9, 0, 0.8, 0.4], [0, 0, 1, 0, 0.8, 0.62], [0, 0, 1.3, 0, 1, 0.7], [0, 0, 1.3, 0, 0]], end + 150, 0, { under: true, ease: 'linear' });
-      k.near(k.pic('gjallar', hw, hh), 0, [[0.1, 0.5, 0.94, -12, 0], [0, 0.03, 1, 1, 1, 0.38], [0, 0, 1, 0, 1, 0.5], [0.08, 0.06, 0.98, -4, 1, 0.61], [-0.04, -0.02, 1.05, 3, 1, 0.67], [0, 0, 1.03, 1, 1, 0.76], [0.02, 0.01, 1.03, 1, 1, 0.84], [0.3, 0.2, 0.98, -3, 0]], end, 0, { under: true });
-      times(4, function (i) { k.near(k.box(230, 110, 'border-radius:50%;border:6px solid rgba(255,205,100,.95);box-shadow:0 0 24px #ffb52e,inset 0 0 20px rgba(255,190,70,.5)'), 0, [[mx, my, 0.55, -20, 0], [mx - 0.2, my - 0.25, 1.1, -20, 0.95, 0.18], [mx - 1.1, my - 1.2, 4.2, -20, 0]], 640, blow - 10 + i * 100, { ease: OUT }); });
-      k.shake(blow); k.shake(blow + 110); k.shake(blow + 220);
-      k.logo([[mx, my, 0.05, -20, 0], [mx - 0.1, my - 0.2, 0.3, -14, 1, 0.2], [mx * 0.5, -0.45, 1, -5, 1, 0.55], [0, 0.03, 1.14, 1, 1, 0.82], [0, 0]], 720, blow + 60, 'ease-in-out'); k.ring(blow + 640, 12);
+      var land = 1500, blow = 700, open = 1080, ink = '#1b0a33', gold = '#ffc62f', M = 30;
+      function mid(u) { var v = 1 - u, a = v * v * v, b = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u; return [a * -1.1 + b * -0.75 + d * 0.65 + e * 1.35, a * -0.35 + b * 0.95 + d * 0.95 + e * -0.6]; }
+      // the horn, about 2.8 wide, its bell at the left. fat: how much the bell swells
+      function horn(c, fat) {
+        var L = [], R = [], i;
+        for (i = 0; i <= M; i++) { var u = i / M, p = mid(u), q = mid(Math.min(1, u + 0.01)), o = mid(Math.max(0, u - 0.01)), a = Math.atan2(q[1] - o[1], q[0] - o[0]), w = (0.075 + 0.5 * Math.pow(1 - u, 1.5)) * (1 + fat * Math.pow(1 - u, 3)); L.push([p[0] + Math.sin(a) * w, p[1] - Math.cos(a) * w]); R.push([p[0] - Math.sin(a) * w, p[1] + Math.cos(a) * w]); }
+        function part(col, a, b, f, g) { var A = [], B = []; for (var j = a; j <= b; j++) { A.push([mix(L[j][0], R[j][0], f || 0), mix(L[j][1], R[j][1], f || 0)]); B.unshift([mix(L[j][0], R[j][0], g || 1), mix(L[j][1], R[j][1], g || 1)]); } poly(c, col, A.concat(B)); }
+        function line(w) { c.strokeStyle = ink; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); }
+        // the strap
+        c.lineCap = 'round'; [[ink, 0.15], [gold, 0.07]].forEach(function (l) { c.strokeStyle = l[0]; c.lineWidth = l[1]; c.beginPath(); c.moveTo(R[9][0], R[9][1]); c.bezierCurveTo(-0.1, 1.75, 0.75, 1.65, R[21][0], R[21][1]); c.stroke(); });
+        part('#f7ead0', 0, M); line(0.16); part('#f7ead0', 0, M); part('#e2c99a', 0, M, 0.66, 1); part('#fffaf0', 6, 24, 0.12, 0.24);
+        // the bands: gold, purple with a zigzag, gold
+        [[0, 3, gold], [7, 8, gold], [8, 13, '#6a35ad'], [13, 14, gold], [20, 22, gold], [27, M, gold]].forEach(function (b) { part(b[2], b[0], b[1]); part(b[2] === gold ? '#e09a10' : '#4f2683', b[0], b[1], 0.66, 1); part('rgba(0,0,0,0)', b[0], b[1]); line(0.045); });
+        c.strokeStyle = gold; c.lineWidth = 0.06; c.beginPath(); for (i = 0; i <= 8; i++) { var j = i % 2 ? 9 : 12, f = 0.06 + i * 0.11; c.lineTo(mix(L[j][0], R[j][0], f), mix(L[j][1], R[j][1], f)); } c.stroke();
+        // the bell's mouth
+        c.save(); c.translate(-1.1, -0.35); c.rotate(-0.26); var W = Math.hypot(L[0][0] - R[0][0], L[0][1] - R[0][1]) / 2; dot(c, ink, 0, 0, W + 0.1, 0.34 + fat * 0.1); dot(c, gold, 0, 0, W + 0.03, 0.27 + fat * 0.1); dot(c, ink, 0, 0, W - 0.07, 0.19 + fat * 0.08); dot(c, '#3a1764', 0, 0.05, W - 0.16, 0.12 + fat * 0.06); c.restore();
+      }
+      reveal(k, open, land + 40, '#fff,#ece0fb 32%,#9a68d8 72%,#4f2683', 0.86, 420, { at: open + 60 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1.35, W * 0.62), D = Math.hypot(W, H + Math.abs(m)) + 0.4, up = out(on(t, 60, 480)), puff = ease(on(t, 480, 660)) * (1 - ease(on(t, 660, 720))), go = on(t, blow, blow + 60), bx = -1.1 * s, by = m - 0.55 * s, q, r, x, y;
+        full(c, W, H, m, '#4f2683'); for (i = 0; i < 12; i++) { var a = i * 0.5236 + t / 5200; poly(c, '#5b2f94', [[0, m], [Math.cos(a) * 12, m + Math.sin(a) * 12], [Math.cos(a + 0.26) * 12, m + Math.sin(a + 0.26) * 12]]); }
+        c.save(); c.translate(0, m + (1 - up) * (H + 2) + puff * 0.12); c.rotate((1 - up) * 0.7 - puff * 0.1 + go * (0.06 + Math.sin(t / 13) * 0.012)); c.scale(s * (1 - puff * 0.06), s * (1 + puff * 0.05)); c.translate(0, -0.2); horn(c, go * (0.14 + 0.05 * Math.sin(t / 24)) - puff * 0.08); c.restore();
+        // rings out of the bell, each one filled, moving to the middle as they grow; the last is the way through
+        for (i = 0; i < 7; i++) { q = on(t, blow + i * 63, blow + i * 63 + 440); if (!q) continue; r = 0.1 + Math.pow(q, 1.7) * D * 1.05; x = mix(bx, 0, Math.min(1, q * 1.3)); y = mix(by, 0, Math.min(1, q * 1.3)); var sq = mix(0.5, 1, Math.min(1, q * 1.5)); if (i === 6) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', x, y, r, r * sq); c.globalCompositeOperation = 'source-over'; } else { dot(c, ink, x, y, r + 0.06, r * sq + 0.06); dot(c, [gold, '#7b45c4', '#fff3cf'][i % 3], x, y, r, r * sq); } }
+        wake(c, t, W, H, m);
+      });
+      [blow, blow + 110, blow + 220, blow + 330].forEach(k.shake);
     },
     // shadow minutemen march up over a hill against the stripes of a flag, raise their muskets and fire, and the smoke rolls over you and clears on the logo
     NE: function (k) {
