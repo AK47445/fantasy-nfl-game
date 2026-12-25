@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
+  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -903,29 +903,27 @@
       k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 0, 0.22], [0, 0, 1.25, 0, 1, 0.24], [0, 0, 1.2, 0, 1, 0.44], [0, 0]], 800, burst, 'linear'); k.shake(2400); k.ring(2400, 14);
       times(24, function (i) { var a = i * 0.2618, r = 1.5 + i % 4 * 0.5, s = 6 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 12px 3px #ff7a10'), 0, [[0, 0, 1, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.85, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.35, Math.sin(a) * r - 0.5, 0.2, 0, 0]], 900, burst + 90 + i % 3 * 35, { gone: true, ease: OUT }); });
     },
-    // gold rank stripes march in from every side in step, then rank after rank of giant ones marches down the screen, and the logo is behind the last one
+    // a steel radar scope picks up a target, locks on, and the glass bursts to show what it found
     WAS: function (k) {
-      var land = 1740, beat = 145, gold = '#ffb612', red = '#5a1414', from = 560;
-      function vee(c, color, x, y, w, h, thick) { poly(c, color, [[x - w, y - h], [x, y], [x + w, y - h], [x + w, y - h - thick], [x, y - thick], [x - w, y - h - thick]]); }
-      function step(t) { var n = t / beat, i = Math.floor(n); return i + ease(Math.min(1, (n - i) * 1.5)); } // marching: a step, a short stop, a step
-      reveal(k, 1000, land + 40, '#fff,#fff0cf 32%,#e8b040 68%,#5a1414', 0.86, 480, { at: 1330 });
-      film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, s = Math.min(1, W / 2.4), th = 0.66, dip = W * 0.62, total = H * 2 + dip + 0.7, n = Math.ceil((total + 0.4) / th / 2) * 2 + 1, steps = step(t - from) / step(land - 20 - from), lead = m - H + steps * (total + n * th + 0.1), tail = lead - n * th;
-        if (tail < m - H) {
-          full(c, W, H, m, red); for (i = -9; i < 10; i++) { c.fillStyle = '#691a1a'; c.save(); c.translate(i * 0.8, m); c.fillRect(-0.2, -H - 0.5, 0.4, H * 2 + 1); c.restore(); }
-          // squads of three stripes under a star, from the left, the right, above and below
-          [[-1, 0, 0], [1, 0, 0], [0, -1, 1], [0, 1, 1], [-1, -1, 2], [1, -1, 2], [-1, 1, 3], [1, 1, 3]].forEach(function (d) {
-            var q = Math.max(0, step(t - d[2] * 60 + 60) * 0.3), p = Math.max(0.06, 1 - q * 0.7), z = 0.62 * s, x = d[0] * (W + 0.8) * (d[1] ? p * 0.75 + 0.18 : p + 0.02) , y = m + d[1] * (H + 1) * (d[0] ? p * 0.62 + 0.3 : p + 0.02);
-            if (!d[0]) y = m + d[1] * (H + 1) * (p * 0.7 + 0.25); if (!d[1]) x = d[0] * (W + 0.9) * (p * 0.75 + 0.22);
-            for (j = 0; j < 3; j++) { vee(c, '#2b0707', x, y + (j * 0.34 + 0.06) * z, 0.72 * z, 0.42 * z, 0.23 * z); vee(c, gold, x, y + j * 0.34 * z, 0.72 * z, 0.42 * z, 0.23 * z); }
-            c.fillStyle = '#fff'; c.beginPath(); for (j = 0; j < 10; j++) { var r = (j % 2 ? 0.1 : 0.24) * z, a = j * 0.6283 - 1.571; c[j ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y - 0.75 * z + Math.sin(a) * r); } c.fill();
-          });
-        }
-        // the big ranks
-        if (t > from) for (i = 0; i < n; i++) { j = lead - i * th; if (j < m - H - 0.1 || j - dip - th > m + H + 0.1) continue; vee(c, i % 2 ? red : gold, 0, j, W + 0.3, dip * (W + 0.3) / W, th + 0.01); if (!(i % 2)) vee(c, '#fff', 0, j - th * 0.1, W + 0.3, dip * (W + 0.3) / W, 0.05); }
-        wake(c, t, W, H, m);
+      var R = 900, gold = '#FFB612', G = R * 0.8, small = Math.min(1, innerHeight / (R * k.zoom) * 1.05, innerWidth / (R * k.zoom) * 1.15);
+      k.near(k.pic('scope', R, R), 0, [[0, 0, 0.3, -30, 0], [0, 0, small, 0, 1, 0.16], [0, 0, small, 0, 1, 0.995], [0, 0, small, 0, 0]], 1000, 60, { under: true, ease: 'ease-out' });
+      k.near(k.box(G, G, 'border-radius:50%;background:conic-gradient(transparent 0 68%,rgba(255,150,18,.1) 72%,rgba(255,205,90,.8) 99.4%,#fff 100%)'), 0, [[0, 0, small, -90, 0], [0, 0, small, -40, 1, 0.08], [0, 0, small, 590, 1, 0.98], [0, 0, small, 600, 0]], 910, 150, { under: true, ease: 'linear' });
+      [[-1.3, -0.8, 260], [1.1, -1.1, 360], [1.5, 0.7, 480], [-0.9, 1.2, 600], [-1.5, 0.4, 700]].forEach(function (b) { k.near(k.box(60, 60, 'border-radius:50%;background:radial-gradient(closest-side,#fffbe6 18%,rgba(255,190,40,.8) 34%,rgba(255,140,0,.25) 65%,transparent)'), 0, [[b[0] * small, b[1] * small, 0.2, 0, 0], [b[0] * small, b[1] * small, 1.5, 0, 1, 0.15], [b[0] * small, b[1] * small, 1, 0, 0.7, 0.5], [b[0] * small, b[1] * small, 1, 0, 0]], Math.min(700, 1050 - b[2]), b[2]); });
+      k.near(k.box(150, 150, 'border-radius:50%;background:radial-gradient(closest-side,#fff 22%,rgba(255,190,40,.9) 34%,rgba(255,120,0,.3) 62%,transparent)'), 0, [[0, 0, 0, 0], [0, 0, 1.2, 0, 1, 0.25], [0, 0, 0.7, 0, 1, 0.5], [0, 0, 1.4, 0, 1, 0.8], [0, 0, 4, 0, 0]], 560, 480);
+      // the lock: four steel corners spin in, blink twice
+      times(4, function (i) {
+        var x = i % 2 ? 1 : -1, y = i > 1 ? 1 : -1, c = k.box(92, 92, 'filter:drop-shadow(0 0 9px ' + gold + ')');
+        c.appendChild(k.box(92, 92, 'margin:0;background:linear-gradient(135deg,#fff,#ffd978 40%,#a8740c);clip-path:polygon(' + [[0, 0], [100, 0], [100, 16], [16, 16], [16, 100], [0, 100]].map(function (p) { return (x < 0 ? p[0] : 100 - p[0]) + '% ' + (y < 0 ? p[1] : 100 - p[1]) + '%'; }).join() + ')'));
+        k.near(c, 0, [[x * 2.6, y * 1.7, 1.3, x * y * 60, 0], [x * 0.72, y * 0.72, 1, 0, 1, 0.35], [x * 0.78, y * 0.78, 1, 0, 0.2, 0.42], [x * 0.72, y * 0.72, 1, 0, 1, 0.49], [x * 0.78, y * 0.78, 1, 0, 0.2, 0.56], [x * 0.72, y * 0.72, 1, 0, 1, 0.63], [x * 1.05, y * 0.95, 1, 0, 1, 0.8], [x * 1.9, y * 1.5, 1.2, 0, 0]], 1050, 520);
       });
-      times(8, function (i) { k.shake(from + i * beat); });
+      // it blows apart in wedges
+      times(9, function (i) {
+        var a = i * 0.698, b = a + 0.698, m = (a + b) / 2, p = k.pic('scope', R, R), at = function (q, r) { return 50 + Math.cos(q) * r + '% ' + (50 + Math.sin(q) * r) + '%'; }; p.style.clipPath = 'polygon(' + [at(m, 6 + i % 3 * 5), at(a, 34), at(a - 0.05, 72), at(b - 0.05, 72), at(b, 34)].join() + ')';
+        k.near(p, 0, [[0, 0, small, 0, 1], [Math.cos(m) * 1.6, Math.sin(m) * 1.4, small * 1.15, (i % 2 ? 1 : -1) * 24, 1, 0.4], [Math.cos(m) * 4.6, Math.sin(m) * 3.6 + 1.4, small * 1.4, (i % 2 ? 1 : -1) * 70, 0]], 720, 1045, { ease: OUT, gone: true });
+      });
+      times(26, function (i) { var a = i * 0.2417, r = 1.3 + i % 4 * 0.6, s = 14 + i % 3 * 12; k.near(k.box(s, s * 1.6, 'background:linear-gradient(130deg,rgba(255,255,255,.95),rgba(255,190,90,.35) 45%,rgba(120,20,20,.8));clip-path:polygon(' + (i % 2 ? '40% 0,100% 60%,0 100%' : '0 10%,100% 0,60% 100%') + ')'), 0, [[Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0.6, a * 57], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, a * 57 + 200, 1, 0.45], [Math.cos(a) * r * 1.4, Math.sin(a) * r * 0.8 + 1.5, 0.9, a * 57 + 420, 0]], 850, 1050, { ease: OUT, gone: true }); });
+      k.flash(1050); k.shake(1080);
+      k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.8, 0, 1, 0.2], [0, 0]], 420, 1040, OUT);
     }
   };
 
