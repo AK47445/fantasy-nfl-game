@@ -226,8 +226,8 @@
         });
         return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
-      var playing = w.games.some(function (g) { return g.state === 'in'; }), done = w.games.every(function (g) { return g.state === 'post'; });
-      $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final. Kickers are estimated from the box score.' : playing ? 'Games are on. Scores update every minute.' : 'Points start counting at kickoff.';
+      var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; }), done = w.games.every(function (g) { return g.state === 'post'; });
+      $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final. Kickers are estimated from the box score.' : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at kickoff.';
       $('wkBody').innerHTML = teams.map(function (t, i) {
         return '<div class="panel st wk-team"><div class="st-top"><span class="place">' + (i + 1) + '</span><b>' + esc(t.name) + (t.ai ? ' <small>CPU</small>' : '') + '</b><span class="tp">' + fmt(t.total) + '</span></div>' +
           '<div class="wk-rows">' + t.rows.map(function (r) {
