@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'falcon', 'fireball', 'grizzly', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'staff', 'storm', 'strike1', 'strike2', 'subdoor', 'subway', 'sunrays', 'swell', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'net', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -26,21 +26,21 @@
   function dust(k, n, y, tint, delay) { times(n, function (i, t, s) { k.near(k.paint('puff', tint), 260, [[s * 0.2, y, 0.3, i * 50, 0], [s * (0.6 + t * 1.3), y - i % 3 * 0.15, 1, i * 50 + 30, 0.85, 0.35], [s * (1 + t * 2.1), y - 0.1 - i % 3 * 0.25, 1.6, i * 50 + 60, 0]], 650, delay, { ease: OUT, gone: true }); }); }
 
   /* ---------------- the teams ---------------- */
-  // a ball goes up, a red hawk snatches it out of the air, and drops it from high above: it lands as the logo
-  add('ATL', 1010, function (k) {
-    var red = 'sepia(1) hue-rotate(-38deg) saturate(2.6) brightness(.62) contrast(1.25)', W = innerWidth / 2 / k.unit, d = aim(-W, -1.7);
-    glow(k, 'rgba(200,16,46,.7)', 1200, [[0, 0, 0.3, 0, 0], [0, 0, 1, 0, 1, 0.5], [0, 0, 1.4, 0, 0]], 1100, 0);
-    k.near('basketball', px(k, 0.8), [[0.25, 5, 1, 0], [0, 0.32, 1, 200, 1, 0.8], [-0.02, 0.24, 1, 230]], 430, 0, { ease: 'cubic-bezier(.1,.6,.5,1)', gone: true });
-    function hawk(size, list, ms, delay, turn, o) { k.near(k.sprite('falcon', 6, px(k, size), px(k, size * 1.067), 230, 'filter:' + red), 0, list, ms, delay, Object.assign({ ease: 'linear' }, o)); }
-    // down from the right, over the ball, and away up to the left with it
-    hawk(2.7, [[W + 1.6, -3, 0.7, -38], [0.3, -0.42, 1, -14, 1, 0.5], [-0.4, -0.5, 1, 8, 1, 0.6], [-W - 1.8, -3.4, 1.15, 24]], 880, 0);
-    k.near('basketball', px(k, 0.8), [[-0.02, 0.24, 1, 230], [-0.42, 0.2, 1, 235, 1, 0.23], [-W - 1.8, -2.6, 1.15, 250]], 450, 430, { ease: 'linear', gone: true });
-    k.shake(440); burst(k, 9, function (i) { var s = 80 + i % 3 * 24; return k.sprite('plume', 5, s * 0.275, s, 0, '', 0); }, 1.5, 620, 440);
-    // the drop
-    k.near('basketball', px(k, 1.4), [[0, -3.4, 1, 0], [0, 0, 1, 300]], 240, 770, { ease: FALL, gone: true });
-    k.logo([[0, 0, 1.45, 0, 0], [0, 0, 1.45, 0, 1, 0.02], [0, 0, 0.86, 0, 1, 0.4], [0, 0]], 380, 1005); k.shake(1010); k.ring(1010, 12);
-    burst(k, 18, function (i) { var s = 90 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', i % 4 ? 0 : 1); }, 2.6, 780, 1000); dust(k, 6, 0.6, 'none', 1000);
-  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { X.whoosh(o, at(0), L * 0.38, 0.6, 400, 2600, [0.8, 0]); X.flaps(o, at(0.4), 4, 0.08, 0.4); X.whoosh(o, at(0.78), L * 0.22, 0.6, 2600, 500); } });
+  // hawks race across the screen from every side, one big one sweeps past, and the logo is there behind it
+  add('ATL', 1330, function (k) {
+    function hawk(size, a, off, ms, delay, blur) { // flies straight across, heading a (radians), passing off to one side of the logo
+      var c = Math.cos(a), s = Math.sin(a), d = aim(c, s), far = Math.min((innerWidth / 2 + size * k.zoom) / Math.max(0.01, Math.abs(c)), (innerHeight / 2 + size * k.zoom) / Math.max(0.01, Math.abs(s))) / k.unit + 0.8, x = -s * off, y = c * off;
+      times(blur ? 2 : 1, function (g) { g = !blur || g; k.near(k.sprite('hawk', 6, size, size, 300, g ? '' : 'opacity:.28'), 0, [[x - c * far, y - s * far, 1, d.turn], [x + c * far, y + s * far, 1, d.turn]], ms, delay + (g ? 0 : 38), { flip: d.flip, ease: 'linear', gone: true }); });
+    }
+    glow(k, 'rgba(200,16,46,.75)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.8, 0, 0.8, 0.4], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1350, 0);
+    [0.15, 3.35, 5.6, 2.5, 0.75, 3.9, 6.1, 1.9, 2.95, 5.0, 0.4, 3.6, 4.4, 2.2, 5.85, 0.95, 3.0, 5.3, 1.2, 4.1, 0.2, 2.7].forEach(function (a, i) { hawk([230, 330, 270, 400][i % 4], a, [0.2, -0.75, 0.9, -0.3, 1.25][i % 5], 470 + i % 3 * 60, i * 38, i % 3 === 1); });
+    times(16, function (i, t, s) { k.go(k.box(340, 3 + i % 3 * 2, 'border-radius:9px;background:linear-gradient(90deg,transparent,' + (i % 2 ? '#fff' : '#ff3b55') + ',transparent)'), 0, [[s * 1.6, -0.9 + t * 1.8, 1, 0, 0.8], [-s * 1.6, -0.9 + t * 1.8, 1, 0, 0.8]], 300, i * 67 % 900, { ease: 'linear', gone: true }); });
+    // the big one
+    var W = innerWidth / 2 / k.unit, big = px(k, Math.max(4.6, Math.min(8, W * 2.6))), b = big * k.zoom / k.unit;
+    k.near(k.sprite('hawk', 6, big, big, 420), 0, [[W + b * 0.6, 0.5, 1, 6], [-W - b * 0.6, -0.4, 1.1, 6]], 480, 1010, { ease: 'linear', gone: true });
+    k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.6, 0, 1, 0.05], [0, 0, 0.88, 0, 1, 0.5], [0, 0]], 380, 1245); k.shake(1330); k.ring(1330, 14);
+    burst(k, 22, function (i) { var s = 90 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', i % 4 ? 0 : 1); }, 2.8, 800, 1290);
+  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
 
   // nothing but net: the logo drops clean through the hoop, the net stretches, whips back up, and the rim is gone
   add('BKN', 900, function (k) {
