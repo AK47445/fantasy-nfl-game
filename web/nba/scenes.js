@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'parquet', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shamrock', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'bridge', 'cape', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -65,19 +65,24 @@
     times(12, function (i, t) { X.noise(o, at(0.79 + t * 0.21), 0.04, 0.8, 'bandpass', 900 + i * 90); }); X.whoosh(o, at(0.82), L * 0.18, 0.6, 300, 2200);
   } });
 
-  // the parquet floor slams down panel by panel, and the logo is stamped on it like center court
-  add('BOS', 1240, function (k) {
-    var z = k.zoom, side = Math.max(innerWidth, innerHeight) / 4.6, cols = Math.ceil(innerWidth / side) | 1, rows = Math.ceil(innerHeight / side) + 1, n = 0, all = [];
-    times(cols, function (c) { times(rows, function (r) { all.push([(c - (cols - 1) / 2) * side / k.unit, (r - (rows - 1) / 2) * side / k.unit + (innerHeight / 2 - k.top) / k.unit]); }); });
-    // the far corners first, the middle last
-    all.sort(function (a, b) { return (b[0] * b[0] + b[1] * b[1]) - (a[0] * a[0] + a[1] * a[1]); }).forEach(function (p, i) {
-      var at = i / all.length * 760, d = 0.18, ms = 1240 - at + 330, f = function (t) { return Math.min(0.995, t / ms); }, s = i % 2 ? 1 : -1;
-      k.near(k.pic('parquet', side / z + 1, side / z + 1), 0, [[p[0], p[1] - 0.6, 2.4, s * 40, 0], [p[0], p[1], 1, 0, 1, f(190)], [p[0], p[1], 1, 0, 1, f(1240 - at)], [p[0] * 1.9, p[1] * 1.9 + 0.3, 0.7, s * 60, 0]], ms, at, { under: true, ease: 'ease-in' });
-      if (i % 4 === 3) k.shake(at + 180);
+  // the end of the rainbow: it lands in a pot of gold, the pot shakes, and out come the coins and the logo
+  add('BOS', 1480, function (k) {
+    var R = 2.5, r = px(k, R * 2), arc = k.box(r * 1.16, r * 0.58, 'overflow:hidden'), ring = k.box(r * 1.16, r * 1.16, 'margin:0;border-radius:50%;background:radial-gradient(closest-side,transparent 73%,rgba(150,80,255,.0) 73%,#8a4dff 76%,#2f8bff 80%,#27d267 85%,#ffe14a 90%,#ff9a2e 94%,#ff3b3b 98%,transparent 100%)'), half = k.box(r * 1.16, r * 0.58, 'margin:0;overflow:hidden;transform-origin:50% 100%'), y = 0.75;
+    half.appendChild(ring); arc.appendChild(half);
+    half.animate([{ transform: 'rotate(-180deg)' }, { transform: 'rotate(0deg)' }], { duration: 430, delay: 60, easing: 'cubic-bezier(.4,.1,.7,1)', fill: 'both' });
+    k.near(arc, 0, [[-R, y - 0.1 - R * 0.58, 1], [-R, y - 0.1 - R * 0.58, 1, 0, 0.95, 0.5], [-R, y - 0.1 - R * 0.58, 1, 0, 0.95, 0.8], [-R, y - 0.1 - R * 0.58, 1, 0, 0]], 1420, 0, { under: true });
+    glow(k, 'rgba(0,150,70,.7)', 1500, [[0, 0.3, 0.4, 0, 0], [0, 0.3, 0.9, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1500, 0);
+    glow(k, 'rgba(255,205,70,.95)', 900, [[0, y - 0.5, 0.1, 0, 0], [0, y - 0.5, 0.5, 0, 1, 0.3], [0, y - 0.6, 1.3, 0, 1, 0.65], [0, 0, 1.6, 0, 0]], 1100, 440);
+    var pot = [[0, y - 4.5, 1], [0, y, 1, 0, 1, 0.14], [0, y - 0.08, 1, 0, 1, 0.18], [0, y, 1, 0, 1, 0.22], [0, y, 1, 0, 1, 0.42]];
+    times(9, function (i, t) { pot.push([(i % 2 ? 1 : -1) * 0.06 * (0.4 + t), y - (i % 2) * 0.05, 1 + t * 0.08, (i % 2 ? 1 : -1) * (2 + t * 5), 1, 0.45 + t * 0.2]); });
+    pot.push([0, y + 0.18, 1.18, 0, 1, 0.68], [0, y, 1, 0, 1, 0.74], [0, y + 0.1, 1, 0, 1, 0.84], [0, y + 4.5, 1, 0]);
+    k.near(k.pic('potgold', px(k, 2.5), px(k, 2.34)), 0, pot, 1560, 0, { ease: 'linear', gone: true }); k.shake(220); k.shake(1050);
+    times(30, function (i, t, s) {
+      var c = px(k, 0.42 + i % 3 * 0.14), x = s * (0.25 + i * 0.618 % 1 * 2.1), top = -1.5 - i % 5 * 0.4, big = 0.7 + i % 4 * 0.35;
+      k.near(k.sprite('coin', 6, c, c, 260 + i * 37 % 230), 0, [[s * 0.2, y - 0.6, 0.6, 0], [x * 0.6, top, big, s * 60, 1, 0.42], [x * 1.05, 3.6, big * 1.1, s * 160]], 640 + i % 3 * 70, 1040 + i % 6 * 30, { ease: 'cubic-bezier(.2,.6,.7,.6)', gone: true });
     });
-    times(10, function (i, t, s) { k.near(k.pic('shamrock', 120 + i % 3 * 50, 120 + i % 3 * 50), 0, [[0, 0, 0.1, 0, 0], [s * (0.8 + t * 1.2), -1.5 + i % 5 * 0.55, 1, s * 160, 1, 0.35], [s * (1.1 + t * 2), -0.6 + i % 5 * 0.7, 0.9, s * 330, 0]], 800, 1235, { ease: OUT, gone: true }); });
-    k.logo([[0, 0, 5, -30, 0], [0, 0, 3.4, -18, 1, 0.3], [0, 0, 0.9, 0, 1, 0.62], [0, 0, 1.05, 0, 1, 0.8], [0, 0]], 460, 960, 'ease-in'); k.shake(1240); k.ring(1240, 14);
-  }, { lead: 1.6, hit: X.tom, fx: function (o, at) { times(12, function (i, t) { X.noise(o, at(0.14 + t * 0.6), 0.05, 0.8, 'bandpass', 700 + i % 4 * 160); X.tom(o, at(0.14 + t * 0.6), 0.3, 190 + i % 3 * 30); }); X.sparkle(o, at(1), 9, 0.5, 0.4); } });
+    k.logo([[0, y - 0.5, 0.1, -200, 0], [0, y - 0.6, 0.3, -160, 1, 0.08], [0, -1.15, 1.15, -30, 1, 0.55], [0, 0.08, 1.02, 0, 1, 0.84], [0, 0]], 500, 1060, 'linear'); k.shake(1480); k.ring(1480, 14);
+  }, { lead: 1.3, hit: X.tom, fx: function (o, at, L) { times(8, function (i, t) { X.bell(o, at(0.05 + t * 0.26), 0.3, [523, 587, 659, 784, 880, 1047, 1175, 1319][i]); }); X.tom(o, at(0.15), 0.6, 110); times(7, function (i, t) { X.noise(o, at(0.44 + t * 0.24), 0.05, 0.6, 'bandpass', 2600 + i * 200); X.tom(o, at(0.44 + t * 0.24), 0.3, 150); }); times(16, function (i, t) { X.note(o, at(0.72 + t * 0.4), 2100 + i * 733 % 1900, 0.2, 0.16); }); } });
 
   // hornets swarm in over a glowing honeycomb, then the biggest one turns around and stings the screen
   add('CHA', 1400, function (k) {
