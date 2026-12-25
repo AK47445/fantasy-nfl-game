@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -570,16 +570,22 @@
     k.logo([[0, 0, 0.5, -300, 0], [0, 0, 0.7, -200, 1, 0.15], [0, 0, 1.3, 14, 1, 0.65], [0, 0, 0.95, 0, 1, 0.84], [0, 0]], 480, land - 220);
   }, { hit: function () {}, lead: 1.6, fx: function (o, at, L) { X.note(o, at(0.18), 1450, L * 0.48, 0.16, { type: 'sawtooth', a: 0.05, to: 2300, vib: [55, 0.05], hold: 1 }); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 3800, 5600, { q: 3, a: 0.05, pan: [-0.9, 0.9] }); X.sizzle(o, at(0.2), L * 0.6, 0.3); X.clang(o, at(0.745), 0.7, 240); X.boom(o, at(0.755), 0.8); } });
 
-  // the ground shakes in ripples, step by step; an eye snaps open; and three claws tear the dark apart
-  add('TOR', 1500, function (k) {
-    var land = 1500, steps = [60, 290, 520], open = 660, rip = 1130, B = px(k, 7), low = (innerHeight - k.top) / k.unit, y = Math.min(low * 0.5, 1.1);
-    glow(k, 'rgba(206,17,65,.55)', 1400, [[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 0.6, 0.4], [0, 0, 1.2, 0, 1, 0.8], [0, 0, 1.5, 0, 0]], 1550, 0);
+  // the ground shakes in ripples, step by step; an eye snaps open; a raptor fills the screen, roaring; and three claws tear it apart
+  add('TOR', 1900, function (k) {
+    var land = 1900, steps = [60, 290, 520], open = 660, shut = 1130, rip = 1570, W = innerWidth / 2 / k.unit, tall = innerHeight / k.unit, B = px(k, 7), low = (innerHeight - k.top) / k.unit, y = Math.min(low * 0.5, 1.1);
+    glow(k, 'rgba(206,17,65,.55)', 1400, [[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 0.6, 0.4], [0, 0, 1.2, 0, 1, 0.8], [0, 0, 1.5, 0, 0]], 1930, 0);
     // rings in a puddle, bigger with each step
     steps.forEach(function (t, n) { k.shake(t); times(3, function (i) { k.near(k.box(px(k, 1.7), px(k, 0.5), 'border-radius:50%;border:' + (4 + n * 2) + 'px solid rgba(255,190,190,.85)'), 0, [[0, y, 0.15, 0, 0], [0, y, 0.6 + n * 0.25, 0, 0.9, 0.25], [0, y, 2.2 + n * 0.9, 0, 0]], 430, t + i * 70, { ease: 'ease-out', gone: true }); }); });
     // the eye opens, looks, narrows
     var eye = k.box(0, 0, ''), ew = px(k, 4.6); eye.appendChild(k.pic('raptoreye', ew, ew * 7 / 12)).style.position = 'absolute';
-    eye.firstChild.animate([[0, 0], [1.08, 0.17], [1, 0.24], [1, 0.56], [0.12, 0.62], [1, 0.69], [0.72, 0.85], [0.72, 1]].map(function (p) { return { transform: 'scaleY(' + p[0] + ')', offset: p[1] }; }), { duration: rip - open + 90, delay: open, fill: 'both' });
-    k.near(eye, 0, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.03], [0.05, 0, 1.04, 0, 1, 0.45], [-0.04, 0, 1.08, 0, 1, 0.8], [0, 0, 1.25, 0, 1, 0.99], [0, 0, 1.25, 0, 0]], rip - open + 90, open, { ease: 'linear', gone: true });
+    eye.firstChild.animate([[0, 0], [1.08, 0.17], [1, 0.24], [1, 0.56], [0.12, 0.62], [1, 0.69], [0.72, 0.85], [0.72, 1]].map(function (p) { return { transform: 'scaleY(' + p[0] + ')', offset: p[1] }; }), { duration: shut - open + 90, delay: open, fill: 'both' });
+    k.near(eye, 0, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.03], [0.05, 0, 1.04, 0, 1, 0.45], [-0.04, 0, 1.08, 0, 1, 0.8], [0, 0, 1.25, 0, 1, 0.99], [0, 0, 1.25, 0, 0]], shut - open + 90, open, { ease: 'linear', gone: true });
+    // the raptor comes out of the dark on the right, bigger than the screen, and roars
+    var hw = Math.max(W * 3.2, tall * 2.3), hh = hw * 0.845, hx = W > tall / 2 ? hw * 0.07 : -hw * 0.02, hy = tall / 2 - k.top / k.unit + hh * 0.03, side = W + hw * 0.4;
+    k.near(k.box(innerWidth * 1.1 / k.zoom, innerHeight * 1.1 / k.zoom, 'background:radial-gradient(#5a0a18,#1c0307)'), 0, [[0, hy, 1, 0, 0], [0, hy, 1, 0, 1, 0.25], [0, hy, 1, 0, 1, 0.93], [0, hy, 1, 0, 0]], 840, shut - 70, { under: true, ease: 'linear', gone: true });
+    k.near(k.seq('raptorhead', 3, px(k, hw / 2), px(k, hh / 2), [[0, 0], [1, 150], [2, 210], [1, 330], [2, 370], [1, 440], [2, 480], [1, 690], [0, 725]].map(function (f) { return [f[0], f[1] && f[1] + shut - 70]; })), 0, [[side, hy, 1.9, 6], [hx + hw * 0.02, hy, 2, -2, 1, 0.2], [hx, hy, 2.08, 3, 1, 0.28], [hx - hw * 0.01, hy + 0.05, 2.12, 1, 1, 0.42], [hx + hw * 0.01, hy - 0.05, 2.16, 3, 1, 0.55], [hx, hy, 2.2, 2, 1, 0.78], [hx - hw * 0.02, hy, 2.5, -2, 1, 0.93], [hx - hw * 0.02, hy, 2.5, -2, 0]], 840, shut - 70, { ease: 'linear', gone: true });
+    [270, 350, 430, 520].forEach(function (t) { k.shake(shut - 70 + t); });
+    times(14, function (i, t, s) { var a = 2.5 + t * 1.3; k.near(k.box(9 + i % 3 * 5, 14 + i % 3 * 7, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,215,215,.75) 60%,rgba(255,190,190,.3))'), 0, [[-0.2, 0.5, 0.4, a * 57.3, 0], [Math.cos(a) * 1.6, 0.5 + Math.sin(a) * 1.1, 1, a * 57.3, 1, 0.4], [Math.cos(a) * 3.4, 0.7 + Math.sin(a) * 2.6, 1.7, a * 57.3, 0]], 420, shut + 180 + i * 14, { gone: true }); });
     // three tears, wide in the middle, drawn top right to bottom left, then pulled open
     [1, 0].forEach(function (edge) {
       times(3, function (i) {
@@ -591,7 +597,7 @@
     k.shake(rip + 60); k.shake(rip + 160); k.flash(land - 130); k.shake(land); k.ring(land, 14);
     burst(k, 24, function (i) { var s = 18 + i % 4 * 9; return k.box(s, s * 1.4, 'clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%);background:' + ['#ce1141', '#3a0410', '#d5d7d9'][i % 3]); }, 2.7, 760, land - 40);
     k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.5, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 380, land - 50);
-  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.44), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.45), 1500, 0.32, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); [0, 1, 2].forEach(function (i) { X.slash(o, at((1130 + i * 34) / 1500), 0.8, 0.6 - i * 0.3); }); } });
+  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.347), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.355), 1500, 0.32, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); [0, 1, 2].forEach(function (i) { X.slash(o, at((1570 + i * 34) / 1900), 0.8, 0.6 - i * 0.3); }); } });
 
   // a run up the piano: every key throws up a note, and the last chord is the logo
   add('UTAH', 1360, function (k) {
