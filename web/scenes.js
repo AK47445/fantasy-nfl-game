@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1800, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
+  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -379,37 +379,43 @@
       });
       bucks.forEach(function (b) { k.shake(b + 150); });
     },
-    // a blue and silver mane grows until it fills the screen, the lion in the middle roars, and you go in through its mouth to the logo
+    // a blue shadow lion walks out on a rock over the mountains, roars at the whole valley, and leaps into the sun, where it turns into the logo
     DET: function (k) {
-      var land = 1800, roar = 900, dive = 1330, cols = ['#b0b7bc', '#0076b6', '#00558a', '#0a8fd8', '#8e979d', '#0076b6', '#00426c'];
-      function ring(c, color, r, n, turn) { var i, a, w = 3.1416 / n; c.fillStyle = color; c.strokeStyle = '#002238'; c.lineWidth = 0.045; c.beginPath(); for (i = 0; i < n; i++) { a = turn + i * 2 * w; c[i ? 'lineTo' : 'moveTo'](Math.cos(a - w) * r * 0.72, Math.sin(a - w) * r * 0.72); c.quadraticCurveTo(Math.cos(a - w * 0.7) * r * 0.97, Math.sin(a - w * 0.7) * r * 0.97, Math.cos(a + w * 0.35) * r * 1.12, Math.sin(a + w * 0.35) * r * 1.12); c.quadraticCurveTo(Math.cos(a + w * 0.6) * r * 0.9, Math.sin(a + w * 0.6) * r * 0.9, Math.cos(a + w) * r * 0.72, Math.sin(a + w) * r * 0.72); } c.closePath(); c.fill(); c.stroke(); }
-      reveal(k, roar, land + 40, '#fff,#dbf0fb 32%,#4aaee0 72%,#0076b6', 0.7, 560, { at: dive - 40 });
-      film(k, land + 60, function (c, t, W, H, m) {
-        var i, p, D = Math.hypot(W, H + Math.abs(m)), s = Math.min(1.25, W / 1.75), o = out(on(t, roar - 40, roar + 130)), z = Math.pow(26, Math.pow(on(t, dive, land), 1.7)), blow = 1 + o * 0.16 + (t > roar && t < dive ? Math.sin(t / 17) * 0.012 : 0), my = 0.62;
-        if (z > 25) return;
-        full(c, W, H, m, '#001626');
-        c.save(); c.scale(z, z); c.translate(0, mix(m * 0.5 - 0.15, -my * s, on(t, dive - 200, dive + 160)));
-        for (i = 6; i >= 0; i--) { p = out(on(t, 30 + i * 85, 460 + i * 85)); if (p) ring(c, cols[i], (0.85 * s + i / 6 * (D + 0.5 - 0.85 * s)) * p * blow, 13 + i * 2, i * 0.4 + Math.sin(t / 260 + i) * 0.05); }
-        p = out(on(t, 60, 420)) * s * (1 - 0.07 * Math.sin(on(t, roar - 260, roar - 20) * 3.14)); c.scale(p, p); if (t > roar && t < dive) c.translate(Math.sin(t / 11) * 0.012, 0);
-        [-1, 1].forEach(function (d) { dot(c, '#002238', d * 0.62, -0.68, 0.27); dot(c, '#0076b6', d * 0.62, -0.68, 0.23); dot(c, '#00426c', d * 0.6, -0.65, 0.13); });
-        // chin, then the open mouth, then the rest of the face over it
-        c.save(); c.translate(0, o * 0.42); path(c, '#002238', 'M-.6 -.3C-.56 .8 -.3 1.02 0 1.02C.3 1.02 .56 .8 .6 -.3Z'); path(c, '#b0b7bc', 'M-.55 -.3C-.51 .76 -.27 .97 0 .97C.27 .97 .51 .76 .55 -.3Z'); c.restore();
-        if (o > 0.02) { dot(c, '#002238', 0, 0.42 + o * 0.22, 0.4, 0.06 + o * 0.4); dot(c, '#5a0d1c', 0, 0.42 + o * 0.22, 0.36, 0.04 + o * 0.37); dot(c, '#e0506a', 0, 0.5 + o * 0.42, 0.22, 0.12 * o); }
-        [-1, 1].forEach(function (d) { poly(c, '#fff', [[d * 0.17, 0.52 + o * 0.5], [d * 0.29, 0.44 + o * 0.44], [d * 0.24, 0.42 + o * 0.22]]); });
-        path(c, '#002238', 'M0 -.94C.55 -.94 .9 -.55 .86 -.08C.83 .28 .66 .52 .42 .55L-.42 .55C-.66 .52 -.83 .28 -.86 -.08C-.9 -.55 -.55 -.94 0 -.94Z');
-        path(c, '#cfd5d9', 'M0 -.89C.52 -.89 .85 -.52 .81 -.08C.78 .25 .62 .47 .4 .5L-.4 .5C-.62 .47 -.78 .25 -.81 -.08C-.85 -.52 -.52 -.89 0 -.89Z');
-        if (o > 0.02) { c.save(); c.beginPath(); c.rect(-1, 0.3, 2, 2); c.clip(); dot(c, '#5a0d1c', 0, 0.42 + o * 0.22, 0.36, 0.04 + o * 0.37); dot(c, '#e0506a', 0, 0.5 + o * 0.42, 0.22, 0.12 * o); c.restore(); }
-        path(c, '#f2f5f6', 'M-.17 -.8L-.2 .1L.2 .1L.17 -.8Z');
-        [-1, 1].forEach(function (d) {
-          poly(c, '#fff', [[d * 0.2, 0.36], [d * 0.34, 0.36], [d * 0.26, 0.44 + o * 0.26]]); dot(c, '#002238', d * 0.22, 0.26, 0.27, 0.19); dot(c, '#f2f5f6', d * 0.22, 0.25, 0.24, 0.16); for (i = 0; i < 3; i++) dot(c, '#8e979d', d * (0.17 + i * 0.09), 0.25 + i % 2 * 0.05, 0.016);
-          poly(c, '#002238', [[d * 0.17, -0.16], [d * 0.62, -0.42], [d * 0.6, -0.12], [d * 0.36, -0.04]]); poly(c, '#ffc72c', [[d * 0.24, -0.15], [d * 0.56, -0.33], [d * 0.54, -0.15], [d * 0.36, -0.09]]); dot(c, '#002238', d * 0.41, -0.18, 0.045, 0.075); limb(c, '#0076b6', [[d * 0.15, -0.27], [d * 0.66, -0.55]], 0.12); poly(c, '#0076b6', [[d * 0.1, -0.5], [d * 0.3, -0.86], [d * 0.18, -0.5]]);
-        });
-        path(c, '#002238', 'M-.24 .02C-.12 -.05 .12 -.05 .24 .02C.2 .16 .08 .2 0 .26C-.08 .2 -.2 .16 -.24 .02Z');
-        // the light at the back of its throat opens on the logo
-        p = out(on(t, dive - 130, dive + 170)); if (p) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, my + 0.03, 0.31 * p, 0.32 * p); c.globalCompositeOperation = 'source-over'; }
-        c.restore(); wake(c, t, W, H, m);
+      var land = 1560, stop = 560, roar = 640, leap = 1080, open = 1350, blue = '#0076b6', L = k.size / k.unit, mark;
+      // the lion from the side, facing right, about 2.6 long, its feet 0.86 under its middle. ph: its walk, up: how far its head is thrown back
+      function lion(c, ph, up) {
+        function leg(x, y, w, a, b) { var l = 0.42, kx = x + Math.sin(a) * l, ky = y + Math.cos(a) * l, fx = kx + Math.sin(b) * l, fy = ky + Math.cos(b) * l; limb(c, blue, [[x, y], [kx, ky]], w); limb(c, blue, [[kx, ky], [fx, fy]], w * 0.55); dot(c, blue, fx + 0.06, fy + 0.005, 0.13, 0.065); }
+        [0, 3.14].forEach(function (o) { var A = Math.sin(ph + o) * 0.36, B = Math.sin(ph + o + 1.7) * 0.36; leg(0.52, 0, 0.24, A + 0.05, A - 0.05 - Math.max(0, Math.cos(ph + o)) * 0.6); leg(-0.76, -0.05, 0.29, B + 0.22, B - 0.3 - Math.max(0, Math.cos(ph + o + 1.7)) * 0.45); });
+        path(c, blue, 'M-1.03 -.12C-1.05 -.44 -.8 -.52 -.5 -.46C-.2 -.4 .1 -.44 .4 -.56L.72 -.1C.7 .14 .5 .2 .3 .14C.05 .06 -.25 -.02 -.5 .06C-.8 .16 -1.01 .1 -1.03 -.12Z');
+        // tail with its tuft
+        var v = Math.sin(ph * 0.5) * 0.1; c.strokeStyle = blue; c.lineCap = 'round'; c.lineWidth = 0.065; c.beginPath(); c.moveTo(-0.98, -0.3); c.bezierCurveTo(-1.35, -0.2, -1.3, 0.35 + v, -1.62, 0.18 + v); c.stroke(); c.save(); c.translate(-1.62, 0.18 + v); c.rotate(0.5); path(c, blue, 'M.08 -.06C-.1 -.14 -.26 -.08 -.36 .04C-.22 .02 -.2 .06 -.26 .12C-.1 .12 .02 .1 .08 .04Z'); c.restore();
+        // the mane in locks, blown back harder as it roars, then the head
+        c.save(); c.translate(0.6, -0.5); c.rotate(-up * 0.42); c.fillStyle = blue; c.beginPath(); for (var i = 0; i <= 13; i++) { var a = -0.95 - i * 0.335, r = (i > 7 ? 0.62 + (i - 7) * 0.025 : 0.52 + i * 0.012) * (1 + up * 0.1), w = 0.17; if (!i) c.moveTo(Math.cos(a) * 0.4, Math.sin(a) * 0.4); c.quadraticCurveTo(Math.cos(a + 0.05) * r * 0.98, Math.sin(a + 0.05) * r * 0.98, Math.cos(a - w * 1.1) * r * 1.13, Math.sin(a - w * 1.1) * r * 1.13); c.lineTo(Math.cos(a - w * 1.7) * r * 0.84, Math.sin(a - w * 1.7) * r * 0.84); } c.closePath(); c.fill();
+        path(c, blue, 'M.1 -.42C.26 -.46 .4 -.4 .47 -.29C.54 -.25 .64 -.22 .73 -.18C.8 -.13 .8 -.04 .74 -.02L.44 .06L.1 .2Z'); dot(c, blue, 0.14, -0.44, 0.1, 0.1); c.save(); c.translate(0.36, 0.03); c.rotate(up * 0.62); path(c, blue, 'M-.16 -.1L.3 -.04C.37 0 .35 .09 .28 .11C.14 .14 0 .22 -.2 .2Z'); c.restore(); c.restore();
+      }
+      reveal(k, open, land + 60, '#fff,#e6f3fb 30%,#5db2de 72%,#0076b6', 1, 150, { fade: true, ease: 'linear' });
+      film(k, land + 160, function (c, t, W, H, m) {
+        var i, x, y, p, s = Math.min(0.92, W / 2.2), R = Math.min(1.8, W * 1.02), D = Math.hypot(W, H + Math.abs(m)) + 0.2, up = ease(on(t, roar - 60, roar + 60)) * (1 - ease(on(t, leap - 130, leap - 20))), rx = -W * 0.36, ry = Math.min(1.35, m + H * 0.4), q = on(t, open, land + 150);
+        sky(c, W, H, m, ['#00223a', '#0a5f94', '#7fc4e6', '#dff1f8']); dot(c, 'rgba(230,246,252,.4)', 0, 0, R * 1.18); dot(c, '#f7fcfe', 0, 0, R);
+        for (i = 0; i < 7; i++) { c.fillStyle = i % 2 ? 'rgba(140,200,228,.4)' : 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse((rnd(i) * 2 - 1) * W + t / 2600, m - H * 0.7 + i * H * 0.15, 0.7 + rnd(i + 3) * 0.9, 0.04, 0, 0, 7); c.fill(); }
+        // three ranges of mountains
+        [['#8fbfd8', 0.12, 0.95, 7, 3], ['#3f86ad', 0.36, 0.8, 8, 11], ['#104a70', 0.6, 0.62, 9, 23]].forEach(function (l, n) { y = m + H * l[1]; var P = [[-W - 0.4, m + H + 0.5]]; for (i = 0; i <= l[3]; i++) { x = -W - 0.3 + i * (W * 2 + 0.6) / l[3]; P.push([x - 0.2, y + 0.12 + rnd(i + l[4]) * 0.1]); P.push([x + 0.22, y - l[2] * (0.45 + rnd(i + l[4] + 40) * 0.6)]); if (n < 2) P.push([x + 0.36, y - l[2] * 0.36]); } P.push([W + 0.4, m + H + 0.5]); poly(c, l[0], P); });
+        // birds get out of the way of the roar
+        p = on(t, roar, roar + 620); if (p) for (i = 0; i < 11; i++) { x = W * (0.05 + rnd(i) * 0.5) + p * (0.9 + rnd(i + 3)) * W * 0.8; y = m + H * (0.35 - rnd(i + 7) * 0.2) - p * (0.6 + rnd(i + 9) * 0.9) * H; var f = Math.sin(t / 38 + i) * 0.05; c.strokeStyle = '#00304f'; c.lineWidth = 0.022; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 0.1, y - 0.03 - f); c.quadraticCurveTo(x - 0.04, y - 0.05, x, y); c.quadraticCurveTo(x + 0.04, y - 0.05, x + 0.1, y - 0.03 - f); c.stroke(); }
+        // the roar itself, rolling out over the valley
+        if (up) for (i = 0; i < 3; i++) { p = (t / 340 + i / 3) % 1; c.globalAlpha = up * (1 - p) * 0.8; c.strokeStyle = '#0a5f94'; c.lineWidth = 0.05; c.beginPath(); c.arc(rx + 1.12 * s, ry - 1.75 * s, 0.2 + p * 1.5, -0.95, 0.35); c.stroke(); } c.globalAlpha = 1;
+        // the rock it stands on, and the hill in front
+        c.save(); c.translate(rx, ry); path(c, '#001a2c', 'M-9 -.02L-2.6 .02L-1.2 -.02L.2 -.04L1.06 -.09L1.3 0L1.02 .16L.72 .3L.5 .62L.1 .8L-.1 1.4L-.5 2.4L-.5 7L-9 7Z'); c.restore();
+        c.fillStyle = '#001a2c'; c.beginPath(); c.moveTo(-W - 0.3, m + H + 0.5); for (i = 0; i <= 30; i++) { x = -W - 0.2 + i * (W * 2 + 0.4) / 30; c.lineTo(x, m + H * 0.84 + Math.sin(x * 1.1 + 1) * 0.12); } c.lineTo(W + 0.3, m + H + 0.5); c.fill();
+        // the lion walks out and roars; then its leap is the shape of the logo
+        x = mix(-W - 1.7 * s, rx + 0.02, on(t, 40, stop)); mark = mark || flat(k.mark, blue);
+        if (t < leap || !mark) { y = ry - 0.94 * s + (t > leap - 130 ? ease(on(t, leap - 130, leap)) * 0.1 : 0); c.save(); c.translate(x, y); c.scale(s, s); lion(c, Math.min(t, stop) / 84, up); c.restore(); }
+        // the sun opens over everything
+        if (q) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, mix(R, D * 1.12, q * q)); c.globalCompositeOperation = 'source-over'; }
+        if (t >= leap && mark) { p = on(t, leap, open - 20); put(c, mark, 1, 0, mix(rx + 0.1, 0, p), mix(ry - 0.95 * s, 0, p) - Math.sin(p * 3.14) * 0.42, mix(Math.max(L, 1.9 * s), L, ease(p)), mix(-0.32, 0, ease(p)), 1 - on(t, open + 130, open + 170)); }
+        wake(c, t, W, H, m);
       });
-      [roar, roar + 130, roar + 260].forEach(k.shake);
+      k.shake(roar + 30); k.shake(roar + 170); k.shake(roar + 310);
     },
     // a red-hot iron comes down on dark leather and burns in a gold G
     GB: function (k) {
