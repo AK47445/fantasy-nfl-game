@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'axe', 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'trunk', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -508,28 +508,32 @@
     k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 100);
   }, { lead: 1.8, fx: function (o, at, L) { [50, 57, 62, 69].forEach(function (m, i) { X.note(o, at(i * 0.12), X.hz(m), L * (1.02 - i * 0.12), 0.2, { type: 'sawtooth', a: L * 0.5, hold: 1, lp: [300, 2600, L * (1 - i * 0.12)] }); }); X.rumble(o, at(0.1), L * 0.9, 0.8); X.sizzle(o, at(0.5), L * 0.5, 0.2); X.blast(o, at(1), 0.8); X.crash(o, at(1), 0.3); } });
 
-  // a trail blaze is a mark cut into a tree: three axe strokes, and the trunk splits open on the logo
-  add('POR', 1330, function (k) {
-    var land = 1330, hits = [380, 650, 920], split = 1130, W = innerWidth / 2 / k.unit, tall = innerHeight * 1.15 / k.zoom, w = px(k, Math.min(3.4, W * 1.5)), mid = (innerHeight / 2 - k.top) / k.unit, h = px(k, 3.1), aw = h * 460 / 900, z = k.zoom;
-    glow(k, 'rgba(224,58,62,.75)', 1500, [[0, 0, 0.5, 0, 0], [0, 0, 1, 0, 0.8, 0.3], [0, 0, 1.2, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1500, 0);
-    [-1, 1].forEach(function (s) {
-      var half = k.pic('trunk', w, tall), edge = [], shove = [];
-      times(12, function (i, t) { edge.push((50 + (i % 2 ? 4 : -4) * (i > 3 && i < 8 ? 0.5 : 1)) + '% ' + t * 100 + '%'); });
-      half.style.clipPath = 'polygon(' + (s < 0 ? '0 100%,0 0,' : '100% 100%,100% 0,') + edge.join() + ')';
-      hits.forEach(function (t, i) { shove.push([0, mid, 1, 0, 1, t / 1700], [-0.05, mid, 1, -0.4, 1, (t + 45) / 1700], [s * i * 0.025, mid, 1, 0, 1, (t + 150) / 1700]); });
-      k.near(half, 0, [[0, mid, 1.15, 0, 0], [0, mid, 1, 0, 1, 0.11]].concat(shove, [[s * 0.05, mid, 1, 0, 1, split / 1700], [s * (W + 2.6), mid + 0.5, 1, s * 32]]), 1700, 0, { under: true, ease: 'linear', gone: true });
+  // blazing the trail: fire runs down a winding forest path from the mountain to your feet, and the logo steps out of it
+  add('POR', 1480, function (k) {
+    var W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, hz = -0.15, n = 34, end = 1130, mw = 5.6;
+    function at(t) { var p = 0.06 + 0.94 * t * t; return [Math.sin(t * 8.6 + 0.4) * 1.25 * p * Math.min(1.3, W / 1.9) * (1 - Math.pow(t, 6)), hz + (low - hz) * p, p]; }
+    glow(k, 'rgba(224,58,62,.6)', 1600, [[0, hz - 0.5, 0.4, 0, 0], [0, hz - 0.4, 0.8, 0, 0.8, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.7, 0, 0]], 1500, 0);
+    k.near(k.pic('mthood', px(k, mw), px(k, mw * 0.4)), 0, [[0, hz - mw * 0.2 + 0.22, 1, 0, 0], [0, hz - mw * 0.2 + 0.2, 1, 0, 1, 0.2], [0, hz - mw * 0.2 + 0.18, 1.03, 0, 1, 0.8], [0, hz - mw * 0.2, 1.15, 0, 0]], 1440, 0, { under: true });
+    k.near(k.box(px(k, W * 2 + 1), px(k, low - hz + 1), 'background:linear-gradient(#070d0b,#0d1512)'), 0, [[0, (low + hz + 1) / 2, 1, 0, 0], [0, (low + hz + 1) / 2, 1, 0, 1, 0.15], [0, (low + hz + 1) / 2, 1, 0, 1, 0.85], [0, (low + hz + 1) / 2, 1, 0, 0]], 1440, 0, { under: true });
+    // firs, small and far first; each one is lit as the fire goes by
+    times(20, function (i, t, s) {
+      var p = at(0.1 + t * 0.82), h = 0.35 + p[2] * 3.3, x = s * (0.5 + i % 4 * 0.3) * (0.45 + p[2] * 1.7) * Math.min(1.35, W / 1.7) + p[0] * 0.35 + s * 0.12, y = p[1] - h * 0.46, when = Math.min(0.8, (120 + (0.1 + t * 0.82) * end) / 1440);
+      function tree(css, o) { k.near(k.box(px(k, h * 0.42), px(k, h), 'background:url(web/props/fir.webp) 50% 50%/100% 100%;' + css), 0, o.map(function (v) { return [x, y, 1, 0, v[0], v[1]]; }), 1440, 0, { under: true, ease: 'linear' }); }
+      tree('filter:brightness(.55)', [[0], [1, 0.15], [1, 0.86], [0]]); tree('filter:sepia(1) saturate(4) hue-rotate(-28deg) brightness(1.5)', [[0], [0, when - 0.05], [0.85, when + 0.03], [0.6, 0.86], [0]]);
     });
-    // the blaze: a pale wedge that opens a little more with every hit
-    hits.forEach(function (t, i) { var a = [-24, 22, 0][i]; k.near(k.box(px(k, 1.5 + i * 0.35), px(k, 0.26 + i * 0.1), 'clip-path:polygon(0 50%,22% 12%,60% 0,100% 42%,70% 100%,25% 86%);background:linear-gradient(#fff3da,#e8bd80 60%,#a8702f)'), 0, [[0.1, 0, 0.2, a, 0], [0, 0, 1.05, a, 1, 0.08], [0, 0, 1, a, 1, 0.94], [0, 0, 1.3, a, 0]], split - t + 40, t, { under: true, gone: true }); });
-    // the axe turns around the end of its handle
-    var axe = k.box(0, 0, ''), f = [[3.6, 2.6, 1, 70]]; axe.appendChild(k.pic('axe', aw, h)).style.cssText += ';position:absolute;margin:' + -h * z + 'px 0 0 ' + -aw * 0.72 * z + 'px';
-    hits.forEach(function (t) { f.push([2.5, 1.35, 1, 42, 1, (t - 130) / 1250], [1.95, 1.7, 1, -26, 1, t / 1250], [1.95, 1.7, 1, -24, 1, (t + 70) / 1250]); }); f.push([3.8, 3.6, 1, 60]);
-    k.near(axe, 0, f, 1250, 0, { ease: 'linear', gone: true });
-    hits.forEach(function (t, n) { k.shake(t); burst(k, 11, function (i) { return k.box(20 + i % 3 * 12, 12 + i % 2 * 8, 'clip-path:polygon(0 20%,100% 0,80% 100%,10% 80%);background:' + ['#e8bd80', '#a8702f', '#fff0d0'][i % 3]); }, 1.6 + n * 0.25, 520, t, { x: 0.15 }); });
-    k.shake(split + 20); k.shake(land); k.ring(land, 14);
-    burst(k, 22, function (i) { return k.box(26 + i % 3 * 16, 13, 'clip-path:polygon(0 20%,100% 0,80% 100%,10% 80%);background:' + ['#e8bd80', '#a8702f', '#e03a3e'][i % 3]); }, 2.8, 760, split + 30, { drop: 1.1 });
-    k.logo([[0, 0, 0.4, 0, 0], [0, 0, 0.5, 0, 1, 0.2], [0, 0, 1.32, 0, 1, 0.68], [0, 0, 0.95, 0, 1, 0.86], [0, 0]], 480, split - 10);
-  }, { hit: function () {}, lead: 1.5, fx: function (o, at) { [380, 650, 920].forEach(function (t, i) { X.whoosh(o, at((t - 120) / 1330), 0.12, 0.5, 500, 2400); X.noise(o, at(t / 1330), 0.07, 1.3, 'bandpass', 900 + i * 90); X.note(o, at(t / 1330), 190, 0.12, 0.7, { type: 'triangle', to: 90 }); }); times(9, function (i) { X.noise(o, at(0.8 + i * 0.018), 0.03, 0.7, 'bandpass', 1300 + (i * 577) % 900); }); X.noise(o, at(0.85), 0.35, 0.8, 'lowpass', 1500, 200); } });
+    // the fire, and the light it throws on the ground
+    times(9, function (i, t) { var p = at(0.1 + t * 0.88), g = px(k, 0.5 + p[2] * 2.4); k.near(k.box(g, g * 0.36, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,130,40,.6),transparent)'), 0, [[p[0], p[1], 0.3, 0, 0], [p[0], p[1], 1, 0, 1, 0.15], [p[0], p[1], 1, 0, 1, 0.8], [p[0], p[1], 1, 0, 0]], 1340 - (0.1 + t * 0.88) * end, 90 + (0.1 + t * 0.88) * end, { under: true, gone: true }); });
+    times(n, function (i, t) {
+      var p = at(t), late = 90 + t * end, u = (0.2 + p[2] * 1.7) * [1, 0.62, 1.25, 0.8, 1.1, 0.7][i % 6], h = px(k, u), y = p[1] - u * 0.36, x = p[0] + [0, 0.14, -0.05, -0.16, 0.08][i % 5] * p[2], stay = 1400 - late + t * 80;
+      k.near(k.seq('titanfire', 20, h / 2, h, times2(Math.ceil(stay / 45) + 1, function (j) { return [j < 6 ? 3 + j + i % 4 : 9 + (j + i * 5) % 10, late + j * 45]; })), 0, [[x, y + 0.1, 0.4, 0, 0], [x, y, 1.1, 0, 1, Math.min(0.3, 90 / stay)], [x, y, 1, 0, 1, 0.85], [x, y, 1.1, 0, 0]], stay, late, { ease: 'linear', gone: true });
+    });
+    times(14, function (i, t, s) { var p = at(0.3 + t * 0.6); k.near(spark(k, '#ff7a1e', 16), 0, [[p[0], p[1], 0.4, 0, 0], [p[0] + s * 0.3, p[1] - 0.8 * p[2] - 0.3, 1, s * 60, 1, 0.4], [p[0] + s * 0.5, p[1] - 1.6 * p[2] - 0.6, 0.4, s * 160, 0]], 480, 110 + (0.3 + t * 0.6) * end, { gone: true }); });
+    k.shake(980); k.shake(1130); k.shake(1230);
+    // it reaches you and fills the screen
+    var c = Math.ceil(W / 0.55) * 2 + 1; times(c, function (i) { var x = (i - (c - 1) / 2) * 0.55, late = 1180 + Math.abs(x) * 40, h = px(k, 4.6 + i % 3 * 0.9); k.near(k.seq('titanfire', 20, h / 2, h, times2(13, function (j) { return [Math.min(19, 7 + j + i % 3), late + j * 36]; })), 0, [[x, low, 0.4, 0, 0], [x, low - 1.9, 1, 0, 1, 0.3], [x, low - 2.1, 1.05, 0, 1, 0.6], [x, low - 1.8, 1.1, 0, 0]], 400, late, { under: true, gone: true, ease: 'linear' }); });
+    k.logo([[0, low, 0.8, 0, 0], [0, low * 0.8, 0.9, 0, 1, 0.1], [0, -0.3, 1.25, 0, 1, 0.6], [0, 0.04, 0.95, 0, 1, 0.82], [0, 0]], 400, 1220); k.shake(1480); k.ring(1480, 14);
+    burst(k, 24, function (i) { return spark(k, i % 2 ? '#e03a3e' : '#ffb84a', 28); }, 2.9, 700, 1450);
+  }, { hit: X.boom, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0.05), L * 0.9, 0.7, 'bandpass', 350, 1900, { a: L * 0.7 }); X.noise(o, at(0.05), 0.2, 0.5, 'highpass', 3000); times(16, function (i, t) { X.noise(o, at(0.1 + t * 0.75), 0.02, 0.3 + t * 0.5, 'highpass', 2600 + i * 377 % 1800); }); X.whoosh(o, at(0.72), L * 0.25, 0.9, 400, 3400); X.blast(o, at(0.86), 0.7); X.sizzle(o, at(0.95), 0.6, 0.25); } });
 
   // the crown drops onto the button, and the kings light the beam
   add('SAC', 1450, function (k) {
