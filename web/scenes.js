@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1620, LA: 1600, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -561,31 +561,34 @@
     },
     // two giant shadow rams with golden horns charge in from both sides and butt heads, the crash splits the screen down the middle, and they are thrown back with a half each
     LA: function (k) {
-      var land = 1560, hit = 960, navy = '#00133b', gold = '#ffd100', horn = [];
-      times(40, function (i, t) { var a = -0.75 - t * 5.6, r = 0.86 * Math.pow(1 - t, 0.62) + 0.1, w = 0.25 * Math.pow(1 - t, 0.75) + 0.02; horn.push([-0.5 + Math.cos(a) * r, 0.02 + Math.sin(a) * r * 1.02, Math.cos(a), Math.sin(a), w]); });
+      var land = 1600, hit = 760, split = 900, navy = '#00133b', gold = '#ffd100', horn = [];
+      times(40, function (i, t) { var a = -0.95 - t * 5.5, r = 0.74 - 0.5 * t, w = 0.27 * Math.pow(1 - t, 0.7) + 0.015; horn.push([-0.42 + Math.cos(a) * r, 0 + Math.sin(a) * r * 1.02, Math.cos(a), Math.sin(a), w]); });
       // a ram facing right as one dark shape, its forehead at 0, 0. bow tips its head down
       function ram(c, bow) {
         c.save(); c.translate(-0.35, 0.4); path(c, navy, 'M-.2 -.75C-1.2 -1.35 -2.6 -1.45 -7 -1.35L-7 6L-1.6 6C-1.3 3.4 -.6 2 .1 .75Z'); c.rotate(bow);
         path(c, navy, 'M-.66 -.4C-.4 -.92 .2 -.86 .46 -.48L1.16 .4C1.32 .62 1.26 .9 1 .95C.76 1 .62 .86 .46 .78C.2 .84 0 .9 -.2 1L-.7 .9Z'); path(c, '#fff', 'M.24 -.12L.62 .1C.52 .24 .32 .18 .24 -.12Z');
         [[navy, 0.08], [gold, 0]].forEach(function (l) { var A = [], B = []; horn.forEach(function (h) { A.push([h[0] + h[2] * (h[4] + l[1]), h[1] + h[3] * (h[4] + l[1])]); B.unshift([h[0] - h[2] * (h[4] + l[1]), h[1] - h[3] * (h[4] + l[1])]); }); poly(c, l[0], A.concat(B)); });
+        // ridges, and the wool of the forehead over the root of the horn, so that it grows out of the head
+        horn.forEach(function (h, i) { if (i % 4 === 2 && i < 34) limb(c, '#c99a00', [[h[0] + h[2] * h[4] * 0.8, h[1] + h[3] * h[4] * 0.8], [h[0] - h[2] * h[4] * 0.8, h[1] - h[3] * h[4] * 0.8]], 0.035); });
+        [[-0.1, -0.86, 0.13], [0.06, -0.78, 0.17], [0.16, -0.6, 0.19], [0.13, -0.42, 0.18], [0.02, -0.32, 0.13]].forEach(function (q) { dot(c, navy, q[0], q[1], q[2]); });
         c.restore();
       }
-      reveal(k, hit - 20, land + 40, '#fff,#fff6cf 30%,#6f9bf0 72%,#003594', 0.86, 420, { at: hit + 50 });
+      reveal(k, hit - 20, land + 40, '#fff,#fff6cf 30%,#6f9bf0 72%,#003594', 0.86, 460, { at: split });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1.1, W * 0.52), g = Math.pow(on(t, hit + 40, land), 1.25), x, n = 18, zig = [], cy = m * 0.4 - 0.1;
-        // in, a step back, then the charge
-        x = t < 420 ? mix(W + 1.6, 0.42 * W, out(on(t, 40, 420))) : t < 700 ? mix(0.42 * W, 0.62 * W, ease(on(t, 420, 700))) : mix(0.62 * W, 0, Math.pow(on(t, 700, hit), 2.2));
+        var i, s = Math.min(1.1, W * 0.52), g = Math.pow(on(t, split, land), 1.5), x, n = 18, zig = [], cy = m * 0.4 - 0.1;
+        // in, a step back, then a fast charge; their heads stay locked together, shaking, until the screen gives way
+        x = t < 320 ? mix(W + 1.6, 0.42 * W, out(on(t, 20, 320))) : t < 630 ? mix(0.42 * W, 0.66 * W, ease(on(t, 320, 600))) : mix(0.66 * W, 0, Math.pow(on(t, 630, hit), 1.8));
         for (i = 0; i <= n; i++) zig.push([(i % 2 ? 0.3 : -0.3) * (0.7 + rnd(i) * 0.6), m - H - 0.4 + i * (H * 2 + 0.8) / n]);
         [-1, 1].forEach(function (d) {
           c.save(); c.translate(d * g * (W + 1.6), 0); c.rotate(d * g * 0.12);
-          c.beginPath(); c.moveTo(d * (W + 1), m - H - 0.8); zig.forEach(function (q) { c.lineTo(t < hit ? 0 : q[0], q[1]); }); c.lineTo(d * (W + 1), m + H + 0.8); c.closePath(); c.save(); c.clip(); full(c, W + 1, H + 1, m, '#2f6fe4'); dot(c, '#5b93f5', 0, cy, Math.min(1.9, W * 1.1)); c.restore();
-          c.save(); c.beginPath(); c.rect(d > 0 ? -0.4 : -W - 1.4, m - H - 1, W + 1.8, H * 2 + 2); c.clip(); c.translate(d * x, cy + (t < hit ? Math.sin(t / 55) * 0.05 : 0)); c.scale(-d * s, s); ram(c, mix(0.1, 0.55, on(t, 640, hit - 60)) - (t > 420 && t < 700 ? Math.sin(on(t, 420, 700) * 3.14) * 0.25 : 0) - g * 0.8); c.restore(); c.restore();
+          c.beginPath(); c.moveTo(d * (W + 1), m - H - 0.8); zig.forEach(function (q) { c.lineTo(t < hit ? 0 : q[0] * on(t, hit, hit + 60), q[1]); }); c.lineTo(d * (W + 1), m + H + 0.8); c.closePath(); c.save(); c.clip(); full(c, W + 1, H + 1, m, '#2f6fe4'); dot(c, '#5b93f5', 0, cy, Math.min(1.9, W * 1.1)); c.restore();
+          c.save(); c.beginPath(); c.rect(d > 0 ? -0.4 : -W - 1.4, m - H - 1, W + 1.8, H * 2 + 2); c.clip(); c.translate(d * (x + (t > hit && t < split ? Math.abs(Math.sin(t / 16)) * 0.05 : 0)), cy + (t < hit ? Math.sin(t / 55) * 0.05 : 0)); c.scale(-d * s, s); ram(c, mix(0.1, 0.55, on(t, 600, hit - 20)) - (t > 320 && t < 630 ? Math.sin(on(t, 320, 630) * 3.14) * 0.25 : 0) - g * 0.8); c.restore(); c.restore();
         });
         // the crash
-        if (t > hit - 10 && t < hit + 130) { var p = on(t, hit - 10, hit + 130), P = []; for (i = 0; i < 20; i++) { var r = (0.5 + out(p) * 1.5) * (i % 2 ? 1 : 0.55) * (1 - p * p); P.push([Math.cos(i * 0.3142) * r, cy + Math.sin(i * 0.3142) * r]); } poly(c, '#fff', P); }
+        if (t > hit - 10 && t < hit + 170) { var p = on(t, hit - 10, hit + 170), P = []; for (i = 0; i < 20; i++) { var r = (0.5 + out(p) * 1.5) * (i % 2 ? 1 : 0.55) * (1 - p * p); P.push([Math.cos(i * 0.3142) * r, cy + Math.sin(i * 0.3142) * r]); } poly(c, '#fff', P); }
         wake(c, t, W, H, m);
       });
-      k.shake(hit); k.shake(hit + 90); k.shake(hit + 180);
+      k.shake(hit); k.shake(hit + 80); k.shake(split);
     },
     // flat clouds roll in, two fat yellow bolts strike left and right, and the third comes down the middle and keeps widening until it is the whole screen, with the logo in it
     LAC: function (k) {
