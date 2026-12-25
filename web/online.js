@@ -300,7 +300,7 @@
   function show(html) { $('roomIn').innerHTML = html; $('roomBox').hidden = false; }
   function close() { $('roomBox').hidden = true; }
   function nameForm(next, title) {
-    show('<h2 id="roomT">' + title + '</h2><label class="field"><span>Your name</span><input id="roomName" maxlength="16" autocomplete="nickname" value="' + esc(myName()) + '" placeholder="What friends call you"></label>' +
+    show('<h2 id="roomT">' + title + '</h2><label class="field"><span>Your name</span><input id="roomName" maxlength="16" autocomplete="nickname" value="' + esc(myName()) + '" placeholder="What friends call you"' + (A.name() ? ' readonly' : '') + '></label>' +
       (next === 'join' ? '<label class="field"><span>Room code</span><input id="roomCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="' + esc(code || '') + '"></label>' : '') +
       '<p class="muted" id="roomErr" aria-live="polite"></p><div class="again"><button class="ghost" type="button" data-room="cancel">Cancel</button><button class="btn" type="button" data-room="' + next + '">' + (next === 'join' ? 'Join room' : 'Start room') + '</button></div>');
     var f = $(next === 'join' && !code ? 'roomCode' : 'roomName'); if (f) f.focus();
@@ -313,13 +313,20 @@
     try { localStorage.setItem(NKEY, n); } catch (e) {}
     return n;
   }
+  // A guest can't go by a name that belongs to a signed-in player. Spaces and capitals don't make it a different name.
+  function same(n) { return n.toLowerCase().replace(/\s/g, ''); }
+  function free(F, name) {
+    if (!/^[a-z0-9_]{3,16}$/.test(same(name))) return Promise.resolve();
+    return F.db.collection('usernames').doc(same(name)).get().then(function (d) { return d.exists && d.data().uid !== myUid; }, function () { return false; })
+      .then(function (taken) { if (taken) throw new Error('That name belongs to another player. Try another.'); });
+  }
   function mySeat(name) { return Object.assign({ uid: myUid, name: name, ai: false }, A.look()); }
   function newCode() { var c = ''; for (var i = 0; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; return c; }
 
   function create() {
     var name = readName(); if (!name) return;
     err('Starting…');
-    start(name).catch(function (e) { console.error(e); err('Couldn\'t start a room. Check your connection and try again.'); });
+    start(name).catch(function (e) { if (/^That name/.test(e.message)) { err(e.message); return; } console.error(e); err('Couldn\'t start a room. Check your connection and try again.'); });
   }
   function start(name) {
     return A.ensureUser().then(function (u) {
@@ -335,7 +342,7 @@
             });
           }).then(function () { return c; }, function (e) { if (e.message === 'taken' && ++tries < 6) return attempt(); throw e; });
         }
-        return attempt();
+        return free(F, name).then(attempt);
       });
     }).then(function (c) { justIn = true; listen(c); return c; });
   }
@@ -353,7 +360,7 @@
       myUid = u.uid;
       return A.fb().then(function (F) {
         var ref = F.db.collection('rooms').doc(c);
-        return F.db.runTransaction(function (tx) {
+        return free(F, name).then(function () { return F.db.runTransaction(function (tx) {
           return tx.get(ref).then(function (d) {
             if (!d.exists) throw new Error('No room with that code.');
             var r = d.data();
@@ -362,8 +369,9 @@
             if (back) return; // already in: just reconnect
             if (r.status !== 'lobby') throw new Error('That draft already started.');
             if (r.players.length >= 12) throw new Error('That room is full.');
+            if (r.players.some(function (p) { return same(p.name) === same(name); })) throw new Error('Someone in that room has that name. Try another.');
             tx.update(ref, { players: r.players.concat(mySeat(name)), uids: r.uids.concat(myUid) });
-          });
+          }); });
         });
       });
     }).then(function () { justIn = !back; listen(c); }).catch(function (e) { if (/^SPORT:/.test(e.message)) { goSport(c, e.message.slice(6)); return; } err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
