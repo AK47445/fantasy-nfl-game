@@ -4,7 +4,7 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonbuffalo', 'tooncrow', 'toondolphin', 'toonfalcon', 'toonjaguar', 'toonredbird', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonbuffalo', 'toonbull', 'tooncrow', 'toondolphin', 'toonfalcon', 'toonjaguar', 'toonredbird', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
@@ -357,35 +357,49 @@
       times(26, function (i) { var a = i * 0.77, r = 2 + i % 4 * 0.4; k.near(k.box(4, 34, 'border-radius:9px;background:#fff;box-shadow:0 0 8px #cfe0ff'), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.7, 1, a * 57.3, 0], [Math.cos(a + 1.4) * r * 0.6, Math.sin(a + 1.4) * r * 0.5, 1, a * 57.3 + 80, 1, 0.5], [Math.cos(a + 3) * 0.1, Math.sin(a + 3) * 0.1, 0.4, a * 57.3 + 170, 0]], 470, 1170 + i * 12, { ease: 'ease-in' }); });
       k.logo([[0, 0, 0.55, -1080, 0], [0, 0, 0.6, -700, 1, 0.3], [0, 0, 1.35, 0, 1, 0.78], [0, 0]], 620, 1225); k.flash(1675); k.ring(1700, 12); k.shake(1715);
     },
-    // a giant bronco charges across in front of you, and its wild orange mane streams behind it until that is all there is; the ends of the mane blow by and the logo is there
+    // the fire bronco: a black horse with a blazing mane circles you in the dark, faster and faster, leaving fire behind it, until the ring of fire blazes up over everything and bursts open on the logo
     DEN: function (k) {
-      var land = 1700, navy = '#0a2343', hues = ['#fb4f14', '#ff7f45', '#e03f08', '#ff9c66'], N = 11;
-      reveal(k, 300, land + 40, '#fff,#ffe6da 32%,#ff9561 72%,#fb4f14', 0.86, 460, { at: 1150 });
+      var land = 1700, blaze = 1010, burst = 1270, ink = '#060a14', fire = ['#d63a05', '#fb4f14', '#ff9420', '#ffd84a'];
+      // a flame from x, y: l long, w wide, leaning a, and it flickers
+      function flame(c, col, x, y, l, w, a, ph) { var s = Math.sin(ph) * 0.22; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(0, -w); c.bezierCurveTo(-l * 0.3, -w * 1.5 + s * w, -l * 0.6, -w * 0.4 + s * l * 0.5, -l, s * l * 0.6); c.bezierCurveTo(-l * 0.6, w * 0.5 + s * l * 0.4, -l * 0.3, w * 1.4, 0, w); c.closePath(); c.fill(); c.restore(); }
+      // the horse galloping to the right, about 2.6 long, its hooves at 0, 0. ph: its stride
+      function horse(c, ph, t) {
+        c.save(); c.translate(0, -0.98 - Math.max(0, Math.sin(ph + 0.6)) * 0.16); c.rotate(Math.sin(ph) * 0.07);
+        for (var q = 0; q < 3; q++) for (var i = 0; i < 4; i++) flame(c, fire[q + 1], -0.86 + i * 0.03, -0.18 + i * 0.05, (1.35 - q * 0.36) * (0.75 + rnd(i + 4) * 0.4), 0.13 - q * 0.03, 0.12 + i * -0.16, t / 60 + i * 2 + q);
+        function leg(x, y, p, back) { var a = (back ? 0.72 : 0.8) * Math.sin(p) + (back ? -0.05 : 0.1), b = a - (back ? 0.35 : 0.05) - Math.max(0, Math.cos(p)) * (back ? 1 : 1.45), kx = x + Math.sin(a) * 0.46, ky = y + Math.cos(a) * 0.46, hx = kx + Math.sin(b) * 0.46, hy = ky + Math.cos(b) * 0.46; limb(c, ink, [[x, y], [kx, ky]], back ? 0.27 : 0.21); limb(c, ink, [[kx, ky], [hx, hy]], 0.1); dot(c, ink, hx + 0.03, hy, 0.1, 0.075, -b); flame(c, fire[2], hx, hy, 0.3, 0.06, 0.1, t / 40 + x); }
+        leg(0.62, 0.08, ph + 0.7); leg(-0.68, 0.02, ph + 3.2, true); leg(0.54, 0.1, ph); leg(-0.78, 0.02, ph + 2.5, true);
+        path(c, ink, 'M-.78 -.3C-.5 -.42 -.1 -.3 .3 -.42C.44 -.52 .6 -.78 .78 -1C.88 -1.14 1.04 -1.2 1.2 -1.12C1.34 -1.02 1.5 -.84 1.64 -.7C1.72 -.6 1.68 -.46 1.56 -.46C1.44 -.46 1.36 -.54 1.26 -.56C1.14 -.56 1.1 -.44 1.04 -.28C.98 -.1 .94 .02 .84 .14C.64 .32 .3 .26 0 .2C-.3 .16 -.46 .3 -.72 .24C-1.04 .16 -1.08 -.18 -.78 -.3Z'); poly(c, ink, [[0.98, -1.06], [1.0, -1.34], [1.14, -1.08]]); poly(c, ink, [[1.06, -1.06], [1.13, -1.32], [1.21, -1.06]]);
+        dot(c, fire[3], 1.25, -0.88, 0.045, 0.03, 0.6);
+        for (q = 0; q < 3; q++) for (i = 0; i < 7; i++) flame(c, fire[q + 1], mix(1.06, 0.34, i / 6), mix(-1.12, -0.44, i / 6), (0.95 - q * 0.27) * (0.8 + rnd(i + 11) * 0.45), 0.13 - q * 0.03, 0.62 - i * 0.09 + (rnd(i + 21) - 0.5) * 0.3, t / 55 + i * 1.6 + q);
+        c.restore();
+      }
+      reveal(k, burst - 30, land + 40, '#fff,#ffe6da 32%,#ff9561 72%,#fb4f14', 0.86, 420, { at: burst + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var s = Math.min(H * 0.56, W * 0.95 + 0.3), len = W * 2 + 2.4 * s, p = on(t, 90, land), x = mix(-W - 1.6 * s, W + 2.4 * s + len, 0.75 * p + 0.25 * p * p), y = m + 0.02 * H + Math.sin(t / 95) * 0.1 * s, i, j, u, n = 26, cut = x - 1.2 * s - len * 0.32;
-        // the open range, on screen until the mane has covered it
-        if (cut < W) {
-          c.save(); c.beginPath(); c.rect(Math.max(cut, -W - 0.3), m - H - 0.4, W * 2 + 1, H * 2 + 0.8); c.clip(); sky(c, W, H, m, ['#7fb0ea', '#cfe2f8', '#ffffff']); dot(c, '#fff', W * 0.35, m - H * 0.35, 0.62);
-          [['#9dbfe6', 0.3, 1.35, 5], ['#4f7fb8', 0.55, 1, 6]].forEach(function (l, q) { for (i = 0; i <= l[3]; i++) { var X = -W + (i + q * 0.5) * W * 2 / l[3], h = l[2] * (0.7 + rnd(i + q * 9) * 0.6), w = h * 0.95, b = m + H * l[1] + 0.3; poly(c, l[0], [[X - w, b], [X, b - h], [X + w, b]]); poly(c, '#fff', [[X - w * 0.3, b - h * 0.7], [X, b - h], [X + w * 0.3, b - h * 0.7], [X + w * 0.12, b - h * 0.76], [X, b - h * 0.62], [X - w * 0.13, b - h * 0.76]]); } c.fillStyle = l[0]; c.fillRect(-W - 0.3, m + H * l[1] + 0.29, W * 2 + 1, H * 2); });
-          c.fillStyle = navy; c.beginPath(); c.moveTo(-W - 0.3, m + H + 0.5); for (i = 0; i <= 24; i++) { u = -W - 0.3 + i * (W * 2 + 0.6) / 24; c.lineTo(u, m + H * 0.78 + Math.sin(u * 1.3) * 0.07); } c.lineTo(W + 0.3, m + H + 0.5); c.fill(); c.restore();
+        var i, q, p = on(t, 60, burst), turn = 6.283 * (1.15 * p + 2.7 * Math.pow(p, 2.5)), head = 3.5 - turn, A = Math.min(W * 0.8, 3), B = 0.4 + H * 0.17, cy = m + H * 0.24, s0 = Math.min(1.05, W / 2.6), D = Math.hypot(W, H + Math.abs(m)) + 0.5, high = 0.35 + 0.65 * p + 2.2 * Math.pow(on(t, blaze - 250, burst), 2), g = Math.pow(on(t, burst, land), 1.35);
+        if (t < burst) {
+          sky(c, W, H, m, ['#0c1c3d', '#1c3a78', '#2f58a6']); c.fillStyle = '#122a5a'; c.fillRect(-W - 0.3, cy - B * 1.7, W * 2 + 0.6, H * 3); dot(c, 'rgba(251,79,20,' + (0.12 + p * 0.3) + ')', 0, cy, A * 1.3, B * 1.55);
+          // one point of the ring: x, y, size
+          function at(th) { var n = (Math.sin(th) + 1) / 2; return [Math.cos(th) * A, cy + Math.sin(th) * B, s0 * mix(0.42, 1.2, n)]; }
+          // the fire it leaves, from its hooves back round the ring; far half first, then near
+          function ring(near) { for (q = 0; q < 4; q++) for (i = 0; i < 44; i++) { var back = (i + 0.3) * 0.1428; if (back > turn) break; var th = head + back; if (Math.sin(th) > 0 !== near) continue; var o = at(th), h = high * o[2] * (1.05 - q * 0.24) * on(back, 0, 0.5) * (0.75 + 0.4 * rnd(i + q)); if (h > 0.02) flame(c, fire[q], o[0], o[1] + 0.03, h, 0.17 * o[2] * (1.2 - q * 0.2), 1.571, t / 60 + i * 1.7 + q); } }
+          var o = at(head), sn = Math.sin(head), face = Math.max(-1, Math.min(1, sn * 2.6)); if (Math.abs(face) < 0.2) face = face < 0 ? -0.2 : 0.2;
+          function run() { c.save(); c.translate(o[0], o[1] + 0.05); c.scale(o[2] * face * 1.12, o[2] * 1.12); horse(c, t / 62, t); c.restore(); }
+          ring(false); if (sn <= 0) run(); ring(true); if (sn > 0) run();
+          // sparks
+          for (i = 0; i < 34; i++) { var u = (t / 900 + rnd(i)) % 1; dot(c, fire[2 + i % 2], (rnd(i + 5) * 2 - 1) * A * 1.2 + Math.sin(t / 200 + i) * 0.15, cy + B - u * H * 1.5, 0.045 * (1 - u) * (0.4 + p)); }
         }
-        // the mane: locks that start along the neck, spread over the whole height of the screen and end in points
-        for (j = 0; j < N; j++) {
-          i = j * 2 < N ? j * 2 : (j - Math.ceil(N / 2)) * 2 + 1; var v = i / (N - 1), sx = x - 0.05 * s - v * 1.55 * s, sy = y + mix(-1.2, 1.9, v * v * 0.55 + v * 0.45) * s, ty = m + (v * 2 - 1) * H * 1.02, l = len * (0.78 + rnd(i + 3) * 0.22) - v * 0.3 * s, top = [], bot = [], w;
-          for (var q = 0; q <= n; q++) { u = q / n; w = mix(0.2 * s, H / N * 2.1, ease(Math.min(1, u * 3.2))) * (u < 0.55 ? 1 : 1 - Math.pow((u - 0.55) / 0.45, 1.6)); var X1 = sx - u * l, Y1 = mix(sy, ty, ease(Math.min(1, u * 2.6))) + Math.sin(u * 9 + t / 85 + i * 0.5) * (0.05 + u * 0.16) * s; top.push([X1, Y1 - w]); bot.unshift([X1, Y1 + w]); }
-          poly(c, hues[i % 4], top.concat(bot)); c.strokeStyle = navy; c.lineWidth = 0.05; c.lineJoin = 'round'; c.stroke();
+        // the whole ring blazes up over the screen
+        if (t > blaze) for (q = 0; q < 4; q++) {
+          var r = Math.pow(on(t, blaze + q * 22, burst - 60 + q * 20), 1.5), y = mix(m + H + 1.2, m - H - 1.2, r) + (q ? q * H * 0.42 : 0), n = 13; if (q && t >= burst) y = m - H + q * H * 0.42;
+          c.fillStyle = fire[q]; c.beginPath(); c.moveTo(-W - 0.4, m + H + 2); for (i = 0; i <= n; i++) { var x = -W - 0.6 + i * (W * 2 + 1.2) / n, w = (W * 2 + 1.2) / n, tip = y - 0.7 - 0.55 * Math.sin(t / 75 + i * 2.1 + q) * (0.6 + rnd(i + q * 9)); c.lineTo(x - w * 0.5, y + 0.35); c.quadraticCurveTo(x - w * 0.05, y, x + w * 0.12 * Math.sin(t / 60 + i), tip); c.quadraticCurveTo(x + w * 0.2, y, x + w * 0.5, y + 0.35); } c.lineTo(W + 0.4, m + H + 2); c.closePath(); c.fill();
         }
-        // the head and neck
-        if (x < W + 2.6 * s) {
-          c.save(); c.translate(x, y); c.rotate(Math.sin(t / 95 + 1) * 0.05); c.scale(s, s);
-          path(c, navy, 'M-.1 -1.2C.12 -1.32 .36 -1.18 .5 -.95L1.18 -.2C1.36 -.02 1.4 .18 1.27 .3C1.2 .37 1.1 .36 1.05 .3C1.02 .42 .9 .42 .82 .32C.72 .2 .55 .12 .38 .14C.2 .24 .16 .55 .32 1.05L.85 2.9L-2.5 2.9C-2 1.3 -1.2 -.5 -.1 -1.2Z');
-          path(c, navy, 'M-.16 -1.1C-.2 -1.4 -.1 -1.62 .06 -1.78C.16 -1.56 .22 -1.35 .2 -1.12Z'); path(c, '#fff', 'M.36 -.72L.62 -.6C.56 -.5 .44 -.52 .36 -.72Z'); path(c, '#fb4f14', 'M1.12 .02C1.2 0 1.25 .06 1.24 .13C1.17 .13 1.12 .09 1.12 .02Z');
-          path(c, hues[0], 'M-.06 -1.34C.2 -1.36 .42 -1.12 .5 -.82C.36 -.94 .3 -.92 .26 -.72C.16 -.92 .02 -.98 -.12 -1.02Z');
-          c.restore();
+        // and bursts: a ring of flames that races outwards round a hole
+        if (t >= burst) {
+          for (q = 3; q > -1; q--) { r = g * (D + 1.6) + (q === 0 ? 0 : 0.18 + q * 0.32) * Math.min(1, g * 9); if (q === 0) c.globalCompositeOperation = 'destination-out'; c.fillStyle = ['#000', '#fff3c4', fire[3], fire[2]][q]; c.beginPath(); for (i = 0; i <= 40; i++) { var a = i * 0.15708, l = r * (i % 2 ? 1.12 + 0.08 * Math.sin(t / 45 + i) : 0.94); c.lineTo(Math.cos(a) * l, Math.sin(a) * l); } c.fill(); } c.globalCompositeOperation = 'source-over';
         }
         wake(c, t, W, H, m);
       });
-      [330, 520, 710].forEach(k.shake);
+      [620, 860, 1020, 1140].forEach(k.shake); k.shake(burst);
     },
     // a giant blue lion's head rises behind the mountains like a mountain of its own, draws back and roars, and the moon behind it bursts wide open on the logo
     DET: function (k) {
