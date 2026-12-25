@@ -52,7 +52,11 @@ test('review grades a finished NBA draft', () => {
 });
 test('every team has its own roll animation, sounds and pictures', () => {
   const S = require('../scenes.js');
+  const nflTheme = require('../music.js').SONGS.main;
+  delete require.cache[require.resolve('../music.js')];
+  globalThis.RND_SPORT = 'nba';
   globalThis.FNG_MUSIC = require('../music.js');
+  assert.notStrictEqual(String(globalThis.FNG_MUSIC.SONGS.main[1]), String(nflTheme[1])); // and its own theme song
   require('../nba/scenes.js');
   assert.deepStrictEqual(Object.keys(S.SCENES).sort(), Object.keys(TEAMS).sort());
   Object.keys(TEAMS).forEach(t => { assert.ok(S.LAND[t] > 0, t); assert.ok(globalThis.FNG_NBA_SOUNDS[t], t); });
