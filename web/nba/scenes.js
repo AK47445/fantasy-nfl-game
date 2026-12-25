@@ -486,19 +486,18 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     [470, 600, 720, 850, 930].forEach(function (b, i) { var t = at(b / 1450), s = i % 2 ? -1 : 1; X.note(o, t, 520, 0.17, 0.3, { type: 'sawtooth', a: 0.08, hold: 1, lp: [900, 3500] }); X.note(o, t + 0.17, 370, 0.24, 0.3, { type: 'sawtooth', lp: [3000, 500], to: 250 }); X.jet(o, t, 0.36, 0.5, [s, -s]); }); X.flaps(o, at(0.75), 5, 0.08, 0.5); } });
 
   // a ship's guns run out, fire straight at you, and every cannonball knocks a hole in the screen until the logo is all that's left
-  add('LAC', 1560, function (k) {
-    var land = 1560, L = k.size / k.unit, plank = document.createElement('canvas'), x = plank.getContext('2d'), i, j;
+  add('LAC', 1420, function (k) {
+    var land = 1420, plank = document.createElement('canvas'), x = plank.getContext('2d'), i, j;
     // where each ball hits [x, y as parts of half the screen, when, how big the hole gets]
-    var shots = [[-0.42, -0.34, 560, 0.62], [0.5, 0.3, 660, 0.66], [0.3, -0.52, 745, 0.7], [-0.5, 0.46, 820, 0.7], [0.02, 0.02, 890, 1], [0.78, -0.16, 950, 0.75], [-0.82, 0.02, 1000, 0.75], [0.14, 0.72, 1045, 0.8], [-0.2, -0.78, 1085, 0.8], [0.8, 0.75, 1120, 0.8], [-0.8, -0.72, 1150, 0.8]], last = 1240;
+    var shots = [[-0.42, -0.34, 560, 0.62], [0.5, 0.3, 660, 0.66], [0.3, -0.52, 745, 0.7], [-0.5, 0.46, 820, 0.7], [0.02, 0.02, 890, 1], [0.78, -0.16, 950, 0.75], [-0.82, 0.02, 1000, 0.75], [0.14, 0.72, 1045, 0.8], [-0.2, -0.78, 1085, 0.8], [0.8, 0.75, 1120, 0.8], [-0.8, -0.72, 1150, 0.8]], last = 1180;
     // the ship's side: navy planks with a white stripe
     plank.width = 600; plank.height = 300;
     for (i = 0; i < 6; i++) { x.fillStyle = ['#12275c', '#0f2150', '#152c66', '#112456', '#0e1f4b', '#142a61'][i]; x.fillRect(0, i * 50, 600, 50); for (j = 0; j < 26; j++) { x.fillStyle = j % 2 ? 'rgba(0,0,0,.16)' : 'rgba(150,185,255,.08)'; x.fillRect(rnd(i * 30 + j) * 600, i * 50 + 5 + rnd(i * 31 + j + 7) * 40, 60 + rnd(j) * 180, 2); } x.fillStyle = 'rgba(0,0,8,.7)'; x.fillRect(0, i * 50 + 46, 600, 4); x.fillRect(i * 217 % 600, i * 50, 4, 50); x.fillStyle = '#c9a24a'; [14, 34].forEach(function (y) { x.beginPath(); x.arc(i * 217 % 600 + 14, i * 50 + y, 3, 0, 7); x.fill(); }); }
-    film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H) + 0.2, i, j, g, a = 1 - on(t, land - 30, land + 60);
-      function behind() { g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#cfe4ff'); g.addColorStop(0.75, '#3f79d8'); g.addColorStop(1, '#c8102e'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
-      if (t > land - 90) { c.globalAlpha = a; behind(); if (t < land + 15) put(c, k.mark, 1, 0, 0, 0, L * 1.8, 0, 1); return; }
+    film(k, land + 130, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.2, i, j, g;
       var roll = Math.sin(t / 260) * 0.04, P = 3, kick = 0; shots.forEach(function (s) { var u = t - s[2]; if (u > 0 && u < 90) kick = Math.sin(u / 7) * 0.05 * (1 - u / 90); });
-      c.globalAlpha = 1; c.save(); c.translate(kick, kick); c.rotate(roll);
+      c.globalAlpha = 1; if (t < land) {
+      c.save(); c.translate(kick, kick); c.rotate(roll);
       for (i = Math.floor(-W / P) - 1; i * P < W + 1; i++) for (j = Math.floor((m - H) / 1.5) - 1; j * 1.5 < m + H + 1; j++) c.drawImage(plank, i * P, j * 1.5, P + 0.01, 1.51);
       // the gun ports: lids swing up, guns roll out, and each one fires
       var gap = 1.5, n = Math.ceil(W / gap), rows = Math.ceil(H / 1.7), guns = [];
@@ -516,10 +515,11 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       });
       c.restore();
       // the holes, with splintered edges
-      var full = Math.pow(on(t, last, land - 100), 3) * D * 1.15, holes = [];
+      var full = Math.pow(on(t, last, land), 2.4) * D * 1.15, holes = [];
       shots.forEach(function (s, n) { var u = out(on(t, s[2], s[2] + 70)); if (!u) return; var r = s[3] * Math.min(1, W / 2.2 + 0.12) * u * 1.05 + full, l = []; for (i = 0; i < 26; i++) { var a = i / 26 * 6.283 + n, f = i % 2 ? 0.72 + rnd(n * 30 + i) * 0.16 : 0.95 + rnd(n * 31 + i) * 0.35; l.push([s[0] * W + Math.cos(a) * r * f, m * Math.abs(s[1]) + s[1] * H * 0.86 + Math.sin(a) * r * f]); } holes.push(l); });
       function trace() { c.beginPath(); holes.forEach(function (l) { l.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.closePath(); }); }
-      if (holes.length) { c.lineJoin = 'miter'; [[0.34, 'rgba(0,0,10,.55)'], [0.17, '#6b4526'], [0.09, '#e2b27a']].forEach(function (s) { trace(); c.strokeStyle = s[1]; c.lineWidth = s[0]; c.stroke(); }); c.save(); trace(); c.clip(); behind(); put(c, k.mark, 1, 0, 0, 0, L * 1.8, 0, 1); c.restore(); }
+      if (holes.length) { c.lineJoin = 'miter'; [[0.34, 'rgba(0,0,10,.55)'], [0.17, '#6b4526'], [0.09, '#e2b27a']].forEach(function (s) { trace(); c.strokeStyle = s[1]; c.lineWidth = s[0]; c.stroke(); }); trace(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.fill(); c.globalCompositeOperation = 'source-over'; }
+      }
       // splinters off each hit, and the balls on their way in
       shots.forEach(function (s, n) {
         var hx = s[0] * W, hy = m * Math.abs(s[1]) + s[1] * H * 0.86, u = (t - s[2]) / 380, q = on(t, s[2] - 210, s[2] + 12);
@@ -527,11 +527,9 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
         if (q > 0 && q < 1) { var z = 0.09 + 0.62 * Math.pow(q, 2.6), bx = hx * (0.55 + 0.45 * q), by = hy * (0.55 + 0.45 * q) - Math.sin(q * 3.14) * 0.35; g = c.createRadialGradient(bx - z * 0.35, by - z * 0.4, 0, bx, by, z); g.addColorStop(0, '#aab4c8'); g.addColorStop(0.3, '#3a4256'); g.addColorStop(1, '#05070d'); c.fillStyle = g; c.beginPath(); c.arc(bx, by, z, 0, 7); c.fill(); }
       });
       c.globalAlpha = 1 - on(t, 0, 120); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
-    }, { under: true });
-    shots.forEach(function (s, i) { if (i < 7 || i === 10) k.shake(s[2]); }); k.flash(850); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 1.8, 0, 0], [0, 0, 1.8, 0, 1, 0.05], [0, 0, 0.92, 0, 1, 0.7], [0, 0]], 300, land - 40, 'ease-in');
-    burst(k, 26, function (i) { return spark(k, ['#c8102e', '#fff', '#1d6fe0'][i % 3], 28); }, 2.9, 720, land);
-  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { function T(ms) { return at(ms / 1560); } times(6, function (i) { X.tom(o, T(70 + i * 38), 0.35, 200); X.clap(o, T(85 + i * 38), 0.16); }); X.rumble(o, T(180), 0.25, 0.4); [560, 660, 745, 820, 890, 950, 1000, 1045, 1085, 1120, 1150].forEach(function (t, i) { X.boom(o, T(t - 200), 0.26); X.whoosh(o, T(t - 190), 0.18, 0.3, 700, 2600, [0, i % 2 ? 0.7 : -0.7]); X.noise(o, T(t), 0.09, 0.4, 'bandpass', 1500, 500); X.tom(o, T(t), 0.4, 160); }); X.whoosh(o, T(1240), 0.3, 0.7, 400, 4200); } });
+    });
+    shots.forEach(function (s, i) { if (i < 7 || i === 10) k.shake(s[2]); }); reveal(k, 560, land + 60, '#fff,#cfe4ff 40%,#3f79d8 75%,#c8102e', 0.86, 1000, { ease: 'ease-out' });
+  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { function T(ms) { return at(ms / 1420); } times(6, function (i) { X.tom(o, T(70 + i * 38), 0.35, 200); X.clap(o, T(85 + i * 38), 0.16); }); X.rumble(o, T(180), 0.25, 0.4); [560, 660, 745, 820, 890, 950, 1000, 1045, 1085, 1120, 1150].forEach(function (t, i) { X.boom(o, T(t - 200), 0.26); X.whoosh(o, T(t - 190), 0.18, 0.3, 700, 2600, [0, i % 2 ? 0.7 : -0.7]); X.noise(o, T(t), 0.09, 0.4, 'bandpass', 1500, 500); X.tom(o, T(t), 0.4, 160); }); X.whoosh(o, T(1180), 0.26, 0.7, 400, 4200); } });
 
   // Showtime: searchlights sweep a closed curtain, meet in the middle, and it flies open on the logo
   add('LAL', 1300, function (k) {
