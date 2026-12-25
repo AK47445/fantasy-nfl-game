@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim, film = S.film, img = S.img, put = S.put, flat = S.flat, reveal = S.reveal, on = S.on, out = S.out, rnd = S.rnd;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'howl', 'moon', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'pelican', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shoe', 'slot', 'sunrays', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -678,29 +678,57 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.shake(960);
   }, { hit: X.step, lead: 1.4, fx: function (o, at) { function T(ms) { return at(ms / 1230); } X.noise(o, T(0), 1, 0.25, 'bandpass', 500, 1100, { a: 0.3 }); [30, 170, 300, 400].forEach(function (t, i) { X.hoof(o, T(t + 20), 0.6 + (i === 3) * 0.5); X.hoof(o, T(t + 75), 0.6 + (i === 3) * 0.5); X.whoosh(o, T(t + 120), 0.35, 0.35 + (i === 3) * 0.4, 500, 1800, [-0.7, 0.7]); }); X.hoof(o, T(950), 1.2); X.hoof(o, T(1000), 1); X.note(o, T(700), 98, 0.6, 0.3, { type: 'sawtooth', a: 0.4, to: 196, lp: [300, 1800] }); X.sparkle(o, T(1170), 12, 0.5, 0.3); } });
 
-  // one wolf howls at the moon, the pack's eyes open all over the dark, and they come running
-  add('MIN', 1520, function (k) {
-    var land = 1520, W = innerWidth / 2 / k.unit, w = px(k, 3.7), h = w * 7 / 9;
-    // northern lights
-    times(5, function (i, t) { k.near(k.box(px(k, 1.7), px(k, 4.6), 'background:radial-gradient(closest-side,' + (i % 2 ? 'rgba(120,190,32,.6)' : 'rgba(40,200,150,.55)') + ',transparent)'), 0, [[-W + t * W * 2, -1.2, 1, 18, 0], [-W * 0.9 + t * W * 1.9, -1, 1.2, 8, 1, 0.3], [-W + t * W * 2.1, -1.1, 1.2, 20, 1, 0.75], [-W + t * W * 2, -1.4, 1, 10, 0]], land, i * 30, { under: true }); });
-    k.near(k.pic('moon', px(k, 2.5), px(k, 2.5)), 0, [[-0.2, 1.6, 1, -10, 0], [-0.2, -0.2, 1, 0, 1, 0.28], [-0.2, -0.25, 1, 2, 1, 0.76], [-0.2, -0.3, 1.5, 4, 0]], land - 60, 0, { under: true });
-    k.near(k.pic('howl', w, h), 0, [[0.1, 3.4, 1, 0], [0.1, 0.42, 1, 0, 1, 0.24], [0.1, 0.45, 1.01, 1, 1, 0.4], [0.1, 0.42, 1, 0, 1, 0.72], [0.1, 8, 1, 0]], land - 60, 0, { under: true });
-    k.near(k.box(innerWidth * 1.1 / k.zoom, px(k, 4), 'background:#05080f'), 0, [[0, 6, 1], [0, 3.75, 1, 0, 1, 0.24], [0, 3.75, 1, 0, 1, 0.72], [0, 11, 1]], land - 60, 0, { under: true });
-    // the howl, in rings from its mouth
-    times(4, function (i) { k.near(k.box(px(k, 0.8), px(k, 0.8), 'border-radius:50%;border:5px solid rgba(190,230,255,.8)'), 0, [[-0.55, -0.75, 0.1, 0, 0], [-0.65, -0.9, 0.9, 0, 0.9, 0.2], [-1, -1.1, 5.5, 0, 0]], 640, 380 + i * 110, { ease: 'ease-out', gone: true }); });
-    // the pack
-    [[-0.75, 0.9, 0.7], [0.7, 0.75, 0.6], [-0.36, 1.5, 1], [0.38, 1.35, 0.9], [-0.9, 1.7, 0.9], [0.88, 1.6, 1.1], [0.02, 1.9, 1.2], [-0.58, 0.45, 0.45], [0.56, 0.3, 0.45]].forEach(function (p, i) {
-      // fierce, not sad: the brows cut down toward the nose
-      var pair = k.box(0, 0, 'filter:drop-shadow(0 0 8px #78be20)');
-      [-1, 1].forEach(function (s) { pair.appendChild(k.box(38, 24, 'position:absolute;margin:0 0 0 ' + (s * 27 - 19) * k.zoom + 'px;transform:scaleX(' + s + ');clip-path:polygon(0 72%,22% 46%,60% 22%,100% 0,92% 48%,70% 84%,40% 98%,14% 90%);background:radial-gradient(ellipse 9% 30% at 50% 56%,#05080f 90%,transparent),radial-gradient(ellipse at 50% 60%,#f4ffd8 15%,#b5f04a 55%,#4d8f10)')); });
-      k.near(pair, 0, [[p[0] * W, p[1], p[2], 0, 0], [p[0] * W, p[1], p[2], 0, 1, 0.12], [p[0] * W, p[1], p[2], 0, 1, 0.55], [p[0] * W * 0.9, p[1] - 0.12, p[2] * 1.5, 0, 1, 0.68], [p[0] * W * 0.75, p[1] * 0.8, p[2] * 2.2, 0, 1, 0.82], [p[0] * W * 1.6, p[1] * 1.4, p[2] * 5, 0, 0]], land - 640 - i * 38 + 60, 640 + i * 38, { ease: 'linear' });
+  // a wolf in front of a huge cartoon moon lifts its head and howls at the sky; the pack's eyes light up in the pines, rush past you, and the last ring of the howl opens on the logo
+  add('MIN', 1860, function (k) {
+    var land = 1860, lift = 420, howl = 740, dark = 1220, open = 1480, ink = '#040d18', pack = [];
+    [[-0.74, 0.62, 0.6], [0.72, 0.56, 0.55], [-0.42, 0.8, 0.85], [0.46, 0.84, 0.95], [-0.86, 0.9, 0.95], [0.88, 0.8, 0.8], [0.04, 0.93, 1.05], [-0.6, 0.42, 0.42], [0.58, 0.36, 0.42], [-0.18, 0.66, 0.5], [0.24, 0.62, 0.48]].forEach(function (p, i) { pack.push({ x: p[0], y: p[1], z: p[2], at: 860 + i * 38 }); });
+    // the wolf sitting, facing right, its paws at y = 0, about 1.75 tall. up: 0 looking ahead, 1 nose to the sky. jaw: how far its mouth is open
+    function wolf(c, up, jaw, t) {
+      path(c, ink, 'M-.42 -.3C-.7 -.3 -.86 -.16 -1.1 -.18C-1.22 -.19 -1.3 -.26 -1.38 -.34C-1.36 -.1 -1.2 .04 -.96 .05C-.76 .06 -.6 .03 -.4 0Z');
+      path(c, ink, 'M.02 -1.24C-.2 -1.08 -.4 -.86 -.52 -.6C-.62 -.38 -.62 -.12 -.54 0L.04 0C.08 -.05 .04 -.1 -.02 -.11L.12 -.34L.17 -.1L.16 0L.46 0C.5 -.06 .44 -.1 .36 -.11L.4 -.42C.5 -.56 .55 -.74 .53 -.92L.48 -1.24Z');
+      // the neck stretches as the head goes up
+      var hx = mix(0.44, 0.33, up), hy = mix(-1.3, -1.52, up), a = -up * 1.02;
+      poly(c, ink, [[-0.06, -1.14], [mix(0, -0.1, up), mix(-1.22, -1.26, up)], [mix(0.02, 0, up), hy + 0.12], [hx - 0.22, hy + 0.04], [hx, hy - 0.1], [hx + 0.16, hy + 0.14], [0.6, -1.1], [0.55, -1], [0.62, -0.88], [0.53, -0.84], [0.57, -0.7], [0.45, -0.64], [0.1, -0.8]]);
+      [[-0.09, -1.12], [-0.2, -0.98], [-0.32, -0.82]].forEach(function (p) { poly(c, ink, [[p[0] - 0.09, p[1] + 0.02], [p[0] + 0.12, p[1] - 0.12], [p[0] + 0.1, p[1] + 0.16]]); });
+      c.save(); c.translate(hx, hy); c.rotate(a);
+      path(c, ink, 'M-.2 -.1C-.24 -.24 -.24 -.38 -.2 -.48C-.09 -.42 0 -.34 .05 -.22Z'); path(c, ink, 'M-.04 -.16C-.05 -.28 -.02 -.38 .03 -.46C.11 -.38 .15 -.29 .16 -.18Z');
+      c.save(); c.translate(0.1, 0.06); c.rotate(jaw * 0.55); path(c, ink, 'M-.2 -.1L.12 -.04L.37 -.03C.42 0 .41 .07 .36 .09L.12 .14L.04 .24L-.02 .15L-.12 .26L-.18 .14Z'); poly(c, ink, [[0.31, 0], [0.34, -0.07], [0.37, 0]]); c.restore();
+      path(c, ink, 'M-.3 .24C-.34 -.04 -.22 -.28 .02 -.29C.14 -.29 .21 -.23 .26 -.16L.5 -.115C.58 -.12 .62 -.06 .59 -.01C.57 .03 .52 .04 .5 .045L.47 .13L.43 .055L.22 .07L.08 .2Z');
+      c.restore();
+      return [hx + 0.62 * Math.cos(a), hy + 0.62 * Math.sin(a)];
+    }
+    // a pine, h tall, its foot at x, y
+    function pine(c, col, x, y, h) { for (var j = 0; j < 4; j++) poly(c, col, [[x, y - h * (1 - j * 0.2)], [x + h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)], [x - h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)]]); c.fillStyle = col; c.fillRect(x - h * 0.02, y - h * 0.1, h * 0.04, h * 0.14); }
+    reveal(k, open, land + 40, '#fff,#e6ffd0 30%,#78be20 72%,#236192', 0.7, 460, { at: open + 40 });
+    film(k, land + 60, function (c, t, W, H, m) {
+      var i, s = Math.min(1.12, W / 1.6), r = 1.28 * s, my = -0.24 * s, gy = 1.12 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, night = on(t, dark, dark + 170), up = ease(on(t, lift, howl - 30)), dip = Math.sin(on(t, lift - 130, lift + 110) * 3.14), jaw = ease(on(t, howl - 90, howl + 40)), g = Math.pow(on(t, open, land), 1.5) * D;
+      if (night < 1) {
+        sky(c, W, H, m, ['#07152b', '#0c2f4f', '#1c5a6e']);
+        for (i = 0; i < 46; i++) dot(c, '#dff5ff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.4 - 1) * H, 0.011 + rnd(i + 20) * 0.016);
+        // northern lights, in flat ribbons
+        [['rgba(120,190,32,.34)', -0.66, 0.34, 0], ['rgba(64,214,160,.3)', -0.42, 0.26, 2]].forEach(function (b) { var p = [], q = []; for (i = 0; i <= 30; i++) { var x = -W - 0.2 + i * (W * 2 + 0.4) / 30, y = m + H * b[1] + Math.sin(x * 1.1 + t / 420 + b[3]) * 0.24; p.push([x, y - (b[2] + 0.12 * Math.sin(x * 2.3 + b[3])) * H]); q.unshift([x, y]); } poly(c, b[0], p.concat(q)); });
+        var rise = (1 - out(on(t, 0, 420))) * 0.7; dot(c, 'rgba(210,240,220,.14)', 0, my + rise, r * 1.46); dot(c, 'rgba(215,245,225,.2)', 0, my + rise, r * 1.2); dot(c, '#f1fbe6', 0, my + rise, r); [[-0.42, -0.42, 0.19], [-0.6, 0.12, 0.12], [0.62, 0.12, 0.17], [-0.12, -0.72, 0.09], [-0.36, 0.34, 0.08], [0.3, 0.52, 0.12]].forEach(function (q) { dot(c, '#d3e8c4', q[0] * r, my + rise + q[1] * r, q[2] * r); });
+        // pines on both sides, behind the rock and in front of it
+        times(16, function (i, n, e) { var x = e * (0.5 + n * 0.62) * W; pine(c, '#0f3a4d', x, gy + 0.35 * s, (0.95 + rnd(i) * 0.6) * s); }); times(14, function (i, n, e) { pine(c, '#092536', e * (0.62 + n * 0.5) * W, gy + 0.75 * s, (1.1 + rnd(i + 30) * 0.7) * s); });
+        c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); c.lineTo(-W - 0.4, gy + 0.62 * s); c.quadraticCurveTo(-1.5 * s, gy + 0.5 * s, -0.98 * s, gy + 0.05 * s); c.quadraticCurveTo(-0.3 * s, gy - 0.05 * s, 0.6 * s, gy); c.lineTo(0.84 * s, gy + 0.2 * s); c.lineTo(0.8 * s, gy + 0.42 * s); c.quadraticCurveTo(1.6 * s, gy + 0.6 * s, W + 0.4, gy + 0.66 * s); c.lineTo(W + 0.4, m + H + 0.6); c.fill();
+        c.save(); c.translate(-0.02 * s, gy); c.scale(1.02 * s, 1.02 * s); if (jaw) c.translate(Math.sin(t / 14) * 0.004, 0); var nose = wolf(c, up - dip * 0.22 + (jaw ? Math.sin(t / 90) * 0.02 : 0), jaw * (0.85 + 0.15 * Math.sin(t / 50)), t); c.restore();
+        // the howl, going up from its mouth
+        c.lineCap = 'round'; for (i = 0; i < 5; i++) { var v = (t - howl - i * 105) / 520; if (v <= 0 || v >= 1) continue; c.globalAlpha = 1 - v; c.strokeStyle = i % 2 ? '#78be20' : '#2f7fc0'; c.lineWidth = (0.05 + v * 0.07) * s; c.beginPath(); c.arc(nose[0] * s, gy + nose[1] * s, (0.16 + v * 1.7) * s, -1.72, -0.42); c.stroke(); } c.globalAlpha = 1;
+      }
+      if (night) { c.globalAlpha = night; full(c, W, H, m, ink); c.globalAlpha = 1; }
+      // the pack: eyes that open in the dark, then run at you and past you
+      pack.forEach(function (p, i) {
+        var lid = out(on(t, p.at, p.at + 110)), near = Math.pow(on(t, dark + 40, land + 40), 2.1), grow = 1 + near * 7; if (!lid) return; var x = p.x * W * 0.95 * (1 + near * 2.4), y = m + p.y * H * 0.94 * (1 - near * 0.7 * (i % 3)) + Math.sin(t / 45 + i) * 0.03 * grow * on(t, dark, dark + 100), z = p.z * 0.36 * s * grow; if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return;
+        [-1, 1].forEach(function (d) { c.save(); c.translate(x, y); c.scale(d * z, z * lid); path(c, '#3f7a0c', 'M.1 .16L.74 -.26C.74 .14 .5 .32 .28 .28C.18 .27 .12 .22 .1 .16Z'); path(c, '#b9f24a', 'M.16 .15L.68 -.17C.66 .12 .46 .25 .3 .23C.22 .22 .18 .19 .16 .15Z'); dot(c, ink, 0.42, 0.08, 0.045, 0.13); dot(c, '#fff', 0.5, 0, 0.03); c.restore(); });
+      });
+      // the last ring of the howl, and the logo inside it
+      if (g) { dot(c, '#236192', 0, 0, g * 1.16 + 0.08); dot(c, '#78be20', 0, 0, g * 1.1 + 0.05); dot(c, '#e6ffd0', 0, 0, g * 1.03 + 0.02); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, g); c.globalCompositeOperation = 'source-over'; }
+      wake(c, t, W, H, m);
     });
-    [1230, 1330, 1430].forEach(k.shake); k.shake(land); k.ring(land, 14);
-    times(14, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.4)'), 200, [[s * 0.3, 0.6, 0.3, i * 40, 0], [s * (0.6 + t * 1.4), 0.4 - i % 4 * 0.3, 1, i * 40 + 30, 0.85, 0.35], [s * (1 + t * 2.4), 0.3 - i % 4 * 0.45, 1.6, i * 40 + 70, 0]], 680, land - 10, { ease: OUT, gone: true }); });
-    k.logo([[0, 0.5, 2.8, 0, 0], [0, 0.3, 2.2, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 400, land - 130, 'ease-in');
+    [howl + 40, dark + 200, dark + 300, dark + 400, open + 60].forEach(k.shake);
   }, { hit: X.hoof, lead: 1.4, fx: function (o, at, L) {
-    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.23), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
-    X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.74), at(1), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
+    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.36), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
+    X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.69), at(0.98), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
   } });
 
   // pairs of pelicans hit the gulf at full speed on both sides, then a huge one comes straight down the middle, and the logo rises out of its splash in a shower of beads
