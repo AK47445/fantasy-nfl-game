@@ -704,19 +704,21 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
 
   // a whole flock of pelicans hits the gulf at full speed, one after another, and the logo comes up out of all that water in a shower of beads
   add('NO', 1500, function (k) {
-    var land = 1500, y, bird = img('pelican'), mist = img('powder');
+    var land = 1500, y, bird = img('pelican'), shadow, mist = img('powder');
     // [side it comes from, where it goes in as a part of the screen's width, when, how big]
     var dives = [[1, -0.1, 0, 1], [-1, 0.5, 110, 0.85], [1, -0.62, 210, 0.8], [-1, 0.12, 290, 1.1], [1, 0.72, 360, 0.75], [-1, -0.36, 430, 1], [1, 0.34, 490, 0.9], [-1, -0.78, 550, 0.8], [1, -0.2, 600, 1.05], [-1, 0.6, 650, 1], [1, -0.5, 700, 1.1], [-1, 0.02, 760, 1.7]], FLY = 330;
-    glow(k, 'rgba(200,168,107,.6)', 1700, [[0, -0.6, 0.5, 0, 0], [0, -0.5, 1, 0, 1, 0.2], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1560, 0);
+    // a bright sky, so the black birds stand out
+    glow(k, '#ffe9bd,#e0b468 45%,rgba(150,100,45,.75) 75%', Math.hypot(innerWidth, innerHeight) * 1.5 / k.zoom, [[0, -0.6, 0.8, 0, 0], [0, -0.5, 1, 0, 1, 0.09], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1560, 0);
     y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', -330, 2200);
     film(k, 1700, function (c, t, W, H, m) {
+      shadow = shadow || flat(bird); if (!shadow) return;
       var top = m - H - 1.2, size = Math.min(2.6, W * 1.25);
       dives.forEach(function (d, i) {
         var p = (t - d[2]) / FLY, x1 = d[1] * W, sea = y + 0.25, i2, q;
         for (var g = 3; g >= 0; g--) { // the bird, wings folded, with a streak of itself behind
           q = p - g * 0.05; if (q < 0 || q > 1) continue;
           var x = x1 + d[0] * (1 - q) * 1.5, yy = top + (sea - top) * (0.35 * q + 0.65 * q * q);
-          put(c, bird, 6, 3, x, yy, size * d[3], (d[0] > 0 ? -1 : 1) * 1.16, g ? 0.2 : 1, d[0] < 0);
+          put(c, shadow, 6, 3, x, yy, size * d[3], (d[0] > 0 ? -1 : 1) * 1.16, g ? 0.2 : 1, d[0] < 0);
         }
         var u = (t - d[2] - FLY) / 620; if (u < 0 || u > 1) return;
         // the splash: a white column, spray, and a ring
