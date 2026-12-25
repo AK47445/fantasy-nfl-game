@@ -5,7 +5,7 @@
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
   var PROPS = ['powder', 'scope', 'swell', 'toonbuffalo', 'toonbull', 'toondolphin', 'tooneagle', 'toonfalcon', 'toonjaguar', 'toonredbird'];
-  var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
+  var OUT = 'cubic-bezier(.1,.7,.3,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
