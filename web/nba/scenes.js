@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'ship', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'charge', 'checker', 'clipper', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -271,19 +271,24 @@
   }, { hit: function () {}, lead: 1.4, fx: function (o, at, L) { [0, 100, 200].forEach(function (b) { X.note(o, at(b / 1450), 620, 0.08, 0.3, { type: 'square', hold: 1, lp: [2000, 2000] }); }); X.note(o, at(400 / 1450), 1240, 0.2, 0.3, { type: 'square', hold: 1, lp: [2600, 2600] });
     [470, 600, 720, 850, 930].forEach(function (b, i) { var t = at(b / 1450), s = i % 2 ? -1 : 1; X.note(o, t, 520, 0.17, 0.3, { type: 'sawtooth', a: 0.08, hold: 1, lp: [900, 3500] }); X.note(o, t + 0.17, 370, 0.24, 0.3, { type: 'sawtooth', lp: [3000, 500], to: 250 }); X.jet(o, t, 0.36, 0.5, [s, -s]); }); X.flaps(o, at(0.75), 5, 0.08, 0.5); } });
 
-  // a clipper ship rides a stormy sea, climbs one huge wave and crashes down on it, and the logo comes out of the spray
-  add('LAC', 1500, function (k) {
-    var land = 1500, W = innerWidth / 2 / k.unit, tint = 'saturate(1.1) hue-rotate(12deg)', y, w = px(k, 3.1), h = w * 760 / 900;
-    glow(k, 'rgba(60,110,200,.55)', 1700, [[0, -0.4, 0.5, 0, 0], [0, -0.4, 1, 0, 1, 0.3], [0, 0, 1.2, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1600, 0);
-    [[-0.55, 180, 1], [0.6, 700, 2]].forEach(function (b) { k.near(k.pic('strike' + b[2], px(k, 1.7), px(k, 2.4)), 0, [[b[0] * W, -0.8, 1, 0, 0], [b[0] * W, -0.8, 1, 0, 1, 0.12], [b[0] * W, -0.8, 1, 0, 0.3, 0.3], [b[0] * W, -0.8, 1, 0, 1, 0.42], [b[0] * W, -0.8, 1, 0, 0]], 330, b[1], { under: true, gone: true }); k.flash(b[1] - 100); });
-    times(26, function (i) { var x = -W - 1 + (i * 0.618 % 1) * (W * 2 + 3); k.near(k.box(3, 70, 'border-radius:9px;background:linear-gradient(transparent,rgba(200,220,245,.55))'), 0, [[x + 0.9, -3.4, 1, 14], [x - 0.9, 4, 1, 14]], 420, (i * 53) % 1000, { ease: 'linear', gone: true, under: i % 2 > 0 }); });
-    y = k.swell([[-0.35, 1.02, 0.5]], tint, 0, 1900);
-    k.near(k.pic('ship', w, h), 0, [[W + 2.4, y - 0.7, 0.8, -4], [W * 0.5, y - 1.0, 0.85, 7, 1, 0.25], [W * 0.18, y - 0.75, 0.92, -8, 1, 0.45], [0.2, y - 1.55, 1.05, 16, 1, 0.72], [0.05, y - 1.75, 1.1, 9, 1, 0.8], [-0.1, y - 0.5, 1.15, -17, 1, 0.95], [-0.15, y + 1.6, 1.1, -14, 0]], 1580, 0, { under: true });
-    k.swell([[0.05, 1, 0.85, true], [0.4, 1.08, 1.1, true]], tint, 60, 1900);
-    k.spray(-0.7, y, 1.3, 480); k.spray(-1, y - 0.2, 1.9, land - 170); k.spray(0.6, y - 0.2, 1.7, land - 150); k.spray(0, y - 0.2, 2.4, land - 160);
-    k.shake(520); k.shake(land); k.shake(land + 90); k.ring(land, 12);
-    k.logo([[0, 2.4, 0.5, 14, 0], [0, 1.6, 0.8, 12, 1, 0.25], [0, -0.28, 1.15, -7, 1, 0.65], [0, 0]], 480, land - 180, OUT);
-  }, { hit: X.boom, fx: function (o, at, L) { X.wave(o, at(0), L * 0.6, 0.7); X.wave(o, at(0.45), L * 0.75, 0.9); [0.12, 0.47].forEach(function (p) { X.thunder(o, at(p), 0.8); }); times(3, function (i) { X.note(o, at(0.25 + i * 0.2), 150 + i * 20, 0.24, 0.16, { type: 'sawtooth', to: 110, vib: [28, 0.12], lp: [500, 900] }); }); X.noise(o, at(0.97), 0.7, 1, 'highpass', 1300); X.bell(o, at(0.3), 0.35, 520); } });
+  // a clipper ship comes out of the fog under full sail, straight at you, and its bow wave throws up the logo
+  add('LAC', 1520, function (k) {
+    var W = innerWidth / 2 / k.unit, w = px(k, 3.4), h = w * 900 / 760, hu = h * k.zoom / k.unit, y, trip = [], top = k.top / k.unit;
+    glow(k, 'rgba(90,150,210,.75)', 1600, [[0, -0.4, 0.5, 0, 0], [0, -0.4, 1, 0, 1, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1540, 0);
+    k.near(k.pic('moon', px(k, 1.2), px(k, 1.2)), 0, [[-0.95, -1.5, 1, 0, 0], [-0.95, -1.55, 1, 0, 0.9, 0.25], [-0.95, -1.6, 1, 0, 0.9, 0.75], [-0.95, -1.8, 1, 0, 0]], 1300, 0, { under: true });
+    y = Math.min(k.swell([[-0.15, 1, 0.45]], 'hue-rotate(20deg)', -240, 2300), 2);
+    // it pitches over the swells as it grows; its keel stays in the water
+    times(16, function (i, t) { var s = 0.16 + Math.pow(t, 1.9) * 1.25, dip = Math.sin(t * 13) * 0.16 * (0.3 + t); trip.push([-0.35 * (1 - t) + 0.12 * t, y + 0.12 + t * 0.5 - hu * 0.42 * s + dip, s, Math.sin(t * 13 + 1) * 5, i ? 1 : 0, t * 0.86]); });
+    trip.push([0.1, y + 1.2 - hu * 0.8, 2.2, -6, 1, 0.95], [0.1, y + 2.4 - hu, 3.2, -8, 0]);
+    k.near(k.pic('clipper', w, h), 0, trip, 1430, 0, { ease: 'linear', gone: true });
+    k.swell([[0.3, 1.05, 0.75, true], [0.72, 1.12, 1, true]], 'hue-rotate(20deg)', -200, 2300);
+    // fog it comes through
+    times(9, function (i, t, s) { k.near(k.sprite('powder', 2, px(k, 4), px(k, 2), 0, 'opacity:.38', i % 2), 0, [[-W + t * W * 2, y - 0.8 + i % 3 * 0.3, 1, 0, 0], [-W * 1.05 + t * W * 2.1, y - 0.85 + i % 3 * 0.3, 1.1, i % 3 * 8, 1, 0.2], [s * (W + 2.4), y - 1 + i % 3 * 0.3, 1.5, i * 30 + 10, 0]], 900 + i * 40, 0, { ease: 'ease-in', gone: true }); });
+    // the bow wave: both sides, bigger each time
+    [[430, 0.55], [700, 0.9], [950, 1.4], [1160, 2]].forEach(function (p, i) { k.spray(-0.35 * (1 - i / 3) - p[1] * 0.12, y + 0.25 + i * 0.12, p[1] * 0.8, p[0]); k.shake(p[0]); });
+    k.spray(-0.7, y - 0.3, 2.4, 1330); k.spray(0.7, y - 0.3, 2.4, 1350); k.flash(1270); k.shake(1330);
+    k.logo([[0, 1.6, 0.4, -14, 0], [0, 1, 0.6, -10, 1, 0.12], [0, -0.4, 1.18, 4, 1, 0.62], [0, 0.05, 0.98, 0, 1, 0.85], [0, 0]], 400, 1290, OUT); k.shake(1520); k.ring(1520, 14);
+  }, { hit: X.tom, fx: function (o, at, L) { X.wave(o, at(0), L * 0.55, 0.5); X.wave(o, at(0.3), L * 0.6, 0.8); [0.28, 0.46, 0.62, 0.76].forEach(function (p, i) { X.noise(o, at(p), 0.4, 0.3 + i * 0.15, 'lowpass', 3600, 400); }); X.bell(o, at(0.12), 0.5, 660); X.bell(o, at(0.24), 0.5, 660); X.note(o, at(0.5), 92, L * 0.35, 0.3, { type: 'sawtooth', lp: [300, 700], a: 0.1 }); X.noise(o, at(0.86), 0.8, 1.1, 'lowpass', 6500, 300); X.boom(o, at(0.86), 0.8); } });
 
   // Showtime: searchlights sweep a closed curtain, meet in the middle, and it flies open on the logo
   add('LAL', 1300, function (k) {
