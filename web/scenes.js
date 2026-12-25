@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1760, DET: 1800, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
+  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1800, DET: 1800, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1780, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1800, TB: 1800, TEN: 2400, WAS: 1740 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -314,41 +314,46 @@
       times(26, function (i) { var a = i * 0.77, r = 2 + i % 4 * 0.4; k.near(k.box(4, 34, 'border-radius:9px;background:#fff;box-shadow:0 0 8px #cfe0ff'), 0, [[Math.cos(a) * r, Math.sin(a) * r * 0.7, 1, a * 57.3, 0], [Math.cos(a + 1.4) * r * 0.6, Math.sin(a + 1.4) * r * 0.5, 1, a * 57.3 + 80, 1, 0.5], [Math.cos(a + 3) * 0.1, Math.sin(a + 3) * 0.1, 0.4, a * 57.3 + 170, 0]], 470, 1170 + i * 12, { ease: 'ease-in' }); });
       k.logo([[0, 0, 0.55, -1080, 0], [0, 0, 0.6, -700, 1, 0.3], [0, 0, 1.35, 0, 1, 0.78], [0, 0]], 620, 1225); k.flash(1675); k.ring(1700, 12); k.shake(1715);
     },
-    // straight up from the Rockies to a mile high: the height marks fly past, 5,280 feet stops in front of you, and the clouds roll over it and away from the logo
+    // rodeo: a shadow cowboy rides a bucking bronco in front of the sunset, three bucks, each one higher, and the last one throws his hat at you until it covers the screen and flies off the logo
     DEN: function (k) {
-      var land = 1760, top = 1090, shut = 1330, marks = [[0.17, '1,000'], [0.33, '2,000'], [0.49, '3,000'], [0.65, '4,000'], [0.81, '5,000'], [1, '5,280']];
-      function cloud(c, x, y, w, a, b) { [[b, 0.09], [a, 0]].forEach(function (l) { c.fillStyle = l[0]; [[-0.36, 0, 0.16], [-0.17, -0.09, 0.21], [0.07, -0.13, 0.25], [0.29, -0.03, 0.18], [0, 0.03, 0.2]].forEach(function (p) { c.beginPath(); c.arc(x + p[0] * w, y + (p[1] + l[1]) * w, p[2] * w, 0, 7); c.fill(); }); }); }
-      // the edge of a cloud bank along y, bulging d up or down
-      function bank(c, W, y, d, color, seed) { c.fillStyle = color; for (var i = 0; i < 9; i++) { c.beginPath(); c.arc(-W - 0.2 + i * (W * 2 + 0.4) / 8, y, (0.34 + rnd(i + seed) * 0.32) * Math.max(1, W / 2), 0, 7); c.fill(); } }
-      reveal(k, shut, land + 40, '#fff,#ffe1d2 35%,#ff9058 75%,#fb4f14', 0.86, 460, { at: shut + 90 });
+      var land = 1800, throw_ = 1010, shut = 1330, ink = '#0a2343', bucks = [330, 640, 960];
+      // the hat from the front, 2 wide
+      function hat(c, band) { path(c, ink, 'M-1 .12C-.8 .02 -.6 .1 -.48 .14C-.47 -.2 -.42 -.52 -.26 -.6C-.12 -.66 -.06 -.54 0 -.54C.06 -.54 .12 -.66 .26 -.6C.42 -.52 .47 -.2 .48 .14C.6 .1 .8 .02 1 .12C.86 .36 .4 .44 0 .44C-.4 .44 -.86 .36 -1 .12Z'); if (band) path(c, '#fb4f14', 'M-.485 .0C-.3 .1 .3 .1 .485 .0L.49 .15C.3 .24 -.3 .24 -.49 .15Z'); }
+      // horse and rider facing right, the middle of the horse at 0, 0. kick: hind legs thrown out, 0 to 1. a: the free arm
+      function rodeo(c, kick, a, bare, t) {
+        var v = Math.sin(t / 60) * 0.06;
+        [[-0.6, 0], [-0.52, 0.12]].forEach(function (l) { var A = mix(0.15, -1.55, kick) + l[1], B = mix(-0.35, -1.75, kick) + l[1], x = l[0] + Math.sin(A) * 0.45, y = -0.08 + Math.cos(A) * 0.45, X = x + Math.sin(B) * 0.5, Y = y + Math.cos(B) * 0.5; limb(c, ink, [[l[0], -0.08], [x, y]], 0.25); limb(c, ink, [[x, y], [X, Y]], 0.1); limb(c, ink, [[X, Y], [X + Math.sin(B) * 0.07, Y + Math.cos(B) * 0.07]], 0.15); });
+        [[0.6, 0], [0.5, 0.16]].forEach(function (l) { var A = mix(0.75, 0.35, kick) + l[1], B = mix(-0.75, 0.1, kick) + l[1], x = l[0] + Math.sin(A) * 0.42, y = Math.cos(A) * 0.42, X = x + Math.sin(B) * 0.48, Y = y + Math.cos(B) * 0.48; limb(c, ink, [[l[0], 0], [x, y]], 0.19); limb(c, ink, [[x, y], [X, Y]], 0.095); limb(c, ink, [[X, Y], [X + 0.04, Y + 0.06]], 0.14); });
+        path(c, ink, 'M-.8 -.14C-.78 -.46 -.5 -.52 -.25 -.46C0 -.42 .2 -.4 .42 -.42C.62 -.5 .8 -.62 .94 -.74L.98 -.92L1.08 -.76C1.2 -.6 1.27 -.42 1.31 -.26C1.32 -.18 1.24 -.14 1.17 -.19C1.09 -.27 1.03 -.34 .97 -.38C.93 -.26 .88 -.18 .82 -.06C.76 .1 .56 .17 .36 .15C.1 .16 -.15 .06 -.36 .06C-.5 .16 -.78 .14 -.8 -.14Z');
+        c.fillStyle = ink; c.beginPath(); c.moveTo(1, -0.78); [[0.66, -1.06 + v], [0.72, -0.82], [0.42, -0.92 + v], [0.52, -0.66], [0.2, -0.7 + v], [0.36, -0.4]].forEach(function (p, i) { if (i % 2) c.lineTo(p[0], p[1]); else c.quadraticCurveTo(p[0] + 0.24, p[1] + 0.02, p[0], p[1]); }); c.lineTo(0.8, -0.3); c.fill();
+        c.beginPath(); c.moveTo(-0.68, -0.46); c.bezierCurveTo(-0.95, -0.72 + v, -1.2, -0.55 - v, -1.62, -0.72 + v * 2); c.bezierCurveTo(-1.4, -0.5, -1.3, -0.44, -1.52, -0.3 + v); c.bezierCurveTo(-1.15, -0.26 - v, -0.98, -0.34, -0.78, -0.22); c.fill();
+        // the cowboy leans back against the buck
+        c.save(); c.translate(-0.08, -0.48); c.rotate(mix(0.12, -0.62, kick)); limb(c, ink, [[0, 0], [0.02, -0.52]], 0.24); limb(c, ink, [[0.04, -0.52], [0.26, -0.3], [0.44, 0]], 0.09); limb(c, ink, [[0, -0.54], [-0.26, -0.72 - a * 0.1], [-0.3 - a * 0.1, -1.05 - a * 0.12]], 0.09); dot(c, ink, 0.05, -0.76, 0.115); if (!bare) { c.save(); c.translate(0.05, -0.86); c.rotate(-0.1); c.scale(0.27, 0.27); hat(c); c.restore(); } c.restore();
+        limb(c, ink, [[-0.08, -0.42], [0.2, -0.02], [0.08, 0.34]], 0.15); limb(c, ink, [[0.08, 0.36], [0.22, 0.38]], 0.09);
+      }
+      reveal(k, shut, land + 40, '#fff,#ffe1d2 35%,#ff9058 75%,#fb4f14', 0.86, 460, { at: shut + 80 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, y, p = on(t, 90, top), a = mix(p * p, ease(p), 0.55), S = Math.max(17, H * 7), s = Math.min(1, W / 2.5), in_ = ease(on(t, top + 60, shut)), off = Math.pow(on(t, shut, land - 20), 1.15);
+        var i, p, q, s = Math.min(0.94, W / 1.75), gy = m + H * 0.56, kick = 0, up = 0, sun = Math.min(1.75, W * 0.95), x = mix(-W - 1.8 * s, 0, out(on(t, 40, 420)));
+        bucks.forEach(function (b, n) { p = on(t, b - 150, b + 160); if (p && p < 1) { kick = Math.pow(Math.sin(p * 3.14), 0.8); up = kick * (0.3 + n * 0.2); } });
         if (t < shut) {
-          sky(c, W, H, m, [['#0a2343', '#0a2343'], ['#fb4f14', '#0a2343'], ['#ffb27a', '#fb4f14']].map(function (q, i) { return a < 0.5 ? q[0] : i ? ['', '#7b3a3c', '#fb4f14'][i] : q[0]; }));
-          for (i = 0; i < 40; i++) { y = ((rnd(i) * 9 + a * 5) % 9) / 9; dot(c, '#fff', (rnd(i + 50) - 0.5) * 2 * W, m - H + y * H * 2, 0.012 + rnd(i + 9) * 0.016, 0.02 + (1 - Math.abs(p - 0.5) * 2) * 0.16 * a); }
-          // the mountains drop away, the near ones faster
-          [['#c23a0c', 0.42, 0.2, 7], ['#5a2430', 0.62, 0.42, 5], ['#0a2343', 1, 0.75, 4]].forEach(function (l, n) {
-            y = m + H * l[2] + a * S * l[1]; if (y > m + H + 3) return;
-            for (i = 0; i < l[3]; i++) { var x = (i - (l[3] - 1) / 2) * W * 2.3 / l[3] + (rnd(i + n * 5) - 0.5) * 0.4, h = 1 + rnd(i + n * 3) * 0.8, w = h * 0.95; poly(c, l[0], [[x - w, y + 0.5], [x, y - h], [x + w, y + 0.5]]); poly(c, '#fff', [[x, y - h], [x + w * 0.24, y - h * 0.64], [x + w * 0.1, y - h * 0.7], [x, y - h * 0.56], [x - w * 0.12, y - h * 0.72], [x - w * 0.24, y - h * 0.64]]); }
-            c.fillStyle = l[0]; c.fillRect(-W - 0.3, y + 0.3, W * 2 + 0.6, 6);
-          });
-          for (i = 0; i < 12; i++) { y = m - H * 1.6 - i * S * 0.105 + a * S * 1.25; if (y < m + H + 1.5) cloud(c, (i % 2 ? 1 : -1) * (0.45 + rnd(i) * 0.6) * W, y, (1.1 + rnd(i + 4) * 1.2) * s, '#fff', '#c3d0e6'); }
-          // the height marks
-          c.textAlign = 'center'; c.textBaseline = 'middle';
-          marks.forEach(function (q, n) {
-            y = m * 0.5 + (a - q[0]) * S; if (Math.abs(y - m) > H + 1.2) return; var last = n === 5, z = (last ? 1.35 : 0.8) * s; c.fillStyle = '#fff'; [-1, 1].forEach(function (d) { c.fillRect(d > 0 ? z * 1.75 : -W - 0.1, y - 0.03, W - z * 1.75 + 0.1, 0.06); });
-            c.save(); c.translate(0, y); c.scale(z / 100, z / 100); c.font = 'italic 900 100px "Barlow Condensed",Impact,sans-serif'; c.fillStyle = '#0a2343'; c.fillText(q[1] + ' FT', 5, 6); c.fillStyle = last ? '#fb4f14' : '#fff'; if (last) { c.strokeStyle = '#fff'; c.lineWidth = 12; c.lineJoin = 'round'; c.strokeText(q[1] + ' FT', 0, 0); } c.fillText(q[1] + ' FT', 0, 0); c.restore();
-          });
+          sky(c, W, H, m, ['#8a1c00', '#fb4f14', '#ffb066']); dot(c, '#ff7a35', 0, gy - 1.15 * s, sun * 1.22); dot(c, '#ffe9cf', 0, gy - 1.15 * s, sun);
+          // mesas, then the rail of the arena
+          [[-1.05, 0.75, 0.6], [0.95, 0.9, 0.75], [-0.35, 0.5, 0.3], [1.5, 0.7, 0.5]].forEach(function (b) { var w = b[1] * 0.8, X = b[0] * W * 0.85; poly(c, '#b03408', [[X - w * 1.3, gy], [X - w, gy - b[2]], [X + w, gy - b[2]], [X + w * 1.3, gy]]); });
+          c.fillStyle = '#7a2208'; [0.18, 0.4].forEach(function (y) { c.fillRect(-W - 0.3, gy - y, W * 2 + 0.6, 0.06); }); for (i = -8; i < 9; i++) c.fillRect(i * 0.75 - 0.05, gy - 0.5, 0.1, 0.6);
+          c.fillStyle = ink; c.fillRect(-W - 0.3, gy, W * 2 + 0.6, H * 2);
+          // dust kicked up on every landing
+          bucks.concat([60]).forEach(function (b, n) { p = (t - b - 110) / 420; if (p > 0 && p < 1) for (i = 0; i < 12; i++) { q = (rnd(i + n) - 0.5) * 2; c.globalAlpha = 1 - p; dot(c, i % 2 ? '#ffd2a6' : '#ffb87d', x + q * (0.8 + p * 1.6) * s, gy - (0.05 + rnd(i * 3) * 0.5 * p) * s, (0.1 + p * 0.24) * s); } c.globalAlpha = 1; });
+          c.save(); c.translate(x, gy - (0.92 + up) * s); c.rotate(kick * 0.42 - 0.1 * (1 - kick) * Math.sin(on(t, 40, 420) * 9)); c.scale(s, s); rodeo(c, kick, Math.sin(t / 70), t > throw_, t); c.restore();
+          c.fillStyle = ink; c.fillRect(-W - 0.3, gy + 0.01, W * 2 + 0.6, 0.3);
         }
-        // the cloud bank comes down over everything, then drops away below you
-        if (in_) {
-          j = m - H - 1.6 + in_ * (H * 2 + 2.6); y = off ? m - H - 0.8 + off * (H * 2 + 2.4) : m - H - 2;
-          bank(c, W, j + 0.22, 1, '#c3d0e6', 3); bank(c, W, off ? y - 0.22 : j + 0.1, 1, '#c3d0e6', 5); c.fillStyle = '#c3d0e6'; c.fillRect(-W - 0.3, y - 0.1, W * 2 + 0.6, 0.3); c.fillStyle = '#eef3fa'; if (j > y) c.fillRect(-W - 0.3, y, W * 2 + 0.6, j - y); bank(c, W, j, 1, '#eef3fa', 3); if (off) bank(c, W, y + 0.12, -1, '#eef3fa', 5);
-          for (i = 0; i < 9; i++) { var Y = y + 0.9 + i * 0.62; if (Y < j) cloud(c, (rnd(i + 2) - 0.5) * 1.8 * W, Y, (1 + rnd(i) * 1.1) * s * 1.1, '#fff', '#d5deed'); }
+        // the hat comes spinning at you, covers everything, and sails on over your head
+        if (t > throw_) {
+          p = on(t, throw_, shut); q = on(t, shut, land - 20); i = 0.27 * s * Math.pow((Math.hypot(W, H) + 0.6) * 4.6 / (0.27 * s), Math.pow(p, 1.15)); c.save();
+          c.translate(mix(-0.35 * s, 0, p), mix(gy - 2.6 * s, m, p) - Math.sin(p * 3.14) * 0.35 - Math.pow(q, 0.85) * (H * 2 + i * 0.5)); c.rotate((1 - p) * -6.6 + q * 0.12); c.scale(i, i); hat(c, true); c.restore();
         }
         wake(c, t, W, H, m);
       });
-      k.shake(top + 20);
+      bucks.forEach(function (b) { k.shake(b + 150); });
     },
     // a blue and silver mane grows until it fills the screen, the lion in the middle roars, and you go in through its mouth to the logo
     DET: function (k) {
