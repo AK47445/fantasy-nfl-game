@@ -343,20 +343,37 @@
       });
       k.shake(top + 20);
     },
-    // the lights go out, two eyes open in the dark, and a snarling lion lunges out
+    // a blue and silver mane grows until it fills the screen, the lion in the middle roars, and you go in through its mouth to the logo
     DET: function (k) {
-      [-1, 1].forEach(function (s) {
-        k.raw(k.box(74, 40, 'background:radial-gradient(ellipse 5px 24px,#160800 95%,transparent),radial-gradient(#fff6b0,#ffc91f 45%,#ff6a00);clip-path:polygon(' + (s < 0 ? '0 0,100% 62%,80% 100%,35% 90%' : '100% 0,0 62%,20% 100%,65% 90%') + ')'), s * 0.36, -0.12, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(0)', offset: 0.25 }, { transform: 'scaleY(1)', offset: 0.42 }, { transform: 'scaleY(1)', offset: 0.6 }, { transform: 'scaleY(0.05)', offset: 0.66 }, { transform: 'scaleY(1)', offset: 0.72 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.99 }, { transform: 'scale(1.3)', opacity: 0 }], 700, 0);
+      var land = 1800, roar = 900, dive = 1330, cols = ['#b0b7bc', '#0076b6', '#00558a', '#0a8fd8', '#8e979d', '#0076b6', '#00426c'];
+      function ring(c, color, r, n, turn) { var i, a, w = 3.1416 / n; c.fillStyle = color; c.strokeStyle = '#002238'; c.lineWidth = 0.045; c.beginPath(); for (i = 0; i < n; i++) { a = turn + i * 2 * w; c[i ? 'lineTo' : 'moveTo'](Math.cos(a - w) * r * 0.72, Math.sin(a - w) * r * 0.72); c.quadraticCurveTo(Math.cos(a - w * 0.7) * r * 0.97, Math.sin(a - w * 0.7) * r * 0.97, Math.cos(a + w * 0.35) * r * 1.12, Math.sin(a + w * 0.35) * r * 1.12); c.quadraticCurveTo(Math.cos(a + w * 0.6) * r * 0.9, Math.sin(a + w * 0.6) * r * 0.9, Math.cos(a + w) * r * 0.72, Math.sin(a + w) * r * 0.72); } c.closePath(); c.fill(); c.stroke(); }
+      reveal(k, roar, land + 40, '#fff,#dbf0fb 32%,#4aaee0 72%,#0076b6', 0.7, 560, { at: dive - 40 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, p, D = Math.hypot(W, H + Math.abs(m)), s = Math.min(1.25, W / 1.75), o = out(on(t, roar - 40, roar + 130)), z = Math.pow(26, Math.pow(on(t, dive, land), 1.7)), blow = 1 + o * 0.16 + (t > roar && t < dive ? Math.sin(t / 17) * 0.012 : 0), my = 0.62;
+        if (z > 25) return;
+        full(c, W, H, m, '#001626');
+        c.save(); c.scale(z, z); c.translate(0, mix(m * 0.5 - 0.15, -my * s, on(t, dive - 200, dive + 160)));
+        for (i = 6; i >= 0; i--) { p = out(on(t, 30 + i * 85, 460 + i * 85)); if (p) ring(c, cols[i], (0.85 * s + i / 6 * (D + 0.5 - 0.85 * s)) * p * blow, 13 + i * 2, i * 0.4 + Math.sin(t / 260 + i) * 0.05); }
+        p = out(on(t, 60, 420)) * s * (1 - 0.07 * Math.sin(on(t, roar - 260, roar - 20) * 3.14)); c.scale(p, p); if (t > roar && t < dive) c.translate(Math.sin(t / 11) * 0.012, 0);
+        [-1, 1].forEach(function (d) { dot(c, '#002238', d * 0.62, -0.68, 0.27); dot(c, '#0076b6', d * 0.62, -0.68, 0.23); dot(c, '#00426c', d * 0.6, -0.65, 0.13); });
+        // chin, then the open mouth, then the rest of the face over it
+        c.save(); c.translate(0, o * 0.42); path(c, '#002238', 'M-.6 -.3C-.56 .8 -.3 1.02 0 1.02C.3 1.02 .56 .8 .6 -.3Z'); path(c, '#b0b7bc', 'M-.55 -.3C-.51 .76 -.27 .97 0 .97C.27 .97 .51 .76 .55 -.3Z'); c.restore();
+        if (o > 0.02) { dot(c, '#002238', 0, 0.42 + o * 0.22, 0.4, 0.06 + o * 0.4); dot(c, '#5a0d1c', 0, 0.42 + o * 0.22, 0.36, 0.04 + o * 0.37); dot(c, '#e0506a', 0, 0.5 + o * 0.42, 0.22, 0.12 * o); }
+        [-1, 1].forEach(function (d) { poly(c, '#fff', [[d * 0.17, 0.52 + o * 0.5], [d * 0.29, 0.44 + o * 0.44], [d * 0.24, 0.42 + o * 0.22]]); });
+        path(c, '#002238', 'M0 -.94C.55 -.94 .9 -.55 .86 -.08C.83 .28 .66 .52 .42 .55L-.42 .55C-.66 .52 -.83 .28 -.86 -.08C-.9 -.55 -.55 -.94 0 -.94Z');
+        path(c, '#cfd5d9', 'M0 -.89C.52 -.89 .85 -.52 .81 -.08C.78 .25 .62 .47 .4 .5L-.4 .5C-.62 .47 -.78 .25 -.81 -.08C-.85 -.52 -.52 -.89 0 -.89Z');
+        if (o > 0.02) { c.save(); c.beginPath(); c.rect(-1, 0.3, 2, 2); c.clip(); dot(c, '#5a0d1c', 0, 0.42 + o * 0.22, 0.36, 0.04 + o * 0.37); dot(c, '#e0506a', 0, 0.5 + o * 0.42, 0.22, 0.12 * o); c.restore(); }
+        path(c, '#f2f5f6', 'M-.17 -.8L-.2 .1L.2 .1L.17 -.8Z');
+        [-1, 1].forEach(function (d) {
+          poly(c, '#fff', [[d * 0.2, 0.36], [d * 0.34, 0.36], [d * 0.26, 0.44 + o * 0.26]]); dot(c, '#002238', d * 0.22, 0.26, 0.27, 0.19); dot(c, '#f2f5f6', d * 0.22, 0.25, 0.24, 0.16); for (i = 0; i < 3; i++) dot(c, '#8e979d', d * (0.17 + i * 0.09), 0.25 + i % 2 * 0.05, 0.016);
+          poly(c, '#002238', [[d * 0.17, -0.16], [d * 0.62, -0.42], [d * 0.6, -0.12], [d * 0.36, -0.04]]); poly(c, '#ffc72c', [[d * 0.24, -0.15], [d * 0.56, -0.33], [d * 0.54, -0.15], [d * 0.36, -0.09]]); dot(c, '#002238', d * 0.41, -0.18, 0.045, 0.075); limb(c, '#0076b6', [[d * 0.15, -0.27], [d * 0.66, -0.55]], 0.12); poly(c, '#0076b6', [[d * 0.1, -0.5], [d * 0.3, -0.86], [d * 0.18, -0.5]]);
+        });
+        path(c, '#002238', 'M-.24 .02C-.12 -.05 .12 -.05 .24 .02C.2 .16 .08 .2 0 .26C-.08 .2 -.2 .16 -.24 .02Z');
+        // the light at the back of its throat opens on the logo
+        p = out(on(t, dive - 130, dive + 170)); if (p) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, my + 0.03, 0.31 * p, 0.32 * p); c.globalCompositeOperation = 'source-over'; }
+        c.restore(); wake(c, t, W, H, m);
       });
-      var roar = [[0, -0.05, 0.42, 0, 0], [0, -0.05, 0.5, 0, 1, 0.08], [0, 0.05, 1.25, 0, 1, 0.26]];
-      times(9, function (i) { roar.push([(i % 2 ? 0.05 : -0.05), 0.05 + (i % 3) * 0.02, 1.27 + i * 0.012, i % 2 ? 2.5 : -2.5, 1, 0.3 + i * 0.05]); });
-      roar.push([0, 0.35, 4.6, 0, 0]);
-      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(0,118,182,.7),rgba(0,50,100,.35) 50%,transparent)'), 0, [[0, 0, 0.4, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1.1, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 1150, 650, { under: true });
-      k.near(k.hold('silverlion', 4, 620, 646, 260, 700), 0, roar, 1180, 620);
-      // hot breath with the roar
-      times(10, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(165deg) saturate(1.4) brightness(.6)'), 420, [[s * 0.15, 0.6, 0.3, i * 40, 0], [s * (0.6 + t * 1.2), 0.7 - t * 0.7, 1, i * 40 + 20, 0.6, 0.35], [s * (1.4 + t * 2), 0.4 - t * 1.4, 1.7, i * 40 + 50, 0]], 640, 860 + i * 50, { under: true, ease: OUT }); });
-      times(5, function (i) { k.ring(900 + i * 120, 7); }); [900, 1120, 1340].forEach(k.shake);
-      k.logo([[0, 0, 0.5, 0, 0], [0, 0, 1.15, 0, 1, 0.6], [0, 0]], 380, 1600);
+      [roar, roar + 130, roar + 260].forEach(k.shake);
     },
     // a red-hot iron comes down on dark leather and burns in a gold G
     GB: function (k) {
