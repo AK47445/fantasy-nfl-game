@@ -130,7 +130,7 @@
     DET: { key: 43, chord: MIN, inst: 'chip', tag: '12 . 7 12', animal: ['lion', 0.41] },
     GB: { key: 48, chord: MAJ, inst: 'squeeze', lead: 1.77, tag: '. 7 12', fx: function (o, at, L, hits) { whoosh(o, at(0.1), 0.35, 0.4, 300, 1200); sizzle(o, at(0.345), 0.85, 0.5); } },
     HOU: { key: 57, chord: MAJ, inst: 'trumpet', tag: '. 11 12', hit: step, animal: ['bull', 0.26], fx: function (o, at) { glass(o, at(0.9), 1); glass(o, at(1), 0.5); } },
-    IND: { key: 55, chord: MAJ, inst: 'banjo', tag: '12 . 7 12', animal: ['colt', 0.09], fx: function (o, at, L) { times(10, function (i) { var t = at((90 + i * 125) / 1580); hoof(o, t, 0.8); clang(o, t, 0.22 + i * 0.02, 900 + i % 3 * 130); }); clang(o, at(1), 0.7, 700); } },
+    IND: { key: 55, chord: MAJ, inst: 'banjo', tag: '12 . 7 12', hit: hoof, animal: ['colt', 0.7], fx: function (o, at, L) { rumble(o, at(0), L * 0.85, 1); gallop(o, at(0), at(0.72), 0.07, 0.6); gallop(o, at(0.1), at(0.72), 0.052, 0.8); whoosh(o, at(0.71), L * 0.29, 0.9, 260, 3200); } },
     JAX: { key: 50, chord: MIN, inst: 'keys', tag: '. 7 10', animal: ['jaguar', 0.51], fx: function (o, at, L, hits) { jet(o, at(0.5), L * 0.62, 0.7, [-1, 1]); gallop(o, at(0.55), at(1), 0.07, 0.5); } },
     KC: { key: 40, chord: MIN, inst: 'low', lead: 2.87, tag: '. 7 12', hit: tom, fx: function (o, at, L) { [0, 0.45, 0.9].forEach(function (p, i) { noise(o, at(p * 0.6), L * 0.45, 0.55, 'bandpass', 260 + i * 120, 900 + i * 260, { q: 3, a: L * 0.25, pan: [i % 2 ? 0.8 : -0.8, i % 2 ? -0.8 : 0.8] }); }); [0.163, 0.405, 0.667].forEach(function (p) { thunder(o, at(p), 0.8); }); rumble(o, at(0.1), L * 0.9, 0.9); } },
     // far-off hooves, the charge, one clash of heads, then the logo bursts between them
