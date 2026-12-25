@@ -702,18 +702,19 @@
       });
       k.shake(1100);
     },
-    // cartoon dolphins leap in mirrored pairs across a giant orange sun, each pair bigger, and the splash of the last one covers the screen and runs down off the logo
+    // shadow dolphins leap in mirrored pairs across a giant orange sun, each pair bigger, and the splash of the last one covers the screen and runs down off the logo
     MIA: function (k) {
-      var land = 1700, cover = 1190, fish = img('toondolphin'), pairs = [[60, 640, 1.5, 0.95, 0.3, 0], [300, 660, 1.9, 1.25, 0.34, 0], [540, 660, 2.4, 1.6, 0.42, 1], [760, 640, 3.6, 2.1, 0.5, 2]]; // when, for how long, how long the dolphin is, how high, where it meets the sea, behind which wave
+      var land = 1700, cover = 1190, fish = img('toondolphin'), shade, pairs = [[60, 640, 1.5, 0.95, 0.3, 0], [300, 660, 1.9, 1.25, 0.34, 0], [540, 660, 2.4, 1.6, 0.42, 1], [760, 640, 3.6, 2.1, 0.5, 2]]; // when, for how long, how long the dolphin is, how high, where it meets the sea, behind which wave
       reveal(k, cover, land + 40, '#fff,#d9f6f6 32%,#5cc8cc 72%,#008e97', 0.86, 480, { at: cover + 120 });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, s = Math.min(1, W / 2.7), sea = m + H * 0.4, R = Math.min(1.55, W * 0.95), p;
         function waves(y, col, amp, len, speed, foam) { [0, 1].forEach(function (q) { if (q && !foam) return; c.fillStyle = q ? col : foam || col; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); for (i = 0; i <= 44; i++) { var X = -W - 0.4 + i * (W * 2 + 0.8) / 44; c.lineTo(X, y + (q ? 0.09 : 0) - amp * Math.pow(Math.abs(Math.sin(X * len + t / speed)), 1.4)); } c.lineTo(W + 0.4, m + H + 0.6); c.fill(); }); }
+        shade = shade || flat(fish, '#04282e');
         function leap(q) {
           p = on(t, q[0], q[0] + q[1]); if (!p || p === 1) return; var base = m + H * q[4] + 0.5 * s, w = q[2] * s;
           [-1, 1].forEach(function (d) {
             var x = d * mix(-Math.min(W * 0.95, 2.6 * s), Math.min(W * 0.95, 2.6 * s), p), y = base - Math.sin(p * 3.1416) * (q[3] * s + H * 0.32), v = Math.cos(p * 3.1416) * 1.05;
-            put(c, fish, 5, Math.min(4, p * 5), x, y, w, d * -v, 1, d > 0);
+            if (shade) put(c, shade, 5, Math.min(4, p * 5), x, y, w, d * -v, 1, d > 0);
             // drops
             for (i = 0; i < 7; i++) { var u = on(p, 0.02 + i * 0.02, 0.4 + i * 0.05); if (u && u < 1) dot(c, i % 2 ? '#fff' : '#bfeef0', d * (-Math.min(W * 0.95, 2.6 * s) + (rnd(i) - 0.35) * 1.3 * u * s), base - 0.4 - Math.sin(u * 3.14) * (0.5 + rnd(i + 3) * 0.9) * s, 0.06 * s * (1 + rnd(i + 6))); }
           });
