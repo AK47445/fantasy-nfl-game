@@ -538,7 +538,7 @@
       k.near(k.paint('../logos/LAC', 'brightness(0) invert(1) drop-shadow(0 0 22px #8fd0ff)'), k.size / k.zoom, [[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.2], [0, 0, 1.2, 0, 1, 0.5], [0, 0, 1, 0, 0]], 520, 1000);
       k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 1010); k.ring(1060, 12);
     },
-    // raiders come fast from every angle, and every slash cuts another piece off the black sail, until the last one splits what is left and the logo is all there is
+    // raiders leap in fast from every angle, and every slash cuts another piece off the black sail, until the last one splits what is left and the logo is all there is
     LV: function (k) {
       // each slash: when, the side of the sail it cuts off (an angle), how far out (0 is the middle), and which way the raider goes
       var land = 1600, cuts = [[170, -0.75, 0.62, 1], [310, 2.45, 0.6, -1], [440, 3.75, 0.56, 1], [550, 0.7, 0.55, -1], [660, -1.45, 0.42, 1], [760, 1.75, 0.4, -1], [860, 0.1, 0.36, 1], [960, 3.05, 0.34, -1], [1090, -0.95, 0, 1]];
@@ -547,7 +547,7 @@
         for (var i = -5; i <= 5; i++) { var x = i * 0.95, b = Math.sin(t / 240 + i * 0.7) * 0.16; c.strokeStyle = i % 2 ? '#24272b' : '#33373c'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(x, m - H - 1); c.quadraticCurveTo(x + b + i * 0.12, m, x, m + H + 1); c.stroke(); }
         [-0.55, 0.55].forEach(function (y) { c.setLineDash([0.12, 0.1]); c.strokeStyle = '#4a4f55'; c.lineWidth = 0.03; c.beginPath(); c.moveTo(-W - 1, m + y * H); c.quadraticCurveTo(0, m + y * H + 0.25 + Math.sin(t / 240) * 0.1, W + 1, m + y * H); c.stroke(); }); c.setLineDash([]);
       }
-      // one raider facing right, holding the rope at 0, 0. a turns the sword arm
+      // one raider leaping to the right, one fist up at 0, 0. a turns the sword arm
       function raider(c, a) {
         [['#000', 0.09], ['#c3c9cd', 0]].forEach(function (l) {
           var e = l[1], C = l[0];
@@ -579,7 +579,7 @@
           var u = (t - q[0]) / 170, nx = Math.cos(q[1]), ny = Math.sin(q[1]), d = q[2] * (Math.abs(nx) * W + Math.abs(ny) * H), g = q[3] * (-ny > 0 ? 1 : -1), dx = -ny * g, dy = nx * g, p = on(t, q[0] - 170, q[0] + 210), z, x, y, f;
           if (u > -0.4 && u < 1) { c.save(); c.translate(nx * d, m + ny * d); c.rotate(Math.atan2(dy, dx)); c.fillStyle = '#fff'; z = Math.min(1, (u + 0.4) / 0.5); x = mix(-R, R, on(u, 0.1, 1)); y = mix(-R, R, z); c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo((x + y) / 2, -0.11, y, 0); c.quadraticCurveTo((x + y) / 2, 0.11, x, 0); c.fill(); c.restore(); }
           if (!p || p === 1) return; f = dx < 0 ? -1 : 1; z = mix(-R - 1.2, R + 1.4, p); x = nx * d + dx * z; y = m + ny * d + dy * z - 0.62 * s;
-          limb(c, '#000', [[x * 0.4 + nx, m - H - 3], [x, y]], 0.1); limb(c, '#d9c08a', [[x * 0.4 + nx, m - H - 3], [x, y]], 0.055);
+
           c.save(); c.translate(x, y); c.scale(f * s * 0.92, s * 0.92); c.rotate(Math.max(-0.7, Math.min(0.7, Math.atan2(dy, Math.abs(dx)) * 0.6)) - 0.25); raider(c, mix(-1.7, 0.8, ease(on(p, 0.25, 0.6)))); c.restore();
         });
         wake(c, t, W, H, m);
