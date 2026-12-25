@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -629,24 +629,53 @@
     k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.2, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 520, land - 360, OUT);
   }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 110, 210, 290, 360, 430, 490, 550, 600, 650, 700, 760].forEach(function (d, i) { var p = i % 2 ? -0.6 : 0.6; X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, -p / 3]); X.noise(o, at((d + 330) / 1500), 0.32, i === 11 ? 0.9 : 0.5, 'bandpass', 2600 - i % 3 * 500, 500, { a: 0.008 }); if (i % 3 === 0 || i === 11) X.boom(o, at((d + 330) / 1500), 0.35); }); X.noise(o, at(0.76), 0.5, 0.7, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
-  // New Year's Eve over the city: three, two, one, the crystal ball comes down and bursts into confetti and the logo
-  add('NY', 1500, function (k) {
-    var W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, top = -k.top / k.unit, cw = Math.max(W * 2.1, 8), ch = cw * 620 / 1100, cy = low - ch * 0.42, b = px(k, 1.75);
-    glow(k, 'rgba(0,107,182,.75)', 1700, [[0, 0.4, 0.6, 0, 0], [0, 0.3, 1, 0, 1, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
-    // searchlights behind the buildings
-    times(4, function (i, t, s) { var e = k.box(px(k, 0.9), px(k, 7), 'transform-origin:50% 100%;clip-path:polygon(0 0,100% 0,56% 100%,44% 100%);background:linear-gradient(transparent,rgba(255,190,120,.35))'); k.raw(e, -W * 0.8 + t * W * 1.6, cy - 3.2, [{ transform: 'rotate(' + s * 24 + 'deg)', opacity: 0 }, { transform: 'rotate(' + s * 8 + 'deg)', opacity: 1, offset: 0.3 }, { transform: 'rotate(' + -s * 20 + 'deg)', opacity: 1, offset: 0.85 }, { transform: 'rotate(' + -s * 24 + 'deg)', opacity: 0 }], 1450, 0, { under: true }); });
-    k.near(k.pic('skyline', px(k, cw), px(k, ch)), 0, [[0, cy + 2.5, 1, 0, 0], [0, cy, 1, 0, 1, 0.2], [0, cy - 0.08, 1.03, 0, 1, 0.82], [0, cy + 0.3, 1.1, 0, 0]], 1580, 0, { under: true });
-    // the pole and the ball
-    k.near(k.box(14, px(k, 9), 'background:linear-gradient(90deg,#3a4152,#cfd8e6 45%,#3a4152)'), 0, [[0, -4.4, 1, 0, 0], [0, -4.4, 1, 0, 1, 0.1], [0, -4.4, 1, 0, 1, 0.8], [0, -9, 1, 0, 0]], 1400, 0, { under: true });
-    glow(k, 'rgba(255,255,255,.8)', 700, [[0, top - 0.8, 0.8, 0, 0], [0, top + 0.6, 0.8, 0, 0.6, 0.2], [0, 0, 0.9, 0, 0.9, 0.85], [0, 0, 1.8, 0, 0]], 1300, 0);
-    k.near(k.sprite('crystalball', 2, b, b, 150), 0, [[0, top - 1.2, 1], [0, top + 0.55, 1, 0, 1, 0.12], [0, top * 0.62, 1, 0, 1, 0.38], [0, top * 0.56, 1, 0, 1, 0.42], [0, top * 0.3, 1, 0, 1, 0.65], [0, top * 0.25, 1, 0, 1, 0.7], [0, 0, 1, 0, 1, 0.93], [0, 0, 1.25, 0, 0]], 1290, 0, { gone: true, ease: 'linear' });
-    [3, 2, 1].forEach(function (n, i) { var s = px(k, Math.min(2.6, W * 1.15)), d = k.box(s, s, 'display:grid;place-items:center;font:900 ' + s * 0.95 * k.zoom + 'px/1 Arial Black,Arial,sans-serif;color:' + (i % 2 ? '#2f8fe6' : '#f58426') + ';text-shadow:0 0 34px ' + (i % 2 ? '#006bb6' : '#f58426')); d.textContent = n; var x = (i % 2 ? 1 : -1) * Math.min(1.9, W * 0.58); k.near(d, 0, [[x, 0.15, 1.7, 0, 0], [x, 0.15, 1, 0, 1, 0.25], [x, 0.15, 0.95, 0, 1, 0.7], [x, 0.15, 0.7, 0, 0]], 310, 270 + i * 310, { gone: true, ease: 'ease-out' }); });
-    // midnight
-    k.flash(1100); k.shake(1230); k.shake(1300);
-    times(40, function (i) { var a = i * 2.4, r = 1.2 + i % 7 * 0.45, x = Math.cos(a) * r * 1.25, s = 12 + i % 3 * 6; k.near(k.box(s, s * 1.7, 'background:' + ['#f58426', '#006bb6', '#fff', '#ffb878'][i % 4]), 0, [[0, 0, 0.3, 0, 0], [x * 0.8, Math.sin(a) * r * 0.8 - 0.7, 1, i * 70, 1, 0.32], [x * 1.05, Math.sin(a) * r * 0.8 + 0.5, 1, i * 70 + 200, 1, 0.65], [x * 1.1, Math.sin(a) * r * 0.8 + 1.9, 1, i * 70 + 420, 0]], 960 + i % 4 * 40, 1225, { ease: 'ease-out', gone: true }); });
-    [[-1.5, -1.2, '#f58426'], [1.5, -1, '#2f8fe6'], [0.9, -1.8, '#ffffff'], [-0.8, -1.9, '#2f8fe6']].forEach(function (f, j) { burst(k, 14, function () { return spark(k, f[2], 18); }, 0.95, 520, 1240 + j * 95, { x: f[0] * Math.min(1, W / 2.2), y: f[1], drop: 0.35 }); });
-    k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 1, 0.08], [0, 0, 1.32, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 380, 1225); k.shake(1500); k.ring(1500, 14);
-  }, { hit: X.crash, fx: function (o, at, L) { [0.18, 0.387, 0.593].forEach(function (p, i) { X.bell(o, at(p), 0.7, 392 + i * 0); X.kick(o, at(p), 0.7); }); X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 700, 1300, { a: L * 0.6 }); X.glass(o, at(0.82), 0.9); X.noise(o, at(0.82), 0.9, 0.5, 'bandpass', 1000, 1500, { a: 0.08 }); times(5, function (i, t) { X.noise(o, at(0.84 + t * 0.4), 0.14, 0.6, 'lowpass', 1800, 300); }); X.sparkle(o, at(0.85), 16, 0.7, 0.5); } });
+  // rush hour from above: yellow cabs tear through the city at night, then eight of them skid into a ring and light up the logo
+  add('NY', 1540, function (k) {
+    var land = 1540, tile = document.createElement('canvas'), cab = document.createElement('canvas'), P = 3.2, c0 = tile.getContext('2d'), b = cab.getContext('2d'), i, j;
+    // four city blocks, 2 x 3.2 units across, 100 pixels a unit. The streets cross at its corners and its middle.
+    tile.width = tile.height = 640; c0.fillStyle = '#141b2c'; c0.fillRect(0, 0, 640, 640);
+    c0.fillStyle = '#e8edf7'; for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) for (var z = -4; z < 5; z++) { c0.fillRect(i * 320 + z * 13 - 4, j * 320 - 82, 8, 22); c0.fillRect(i * 320 + z * 13 - 4, j * 320 + 60, 8, 22); c0.fillRect(i * 320 - 82, j * 320 + z * 13 - 4, 22, 8); c0.fillRect(i * 320 + 60, j * 320 + z * 13 - 4, 22, 8); }
+    c0.fillStyle = '#f58426'; for (i = 0; i < 3; i++) for (z = 0; z < 640; z += 40) if (z % 320 > 85 && z % 320 < 230) { c0.fillRect(i * 320 - 3, z, 6, 22); c0.fillRect(z, i * 320 - 3, 22, 6); }
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) {
+      c0.fillStyle = '#27324c'; c0.fillRect(i * 320 + 56, j * 320 + 56, 208, 208);
+      for (z = 0; z < 4; z++) { var x = i * 320 + 64 + z % 2 * 98, y = j * 320 + 64 + (z >> 1) * 98, n = i * 8 + j * 4 + z; c0.fillStyle = '#05080f'; c0.fillRect(x + 6, y + 8, 92, 92); c0.fillStyle = ['#0b3f73', '#13294d', '#0f335f', '#1a2238'][n % 4]; c0.fillRect(x, y, 92, 92); c0.strokeStyle = '#3f6fa8'; c0.lineWidth = 3; c0.strokeRect(x + 5, y + 5, 82, 82); c0.fillStyle = '#ffb45e'; for (var q = 0; q < 9; q++) if (rnd(n * 9 + q) > 0.45) c0.fillRect(x + 16 + q % 3 * 22, y + 16 + (q / 3 | 0) * 22, 14, 12); }
+    }
+    // the cab, nose up
+    cab.width = 120; cab.height = 260; b.fillStyle = 'rgba(0,0,0,.5)'; b.beginPath(); b.ellipse(66, 136, 54, 122, 0, 0, 7); b.fill(); b.fillStyle = '#0a0a0c'; [[8, 44], [100, 44], [8, 178], [100, 178]].forEach(function (p) { b.fillRect(p[0], p[1], 12, 42); });
+    b.fillStyle = '#ffc400'; b.beginPath(); b.moveTo(24, 26); b.quadraticCurveTo(60, 0, 96, 26); b.lineTo(106, 60); b.lineTo(106, 226); b.quadraticCurveTo(60, 262, 14, 226); b.lineTo(14, 60); b.fill(); b.fillStyle = '#ffdc55'; b.fillRect(28, 96, 64, 96); b.fillStyle = '#10151f'; b.beginPath(); b.moveTo(24, 74); b.quadraticCurveTo(60, 56, 96, 74); b.lineTo(88, 100); b.lineTo(32, 100); b.fill(); b.beginPath(); b.moveTo(32, 188); b.lineTo(88, 188); b.lineTo(94, 210); b.lineTo(26, 210); b.fill(); b.fillRect(18, 104, 8, 78); b.fillRect(94, 104, 8, 78);
+    for (i = 0; i < 8; i++) { b.fillStyle = i % 2 ? '#fff' : '#111'; b.fillRect(14, 106 + i * 10, 6, 10); b.fillRect(100, 106 + i * 10, 6, 10); } b.fillStyle = '#fff'; b.fillRect(38, 132, 44, 20); b.fillStyle = '#111'; b.font = '900 17px Arial'; b.textAlign = 'center'; b.fillText('TAXI', 60, 148); b.fillStyle = '#fff'; b.fillRect(24, 18, 18, 9); b.fillRect(78, 18, 18, 9); b.fillStyle = '#ff2a2a'; b.fillRect(20, 232, 20, 8); b.fillRect(80, 232, 20, 8);
+    film(k, land + 60, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 1, R = Math.min(1.75, W * 0.98), s = Math.min(0.62, W * 0.34), view = 1.35 - 0.35 * out(on(t, 0, 700)), park = 1130, i, j, g, a, q, u, p, w;
+      if (t > land - 45) { c.globalAlpha = 1 - on(t, land - 30, land + 60); c.fillStyle = '#fffbe6'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); return; }
+      function lamp(x, y, turn, l, p) { c.save(); c.translate(x, y); c.rotate(turn); c.globalAlpha *= p; var g = c.createLinearGradient(0, 0, 0, -l); g.addColorStop(0, 'rgba(255,246,205,.85)'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.4, -s * 0.9); c.lineTo(-s * 1.1, -l); c.lineTo(s * 1.1, -l); c.lineTo(s * 0.4, -s * 0.9); c.fill(); c.restore(); }
+      function taxi(x, y, turn) { lamp(x, y, turn, s * 4.2, 0.8); c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(cab, -s / 2, -s * 1.08, s, s * 2.17); c.restore(); }
+      c.globalAlpha = 1; c.save(); c.rotate(0.16 * (1 - out(on(t, 0, 900)))); c.scale(view, view);
+      for (i = -2; i < 2; i++) for (j = -2; j < 2; j++) c.drawImage(tile, i * P * 2, j * P * 2, P * 2 + 0.01, P * 2 + 0.01);
+      c.fillStyle = '#141b2c'; c.beginPath(); c.arc(0, 0, R + s * 1.35, 0, 7); c.fill(); c.strokeStyle = '#f58426'; c.lineWidth = 0.05; c.beginPath(); c.arc(0, 0, R + s * 1.25, 0, 7); c.stroke();
+      // through traffic, on every street, both ways
+      for (i = 0; i < 56; i++) { var mid = i > 35, T = mid ? (i - 36 >> 1) * 112 - 380 : i * 23 - 260; q = (t - T) / (mid ? 500 : 430 + rnd(i) * 130); if (q < 0 || q > 1) continue; var way = mid ? [0, 2, 1, 3][i % 4] : (i * 7 >> 1) % 4, line = mid ? 0.27 : [1, -1, 2, -2, 1, -1][i % 6] * P + 0.27, l = (q * 2 - 1) * (D + 1.2); a = way * 1.5708; taxi(Math.sin(a) * l + Math.cos(a) * line, -Math.cos(a) * l + Math.sin(a) * line, a); }
+      // the eight that stop: two from each street, tails swinging out
+      for (i = 0; i < 8; i++) {
+        var from = (i >> 1) * 1.5708, side = i % 2 ? 1 : -1, at = from + side * 0.3927, late = 560 + i * 5 % 8 * 26; q = on(t, late, late + 400); if (!q) continue;
+        function spot(q) { var e = out(q), far = (1 - e) * D * 1.15, x = Math.sin(at) * R, y = -Math.cos(at) * R; return [x + Math.sin(from) * far - Math.cos(from) * side * 0.12 * (1 - e), y - Math.cos(from) * far]; }
+        var here = spot(q), drift = Math.sin(on(q, 0.3, 1) * 3.14) * side * 0.95; a = from + 3.1416 + (at - from) * out(q) + drift;
+        if (q > 0.3) [-1, 1].forEach(function (d) { c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = s * 0.13; c.beginPath(); for (j = 0; j <= 10; j++) { u = 0.3 + (q - 0.3) * j / 10; p = spot(u); w = from + 3.1416 + (at - from) * out(u) + Math.sin(on(u, 0.3, 1) * 3.14) * side * 0.95; c[j ? 'lineTo' : 'moveTo'](p[0] + Math.cos(w) * s * 0.36 * d - Math.sin(w) * s * 0.7, p[1] + Math.sin(w) * s * 0.36 * d + Math.cos(w) * s * 0.7); } c.stroke(); });
+        for (j = 0; j < 4; j++) { u = on(t, late + 170 + j * 50, late + 560 + j * 50); if (u > 0 && u < 1) { p = spot(0.45 + j * 0.13); c.fillStyle = 'rgba(210,222,240,' + 0.18 * (1 - u) + ')'; c.beginPath(); c.arc(p[0] + Math.sin(from) * s * 0.8, p[1] - Math.cos(from) * s * 0.8, s * (0.3 + u), 0, 7); c.fill(); } }
+        taxi(here[0], here[1], a);
+      }
+      c.restore();
+      // every headlight on one spot
+      q = on(t, park, land); if (q) { var full = Math.pow(on(t, 1300, land - 10), 2) * D * 1.6, r = R * (0.5 + 0.5 * out(q)) + full; g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(0.55, 'rgba(255,248,215,.95)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.globalAlpha *= Math.min(1, q * 4); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      c.globalAlpha = 1 - on(t, 0, 160); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+    }, { under: true });
+    [760, 900, 1040, 1150].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.3, -30, 0], [0, 0, 0.5, -20, 1, 0.15], [0, 0, 1.35, 4, 1, 0.6], [0, 0, 0.93, 0, 1, 0.82], [0, 0]], 380, land - 230);
+    burst(k, 28, function (i) { return spark(k, ['#f58426', '#1d8ae0', '#fff'][i % 3], 32); }, 3, 700, land - 10);
+  }, { hit: X.crash, lead: 1.2, fx: function (o, at, L) {
+    function honk(p, f, d, v, s) { [1, 1.26].forEach(function (m) { X.note(o, at(p), f * m, d, v, { type: 'square', a: 0.01, hold: 1, lp: [1900, 1700], pan: s }); }); }
+    X.noise(o, at(0), L * 0.8, 0.3, 'bandpass', 260, 620); times(11, function (i, t) { X.whoosh(o, at(t * 0.55), 0.22, 0.4, 1500, 420, [i % 2 ? 1 : -1, i % 2 ? -1 : 1]); }); honk(0.06, 392, 0.12, 0.07, -0.6); honk(0.17, 349, 0.09, 0.07, 0.6); honk(0.24, 349, 0.2, 0.07, 0.6); honk(0.4, 440, 0.16, 0.07, -0.3);
+    times(6, function (i) { X.note(o, at(0.46 + i * 0.035), 1500 + i % 3 * 260, 0.24, 0.035, { type: 'sawtooth', a: 0.03, to: 1100 + i % 3 * 200, vib: [28, 0.03], lp: [3600, 2200] }); X.noise(o, at(0.46 + i * 0.035), 0.26, 0.3, 'bandpass', 2600, 1500, { q: 3 }); }); honk(0.8, 392, 0.3, 0.09, 0); X.whoosh(o, at(0.8), L * 0.2, 0.7, 300, 5000);
+  } });
 
   // the eye of the storm: it spins overhead, lightning cracks out of it faster and faster, and the last bolt is the logo
   add('OKC', 1500, function (k) {
