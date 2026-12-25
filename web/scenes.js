@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1960, CAR: 1800, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1900, CAR: 1800, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -163,32 +163,31 @@
       });
       k.shake(glare + 30); k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
     },
-    // a stampede: the ground shakes and a herd of shadow buffalo thunders across, every row closer, bigger and darker than the one behind it, until the nearest are too big for the screen; when the last of them has run past, the logo is there
+    // a stampede: the ground shakes and a herd of shadow buffalo thunders across, every row closer, bigger and darker than the one behind it, and the nearest drag a cloud of snow behind them that wipes the screen; when it blows away, the logo is there
     BUF: function (k) {
-      var land = 1960, shut = 1350, bull = img('toonbuffalo'), shades, cols = ['#3a66b8', '#2752a2', '#18408c', '#0d2f72', '#072255', '#00153a'], from = [40, 200, 370, 530, 680], fast = [7, 8.4, 10.5, 13.5, 17.5];
-      // the nearest run as a pack: how far each is behind the first, and how far down, in widths
-      var pack = [[0, 0.02], [0.3, 0.24], [0.42, -0.26], [0.78, 0.08], [0.86, -0.32], [0.92, 0.36]];
-      reveal(k, shut, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: shut + 170 });
+      var land = 1900, bull = img('toonbuffalo'), shades, cols = ['#3a66b8', '#2752a2', '#18408c', '#0d2f72', '#072255', '#00153a'], from = [40, 200, 370, 530, 680], fast = [7, 8.4, 10.5, 13.5, 16];
+      // the nearest run as a pack: how far each is behind the first, in widths, and how far down the screen
+      var pack = [[0, 0.02], [0.42, 0.3], [0.5, -0.2], [0.95, 0.12], [1.12, 0.42], [1.2, -0.14], [1.6, 0.24]];
+      reveal(k, 1000, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: 1330 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, u, x, s = Math.min(1, W / 2), hy = m - H * 0.12, far = 0.75 * s, big = Math.max(5.6 * s, H * 2.7), wide = (W * 2 + 2) / 7.5; shades = shades || (bull.naturalWidth && cols.map(function (q) { return flat(bull, q); }));
+        var i, j, u, x, s = Math.min(1, W / 2), hy = m - H * 0.12, far = 0.75 * s, big = Math.max(2.7 * s, H * 1.25), wide = (W * 2 + 2) / 7.5; shades = shades || (bull.naturalWidth && cols.map(function (q) { return flat(bull, q); }));
+        var lead = -W - big * 0.55 + (t - 700) / (land - 40 - 700) * (W * 2 + big * 2.75), edge = lead - big * 1.25;
         function one(n, i, x, y, w) { if (shades && x > -W - w * 0.6 && x < W + w * 0.6) put(c, shades[n], 8, (t / 41 + i * 2.7) % 8, x, y - Math.abs(Math.sin(t / 72 + i * 1.9)) * 0.045 * w, w, Math.sin(t / 72 + i) * 0.04, 1, true); }
-        if (t < shut) {
+        if (edge < W + 1) {
           sky(c, W, H, m, ['#1d4fb0', '#7fa9ea', '#f3dcc4']); dot(c, 'rgba(255,250,240,.35)', W * 0.35, hy - 0.5, 0.95 * s); dot(c, '#fffaf0', W * 0.35, hy - 0.5, 0.75 * s);
           for (i = 0; i < 9; i++) { var X = (i / 8 * 2 - 1) * W; poly(c, '#6f97da', [[X - W * 0.24, hy + 0.05], [X + (rnd(i) - 0.5) * 0.3, hy - 0.25 - rnd(i + 4) * 0.4], [X + W * 0.24, hy + 0.05]]); } c.fillStyle = '#c4d6f3'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 3);
           for (i = 0; i < 16; i++) { var q = Math.pow(i / 15, 1.8); limb(c, '#a9c1ea', [[(rnd(i) * 2 - 1) * W, hy + 0.12 + q * H * 1.1], [(rnd(i) * 2 - 1) * W + 0.3 + q, hy + 0.12 + q * H * 1.1]], 0.03 + q * 0.05); }
           from.forEach(function (at, n) {
-            var w = far * Math.pow(big / far, n / 5), y = mix(hy, m, (w - far) / (big - far)), lead = -W - w * 0.6 + (t - at) / 1000 * fast[n] * wide, cnt = Math.ceil(W * 2 / (w * 0.62)) + 3;
-            for (j = cnt; j >= 0; j--) one(n, j + n * 3, lead - j * w * (0.62 + rnd(j + n * 9) * 0.16), y + (rnd(j + n * 5) - 0.5) * 0.16 * w, w);
-            for (j = 0; j < 20; j++) { var u = (t / 420 + rnd(j + n * 22)) % 1, x = lead - w * 0.35 - rnd(j + 60) * (W * 2 + w) - u * 0.4; if (x > -W - w * 0.3 && x < W + w * 0.3) dot(c, n % 2 ? '#eef4fd' : '#dfe9fa', x, y + w * 0.33 - u * 0.12 * w, (0.05 + 0.1 * Math.sin(u * 3.14)) * w); }
+            var w = far * Math.pow(big / far, n / 5.5), y = mix(hy, m, (w - far) / (big - far)) - 0.1 * w, first = -W - w * 0.6 + (t - at) / 1000 * fast[n] * wide, cnt = Math.ceil(W * 2 / (w * 0.62)) + 3;
+            for (j = cnt; j >= 0; j--) one(n, j + n * 3, first - j * w * (0.62 + rnd(j + n * 9) * 0.16), y + (rnd(j + n * 5) - 0.5) * 0.16 * w, w);
+            for (j = 0; j < 20; j++) { var u = (t / 420 + rnd(j + n * 22)) % 1, x = first - w * 0.35 - rnd(j + 60) * (W * 2 + w) - u * 0.4; if (x > -W - w * 0.3 && x < W + w * 0.3) dot(c, n % 2 ? '#eef4fd' : '#dfe9fa', x, y + w * 0.33 - u * 0.12 * w, (0.05 + 0.1 * Math.sin(u * 3.14)) * w); }
           });
         }
-        // the nearest pack: its first ones come in, its last ones go out, and in between there is nothing but buffalo
-        var front = mix(-W - big * 0.6, W + big, (t - 790) / (shut - 790)), rear = mix(-W - big, W + big * 0.65, on(t, shut, land));
-        if (t > 790) {
-          c.fillStyle = cols[5]; if (front - rear > big * 1.9) c.fillRect(rear + big * 0.95, m - H - 0.5, front - rear - big * 1.9, H * 2 + 1); dot(c, cols[5], front - big * 0.66, m, big * 0.36, big * 0.4); dot(c, cols[5], rear + big * 0.66, m, big * 0.36, big * 0.4);
-          pack.forEach(function (p, i) { one(5, i * 2, front - p[0] * big, m + p[1] * big, big); one(5, i * 2 + 1, rear + p[0] * big, m + p[1] * big, big); });
-          for (i = 0; i < 9; i++) { x = rear + big * (0.5 + i * 0.42); if (x < front - big * 0.5) one(4, i, x, m + (rnd(i + 21) - 0.5) * 0.4 * big, big * 0.62); }
-          for (i = 0; i < 30; i++) { u = (t / 420 + rnd(i)) % 1; x = (t < shut ? front : rear + big * 0.7) - big * (0.2 + rnd(i + 5) * 1.1) - u * 0.6; if (t < shut || x < rear + big * 0.7) dot(c, i % 3 ? '#fff' : '#cfdef6', x, m + H * (0.8 + rnd(i + 8) * 0.35) - u * 0.4, (0.16 + rnd(i + 3) * 0.3) * s * Math.sin(u * 3.14)); }
+        // the cloud of snow behind them: left of its edge the logo is already there, and the cloud thins out as it blows away
+        if (t > 700) {
+          if (edge > -W - 1) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.fillRect(-W - 1, m - H - 1, edge + W + 1, H * 2 + 2); c.globalCompositeOperation = 'source-over'; }
+          for (i = 0; i < 90; i++) { var back = rnd(i + 5), y = m - H - 0.1 + (i % 15 + rnd(i)) / 15 * (H * 2 + 0.3); u = 0.5 + 0.5 * Math.sin(t / 130 + i); x = edge + 0.12 * big - (i < 30 ? back * 0.16 : 0.1 + back * back * 0.9) * big; dot(c, i % 3 ? '#fff' : '#cfdef6', x, y - back * 0.15, (i < 30 ? 0.13 : 0.12 * (1 - back)) * big * (0.85 + u * 0.3)); }
+          pack.slice().sort(function (a, b) { return a[1] - b[1]; }).forEach(function (p, i) { var w = big * (0.92 + p[1] * 0.45), x = lead - p[0] * big, y = m + p[1] * H * 1.15; one(5, i * 3, x, y, w); for (j = 0; j < 7; j++) { u = (t / 300 + rnd(j + i * 7)) % 1; dot(c, j % 2 ? '#fff' : '#cfdef6', x - w * (0.1 + u * 0.5), y + w * 0.31 - u * 0.1 * w, w * 0.075 * Math.sin(u * 3.14)); } });
         }
         wake(c, t, W, H, m);
       });
