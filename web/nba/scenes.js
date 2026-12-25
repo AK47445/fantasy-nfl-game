@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'brick', 'bridge', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'lasso', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'brick', 'bridge', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -146,21 +146,23 @@
     k.logo([[0, 0, 1.8, 0, 0], [0, 0, 1.6, 0, 1, 0.15], [0, 0, 0.9, 0, 1, 0.6], [0, 0]], 380, 1270);
   }, { lead: 3.6, hit: function () {}, fx: function (o, at, L) { X.clang(o, at(0.02), 0.25, 1900); X.slash(o, at(0.12), 0.5, 0.6); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 2400, 5200, { q: 2.5, a: 0.1, pan: [0.5, -0.4] }); X.sizzle(o, at(0.2), L * 0.6, 0.25); X.slash(o, at(0.86), 0.9, 0.3); X.clang(o, at(1), 0.8, 1500); } });
 
-  // a wild horse runs, a lasso drops over it and pulls tight, and it snaps the rope without slowing down
-  add('DAL', 1420, function (k) {
-    var W = innerWidth / 2 / k.unit, rope = 1050, w = px(k, 3.3), h = w * 350 / 480;
-    glow(k, 'rgba(0,83,188,.75)', 1400, [[0, 0.2, 0.4, 0, 0], [0, 0.2, 1, 0, 1, 0.4], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1450, 0);
-    // the ground rushing by
-    times(20, function (i) { k.near(k.box(90 + i % 4 * 60, 4, 'border-radius:9px;background:linear-gradient(90deg,transparent,rgba(190,215,240,.7),transparent)'), 0, [[-W - 1, 1.15 + i % 5 * 0.16, 1], [W + 1, 1.15 + i % 5 * 0.16, 1]], 330 + i % 3 * 70, i * 60, { ease: 'linear', under: true, gone: true }); });
-    k.near(k.sprite('horse', 6, w, h, 330), 0, [[W + 2.2, 0.1, 1], [0.1, 0, 1, 0, 1, 0.42], [0, 0, 1, 2, 1, 0.62], [0.32, -0.04, 1, 9, 1, 0.72], [-0.2, -0.08, 1.05, -6, 1, 0.78], [-W - 2.6, 0, 1.3, 0]], 1450, 0, { ease: 'linear', gone: true });
-    times(9, function (i) { k.near(k.paint('puff', 'sepia(.4) brightness(.7)'), 230, [[0.9, 1.1, 0.3, i * 40, 0], [1.5, 0.95, 1, i * 40 + 30, 0.75, 0.35], [2.9, 0.75, 1.6, i * 40 + 80, 0]], 480, 480 + i * 75, { gone: true }); });
-    // the loop spins in overhead, falls over its neck and jerks
-    k.near(k.pic('lasso', px(k, 1.5), px(k, 0.9)), 0, [[W, -2.4, 1.2, -30], [0.2, -1.7, 1.1, 10, 1, 0.45], [-0.8, -0.55, 0.9, -18, 1, 0.72], [-0.72, -0.35, 0.62, -24, 1, 0.82], [-0.45, -0.42, 0.58, -20]], rope - 340, 340, { ease: 'linear', gone: true });
-    k.near(k.box(px(k, W + 1), 9, 'margin-left:0;transform-origin:0 50%;border-radius:9px;background:repeating-linear-gradient(115deg,#e6cf9c 0 9px,#a98650 9px 13px)'), 0, [[-0.35, -0.42, 1, -13, 0], [-0.4, -0.38, 1, -11, 1, 0.3], [-0.15, -0.42, 1, -13]], 200, rope - 200, { gone: true });
-    k.shake(rope - 170); k.shake(rope); k.flash(rope - 130);
-    times(8, function (i, t, s) { k.near(k.box(70 + i % 3 * 30, 9, 'border-radius:9px;background:repeating-linear-gradient(115deg,#e6cf9c 0 9px,#a98650 9px 13px)'), 0, [[0, -0.4, 1, i * 40], [s * (0.8 + t), -1 + i % 4 * 0.35, 1, i * 40 + 200, 1, 0.45], [s * (1.4 + t * 1.6), 1 + i % 3 * 0.3, 0.9, i * 40 + 430, 0]], 620, rope, { ease: OUT, gone: true }); });
-    k.logo([[1.2, 0, 0.5, 0, 0], [0.7, 0, 0.9, 0, 1, 0.2], [-0.16, 0, 1.2, -5, 1, 0.6], [0, 0]], 420, 1200); k.shake(1420); k.ring(1420, 12); dust(k, 6, 0.6, 'sepia(.4) brightness(.8)', 1400);
-  }, { hit: function () {}, animal: ['bronco', 0.68], fx: function (o, at, L) { X.gallop(o, at(0.05), at(1), 0.085, 0.8); [0.28, 0.38, 0.48].forEach(function (p) { X.whoosh(o, at(p), 0.13, 0.35, 500, 1600); }); X.note(o, at(0.62), 190, 0.17, 0.35, { type: 'sawtooth', to: 620, lp: [600, 2000] }); X.noise(o, at(0.74), 0.09, 1.2, 'highpass', 1400); X.boom(o, at(0.74), 0.5); } });
+  // mustangs stampede through the dust; the leader stops, rears up and brings its hooves down on the logo
+  add('DAL', 1500, function (k) {
+    var W = innerWidth / 2 / k.unit, y = 0.95, d = 'grayscale(1) brightness(.62) sepia(1) hue-rotate(175deg) saturate(1.5)';
+    glow(k, 'rgba(0,83,188,.8)', 1500, [[0, 0.3, 0.4, 0, 0], [0, 0.3, 0.9, 0, 0.9, 0.3], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
+    // the herd, far ones first
+    times(9, function (i, t) {
+      var s = 0.9 + t * 1.5, w = px(k, s), h = w * 460 / 560, right = W + s, ms = 760 - t * 160, at = [0, 190, 90, 300, 30, 380, 160, 260, 60][i], up = y - 0.95 + t * 0.95 - s * 0.32;
+      k.near(k.seq('horse', 9, w, h, times2(24, function (j) { return [(j + i) % 6, at + j * 55]; })), 0, [[right, up, 1], [-right, up, 1]], ms, at, { ease: 'linear', gone: true });
+      times(4, function (j, q) { k.near(k.paint('puff', d), 170 * s, [[right * (1 - q * 2) + 0.6, up + s * 0.3, 0.3, j * 50, 0], [right * (1 - q * 2) + 0.7, up + s * 0.22, 1, j * 50 + 20, 0.6, 0.3], [right * (1 - q * 2) + 1, up + s * 0.12, 1.5, j * 50 + 40, 0]], 560, at + ms * (0.1 + q * 0.7), { ease: OUT, gone: true }); });
+    });
+    // the leader: gallops in, rears, paws the air, slams down
+    var w = px(k, 3.7), h = w * 460 / 560, run = times2(9, function (j) { return [j % 6, 500 + j * 52]; }), a = 500, ms = 1130, f = function (t) { return (t - a) / ms; };
+    k.near(k.seq('horse', 9, w, h, [[0, 0]].concat(run, [[6, 960], [7, 1050], [8, 1160], [7, 1240], [8, 1310], [6, 1380], [4, 1430], [4, 1630]])), 0, [[W + 2.4, -0.1, 1], [0.35, -0.1, 1, 0, 1, f(960)], [0.2, -0.3, 1.08, 0, 1, f(1060)], [0.2, -0.45, 1.16, -3, 1, f(1240)], [0.15, -0.42, 1.18, -2, 1, f(1330)], [0, 0.05, 1.1, -5, 1, f(1450)], [-0.1, 0.1, 1.1, -4, 0.9, f(1500)], [-0.6, 0.1, 1.25, 0, 0]], ms, a, { ease: 'linear', gone: true });
+    dust(k, 6, y, d, 960); k.shake(960);
+    k.logo([[0, 0.3, 2.2, 0, 0], [0, 0.2, 1.9, 0, 1, 0.15], [0, 0, 0.86, 0, 1, 0.55], [0, 0]], 400, 1410, 'ease-in'); k.shake(1450); k.shake(1510); k.ring(1500, 14); dust(k, 14, 0.7, d, 1450);
+    burst(k, 14, function (i) { var s = 40 + i % 4 * 18; return k.sprite('rock', 4, s, s, 0, '', i % 4); }, 2.4, 700, 1460);
+  }, { hit: X.step, animal: ['bronco', 0.62], fx: function (o, at, L) { X.gallop(o, at(0), at(0.4), 0.05, 0.9); X.gallop(o, at(0.12), at(0.64), 0.062, 0.9); X.rumble(o, at(0), L * 0.6, 0.6); X.whoosh(o, at(0.86), L * 0.13, 0.7, 2400, 400); X.boom(o, at(0.97), 0.8); } });
 
   // two miners swing in turn, the rock cracks open, and it is full of gold
   add('DEN', 1180, function (k) {
