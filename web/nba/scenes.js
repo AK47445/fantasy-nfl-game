@@ -309,16 +309,15 @@
   }, { hit: X.crash, fx: function (o, at, L) { times(19, function (i) { var p = (200 + i * 37) / 1520; X.whoosh(o, at(p - 0.1), 0.17, 0.2, 900, 2600, [i % 2 ? 0.8 : -0.8, 0]); X.clang(o, at(p), 0.34, 640 + i * 7 % 5 * 130 + i * 14); }); X.whoosh(o, at(0.62), L * 0.36, 0.8, 200, 4600); times(14, function (i, t) { X.ping(o, at(0.62 + Math.sqrt(t) * 0.34), 0.2); }); } });
 
   // a spark races along a looping fuse in the dark, reaches the dynamite, and the whole thing blows gold at you
-  add('DEN', 1500, function (k) {
-    var land = 1500, reach = 960, boom = 1090, nug = img('nugget');
-    film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H) + 0.2, i, j, g, q = Math.pow(on(t, 60, reach), 1.25), blow = on(t, boom, land - 40), a = 1 - on(t, land - 40, land + 60);
+  add('DEN', 1250, function (k) {
+    var land = 1250, reach = 960, boom = 1070, nug = img('nugget');
+    reveal(k, boom, land + 60, '#fff,#ffe37a 30%,#f7a600 75%,#c4661a', 0.04, 560);
+    film(k, boom + 540, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.2, i, j, g, q = Math.pow(on(t, 60, reach), 1.25), R = Math.pow(on(t, boom, boom + 150), 0.8) * D * 1.25;
       // the fuse: in from the corner, two big loops round the screen, and down into the middle
       function rope(q) { var e = q * 9.6 + 2.4, r = 1 - Math.pow(q, 2.2), w = Math.min(1, q * 9); return [Math.cos(e) * W * 0.86 * r * w + (1 - w) * (-W * 1.25), m * r + Math.sin(e) * H * 0.8 * r * w + (1 - w) * H - 0.98 * L1 * (1 - r)]; }
       var L1 = Math.min(1, W / 1.6), p = rope(q), near = q < 1;
-      if (t > boom + 150) { // nothing left but the blast
-        c.globalAlpha = a; g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ffe37a'); g.addColorStop(0.75, '#f7a600'); g.addColorStop(1, '#8b2131'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-      } else {
+      if (t < boom + 150) {
         c.globalAlpha = 1; c.fillStyle = '#060a18'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
         // rock all round, lit only where the spark is, with gold in it
         var S = 0.62, reachL = 2.1 + 0.25 * Math.sin(t / 19), hot = on(t, reach, boom);
@@ -332,7 +331,7 @@
         c.lineCap = 'round'; c.lineJoin = 'round'; [[0.17, 'rgba(0,0,0,.6)', 0.06], [0.11, '#8c6a3c', 0], [0.05, '#e8cf9a', -0.015]].forEach(function (s) { c.strokeStyle = s[1]; c.lineWidth = s[0]; c.beginPath(); for (i = 0; i <= 150; i++) { var u = q + (1 - q) * i / 150, r = rope(u); c[i ? 'lineTo' : 'moveTo'](r[0], r[1] + s[2]); } c.stroke(); });
         c.strokeStyle = 'rgba(255,110,30,.55)'; c.lineWidth = 0.05; c.beginPath(); for (i = 0; i <= 16; i++) { r = rope(Math.max(0, q - i * 0.005)); c[i ? 'lineTo' : 'moveTo'](r[0], r[1]); } c.stroke();
         // the dynamite, shaking harder and harder at the end
-        var r, s = L1 * (1 + hot * 0.28), jit = hot * 0.07; c.save(); c.translate(Math.sin(t / 5) * jit, Math.cos(t / 6) * jit); c.scale(s, s); c.globalAlpha = 1 - on(t, boom, boom + 40);
+        var r, s = L1 * (1 + hot * 0.28), jit = hot * 0.07; c.save(); c.translate(Math.sin(t / 5) * jit, Math.cos(t / 6) * jit); c.scale(s, s);
         c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(0.06, 0.82, 1, 0.16, 0, 0, 7); c.fill();
         [[-0.56, 0.06], [0.56, 0.06], [-0.28, -0.03], [0.28, -0.03], [0, 0.05]].forEach(function (d, n) { g = c.createLinearGradient(d[0] - 0.17, 0, d[0] + 0.17, 0); g.addColorStop(0, '#5c0713'); g.addColorStop(0.35, '#ff4a3f'); g.addColorStop(0.6, '#d31027'); g.addColorStop(1, '#4e0510'); c.fillStyle = g; c.fillRect(d[0] - 0.17, d[1] - 0.8, 0.34, 1.6); c.fillStyle = '#ff8f7a'; c.beginPath(); c.ellipse(d[0], d[1] - 0.8, 0.17, 0.06, 0, 0, 7); c.fill(); });
         [-0.42, 0.42].forEach(function (y) { c.fillStyle = '#15130f'; c.fillRect(-0.75, y - 0.07, 1.5, 0.14); }); c.fillStyle = '#ffc627'; c.fillRect(-0.56, -0.23, 1.12, 0.46); c.fillStyle = '#0d2240'; c.font = '900 0.4px Arial Black,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.scale(0.9, 1); c.fillText('TNT', 0, 0.02); c.restore();
@@ -341,17 +340,16 @@
         if (t < boom) { g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], 0.75); g.addColorStop(0, '#fff'); g.addColorStop(0.18, 'rgba(255,240,170,1)'); g.addColorStop(0.5, 'rgba(255,150,40,.5)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(p[0] - 0.75, p[1] - 0.75, 1.5, 1.5); }
         for (i = 0; i < 60; i++) { var born = 60 + i * 17, u = (t - born) / 300; if (u < 0 || u > 1) continue; var e = rope(Math.pow(on(born, 60, reach), 1.25)), an = rnd(i) * 6.283, v = 0.6 + rnd(i + 5) * 1.5; c.strokeStyle = i % 2 ? '#ffd45a' : '#fff'; c.lineWidth = 0.035 * (1 - u); c.beginPath(); c.moveTo(e[0] + Math.cos(an) * v * u, e[1] + Math.sin(an) * v * u + u * u); c.lineTo(e[0] + Math.cos(an) * v * (u + 0.1), e[1] + Math.sin(an) * v * (u + 0.1) + (u + 0.1) * (u + 0.1)); c.stroke(); }
       }
-      if (!blow) { c.globalAlpha = 1 - on(t, 0, 120); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); } return; }
-      // the blast
-      var R = out(on(t, boom, boom + 170)) * D * 1.1; c.globalAlpha = a;
-      if (t < boom + 420) for (i = 0; i < 24; i++) { var an2 = i * 2.4, rr = R * (0.3 + 0.7 * rnd(i)), zz = R * 0.42 * (1 - on(t, boom + 120, boom + 420) * 0.6), cx = Math.cos(an2) * rr, cy = Math.sin(an2) * rr; g = c.createRadialGradient(cx, cy, 0, cx, cy, zz + 0.01); var al = 1 - on(t, boom + 140, boom + 420); g.addColorStop(0, 'rgba(255,245,190,' + al + ')'); g.addColorStop(0.45, 'rgba(255,170,30,' + al * 0.9 + ')'); g.addColorStop(1, 'rgba(180,40,20,0)'); c.fillStyle = g; c.fillRect(cx - zz, cy - zz, zz * 2, zz * 2); }
+      c.globalAlpha = 1 - on(t, 0, 120); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); } c.globalAlpha = 1; if (t < boom) return;
+      // the blast is a ball of fire with a hole in it, and the gold shows through the hole
+      if (t < boom + 150) {
+        [[1.16, 'rgba(120,20,10,.75)'], [1.08, '#ff5a14'], [1, '#ffb020'], [0.93, '#fff6c8'], [0.84, 0]].forEach(function (s, n) { if (!s[1]) c.globalCompositeOperation = 'destination-out'; c.fillStyle = s[1] || '#000'; c.beginPath(); for (i = 0; i < 44; i++) { var an = i / 44 * 6.283, r = R * s[0] * (1 + (i % 2 ? 0.07 : -0.05) + (rnd(i + n * 3) - 0.5) * 0.1); c[i ? 'lineTo' : 'moveTo'](Math.cos(an) * r, Math.sin(an) * r); } c.fill(); }); c.globalCompositeOperation = 'source-over';
+      }
       // nuggets, straight at the camera
       for (i = 0; i < 90; i++) { var ti = (t - boom - rnd(i) * 130) / (190 + rnd(i + 3) * 200); if (ti < 0 || ti > 1) continue; var nr = 1 / (1.06 - ti), way = i * 2.4, off = 0.25 + rnd(i + 8) * 0.55, zoom = (0.1 + rnd(i + 2) * 0.13) * nr, X1 = Math.cos(way) * off * nr, Y1 = Math.sin(way) * off * nr; if (Math.abs(X1) > W + zoom || Math.abs(Y1 - m) > H + zoom) continue; put(c, nug, 4, i % 4, X1, Y1, zoom * 1.6, t / 90 + i, 1); }
     }, { under: true });
-    [boom, boom + 80, boom + 170].forEach(k.shake); k.flash(boom - 50); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 0.1, -200, 0], [0, 0, 0.4, -120, 1, 0.15], [0, 0, 1.75, 0, 1, 0.62], [0, 0, 0.92, 0, 1, 0.86], [0, 0]], 400, boom + 60);
-    burst(k, 28, function (i) { return spark(k, ['#ffc627', '#fff', '#c8455a'][i % 3], 30); }, 3, 700, land - 10);
-  }, { hit: X.crash, lead: 1.3, fx: function (o, at, L) { function T(ms) { return at(ms / 1500); } X.sizzle(o, T(40), T(1000) - T(40), 0.7); X.noise(o, T(60), T(960) - T(60), 0.3, 'highpass', 2600, 5200, { a: 0.1 }); times(22, function (i, t) { X.noise(o, T(80 + t * 860 + rnd(i) * 20), 0.014, 0.4, 'highpass', 3400, 3000, { pan: [Math.sin(i) * 0.8, Math.sin(i) * 0.8] }); }); times(9, function (i, t) { X.hat(o, T(200 + t * 760), 0.2 + t * 0.3); }); X.note(o, T(960), 220, 0.09, 0.2, { type: 'square', a: 0.01, to: 880 }); X.blast(o, T(1090), 0.9); X.boom(o, T(1090), 0.8); times(12, function (i) { X.ping(o, T(1170 + i * 26), 0.16); }); } });
+    k.shake(boom); k.shake(boom + 200);
+  }, { hit: X.crash, lead: 1.3, fx: function (o, at, L) { function T(ms) { return at(ms / 1250); } X.sizzle(o, T(40), T(1000) - T(40), 0.7); X.noise(o, T(60), T(960) - T(60), 0.3, 'highpass', 2600, 5200, { a: 0.1 }); times(22, function (i, t) { X.noise(o, T(80 + t * 860 + rnd(i) * 20), 0.014, 0.4, 'highpass', 3400, 3000, { pan: [Math.sin(i) * 0.8, Math.sin(i) * 0.8] }); }); times(9, function (i, t) { X.hat(o, T(200 + t * 760), 0.2 + t * 0.3); }); X.note(o, T(960), 220, 0.09, 0.2, { type: 'square', a: 0.01, to: 880 }); X.blast(o, T(1070), 0.9); X.boom(o, T(1070), 0.8); times(12, function (i) { X.ping(o, T(1170 + i * 26), 0.16); }); } });
 
   // foot down in the Motor City: a speedometer as big as the screen revs through the gears, hits the red, and blows
   add('DET', 1540, function (k) {
