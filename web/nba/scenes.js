@@ -51,7 +51,7 @@
     reveal(k, 1010, land + 40, '#fff,#ffe0d6 28%,#e8453c 70%,#a80d28', 0.86, 420, { at: 1130 });
     film(k, 2130, function (c, t, W, H, m) {
       function hawk(x, y, size, turn, flap, alpha) { var w = 0.88 + 0.16 * Math.cos(flap), v = -0.1 * Math.sin(flap); function side(p, d) { var o = on(p[0], 0.2, 1.7); c.lineTo(d * p[0] * (1 + (w - 1) * o), p[1] + v * o); } c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(turn); c.scale(size, size); c.fillStyle = ink; c.beginPath(); HALF.forEach(function (p) { side(p, 1); }); for (var n = HALF.length; n--;) side(HALF[n], -1); c.fill(); if (alpha === 1) { c.strokeStyle = '#a3162e'; c.lineWidth = 0.012 / size; c.stroke(); } poly(c, '#ffb81c', [[-0.045, -0.98], [0.045, -0.98], [0.02, -1.07], [0, -1.13], [-0.02, -1.07]]); c.restore(); }
-      var u = (t - 1010) / 480, bx = (W + big * 0.6) * (1 - 2 * u), g, i;
+      var u = (t - 1010) / 480, bx = (W + big * 0.6) * (2 * u - 1), g, i;
       if (u < 1) {
         g = c.createRadialGradient(0, 0, 0, 0, 0, Math.hypot(W, H) + 0.4); g.addColorStop(0, '#ffc07a'); g.addColorStop(0.22, '#ff7a45'); g.addColorStop(0.55, '#d81e34'); g.addColorStop(1, '#5e0820'); full(c, W, H, m, g);
         // the wind
@@ -62,16 +62,16 @@
         birds.forEach(function (b, i) { [38, 0].forEach(function (late) { var u = (t - b.at - late) / b.ms; if (late && !b.blur || u <= 0 || u >= 1) return; hawk(b.x + b.dx * (u * 2 - 1), b.y + b.dy * (u * 2 - 1), b.size, b.a + 1.571, t / 48 + i, late ? 0.25 : 1); }); });
       }
       // behind the wings of the huge one the sky is gone
-      if (u > 0 && u < 1) { c.globalCompositeOperation = 'destination-out'; g = c.createLinearGradient(bx, 0, bx + big * 0.3, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); full(c, W, H, m, g); c.globalCompositeOperation = 'source-over'; }
+      if (u > 0 && u < 1) { c.globalCompositeOperation = 'destination-out'; g = c.createLinearGradient(bx, 0, bx - big * 0.3, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); full(c, W, H, m, g); c.globalCompositeOperation = 'source-over'; }
       // feathers left in the air
       var v = (t - 1290) / 800; if (v > 0 && v < 1) for (i = 0; i < 22; i++) { var a = i * 6.283 / 22 + i % 3 * 0.12, r = 2.8 * (0.65 + i % 4 * 0.2) * out(v), h = (45 + i % 4 * 13) * z; c.save(); c.globalAlpha = Math.min(1, v * 9) * (1 - on(v, 0.45, 1)); c.translate(Math.cos(a) * r, Math.sin(a) * r * 0.8 + 0.7 * v * v); c.rotate((i % 2 ? 1 : -1) * (120 + i % 5 * 50) / 57.3 * out(v)); c.scale(h, h); path(c, i % 4 ? ink : '#a80d28', 'M0 -1C.3 -.62 .27 .35 .03 .78L.02 1.1L-.02 1.1L-.03 .78C-.27 .35 -.3 -.62 0 -1Z'); c.restore(); }
-      // the huge one, right to left
+      // the huge one, left to right
       if (u > 0 && u < 1) {
-        hawk(bx, 0.3 - 0.6 * u, big * 0.5, -1.571 + 0.08, t / 75, 1);
+        hawk(bx, 0.3 - 0.6 * u, big * 0.5, 1.571 - 0.08, t / 75, 1);
       }
     });
     k.shake(1200);
-  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [0.8, -0.8]); } });
+  }, { animal: ['falcon', 0.12], fx: function (o, at, L) { times(8, function (i, t) { X.whoosh(o, at(0.02 + t * 0.62), 0.24, 0.42, i % 2 ? 500 : 2600, i % 2 ? 2800 : 600, [i % 2 ? -0.8 : 0.8, i % 2 ? 0.8 : -0.8]); }); X.flaps(o, at(0.1), 9, 0.07, 0.35); X.whoosh(o, at(0.78), L * 0.24, 0.9, 300, 3200, [-0.8, 0.8]); } });
 
   // a run over the Brooklyn Bridge at night, all in black and white: its towers and its net of cables rush past, and the logo is at the end
   add('BKN', 1540, function (k) {
