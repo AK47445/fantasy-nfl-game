@@ -303,67 +303,45 @@
     burst(k, 12, function (i) { var s = 80 + i % 3 * 30; return k.sprite('shoe', 2, s, s, 0, '', i % 2); }, 3.1, 720, land - 30);
   }, { hit: X.crash, fx: function (o, at, L) { times(19, function (i) { var p = (200 + i * 37) / 1520; X.whoosh(o, at(p - 0.1), 0.17, 0.2, 900, 2600, [i % 2 ? 0.8 : -0.8, 0]); X.clang(o, at(p), 0.34, 640 + i * 7 % 5 * 130 + i * 14); }); X.whoosh(o, at(0.62), L * 0.36, 0.8, 200, 4600); times(14, function (i, t) { X.ping(o, at(0.62 + Math.sqrt(t) * 0.34), 0.2); }); } });
 
-  // two golden pickaxes take turns on a mountain full of gold; the last blow, both at once, blows it to pieces, and in the light the pickaxes swing into a cross and become the ones in the logo
-  add('DEN', 1640, function (k) {
-    var land = 1640, hits = [380, 660, 1040], blow = 1040, cross = 1500, R = 0.4583 * k.size / k.unit, bake, map;
-    reveal(k, blow, land + 60, '#fff,#fff3c4 30%,#fec524 72%,#f09a1a', 1, 30, { at: cross, fade: true });
-    // cracks in the mountain, each from a point to a point, in units of its height below the peak, and the blow that opens it
-    var cracks = [[0, 0, -0.03, 0.2, 1], [-0.03, 0.2, 0.05, 0.36, 1], [-0.03, 0.2, -0.13, 0.31, 1], [0.05, 0.36, -0.02, 0.55, 2], [0.05, 0.36, 0.17, 0.47, 2], [-0.13, 0.31, -0.2, 0.47, 2], [-0.02, 0.55, 0.05, 0.75, 2], [0.17, 0.47, 0.22, 0.66, 2], [-0.2, 0.47, -0.16, 0.66, 2], [-0.2, 0.47, -0.34, 0.6, 2], [-0.02, 0.55, -0.12, 0.78, 2]];
-    // a pickaxe, its handle's foot at 0, 0 and its head 2.06 up
-    function pick(c, a) {
-      var d = 'M-.88 -1.56C-.74 -1.98 -.38 -2.24 0 -2.24C.38 -2.24 .74 -1.98 .88 -1.56C.64 -1.82 .32 -1.92 0 -1.92C-.32 -1.92 -.64 -1.82 -.88 -1.56Z', ink = '#0b1730'; c.globalAlpha *= a; c.lineJoin = 'round';
-      poly(c, ink, [[-0.17, 0.16], [0.17, 0.16], [0.11, -0.1], [0.11, -1.95], [-0.11, -1.95], [-0.11, -0.1]]); poly(c, '#fec524', [[-0.12, 0.11], [0.12, 0.11], [0.065, -0.12], [0.065, -1.95], [-0.065, -1.95], [-0.065, -0.12]]); poly(c, '#d98a10', [[0.12, 0.11], [0.065, -0.12], [0.065, -1.95], [0.02, -1.95], [0.02, 0.11]]);
-      path(c, '#fec524', d); c.strokeStyle = ink; c.lineWidth = 0.09; c.stroke(PATHS[d]); path(c, '#fec524', d); path(c, '#fff0b0', 'M-.8 -1.7C-.64 -2 -.34 -2.18 0 -2.18C.3 -2.18 .52 -2.08 .68 -1.94C.46 -2.06 .24 -2.1 0 -2.1C-.34 -2.1 -.6 -1.96 -.8 -1.7Z');
-      poly(c, ink, [[-0.2, -2.3], [0.2, -2.3], [0.2, -1.78], [-0.2, -1.78]]); poly(c, '#fec524', [[-0.15, -2.25], [0.15, -2.25], [0.15, -1.83], [-0.15, -1.83]]); poly(c, '#d98a10', [[0.04, -2.25], [0.15, -2.25], [0.15, -1.83], [0.04, -1.83]]);
-    }
+  // a night in the Rockies: a gold seam cracks open under the peak and a whole avalanche of gold comes down the mountain at you, buries the screen, and the logo comes out of the bright dust
+  add('DEN', 1760, function (k) {
+    var land = 1760, crack = 260, fall = 440, cover = 1330, bits = [];
+    // what comes down: clouds of gold dust and, on top of them, nuggets. at: when it leaves the peak. v: how far to the side it runs.
+    times(330, function (i, n) { bits.push({ at: fall + (i < 70 ? rnd(i + 200) * 150 : 60 + n * 640), v: (rnd(i) * 2 - 1) * 1.05, r: 0.75 + rnd(i + 5) * 0.6, i: i }); if (i % 4 === 0) bits.push({ at: fall + n * 700 - 15, v: (rnd(i + 90) * 2 - 1) * 1.05, r: 0.13 + rnd(i + 44) * 0.16, i: i, gold: 1 }); });
+    bits.sort(function (a, b) { return b.at - a.at; });
+    reveal(k, cover, land + 40, '#fff,#fffaf0 28%,#ffe28a 62%,#fec524', 0.78, 480, { at: cover + 60, fade: true });
     film(k, land + 60, function (c, t, W, H, m) {
-      var i, j, a, u, x, y, s = Math.min(1.15, W / 1.9), top = -0.5 * s, low = m + H + 0.6, n = hits.filter(function (h) { return t >= h; }).length, last = n ? hits[n - 1] : -999, jolt = Math.max(0, 1 - (t - last) / 200), charge = ease(on(t, hits[1] + 60, blow)), D = Math.hypot(W, H) + 0.5;
-      function world() {
-        sky(c, W, H, m, ['#0b1730', '#4a1c48', '#c2413f', '#ffb347']);
-        c.fillStyle = 'rgba(255,205,90,' + (0.1 + 0.14 * charge) + ')'; for (i = 0; i < 16; i++) { var a = i * 0.3927 + t / 2600; c.beginPath(); c.moveTo(0, top); c.arc(0, top, D * 1.6, a, a + 0.19); c.fill(); }
-        dot(c, 'rgba(255,214,120,.22)', 0, top, (1.75 + 0.25 * charge) * s); dot(c, '#ff9d3c', 0, top, (1.38 + 0.12 * charge) * s); dot(c, '#fec524', 0, top, 1.18 * s);
-        [[0.95, '#7d3550', 0.5, 1], [1.2, '#4a2650', 0.42, 9]].forEach(function (r) { var p = [[-W - 0.9, low]]; for (i = -9; i <= 9; i++) p.push([i * 0.62 * s, (r[0] - (i & 1 ? 0 : r[2] + rnd(Math.abs(i) + r[3]) * 0.4)) * s]); p.push([W + 0.9, low]); poly(c, r[1], p); });
-        // the big one, with flat faces lit from the left
-        var h = low - top, w = h * 0.92; poly(c, '#1d3c6e', [[0, top], [w, low], [-w, low]]); poly(c, '#2b5594', [[0, top], [-0.34 * s, top + 0.9 * s], [-0.5 * s, low], [-w, low]]); poly(c, '#0e2240', [[0, top], [w, low], [0.16 * s, low], [0.3 * s, top + 1.3 * s], [0.08 * s, top + 0.75 * s]]); poly(c, '#16305a', [[0.5 * s, top + 0.55 * s], [w, low], [1.05 * s, low], [0.62 * s, top + 1.2 * s]]);
-        poly(c, '#fff', [[0, top], [0.62 * s, top + 0.68 * s], [0.4 * s, top + 0.6 * s], [0.27 * s, top + 0.86 * s], [0.08 * s, top + 0.62 * s], [-0.12 * s, top + 0.92 * s], [-0.27 * s, top + 0.6 * s], [-0.44 * s, top + 0.74 * s], [-0.62 * s, top + 0.68 * s]]); poly(c, '#bcd3ee', [[0, top], [0.62 * s, top + 0.68 * s], [0.4 * s, top + 0.6 * s], [0.27 * s, top + 0.86 * s], [0.08 * s, top + 0.62 * s]]);
-        // gold burning in the cracks, brighter and wider until it blows
-        var q = Math.max(1.7 * s, Math.min(h, 2.6 * s)); [['#e8741a', 0.13], ['#fec524', 0.08], ['#fff8dc', 0.035]].forEach(function (l) { cracks.forEach(function (k) { var at = hits[k[4] - 1] + k[1] * 130, u = on(t, at, at + 90); if (u) limb(c, l[0], [[k[0] * q, top + k[1] * q], [mix(k[0], k[2], u) * q, top + mix(k[1], k[3], u) * q]], l[1] * s * (1 - k[1] * 0.7) * (0.8 + 0.9 * charge)); }); });
-        for (i = -14; i <= 14; i++) { var x = i * 0.3 * s + rnd(i + 40) * 0.1, ph = (0.34 + rnd(i + 20) * 0.3) * s, y = m + H + 0.05; if (Math.abs(x) < W + 0.3) for (j = 0; j < 3; j++) poly(c, '#071225', [[x, y - ph * (1 - j * 0.24)], [x + ph * (0.16 + j * 0.06), y - ph * (0.55 - j * 0.27)], [x - ph * (0.16 + j * 0.06), y - ph * (0.55 - j * 0.27)]]); }
+      var i, j, s = Math.min(1.15, W / 1.9), px = 0.05 * s, py = -0.95 * s, low = m + H + 0.4, x, y, u, shiver = on(t, crack, fall) * Math.sin(t / 7) * 0.014, clear = 1 - ease(on(t, cover + 40, cover + 300));
+      if (t < cover) {
+        sky(c, W, H, m, ['#060d24', '#102a5c', '#3f6fae']); for (i = 0; i < 50; i++) dot(c, '#e8f3ff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.2 - 1) * H, 0.011 + rnd(i + 20) * 0.016);
+        dot(c, 'rgba(190,220,255,.12)', 0.75 * W, m - 0.62 * H, 0.62 * s); dot(c, 'rgba(200,225,255,.16)', 0.75 * W, m - 0.62 * H, 0.46 * s); dot(c, '#eef6ff', 0.75 * W, m - 0.62 * H, 0.33 * s); dot(c, '#cfe0f5', 0.75 * W - 0.1 * s, m - 0.62 * H - 0.06 * s, 0.07 * s); dot(c, '#cfe0f5', 0.75 * W + 0.12 * s, m - 0.62 * H + 0.1 * s, 0.05 * s);
+        c.save(); c.translate(shiver, 0);
+        // a peak with snow on it: its top, how wide it is per unit down, and its colors, light side first
+        function peak(x, y, w, a, b, snow, shade, d) { var h = low - y; poly(c, a, [[x, y], [x + w * h, low], [x - w * h, low]]); poly(c, b, [[x, y], [x + w * h, low], [x + 0.1 * h, low], [x + 0.2 * d, y + 1.1 * d], [x + 0.03 * d, y + 0.6 * d]]);
+          var z = [[-0.9, 0.98], [-0.62, 0.8], [-0.46, 1.08], [-0.24, 0.72], [-0.06, 1], [0.08, 0.7]], q = [[0.08, 0.7], [0.28, 1.02], [0.44, 0.76], [0.66, 1.1], [0.9, 0.98]]; function at(p) { return [x + p[0] * w * d, y + p[1] * d]; } poly(c, snow, [[x, y]].concat(z.map(at))); poly(c, shade, [[x, y]].concat(q.map(at))); }
+        [[-0.95, 0.12], [0.98, 0.2], [-1.75, 0.35], [1.85, 0.02], [-2.7, 0.1], [2.8, 0.3]].forEach(function (p) { peak(p[0] * s * 1.25, p[1] * s - 0.3 * s, 0.85, '#29508a', '#1d3d70', '#c6daf2', '#9cb9dd', 0.5 * s); });
+        peak(px, py, 0.8, '#1d3f78', '#12294f', '#fff', '#b9d0ec', 1.15 * s);
+        // the seam: a jagged gold line right under the top, glowing wider until it gives way
+        u = on(t, crack, crack + 130); if (u) { var hot = on(t, crack, fall + 60), P = times2(9, function (i, n) { return [px + (n - 0.5) * 0.86 * s * u, py + (0.46 + (i % 2 ? 0.07 : -0.05) + Math.abs(n - 0.5) * 0.22) * s]; }); limb(c, '#e8741a', P, (0.05 + 0.1 * hot) * s); limb(c, '#fec524', P, (0.03 + 0.065 * hot) * s); limb(c, '#fff8dc', P, (0.012 + 0.03 * hot) * s); }
+        // pines on the near hills
+        [['#0d2347', 0.62, 0.62, 3], ['#081730', 0.82, 0.8, 50]].forEach(function (r) { var gy = m + H * r[1]; c.fillStyle = r[0]; c.beginPath(); c.moveTo(-W - 0.4, low + 0.4); for (i = 0; i <= 24; i++) { x = -W - 0.4 + i * (W * 2 + 0.8) / 24; c.lineTo(x, gy - Math.cos(x * 1.1 + r[3]) * 0.1 - Math.abs(x / W) * 0.16); } c.lineTo(W + 0.4, low + 0.4); c.fill(); for (i = -16; i <= 16; i++) { x = i * 0.27 * s + rnd(i + r[3]) * 0.16; var h = (0.4 + rnd(i + r[3] + 9) * 0.34) * r[2] * s; y = gy - Math.abs(x / W) * 0.16 + 0.08; if (Math.abs(x) < W + 0.3) for (j = 0; j < 3; j++) poly(c, r[0], [[x, y - h * (1 - j * 0.24)], [x + h * (0.17 + j * 0.06), y - h * (0.55 - j * 0.27)], [x - h * (0.17 + j * 0.06), y - h * (0.55 - j * 0.27)]]); } });
+        c.restore();
       }
-      function lump(x, y, z, turn, i) { c.save(); c.translate(x, y); c.rotate(turn); [['#7a3d08', 1.3, 0], ['#fec524', 1, 0], ['#fff3b0', 0.4, 0.28]].forEach(function (l) { poly(c, l[0], times2(8, function (v) { var r = z * l[1] * (0.72 + rnd(i * 9 + v) * 0.62); return [Math.cos(v * 0.785) * r * 1.2 - l[2] * z, Math.sin(v * 0.785) * r - l[2] * z]; })); }); c.restore(); }
-      function star(x, y, r, col) { poly(c, col, times2(18, function (i) { var v = (i % 2 ? 0.36 : 1) * r, a = i * 0.349 + n; return [x + Math.cos(a) * v, y + Math.sin(a) * v]; })); }
-      if (t < blow) { // each blow jolts the camera closer, and the mountain trembles before it goes
-        var zoom = 1 + 0.05 * n + 0.05 * jolt * (n > 0) + 0.1 * charge; c.save(); c.translate(Math.sin(t / 7) * 0.025 * charge, top + Math.cos(t / 6) * 0.02 * charge); c.scale(zoom, zoom); c.translate(0, -top); world(); c.restore();
-      } else if (t < cross) {
-        // the whole picture breaks into pieces that fly at you
-        if (!bake) { bake = document.createElement('canvas'); bake.width = c.canvas.width; bake.height = c.canvas.height; var keep = c, T = c.getTransform(), was = t; map = [-T.e / T.a, -T.f / T.a, bake.width / T.a, bake.height / T.a]; c = bake.getContext('2d'); c.setTransform(T); t = blow - 1; charge = 1; c.translate(0, top); c.scale(1.2, 1.2); c.translate(0, -top); world(); c = keep; t = was; }
-        var g = on(t, blow, blow + 360), S = 0.95, nx = Math.ceil(W / S) + 1, ny = Math.ceil(H / S) + 1; function corner(i, j) { return [(i + (j & 1) / 2 + (rnd(i * 7 + j * 131) - 0.5) * 0.5) * S, m + (j + (rnd(i * 17 + j * 53) - 0.5) * 0.5) * S]; }
-        for (j = -ny; j <= ny; j++) for (i = -nx; i <= nx; i++) for (var f = 0; f < 2; f++) {
-          var o = j & 1 ? 1 : 0, A = corner(i, j), B = corner(i + 1, j), C = f ? corner(i + o, j + 1) : corner(i + o, j - 1), x = (A[0] + B[0] + C[0]) / 3, y = (A[1] + B[1] + C[1]) / 3, far = Math.hypot(x, y - top), u = on(g, far / D * 0.22, 1); u = 0.35 * u + 0.65 * u * u;
-          var id = i * 5 + j * 91 + f * 3, grow = 1 + u * 1.5, X = x + x / (far + 0.02) * u * D * (1.4 + rnd(id) * 0.6), Y = y + (y - top) / (far + 0.02) * u * D * (1.4 + rnd(id) * 0.6); if (Math.abs(X) > W + S * grow || Math.abs(Y - m) > H + S * grow) continue;
-          c.save(); c.translate(X, Y); c.rotate((rnd(id + 4) - 0.5) * 5 * u); c.scale(grow, grow); c.translate(-x, -y); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.closePath(); if (u > 0.02) { c.strokeStyle = '#fff3c4'; c.lineWidth = 0.07; c.lineJoin = 'round'; c.stroke(); } c.clip(); c.drawImage(bake, map[0], map[1], map[2], map[3]); c.restore();
-        }
-      }
-      // gold: a few pieces off the first two blows, and everything the mountain had on the last
-      [0, 1].forEach(function (h) { for (i = 0; i < 14; i++) { var u = (t - hits[h]) / (520 + rnd(i + h * 50) * 160); if (u <= 0 || u >= 1 || t > blow) continue; var a = -1.571 + (rnd(i * 3 + h) - 0.5) * 2.7, v = (1.5 + rnd(i + 9) * 1.6) * s; lump(Math.cos(a) * v * u * 1.25, top + Math.sin(a) * v * u + 3.4 * u * u * s, (0.05 + rnd(i + 4) * 0.07) * s, u * 9 * (i % 2 ? 1 : -1), i); } });
-      if (t > blow) for (i = 0; i < 48; i++) { u = (t - blow - rnd(i) * 110) / (260 + rnd(i + 3) * 110); if (u <= 0 || u >= 1) continue; var z = 1 / (1.2 - u), an = i * 2.4, off = 0.22 + rnd(i + 8) * 0.5; x = Math.cos(an) * off * z; y = top * (1 - u) + Math.sin(an) * off * z; var size = (0.045 + rnd(i + 2) * 0.06) * z; if (Math.abs(x) < W + size && Math.abs(y - m) < H + size) lump(x, y, size, t / 110 + i, i); }
-      // the pickaxes. go: 0 at the blow, 1 crossed at the size and in the place they have in the logo
-      if (t < cross + 60) [-1, 1].forEach(function (d) {
-        var mine = d < 0 ? [380, 1040] : [660, 1040], seen = on(t, 30, 260), go = ease(on(t, blow + 50, cross)), way = Math.pow(on(t, blow + 50, cross), 1.6);
-        function lift(t) { // 1: swung back, 0: its point in the peak
-          var b = t < mine[0] ? mine[0] : t < mine[1] ? mine[1] : 0, a = b === mine[0] ? -999 : mine[0]; if (!b) return 0; return Math.min(1, out(on(t, a + 40, a + 260))) * (1 - Math.pow(on(t, b - 130, b), 2.4)) * (1 + 0.16 * Math.sin(on(t, b - 330, b - 90) * 3.14)); }
-        for (var e = t < blow && lift(t) < lift(t - 14) - 0.02 ? 3 : 0; e >= 0; e--) {
-          var a = lift(t - e * 13), px = mix(1.86 * s + (1 - out(seen)) * 2, 0.618 * R, go), py = mix(top + 0.93 * s, 0.42 * R, go) - Math.sin(way * 3.14) * 0.5 * s * (d > 0 ? 1 : 0.85), z = mix(s, 0.652 * R, go) * (1 + 0.5 * Math.sin(way * 3.14));
-          c.save(); c.translate(d * px, py); c.scale(d * z, z); c.rotate(-mix(0.785, 0.98, go) + a * 1.05 - Math.sin(way * 1.571) * 6.283 * (go > 0 ? 1 : 0)); pick(c, e ? 0.16 : 1); c.restore();
-        }
+      if (t >= cover && t < cover + 320) { c.globalAlpha = clear; full(c, W, H, m, '#fff'); }
+      // the avalanche, the farthest first. q: 0 up at the seam, 1 right on top of you
+      if (t < cover) bits.forEach(function (b) {
+        u = (t - b.at) / 640; if (u <= 0 || u >= 1.25) return; var q = Math.pow(u, 1.9), z = (0.12 + q * 1.5) * Math.max(0.8, Math.min(1.25, W / 2.4)), wide = 0.3 * s + q * W * 1.55; x = px * (1 - q) + b.v * wide; y = py + 0.5 * s + (low + 0.7 - py - 0.5 * s) * q;
+        if (b.gold) { y -= Math.abs(Math.sin(u * 8 + b.i)) * 0.62 * z + 0.12 * z; var r = b.r * z; if (Math.abs(x) > W + r || y > low + r) return; c.save(); c.translate(x, y); c.rotate(u * 8 * (b.i % 2 ? 1 : -1)); [['#7a3d08', 1.28, 0], ['#fec524', 1, 0], ['#fff3b0', 0.42, 0.28]].forEach(function (l) { poly(c, l[0], times2(8, function (v) { var d = r * l[1] * (0.74 + rnd(b.i * 9 + v) * 0.55); return [Math.cos(v * 0.785) * d * 1.18 - l[2] * r, Math.sin(v * 0.785) * d - l[2] * r]; })); }); c.restore(); return; }
+        r = b.r * z * 0.4; y -= Math.sin(Math.min(1, u) * 3.14) * 0.12; if (Math.abs(x) > W + r || y - r > low) return; var tone = b.i % 3; dot(c, '#d98a14', x, y + r * 0.16, r * 1.03); dot(c, tone ? '#fdb927' : '#ffcf4f', x, y, r); dot(c, tone ? '#ffd45e' : '#ffe698', x - r * 0.12, y - r * 0.26, r * 0.72);
       });
-      if (jolt && n < 3) { c.globalAlpha = Math.min(1, jolt * 1.6); star(0, top, (0.5 + n * 0.2) * s * (0.5 + jolt * 0.7), '#fec524'); star(0, top, (0.36 + n * 0.14) * s * (0.5 + jolt * 0.7), '#fff'); c.globalAlpha = 1; }
-      // the clang that locks them together, and the logo is there
-      u = on(t, cross - 20, cross + 170); if (u && u < 1) { c.globalAlpha = 1 - u * u; c.strokeStyle = '#fff'; c.lineCap = 'round'; for (i = 0; i < 20; i++) { a = i * 0.314 + 0.1; x = R * (1.12 + out(u) * 0.9); c.lineWidth = 0.05 * (1 - u); c.beginPath(); c.moveTo(Math.cos(a) * x, Math.sin(a) * x); c.lineTo(Math.cos(a) * (x + 0.35 * R * (1 - u)), Math.sin(a) * (x + 0.35 * R * (1 - u))); c.stroke(); } c.globalAlpha = 1; }
+      // the cloud it pushes ahead rolls up over you, brighter and brighter, until there is nothing else
+      if (t > 930 && t < cover) [['#f3a51c', 0], ['#ffd45e', 0.75], ['#ffe9a6', 1.5], ['#fffaf0', 2.3]].forEach(function (l, n) {
+        var front = mix(low + 0.8 + l[1], m - H - 1.6 + l[1] * 0.35, Math.pow(on(t, 930, cover - 30), 1.25)); c.fillStyle = l[0]; c.fillRect(-W - 0.3, front, W * 2 + 0.6, H * 2 + 6); for (i = 0; i < 15; i++) dot(c, l[0], (i / 7 - 1) * (W + 0.2) + Math.sin(t / 160 + i * 2 + n) * 0.08, front + 0.1 - rnd(i + n * 20) * 0.3 + Math.sin(t / 110 + i * 1.7) * 0.07, (0.3 + rnd(i + n * 9) * 0.22) * Math.max(0.8, W / 2.4)); });
+      u = on(t, cover - 60, cover); if (u && t < cover) { c.globalAlpha = u; full(c, W, H, m, '#fff'); } c.globalAlpha = 1;
       wake(c, t, W, H, m);
     });
-    hits.forEach(k.shake); k.shake(blow + 90); k.shake(blow + 180); k.shake(cross);
-  }, { hit: function () {}, lead: 1.3, fx: function (o, at) { function T(ms) { return at(ms / 1640); } [380, 660, 1040].forEach(function (h, i) { X.whoosh(o, T(h - 130), 0.13, 0.5, 600, 2600); X.clang(o, T(h), 0.5 + i * 0.15); X.kick(o, T(h), 0.7); X.crash(o, T(h + 10), 0.3 + i * 0.2); }); X.rumble(o, T(720), 0.32, 0.5); X.blast(o, T(1040), 0.6); X.boom(o, T(1040), 0.7); X.whoosh(o, T(1180), 0.3, 0.6, 500, 3000); X.clang(o, T(1500), 0.8); X.sparkle(o, T(1510), 18, 0.6, 0.5); } });
+    [crack + 20, fall, fall + 130, fall + 260, fall + 390, fall + 520, fall + 650, fall + 780].forEach(k.shake);
+  }, { hit: function () {}, lead: 1.3, fx: function (o, at) { function T(ms) { return at(ms / 1760); } X.crash(o, T(260), 0.3); X.noise(o, T(260), 0.1, 0.8, 'bandpass', 2600, 700); X.rumble(o, T(280), 1.1, 0.8); X.noise(o, T(440), 0.95, 0.75, 'bandpass', 260, 1500, { a: 0.6 }); X.boom(o, T(460), 0.5); times(18, function (i, n) { X.ping(o, T(520 + n * 760), 0.07 + n * 0.09); }); X.boom(o, T(1300), 0.8); X.sparkle(o, T(1360), 20, 0.7, 0.5); } });
 
   // foot down in the Motor City: a speedometer as big as the screen revs through the gears, hits the red, and blows
   add('DET', 1540, function (k) {
