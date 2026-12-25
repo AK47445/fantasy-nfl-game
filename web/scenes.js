@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1640, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1560, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1360, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -91,45 +91,38 @@
       k.logo([[0, 0, 0, -540, 0], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 480, 760); k.ring(960, 12); k.shake(1010);
       times(22, function (i) { var a = i * 0.2856, r = 1.8 + i % 4 * 0.5; k.near(plume(i), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 1, 1, a * 90 + 200, 0]], 900, 960, { ease: OUT }); });
     },
-    // a black falcon tears past one way, then the other, ripping the red screen open behind it, then both its feet dig in and pull the screen apart, with the logo behind it
+    // a black falcon tears past one way, then the other, slashing the red screen open behind it, then its giant talons come down, dig in and pull the whole screen up and away, with the logo behind it
     ATL: function (k) {
-      var land = 1640, dig = 1010, rip = 1090, bird = img('toonfalcon'), shade, cuts = [[230, 1], [570, -1]]; // when each pass starts, and which way it goes
-      // a foot hanging down from its ankle at 0, 0, three toes and a back claw. g closes it, 0 to 1
+      var land = 1700, grab = 1010, lift = 1130, bird = img('toonfalcon'), shade, cuts = [[230, 1], [560, -1]]; // when each pass starts, and which way it goes
+      // a foot hanging from the top of the screen, its ankle at 0, 0. g closes it, 0 to 1
       function foot(c, g) {
-        [0, 1].forEach(function (top) {
-          limb(c, top ? '#ffb81c' : '#000', [[0, -1.6], [0, -0.05]], top ? 0.26 : 0.42); if (top) for (var j = 0; j < 4; j++) limb(c, '#b87a08', [[-0.09, -0.3 - j * 0.2], [0.09, -0.3 - j * 0.2]], 0.035);
-          [-1, 1, 0].forEach(function (a) {
-            var p = [], i, u, tip = a * (0.95 - g * 0.3), len = a ? 0.82 : 1; for (i = 0; i <= 8; i++) { u = i / 8; p.push([a * 0.95 * Math.sin(u * 1.75) * (1 - g * 0.12) + (tip - a * 0.93) * u * u, len * (u * u * 0.75 + u * 0.12)]); }
-            var X = p[8][0], Y = p[8][1]; if (!top) { c.save(); c.translate(X, Y); c.rotate(a * (g * 0.5 - 0.15)); path(c, '#000', 'M-.2 -.1C-.24 .35 -.12 .8 .02 1.02C.16 .75 .24 .3 .2 -.1Z'); path(c, '#4a4b54', 'M-.1 .1C-.1 .35 -.06 .55 0 .72C-.01 .5 -.02 .3 0 .1Z'); c.restore(); }
-            limb(c, top ? '#ffb81c' : '#000', p, top ? 0.26 : 0.42); if (top) for (i = 2; i < 8; i++) { var q = Math.atan2(p[i + 1][1] - p[i - 1][1], p[i + 1][0] - p[i - 1][0]) + 1.571; limb(c, '#b87a08', [[p[i][0] - Math.cos(q) * 0.08, p[i][1] - Math.sin(q) * 0.08], [p[i][0] + Math.cos(q) * 0.08, p[i][1] + Math.sin(q) * 0.08]], 0.035); }
+        [['#000', 0.36, 0], ['#33343b', 0.2, 1]].forEach(function (l) {
+          limb(c, l[0], [[0, -7], [0, 0]], l[1] * 1.15);
+          [-1, 1, -0.36, 0.36].forEach(function (a) {
+            var x = a * (0.86 - g * 0.12), y = 0.42 - Math.abs(a) * 0.3, X = a * (1.3 - g * 0.5), Y = 0.86 - Math.abs(a) * 0.22;
+            if (!l[2]) { c.save(); c.translate(X, Y); c.rotate(a * (g * 0.8 - 0.2)); path(c, '#000', 'M-.2 -.06C-.2 .3 -.1 .62 0 .84C.1 .62 .2 .3 .2 -.06Z'); path(c, '#c3c9cd', 'M-.13 0C-.13 .28 -.06 .5 0 .66C.06 .5 .13 .28 .13 0Z'); c.restore(); }
+            limb(c, l[0], [[0, 0], [x, y], [X, Y]], l[1]);
           });
-          // feathers down to the ankle
-          if (top) { path(c, '#000', 'M-1.3 -9L-1.05 -2.6L-.86 -1.7L-.6 -1.95L-.46 -1.2L-.24 -1.5L0 -.85L.24 -1.5L.46 -1.2L.6 -1.95L.86 -1.7L1.05 -2.6L1.3 -9Z'); [[-0.5, -2.1], [0, -1.8], [0.5, -2.1], [-0.26, -2.6], [0.26, -2.6]].forEach(function (f) { limb(c, '#5b1420', [[f[0] - 0.12, f[1] - 0.2], [f[0], f[1]], [f[0] + 0.12, f[1] - 0.2]], 0.04); }); }
         });
       }
       // three long tears side by side, open from 0 to p of their length
-      function tears(c, d, p, w, R) { for (var i = -1; i < 2; i++) { var x0 = -R, x1 = -R + p * 2 * R, y = i * 0.62, j, n = 14; c.beginPath(); c.moveTo(x0, y); for (j = 1; j < n; j++) c.lineTo(mix(x0, x1, j / n), y - w * Math.sin(j / n * 3.14) * (j % 2 ? 1 : 0.72)); c.lineTo(x1, y); for (j = n - 1; j > 0; j--) c.lineTo(mix(x0, x1, j / n), y + w * Math.sin(j / n * 3.14) * (j % 2 ? 0.72 : 1)); c.closePath(); c.fill(); } }
-      reveal(k, 200, land + 40, '#fff,#ffdce1 32%,#ea5a72 72%,#a71930', 0.86, 460, { at: rip + 60 });
+      function tears(c, p, w, R) { for (var i = -1; i < 2; i++) { var x0 = -R, x1 = -R + p * 2 * R, y = i * 0.62, j, n = 14; c.beginPath(); c.moveTo(x0, y); for (j = 1; j < n; j++) c.lineTo(mix(x0, x1, j / n), y - w * Math.sin(j / n * 3.14) * (j % 2 ? 1 : 0.72)); c.lineTo(x1, y); for (j = n - 1; j > 0; j--) c.lineTo(mix(x0, x1, j / n), y + w * Math.sin(j / n * 3.14) * (j % 2 ? 0.72 : 1)); c.closePath(); c.fill(); } }
+      reveal(k, 200, land + 40, '#fff,#ffdce1 32%,#ea5a72 72%,#a71930', 0.86, 460, { at: lift + 60 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, p, s = Math.min(1, W / 2.5), R = Math.hypot(W, H) + 1, g = Math.pow(on(t, rip, land), 1.5), n = 22, edge = [];
-        for (i = 0; i <= n; i++) edge.push([(i % 2 ? 0.16 : -0.12) + (rnd(i) - 0.5) * 0.2, m - H - 0.4 + i * (H * 2 + 0.8) / n]);
-        shade = shade || flat(bird);
-        [-1, 1].forEach(function (d) {
-          // half of the screen, torn down the middle, leaning away as it is pulled off
-          c.save(); c.translate(d * g * (W + 1.6), m + H + g * g * 0.8); c.rotate(d * g * 0.3); c.translate(0, -m - H);
-          function half(o) { c.beginPath(); c.moveTo(d * (W + 0.4), m - H - 0.4); edge.forEach(function (e) { c.lineTo(e[0] + o * d * -1, e[1]); }); c.lineTo(d * (W + 0.4), m + H + 0.4); c.closePath(); }
-          if (g) { half(0.13); c.fillStyle = '#fff'; c.fill(); half(0); } else { c.beginPath(); c.rect(d > 0 ? -0.01 : -W - 0.4, m - H - 0.4, W + 0.41, H * 2 + 0.8); }
-          c.save(); c.clip(); full(c, W, H, m, '#a71930'); for (i = -4; i < 5; i++) poly(c, '#b82039', [[i * 1.7 - 0.5, m + H + 0.4], [i * 1.7 + 0.35, m + H + 0.4], [i * 1.7 + 1.75, m - H - 0.4], [i * 1.7 + 0.9, m - H - 0.4]]);
-          c.restore(); c.restore();
-        });
+        var i, p = on(t, lift, land), dip = Math.sin(on(t, grab, lift) * 3.14) * 0.16, up = Math.pow(p, 1.8) * (H * 2 + 3), s = Math.min(1, W / 2.5), R = Math.hypot(W, H) + 1, n = 26, close = on(t, grab - 90, grab);
+        // the screen, with a ragged bottom edge that shows once it is pulled up
+        function sheet(o) { c.beginPath(); c.moveTo(-W - 0.4, m - H - 0.9); c.lineTo(W + 0.4, m - H - 0.9); for (i = n; i >= 0; i--) { var x = -W - 0.4 + i * (W * 2 + 0.8) / n; c.lineTo(x, m + H + 0.45 + o + (i % 2 ? 0.16 : -0.1) + rnd(i) * 0.16 + Math.abs(Math.abs(x) / W - 0.46) * p * 1.3); } c.closePath(); }
+        c.save(); c.translate(0, dip - up); c.rotate(Math.sin(p * 5) * 0.03);
+        sheet(0.12); c.fillStyle = '#fff'; c.fill(); sheet(0); c.save(); c.clip(); full(c, W, H + 0.6, m, '#a71930'); for (i = -4; i < 5; i++) poly(c, '#b82039', [[i * 1.7 - 0.5, m + H + 0.9], [i * 1.7 + 0.35, m + H + 0.9], [i * 1.7 + 1.75, m - H - 0.9], [i * 1.7 + 0.9, m - H - 0.9]]); c.restore();
         // the slashes: white torn edges, with holes inside
-        if (t < rip + 120) cuts.forEach(function (q) { p = on(t, q[0] - 60, q[0] + 230); if (!p) return; c.save(); c.translate(0, m); c.rotate(q[1] > 0 ? 0.72 : 2.42); c.fillStyle = '#fff'; tears(c, q[1], p, 0.15 * s, R); c.globalCompositeOperation = 'destination-out'; tears(c, q[1], p, 0.1 * s, R); c.restore(); });
+        cuts.forEach(function (q) { p = on(t, q[0] - 60, q[0] + 230); if (!p) return; c.save(); c.translate(0, m); c.rotate(q[1] > 0 ? 0.72 : 2.42); c.fillStyle = '#fff'; tears(c, p, 0.15 * s, R); c.globalCompositeOperation = 'destination-out'; tears(c, p, 0.1 * s, R); c.restore(); });
+        p = Math.pow(on(t, 800, grab), 1.7); if (p) [-1, 1].forEach(function (d) { c.save(); c.translate(d * W * 0.46, mix(m - H - 2.4, m - H * 0.3, p)); c.scale(s * 1.25, s * 1.25); foot(c, close); c.restore(); });
+        c.restore();
+        shade = shade || flat(bird);
         cuts.forEach(function (q) { p = on(t, q[0] - 200, q[0] + 330); if (!shade || !p || p === 1) return; var a = q[1] > 0 ? 0.72 : 2.42, u = mix(-R - 2.6, R + 3, p); put(c, shade, 6, t / 60 % 6, Math.cos(a) * u, m + Math.sin(a) * u, 4.6 * s, q[1] > 0 ? a : a - 3.142, 1, q[1] > 0); });
-        // both feet dig in beside the middle and pull the halves apart
-        p = Math.pow(on(t, dig - 150, dig), 1.6); if (p) [-1, 1].forEach(function (d) { c.save(); c.translate(d * (0.78 * s + g * (W + 2.4)), mix(m - H - 2.4, m - H * 0.12, p) - g * 0.6); c.rotate(-d * (0.1 + g * 0.45)); c.scale(s * 1.15, s * 1.15); foot(c, on(t, dig - 40, rip)); c.restore(); });
         wake(c, t, W, H, m);
       });
-      k.shake(300); k.shake(640); k.shake(dig); k.shake(rip + 40);
+      k.shake(300); k.shake(630); k.shake(grab); k.shake(grab + 90);
     },
     // ravens stand in the moonlight until the logo slams down between them and the whole flock takes off
     // ravens wait on a dead branch under the moon, the logo drops in, and the whole flock takes off
