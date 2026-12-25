@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'goldnote', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'slot', 'sunrays', 'wheel', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shield', 'shoe', 'slot', 'sunrays', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -870,30 +870,48 @@
     k.logo([[0, 0, 2.2, 0, 0], [0, 0, 2.2, 0, 1, 0.05], [0, 0, 0.9, 0, 1, 0.7], [0, 0]], 300, land - 20);
   }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.322), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.332), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, at(0.5), 0.3, 0.9, 200, 1800); X.boom(o, at(0.65), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, at((1300 + i * 60) / 1800), 0.8, 0.6 - i * 0.3); }); } });
 
-  // a saxophone solo in the spotlight: every note jumps out of the bell, and the last big one is the logo
-  add('UTAH', 1480, function (k) {
-    var land = 1480, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, h = Math.min(4.3, low * 1.6), w = h * 640 / 900, sx = w * 0.15, sy = Math.min(0.95, low - h / 2 - 0.05), bx = 0, by = sy - h * 0.09, beats = [250, 400, 500, 650, 750, 850, 950, 1050], rock = [[sx + 0.4, low + h * 0.6, 1, 24, 1]];
-    glow(k, 'rgba(110,60,210,.8)', 1600, [[0, 0.8, 0.5, 0, 0], [0, 0.5, 0.9, 0, 0.9, 0.25], [0, 0, 1.3, 0, 1, 0.88], [0, 0, 1.5, 0, 0]], 1540, 0);
-    // two spotlights cross on it
-    [-1, 1].forEach(function (s) { k.raw(k.box(px(k, 2.6), px(k, 9), 'transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,226,160,.6),rgba(180,120,255,.12) 80%,transparent)'), s * W * 0.8, 4.5 - k.top / k.unit - 0.2, [{ transform: 'rotate(' + -s * 20 + 'deg)', opacity: 0 }, { transform: 'rotate(' + s * 20 + 'deg)', opacity: 1, offset: 0.2 }, { transform: 'rotate(' + s * 13 + 'deg)', opacity: 1, offset: 0.55 }, { transform: 'rotate(' + s * 22 + 'deg)', opacity: 1, offset: 0.85 }, { transform: 'rotate(' + s * 30 + 'deg)', opacity: 0 }], land, 0, { under: true }); });
-    k.near(k.box(px(k, 3.6), px(k, 0.7), 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,150,.55),transparent)'), 0, [[0, sy + h * 0.47, 0.4, 0, 0], [0, sy + h * 0.47, 1, 0, 1, 0.2], [0, sy + h * 0.47, 1, 0, 1, 0.85], [0, sy + h * 0.47, 1, 0, 0]], land, 0, { under: true });
-    // the horn swings in, dips and kicks on each note, winds up, and blows
-    rock.push([sx, sy, 1, -4, 1, 170 / 1560]);
-    beats.forEach(function (t, i) { var s = i % 2 ? 1 : -1; rock.push([sx, sy + 0.1, 0.99, s * 3, 1, (t - 40) / 1560], [sx + s * 0.05, sy - 0.08, 1.04, s * 8, 1, (t + 20) / 1560]); });
-    rock.push([sx + 0.1, sy + 0.3, 0.92, -14, 1, 1230 / 1560], [sx, sy - 0.12, 1.12, 7, 1, 1310 / 1560], [sx, sy, 1.05, 3, 1, 1370 / 1560], [sx + 0.3, low + h * 0.7, 1, 20]);
-    k.near(k.pic('sax', px(k, w), px(k, h)), 0, rock, 1560, 0, { ease: 'linear', gone: true });
-    beats.forEach(function (t, i) {
-      var s = i % 2 ? 1 : -1, n = px(k, 0.62), r = Math.min(W * 0.8, 1.2 + i % 3 * 0.55), up = -1 - i % 4 * 0.3;
-      k.near(k.sprite('goldnote', 2, n, n * 1.2, 0, i % 3 === 1 ? 'filter:hue-rotate(225deg) saturate(1.3) brightness(1.25)' : '', i % 2), 0, [[bx, by, 0.2, 0, 0], [bx + s * r * 0.35, by - 0.9, 1.15, s * -16, 1, 0.2], [s * r, up * 0.6, 1, s * 14, 1, 0.5], [s * r * 0.75, up * 1.2, 1.1, s * -14, 1, 0.75], [s * r * 1.05, up * 1.6, 0.8, s * 12, 0]], 640, t, { gone: true });
-      // a puff of sound off the rim
-      k.near(k.box(px(k, 1.1), px(k, 0.34), 'border-radius:50%;border:5px solid rgba(255,214,120,.9)'), 0, [[bx, by, 0.5, 0, 0], [bx, by - 0.15, 0.9, 0, 1, 0.2], [bx + s * 0.15, by - 1, 1.7, s * 6, 0]], 330, t, { gone: true, ease: OUT });
-    });
-    // the big note
-    glow(k, 'rgba(255,214,120,1)', 700, [[bx, by, 0.2, 0, 0], [bx, by, 0.5, 0, 0.7, 0.35], [bx, by - 0.1, 0.8, 0, 1, 0.6], [0, 0, 2, 0, 0]], 420, 1090); k.shake(1300); k.flash(1200);
-    times(3, function (i) { k.near(k.box(px(k, 1.5), px(k, 0.5), 'border-radius:50%;border:9px solid #ffd678'), 0, [[bx, by, 0.4, 0, 0], [bx, by - 0.3, 1.2, 0, 1, 0.2], [0, -1.6, 3.4, 0, 0]], 420, 1290 + i * 60, { gone: true, ease: OUT }); });
-    burst(k, 14, function (i) { var n = px(k, 0.42 + i % 3 * 0.12); return k.sprite('goldnote', 2, n, n * 1.2, 0, i % 3 === 1 ? 'filter:hue-rotate(225deg) saturate(1.3) brightness(1.25)' : '', i % 2); }, 2.8, 760, land - 70, { drop: -0.3 });
-    k.logo([[bx, by, 0.1, -20, 0], [bx, by - 0.2, 0.45, -14, 1, 0.12], [0, -0.75, 1.3, 8, 1, 0.55], [0, 0.05, 0.95, -2, 1, 0.82], [0, 0]], 420, 1290); k.shake(land); k.ring(land, 14); k.ring(land + 110, 6);
-  }, { lead: 2, inst: 'keys', hit: X.crash, fx: function (o, at, L) { function sax(t, m, d, v, up) { [1, 1.004].forEach(function (f) { X.note(o, t, X.hz(m) * f * (up || 0.94), d, v, { type: 'sawtooth', a: 0.02, to: X.hz(m) * f, vib: [6, 0.012], lp: [2600, 1300] }); }); X.noise(o, t, d * 0.5, v * 0.3, 'bandpass', 2400, 1800); } [58, 61, 63, 64, 65, 68, 65, 70].forEach(function (m, i) { sax(at([250, 400, 500, 650, 750, 850, 950, 1050][i] / 1480), m, 0.17, 0.17); }); sax(at(1290 / 1480), 74, 0.75, 0.22, 0.7); times(6, function (i) { X.hat(o, at(0.17 + i * 0.135), 0.2); X.hat(o, at(0.17 + i * 0.135 + 0.09), 0.12); }); [250, 650, 950].forEach(function (t) { X.kick(o, at(t / 1480), 0.5); }); } });
+  // a record as big as the screen: the needle drops, the sound jumps out of the grooves, a hard scratch, and the label is the logo
+  add('UTAH', 1560, function (k) {
+    var land = 1560, drop = 330, disc = document.createElement('canvas'), d = disc.getContext('2d'), i, beats = [330, 520, 645, 770], scratch = [890, 990, 1090, 1190];
+    disc.width = disc.height = 1000; d.translate(500, 500); d.fillStyle = '#0b0b10'; d.beginPath(); d.arc(0, 0, 498, 0, 7); d.fill();
+    for (i = 0; i < 100; i++) { d.strokeStyle = i % 17 === 0 ? '#000' : 'rgba(255,255,255,' + (0.035 + 0.075 * rnd(i)) + ')'; d.lineWidth = i % 17 === 0 ? 5 : 1.6; d.beginPath(); d.arc(0, 0, 172 + i * 3.2, 0, 7); d.stroke(); }
+    // the label
+    d.fillStyle = '#4b2a96'; d.beginPath(); d.arc(0, 0, 160, 0, 7); d.fill(); d.fillStyle = '#ffd23c'; d.beginPath(); d.arc(0, 0, 160, 0, 3.1416); d.fill(); d.strokeStyle = '#fff'; d.lineWidth = 6; d.beginPath(); d.arc(0, 0, 146, 0, 7); d.stroke(); d.textAlign = 'center'; d.fillStyle = '#ffd23c'; d.font = '900 62px Arial Black,Arial'; d.fillText('JAZZ', 0, -56); d.fillStyle = '#4b2a96'; d.font = '900 30px Arial Black,Arial'; d.fillText('SIDE A', 0, 68); d.fillText('33 RPM', 0, 104);
+    // how far it has turned: steady, then pulled back and pushed on, then flat out
+    function turned(t) { var a = Math.min(t, scratch[0]) / 1000 * 4.6, s = [0, -1.25, 1.35, -1.25]; for (var i = 0; i < 3; i++) a += s[i + 1] * out(on(t, scratch[i], scratch[i + 1])); return a + 15 * Math.pow(on(t, scratch[3], land), 1.9); }
+    film(k, land + 60, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H), R = Math.max(W, H) * 1.06, land0 = out(on(t, 0, 250)), zoom = 1 + Math.pow(on(t, 1220, land - 40), 2.4) * (D / (R * 0.3) * 1.05), i, j, g, a, r, beat = 0, lab = R * 0.32;
+      if (t > land - 45) { c.globalAlpha = 1 - on(t, land - 30, land + 60); c.fillStyle = '#ffe58a'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); return; }
+      beats.concat(scratch).forEach(function (b) { var u = (t - b) / 170; if (u >= 0 && u < 1) beat = Math.max(beat, 1 - u); });
+      c.globalAlpha = 1 - on(t, land - 40, land + 60); g = c.createRadialGradient(0, 0, 0, 0, 0, D * 1.1); g.addColorStop(0, '#7a4be0'); g.addColorStop(0.6, '#35177c'); g.addColorStop(1, '#12062f'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      c.save(); var size = (2.6 - 1.6 * land0) * (1 + 0.025 * beat) * zoom; c.scale(size, size); c.globalAlpha *= on(t, 0, 90);
+      c.save(); c.rotate(turned(t)); c.drawImage(disc, -R, -R, R * 2, R * 2); c.restore();
+      // the light on it stays still while it turns
+      for (i = 0; i < 2; i++) for (j = 0; j < 7; j++) { a = -0.75 + i * 3.1416 + 0.02 * Math.sin(t / 40); r = 0.06 + j * 0.055; c.fillStyle = 'rgba(190,180,255,.055)'; c.beginPath(); c.arc(0, 0, R * 0.995, a - r, a + r); c.arc(0, 0, R * 0.335, a + r, a - r, true); c.fill(); }
+      // sound bars all round the label
+      var n = 72, live = on(t, drop, drop + 60) * (1 - on(t, 1230, 1330)); if (live) for (i = 0; i < n; i++) {
+        a = i / n * 6.283 - 1.57; var h = (0.1 + 0.9 * Math.pow(Math.abs(Math.sin(i * 0.9 + Math.floor(t / 55) * 1.7) * Math.cos(i * 0.37 - t / 130)), 0.8)) * (0.35 + 0.75 * beat) * R * 0.52 * live, w = 6.283 / n * 0.33, col = ['#ffd23c', '#ff7a3c', '#ff4fa0', '#9b6bff', '#4fd0ff', '#4dffb8'][Math.floor(i / n * 6)];
+        for (j = 0; j * 0.05 * R < h; j++) { r = lab * 1.08 + j * 0.05 * R; c.fillStyle = col; c.globalAlpha = (1 - on(t, land - 40, land + 60)) * (1 - j * 0.045); c.beginPath(); c.arc(0, 0, r + 0.034 * R, a - w, a + w); c.arc(0, 0, r, a + w, a - w, true); c.fill(); }
+      }
+      c.globalAlpha = 1 - on(t, land - 40, land + 60);
+      // a wave runs out through the grooves on each beat
+      beats.concat(scratch).forEach(function (b) { var u = (t - b) / 420; if (u <= 0 || u >= 1) return; c.strokeStyle = 'rgba(255,225,130,' + (1 - u) * 0.8 + ')'; c.lineWidth = 0.09 * (1 - u) + 0.01; c.beginPath(); c.arc(0, 0, lab + (R - lab) * out(u), 0, 7); c.stroke(); });
+      c.restore();
+      // the arm swings in and the needle comes down
+      q = on(t, 60, drop); var q, lift = on(t, 1200, 1300), px0 = W * 0.98, py0 = m - H * 0.86, tx = Math.min(R * 0.5, W * 0.72), ty = R * 0.33, L = Math.hypot(tx - px0, ty - py0), base = Math.atan2(ty - py0, tx - px0), swing = -0.75 * (1 - out(q)) - 0.9 * lift * lift + 0.012 * beat;
+      c.save(); c.translate(px0, py0); c.rotate(base + swing); for (i = 0; i < 2; i++) { c.save(); if (!i) { c.translate(0.1 + 0.2 * (1 - q), 0.16 + 0.25 * (1 - q)); c.globalAlpha *= 0.4; } c.lineCap = 'round'; c.strokeStyle = i ? '#8d93a5' : '#000'; c.lineWidth = 0.19; c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.8, 0); c.stroke(); if (i) { c.strokeStyle = '#f4f6ff'; c.lineWidth = 0.07; c.beginPath(); c.moveTo(0, -0.03); c.lineTo(L * 0.8, -0.03); c.stroke(); } c.fillStyle = i ? '#23242e' : '#000'; c.fillRect(L * 0.78, -0.2, L * 0.24, 0.4); c.fillStyle = i ? '#ffd23c' : '#000'; c.fillRect(L * 0.96, -0.2, L * 0.03, 0.4); c.fillStyle = i ? '#c9cede' : '#000'; c.beginPath(); c.arc(0, 0, 0.42, 0, 7); c.fill(); c.restore(); } c.restore();
+      // the label swallows the screen
+      q = on(t, 1330, 1450); if (q) { c.globalAlpha = q * (1 - on(t, land - 40, land + 60)); g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#ffe88a'); g.addColorStop(1, '#ffc21e'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+      c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+    }, { under: true });
+    beats.concat(scratch).forEach(k.shake); k.shake(land); k.ring(land, 14); k.ring(land + 100, 6);
+    k.logo([[0, 0, 0.2, -420, 0], [0, 0, 0.4, -300, 1, 0.18], [0, 0, 1.4, -20, 1, 0.66], [0, 0, 0.93, 3, 1, 0.84], [0, 0]], 420, land - 250);
+    burst(k, 28, function (i) { return spark(k, ['#ffd23c', '#9b6bff', '#fff'][i % 3], 32); }, 3, 700, land - 10);
+  }, { lead: 2, inst: 'keys', hit: X.crash, fx: function (o, at, L) {
+    function T(ms) { return at(ms / 1560); } X.whoosh(o, T(0), 0.24, 0.5, 2400, 300); X.noise(o, T(300), 0.05, 0.6, 'highpass', 1800); times(16, function (i) { X.noise(o, T(330 + i * 34 + i % 3 * 9), 0.008, 0.22, 'highpass', 3800); });
+    [[330, 41], [520, 45], [645, 48], [770, 50]].forEach(function (n) { X.note(o, T(n[0]), X.hz(n[1]), 0.2, 0.3, { type: 'triangle', a: 0.005 }); X.hat(o, T(n[0]), 0.5); X.kick(o, T(n[0]), 0.35); [12, 16, 19, 22].forEach(function (c) { X.note(o, T(n[0]), X.hz(n[1] + c), 0.1, 0.06, { type: 'square', a: 0.01, lp: [2600, 1200] }); }); });
+    [[890, 600, 2600], [990, 2600, 500], [1090, 500, 3000]].forEach(function (s) { X.noise(o, T(s[0]), 0.1, 0.65, 'bandpass', s[1], s[2], { a: 0.01, q: 4 }); X.note(o, T(s[0]), s[1] * 0.4, 0.09, 0.12, { type: 'sawtooth', a: 0.01, to: s[2] * 0.4 }); X.kick(o, T(s[0]), 0.35); }); X.whoosh(o, T(1190), L * 0.24, 0.9, 260, 5200);
+  } });
 
   // a spell circle burns itself into the air, and the orbs it calls crash together
   add('WSH', 1200, function (k) {
