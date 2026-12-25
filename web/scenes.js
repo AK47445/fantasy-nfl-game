@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1760, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1700, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1760, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1680, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -527,18 +527,54 @@
       k.near(k.paint('../logos/LAC', 'brightness(0) invert(1) drop-shadow(0 0 22px #8fd0ff)'), k.size / k.zoom, [[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.2], [0, 0, 1.2, 0, 1, 0.5], [0, 0, 1, 0, 0]], 520, 1000);
       k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 1010); k.ring(1060, 12);
     },
-    // two swords swing in, clash twice in a shower of sparks, then drop away and leave the logo
+    // raiders swing in on ropes from both sides, each one slashes the giant black sail, and it falls to pieces in front of the logo
     LV: function (k) {
-      k.near(k.box(1200, 1200, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,160,180,.4),transparent)'), 0, [[0, 0.2, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.6], [0, 0, 1.4, 0, 0]], 1200, 0, { under: true });
-      times(6, function (i, t, s) { k.near(k.paint('puff', 'grayscale(1) brightness(.4)'), 560, [[s * 2.6, 1.4 - t * 0.6, 1, i * 45, 0], [s * (0.6 + t * 1.6), 1.3 - t * 0.6, 1.3, i * 45 + 15, 0.8, 0.35], [s * (0.2 + t * 1.2), 1.2 - t * 0.6, 1.5, i * 45 + 30, 0]], 1450, i * 20, { under: true }); });
-      [1, -1].forEach(function (s) {
-        k.near(k.pic('blade', 176, 548), 0, [[s * 4, 1.4, 1, s * 60], [s * 1.35, 0.4, 1, s * 28, 1, 0.2], [s * 0.62, 0.2, 1, -s * 26, 1, 0.31], [s * 1.25, 0.35, 1, s * 30, 1, 0.46], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.58], [s * 0.54, 0.15, 1.06, -s * 33, 1, 0.63], [s * 0.5, 0.15, 1.06, -s * 36, 1, 0.68], [s * 0.8, -0.1, 1, -s * 10, 1, 0.75], [s * 1.2, 5, 1, s * 130]], 1250, 0, { flip: s < 0, ease: 'linear' });
+      var land = 1680, fall = 1170, cuts = [[330, 1, 0.38, 0.5], [590, -1, -0.5, -0.3], [830, 1, -0.12, 0.05], [1050, -1, 1.15, 0]]; // when, which way, angle, height
+      function sail(c, W, H, m, t) {
+        full(c, W + 1, H + 1, m, '#0b0c0e');
+        for (var i = -5; i <= 5; i++) { var x = i * 0.95, b = Math.sin(t / 240 + i * 0.7) * 0.16; c.strokeStyle = i % 2 ? '#24272b' : '#33373c'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(x, m - H - 1); c.quadraticCurveTo(x + b + i * 0.12, m, x, m + H + 1); c.stroke(); }
+        [-0.55, 0.55].forEach(function (y) { c.setLineDash([0.12, 0.1]); c.strokeStyle = '#4a4f55'; c.lineWidth = 0.03; c.beginPath(); c.moveTo(-W - 1, m + y * H); c.quadraticCurveTo(0, m + y * H + 0.25 + Math.sin(t / 240) * 0.1, W + 1, m + y * H); c.stroke(); }); c.setLineDash([]);
+      }
+      // one raider facing right, holding the rope at 0, 0. a turns the sword arm
+      function raider(c, a) {
+        [['#000', 0.09], ['#c3c9cd', 0]].forEach(function (l) {
+          var e = l[1], C = l[0];
+          limb(c, C, [[0, -0.05], [0.04, 0.42]], 0.12 + e); limb(c, C, [[-0.02, 0.5], [-0.14, 0.92]], 0.26 + e); // arm, body
+          limb(c, C, [[-0.1, 0.95], [0.24, 1.1], [0.1, 1.45]], 0.13 + e); limb(c, C, [[-0.16, 0.95], [-0.34, 1.28], [-0.68, 1.36]], 0.13 + e); // legs
+          c.lineWidth = e; c.lineJoin = 'round'; c.strokeStyle = C; path(c, C, 'M-.1 .46C-.4 .7 -.62 .8 -.95 .78C-.75 .95 -.8 1 -.92 1.1C-.6 1.12 -.3 1.08 .02 .98Z'); // coat
+          dot(c, C, 0.16, 0.26, 0.13 + e / 2); path(c, C, e ? 'M-.18 .24C-.08 -.02 .1 -.06 .2 .02C.32 .06 .42 .14 .48 .22C.3 .24 0 .3 -.18 .24Z' : 'M-.13 .2C-.05 .03 .1 0 .2 .06C.3 .1 .36 .14 .42 .19C.28 .19 0 .24 -.13 .2Z');
+          c.save(); c.translate(0.02, 0.5); c.rotate(a); limb(c, C, [[0, 0], [0.42, 0]], 0.11 + e); c.translate(0.45, 0); if (e) limb(c, C, [[0, -0.12], [0, 0.12]], 0.1); path(c, e ? '#000' : '#fff', e ? 'M-.03 -.08C.5 -.1 .9 -.02 1.24 .24C.8 .16 .4 .14 -.03 .1Z' : 'M.02 -.04C.5 -.05 .82 .02 1.08 .15C.78 .1 .4 .08 .02 .05Z'); c.restore();
+        });
+        limb(c, '#000', [[0.1, 0.27], [0.27, 0.23]], 0.05); // eye patch
+      }
+      reveal(k, 200, land + 40, '#fff,#eef1f3 35%,#b9c0c5 75%,#8a9299', 0.86, 460, { at: fall + 60 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var s = Math.min(1.15, W / 2.4), R = W + H + 2, g = on(t, fall, land), polys;
+        if (t < fall) sail(c, W, H, m, t);
+        else {
+          // the sail cut along every slash; each piece falls by itself
+          polys = [[[-W - 0.4, m - H - 0.5], [W + 0.4, m - H - 0.5], [W + 0.4, m + H + 0.5], [-W - 0.4, m + H + 0.5]]];
+          cuts.forEach(function (q) {
+            var nx = -Math.sin(q[2]), ny = Math.cos(q[2]), next = [];
+            polys.forEach(function (p) { [1, -1].forEach(function (d) { var o = []; p.forEach(function (v, i) { var w = p[(i + 1) % p.length], a = d * (v[0] * nx + (v[1] - m - q[3] * H) * ny), b = d * (w[0] * nx + (w[1] - m - q[3] * H) * ny); if (a >= 0) o.push(v); if (a * b < 0) o.push([v[0] + (w[0] - v[0]) * a / (a - b), v[1] + (w[1] - v[1]) * a / (a - b)]); }); if (o.length > 2) next.push(o); }); }); polys = next;
+          });
+          polys.forEach(function (p, n) {
+            var x = 0, y = 0; p.forEach(function (v) { x += v[0] / p.length; y += v[1] / p.length; }); var h = Math.max(0, g - rnd(n) * 0.12) / 0.88;
+            c.save(); c.translate(x + x * h * 0.9, y + (y - m) * h * 0.5 + h * h * (H * 2 + 2.6)); c.rotate((x > 0 ? 1 : -1) * h * (0.5 + rnd(n + 3) * 0.8)); c.scale(1 - h * 0.12, 1); c.translate(-x, -y);
+            c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.strokeStyle = '#6b7178'; c.lineWidth = 0.07; c.stroke(); c.clip(); sail(c, W, H, m, fall); c.restore();
+          });
+        }
+        // the slashes: long thin holes that open behind each blade
+        if (t < fall) cuts.forEach(function (q) { var p = on(t, q[0] - 70, q[0] + 60), w = 0.035 + on(t, q[0], fall) * 0.07; if (!p) return; c.save(); c.translate(0, m + q[3] * H); c.rotate(q[2]); c.scale(q[1], q[1] * (Math.abs(q[2]) > 1 ? -1 : 1)); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(-R, 0); c.quadraticCurveTo(-R + p * R, -w * 2, -R + p * R * 2, 0); c.quadraticCurveTo(-R + p * R, w * 2, -R, 0); c.fill(); c.restore(); });
+        cuts.forEach(function (q) {
+          var p = on(t, q[0] - 290, q[0] + 330), d = q[1], u = p * 2 - 1, x, y; if (!p || p === 1) return;
+          x = d * u * (W + 1.6 * s); y = m + q[3] * H * 0.5 - 0.9 * s - u * u * H * 0.55;
+          limb(c, '#000', [[x * 0.25, m - H - 2], [x, y]], 0.1); limb(c, '#d9c08a', [[x * 0.25, m - H - 2], [x, y]], 0.055);
+          c.save(); c.translate(x, y); c.scale(d * s, s); c.rotate(-u * 0.45); limb(c, '#d9c08a', [[0, 0], [-0.1, 0.5]], 0.05); raider(c, mix(-1.9, 0.9, ease(on(t, q[0] - 110, q[0] + 70)))); c.restore();
+        });
+        wake(c, t, W, H, m);
       });
-      [[390, 16], [720, 28]].forEach(function (c) {
-        k.shake(c[0]); k.near(k.box(260, 260, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,220,130,.8) 35%,transparent)'), 0, [[0, -0.35, 0.2, 0, 0], [0, -0.35, 1.2, 0, 1, 0.2], [0, -0.35, 1.5, 0, 0]], 260, c[0] - 30);
-        times(c[1], function (i, t) { var a = i * 6.283 / c[1], r = 1.1 + i % 3 * 0.5; k.near(k.box(5, 26, 'background:#ffe2a0;box-shadow:0 0 10px #ff9a2e;border-radius:9px'), 0, [[0, -0.35, 1, a * 57.3 + 90], [Math.cos(a) * r, -0.35 + Math.sin(a) * r, 0.9, a * 57.3 + 90, 1, 0.55], [Math.cos(a) * r * 1.25, -0.1 + Math.sin(a) * r * 1.2, 0.3, a * 57.3 + 90, 0]], 420, c[0], { ease: OUT, gone: true }); });
-      });
-      k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.2, 0, 1, 0.6], [0, 0]], 400, 930);
+      k.shake(fall);
     },
     // the sun comes up out of a rising sea and a pod of dolphins breaches across it
     MIA: function (k) {
