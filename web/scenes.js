@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1700, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1560, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1560, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -170,47 +170,37 @@
       k.logo([[0, 0, 1.4, 0, 0], [0, 0, 1.4, 0, 1, 0.1], [0, 0, 1.55, -3, 1, 0.4], [0, 0]], 460, end - 60); k.ring(end - 30, 12);
       times(20, function (i) { var a = i * 0.314, r = 1.6 + i % 4 * 0.5; k.near(k.box(18 + i % 3 * 16, 26 + i % 4 * 10, 'background:' + (i % 2 ? '#0b1116' : '#0085CA') + ';clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%)'), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 1, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 200, 1, 0.4], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 1.6, 0.6, 520, 0]], 800, end - 70, { ease: OUT }); });
     },
-    // something huge takes bites out of the screen, chomp, chomp, chomp, and the last one swallows all that's left of it except the logo
+    // a rush through a dark pine forest towards a huge orange sun, a shadow bear walks out in front of it and roars, and the last pines close in and part on the logo
     CHI: function (k) {
-      // each bite: where, as parts of half the screen, the way the mouth comes in, when, how big
-      var land = 1700, shut = 1290, open = 1360, bites = [[-0.86, -0.5, 0.5, 300, 1.25], [0.88, 0.42, 3.6, 580, 1.35], [0.62, -0.95, 2.1, 830, 1.2], [-0.62, 0.95, -1.05, 1010, 1.3]];
-      // a row of teeth along y = 0, pointing down, from x0 to x1
-      function row(c, x0, x1, n, h) { var w = (x1 - x0) / n, i, x, l; c.strokeStyle = '#070f1f'; c.lineWidth = 0.035; for (i = 0; i < n; i++) { x = x0 + i * w; l = h * [1, 0.62, 0.72, 0.6, 0.66][(i + 3) % 5]; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + w * 0.03, -0.1 * h); c.quadraticCurveTo(x + w * 0.1, l * 0.6, x + w / 2, l); c.quadraticCurveTo(x + w * 0.9, l * 0.6, x + w * 0.97, -0.1 * h); c.stroke(); c.fill(); c.fillStyle = '#d5dbe6'; c.beginPath(); c.moveTo(x + w * 0.62, -0.1 * h); c.quadraticCurveTo(x + w * 0.72, l * 0.5, x + w / 2, l); c.quadraticCurveTo(x + w * 0.9, l * 0.6, x + w * 0.97, -0.1 * h); c.fill(); } }
-      // a mouth from the side: two jaws on one hinge, facing right. gape in radians
-      function mouth(c, x, y, a, s, gape) {
-        c.save(); c.translate(x, y); c.rotate(a); c.scale(s, Math.cos(a) < 0 ? -s : s);
-        [-1, 1].forEach(function (d) { c.save(); c.scale(1, d); c.rotate(gape); path(c, '#070f1f', 'M-1.6 0C-1.7 1 -.9 1.25 .2 1.05C.9 .95 1.35 .6 1.35 .12L1.3 0Z'); path(c, '#9c2208', 'M-1.2 0L1.28 0L1.22 .2C.8 .34 -.6 .4 -1.2 .3Z'); c.save(); c.scale(1, -1); c.translate(0, -0.04); row(c, -0.55, 1.26, 5, 0.42); c.restore(); c.restore(); });
-        c.restore();
+      var land = 1740, shut = 1290, navy = '#0b162a', wood = [];
+      times(44, function (i) { wood.push({ x: (i % 2 ? 1 : -1) * (1.15 + rnd(i) * 3.4), z: 1.2 + i * 0.24, h: 2.6 + rnd(i + 7) * 1.4 }); });
+      // a pine, h tall, its foot at x, y
+      function pine(c, color, x, y, h) { var i, w = h * 0.27, n = 6, p = [[x, y - h]]; for (i = 1; i <= n; i++) { p.push([x + w * i / n * (0.8 + i * 0.04), y - h + h * 0.92 * i / n]); if (i < n) p.push([x + w * i / n * 0.45, y - h + h * 0.92 * i / n - h * 0.015]); } p.push([x + h * 0.03, y - h * 0.08], [x + h * 0.03, y]); for (i = p.length - 1; i > 0; i--) p.push([2 * x - p[i][0], p[i][1]]); poly(c, color, p); }
+      // the bear from the side, facing right, its feet at x, y. up lifts its head to roar
+      function bear(c, x, y, s, ph, up) {
+        c.save(); c.translate(x, y - 0.98 * s); c.scale(s, s);
+        [[0.62, 0], [0.42, 3.14], [-0.62, 3.6], [-0.8, 0.5]].forEach(function (l) { var a = Math.sin(ph + l[1]) * 0.36, lift = Math.max(0, Math.cos(ph + l[1])) * 0.1, fx = l[0] + Math.sin(a) * 0.95; limb(c, navy, [[l[0], 0], [l[0] + Math.sin(a) * 0.45 + 0.04, 0.45], [fx, 0.86 - lift]], 0.36); limb(c, navy, [[fx, 0.88 - lift], [fx + 0.16, 0.89 - lift]], 0.2); });
+        path(c, navy, 'M-1.12 -.05C-1.16 -.55 -.85 -.74 -.45 -.68C-.15 -.64 .05 -.86 .38 -.86C.66 -.86 .85 -.68 .95 -.45L.95 .1C.75 .38 .3 .36 0 .34C-.35 .36 -.7 .42 -.95 .3C-1.06 .2 -1.11 .1 -1.12 -.05Z'); dot(c, navy, -1.14, -0.3, 0.09);
+        c.translate(0.78, -0.4); c.rotate(-up * 0.62 + 0.12); path(c, navy, 'M-.25 -.32C0 -.42 .2 -.4 .36 -.34C.5 -.28 .56 -.14 .72 -.1C.86 -.08 .9 0 .84 .08L.3 .14L-.2 .5Z'); dot(c, navy, 0.2, -0.38, 0.11);
+        c.save(); c.translate(0.25, 0.1); c.rotate(up * 0.5); path(c, navy, 'M-.3 -.1L.5 0C.56 .06 .5 .12 .42 .13C.2 .18 0 .24 -.3 .36Z'); c.restore(); c.restore();
       }
-      reveal(k, bites[0][3], land + 40, '#fff,#ffe0cc 35%,#ff8a4a 75%,#c83803', 0.88, 420, { at: open });
+      reveal(k, shut, land + 40, '#fff,#ffe0cc 35%,#ff8a4a 75%,#c83803', 0.86, 460, { at: shut + 100 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, a, s, p, D = Math.hypot(W, H), size = Math.min(1, W / 2.4);
-        if (t < shut + 20) {
-          full(c, W, H, m, '#c83803');
-          for (i = 0; i < 16; i++) { a = i * 0.3927 + t / 5200; poly(c, '#e35205', [[0, m], [Math.cos(a) * D * 1.3, m + Math.sin(a) * D * 1.3], [Math.cos(a + 0.196) * D * 1.3, m + Math.sin(a + 0.196) * D * 1.3]]); }
-          // what has been bitten off: a circle with tooth marks round its edge
-          bites.forEach(function (b, n) {
-            if (t < b[3]) return; var r = b[4] * size * 1.05, x = b[0] * W, y = m + b[1] * H;
-            function hole(grow) { c.beginPath(); for (i = 0; i < 9; i++) { a = i * 0.698 + n; c.moveTo(x + Math.cos(a) * r * 0.78 + r * 0.42 + grow, y + Math.sin(a) * r * 0.78); c.arc(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * 0.42 + grow, 0, 7); } c.moveTo(x + r, y); c.arc(x, y, r * 0.9, 0, 7); c.fill(); }
-            c.fillStyle = '#0b162a'; hole(0.07); c.globalCompositeOperation = 'destination-out'; hole(0); c.globalCompositeOperation = 'source-over';
-          });
-          bites.forEach(function (b, n) {
-            var T = b[3], x = b[0] * W, y = m + b[1] * H, s = b[4] * size * 1.3, come = out(on(t, T - 230, T - 70)), go = on(t, T + 70, T + 230), r = (1 - come + go * go) * s * 3.4, gape = 0.62 * (1 - Math.pow(on(t, T - 75, T), 2));
-            // crumbs
-            var u = (t - T) / 480; if (u > 0 && u < 1) for (i = 0; i < 14; i++) { a = b[2] + (rnd(i + n * 9) - 0.5) * 2.6; j = 0.4 + u * (1 + rnd(i + n) * 2.2); c.save(); c.translate(x + Math.cos(a) * j, y + Math.sin(a) * j + u * u * 1.6); c.rotate(i + u * 7); s = 0.06 + rnd(i * 3 + n) * 0.12; poly(c, i % 3 ? '#e35205' : '#0b162a', [[-s, -s * 0.6], [s * 0.5, -s], [s, s * 0.7], [-s * 0.4, s]]); c.restore(); }
-            if (t > T - 230 && go < 1) mouth(c, x - Math.cos(b[2]) * r, y - Math.sin(b[2]) * r, b[2], b[4] * size * 1.3, gape);
-          });
+        var i, x, q, run = (t / 1000) * 3.1 + Math.pow(t / 1000, 3) * 1.1, hy = m + H * 0.42, f = 1.6, sun = Math.min(1.75, W * 0.95), roar = ease(on(t, 830, 930)) * (1 - on(t, 1220, 1290)), gone = Math.pow(on(t, shut + 30, land), 1.4), close = out(on(t, 1010, shut));
+        if (t < shut) {
+          sky(c, W, H, m, ['#8f2300', '#e35205', '#ffa04d']); dot(c, '#ff7a24', 0, m, sun * 1.3); dot(c, '#ffd9a0', 0, m, sun * 1.08); dot(c, '#fff3dc', 0, m, sun);
+          if (roar) for (i = 0; i < 3; i++) { q = (t / 330 + i / 3) % 1; c.globalAlpha = roar * (1 - q); c.strokeStyle = '#ff7a24'; c.lineWidth = 0.05; c.beginPath(); c.arc(0.75, hy - 1.5, 0.25 + q * 1.6, -1.25, 0.15); c.stroke(); } c.globalAlpha = 1;
+          for (i = -7; i < 8; i++) pine(c, '#7a2408', i * 0.55 + rnd(i + 9) * 0.3, hy + 0.05, 0.6 + rnd(i + 20) * 0.5);
+          poly(c, navy, [[-W - 0.3, hy + 0.12], [-1.5, hy], [1.5, hy], [W + 0.3, hy + 0.12], [W + 0.3, m + H + 0.5], [-W - 0.3, m + H + 0.5]]);
+          x = mix(-W - 1.4, 0, out(on(t, 120, 860))); bear(c, x, hy + 0.06, 0.92 * Math.min(1, W / 1.7), t < 860 ? x * 3.4 : 0, roar);
+          wood.map(function (w) { return { w: w, z: w.z - run }; }).filter(function (w) { return w.z > 0.3; }).sort(function (a, b) { return b.z - a.z; }).forEach(function (w) { q = f / w.z; x = w.w.x * q; if (Math.abs(x) < W + q && w.z < 6) pine(c, w.z > 3.4 ? '#4a1c14' : w.z > 2 ? '#23192a' : navy, x, hy + q * 0.62, w.w.h * q * 0.62); });
         }
-        // the big one: jaws as wide as the screen come down and up, clamp together, and open again on nothing but the logo
-        p = Math.pow(on(t, 1110, shut), 2.2); a = Math.pow(on(t, open, land), 1.5); s = H * 2 + 1.6;
-        if (p) [-1, 1].forEach(function (d) {
-          c.save(); c.translate(0, m * 0.35); c.scale(1, -d); c.translate(0, -(1 - p + a) * s); var w = W + 0.6, h = Math.min(1.3, W * 0.62);
-          c.fillStyle = '#070f1f'; c.fillRect(-w, -s * 1.5, w * 2, s * 1.5 - 0.05); c.beginPath(); c.moveTo(-w, -0.5); for (i = 0; i <= 6; i++) c.lineTo(-w + i * w / 3, i % 2 ? 0.02 : -0.2); c.lineTo(w, -1); c.lineTo(-w, -1); c.fill();
-          c.fillStyle = '#9c2208'; c.fillRect(-w, -0.62, w * 2, 0.6); c.fillStyle = '#c83803'; c.fillRect(-w, -0.62, w * 2, 0.12); c.translate(d * w / 10 * 0.5, 0); row(c, -w - w / 5, w + w / 5, 12, h * 0.8); c.restore();
-        });
+        // two walls of pines meet in the middle and part again
+        if (t > 1010) [-1, 1].forEach(function (d) { x = d * (W + 2.6) * (t < shut ? 1 - close : gone); c.save(); c.translate(x, 0); c.scale(d, 1); c.fillStyle = navy; c.fillRect(0.6, m - H - 0.5, W * 2 + 4, H * 2 + 1); for (i = 0; i < 4; i++) pine(c, navy, [0.55, 0.95, 0.45, 1.2][i], m + H * [1.1, 0.25, -0.25, 1.4][i] + (i === 0 ? 0.2 : 0), H * [1.3, 1.5, 1.4, 2.4][i]); c.restore(); });
+        if (t > 1010 && t < shut + 30 && close > 0.97) full(c, W, H, m, navy);
         wake(c, t, W, H, m);
       });
-      bites.forEach(function (b) { k.shake(b[3]); }); k.shake(shut); k.shake(shut + 90);
+      k.shake(900); k.shake(1000); k.shake(shut);
     },
     // black tiger stripes whip in from both sides until the orange is gone, then all of them rip back out at once and the logo is there
     CIN: function (k) {
