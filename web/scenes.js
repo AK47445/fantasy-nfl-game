@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -288,33 +288,35 @@
       });
       [320, 560, 800, 1000].forEach(k.shake); k.shake(rip); k.shake(rip + 90);
     },
-    // Cleveland steel: molten orange runs down into a helmet-shaped mould and fills it, the seam glows, and the mould slides apart with the helmet standing there
+    // the Dawg Pound: a tall wooden fence, and something big behind it. Its eyes come up over the top, it rams the boards once, twice, and the third time the whole fence flies at you and the logo is there
     CLE: function (k) {
-      var land = 1520, pour = 260, full1 = 900, open = 1060, pic = img('../logos/CLE'), hole, hot, glowing, ink = '#1a0d06';
-      reveal(k, 200, land + 40, '#fff,#ffeadd 32%,#ff8d4f 72%,#d63a00', 1, 200, { at: 200 });
+      var land = 1620, hits = [560, 790, 1040], burst = hits[2], ink = '#170b04', wood = ['#6b3a1a', '#7d4520', '#5f3216'];
+      reveal(k, 200, land + 40, '#fff,#ffeadd 32%,#ff8d4f 72%,#d63a00', 0.86, 460, { at: burst + 40 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, size = k.size / k.unit, g = Math.pow(on(t, open, land - 20), 1.7), p = on(t, pour + 120, full1), top = m - H - 0.3, neck = -size * 0.33, seam = on(t, full1 - 40, open - 40), buzz = seam * (1 - on(t, open, open + 60)) * Math.sin(t / 9) * 0.012;
-        hole = hole || flat(pic, ink); hot = hot || flat(pic, '#ff5a0a'); glowing = glowing || flat(pic, '#ffc62f'); if (!hole || !hot || !glowing) return full(c, W, H, m, ink);
-        [-1, 1].forEach(function (d) {
-          c.save(); c.translate(d * g * (W + 0.6) + buzz * d, 0); c.beginPath(); c.rect(d > 0 ? 0 : -W - 1, m - H - 1, W + 1, H * 2 + 2); c.clip();
-          // the plate, its frame and rivets
-          full(c, W, H, m, '#5b341d'); c.fillStyle = '#6d4125'; c.fillRect(-W + 0.35, m - H + 0.35, W * 2 - 0.7, H * 2 - 0.7); c.fillStyle = '#4a2916'; c.fillRect(-W + 0.6, m - H + 0.6, W * 2 - 1.2, H * 2 - 1.2);
-          var nx = Math.max(2, Math.round(W / 0.8)), ny = Math.max(2, Math.round(H / 0.8)); for (i = -nx; i <= nx; i++) [-1, 1].forEach(function (e) { dot(c, ink, i / nx * (W - 0.18), m + e * (H - 0.2), 0.09); dot(c, '#8a5836', i / nx * (W - 0.18) - 0.015, m + e * (H - 0.2) - 0.02, 0.065); }); for (i = -ny + 1; i < ny; i++) [-1, 1].forEach(function (e) { dot(c, ink, e * (W - 0.18), m + i / ny * (H - 0.2), 0.09); dot(c, '#8a5836', e * (W - 0.18) - 0.015, m + i / ny * (H - 0.2) - 0.02, 0.065); });
-          // the mould: a funnel, a channel and the shape of the helmet
-          poly(c, ink, [[-0.75, top], [0.75, top], [0.13, top + 0.95], [0.13, neck], [-0.13, neck], [-0.13, top + 0.95]]); put(c, hole, 1, 0, 0, 0, size, 0, 1);
-          // the metal: down the channel, then up inside the helmet
-          var y = mix(top, neck + size * 0.3, on(t, pour, pour + 130)); if (t > pour) { poly(c, '#ff5a0a', [[-0.55, top], [0.55, top], [0.1, top + 0.95], [0.1, y], [-0.1, y], [-0.1, top + 0.95]]); limb(c, '#ffc62f', [[0, top], [0, y - 0.05]], 0.08); }
-          if (p && !g) { c.save(); c.beginPath(); y = mix(size * 0.42, -size * 0.45, p); c.moveTo(-size, size); for (i = 0; i <= 16; i++) { var x = -size * 0.6 + i * size * 1.2 / 16; c.lineTo(x, y + Math.sin(x * 9 + t / 60) * 0.035); } c.lineTo(size, size); c.closePath(); c.clip(); put(c, glowing, 1, 0, 0, 0, size, 0, 1); c.translate(0, 0.07); c.clip(); put(c, hot, 1, 0, 0, -0.07, size, 0, 1); c.restore(); }
-          // the seam lights up before it opens
-          if (seam) { limb(c, '#ff5a0a', [[0, m + H + 0.2], [0, mix(m + H + 0.2, top, seam)]], 0.13); limb(c, '#fff0b0', [[0, m + H + 0.2], [0, mix(m + H + 0.2, top, seam)]], 0.05); }
-          c.restore();
-        });
-        // the helmet itself stays in the middle, still hot, and cools into the logo
-        if (g) put(c, hot, 1, 0, 0, 0, size, 0, 1 - on(t, open + 60, open + 300));
-        for (i = 0; i < 22; i++) { var u = on(t, pour + 150 + i * 28, pour + 520 + i * 28), a = -0.4 - rnd(i) * 2.3; if (u && u < 1) dot(c, i % 2 ? '#ffc62f' : '#ff7a2a', Math.cos(a) * u * (0.8 + rnd(i + 3)), neck + Math.sin(a) * u * 0.9 + u * u * 1.2, 0.05 * (1 - u) + 0.015); }
+        var i, n = Math.max(5, Math.round(W * 2 / 0.85)), w = (W * 2 + 0.3) / n, s = Math.min(1.15, W / 1.6), top = m + H * 0.02, g = on(t, burst, land), bump = 0, side = 0, up = out(on(t, 170, 430));
+        hits.forEach(function (h, j) { if (j < 2) { var p = on(t, h - 30, h + 190); bump = Math.max(bump, Math.sin(Math.pow(p, 0.6) * 3.14)); if (p) side = j ? 1 : -1; } });
+        if (t < burst + 50) {
+          c.save(); if (t > burst) { c.globalAlpha = 1 - on(t, burst, burst + 50); }
+          sky(c, W, H, m, ['#b93400', '#ff6a1f', '#ffc27a']); dot(c, '#ffe9c4', 0, top - 0.25, 1.35 * s); dot(c, 'rgba(255,233,196,.3)', 0, top - 0.25, 1.65 * s);
+          // the dog, front on: ears, a wide head, heavy jowls, a spiked collar, two eyes
+          var run = on(t, hits[1] + 170, burst), dy = top - 0.5 * s + (1 - up) * 2.2 * s - bump * 0.12 - Math.sin(run * 3.14) * 0.35 + run * 0.2; c.save(); c.translate(side * bump * 0.05, dy); c.scale(s * (1 + run * 0.25), s * (1 + run * 0.25));
+          path(c, ink, 'M-1.3 2.2C-1.25 1 -1 .62 -.7 .5L.7 .5C1 .62 1.25 1 1.3 2.2Z'); path(c, ink, 'M0 -.92C.3 -.92 .5 -.86 .62 -.72C.82 -.5 .84 -.2 .92 .1C1 .5 .82 .8 .5 .78C.3 .84 -.3 .84 -.5 .78C-.82 .8 -1 .5 -.92 .1C-.84 -.2 -.82 -.5 -.62 -.72C-.5 -.86 -.3 -.92 0 -.92Z');
+          path(c, ink, 'M-.36 -.84C-.44 -1.04 -.62 -1.14 -.8 -1.06C-.96 -.98 -1.08 -.78 -1.12 -.5C-1 -.46 -.88 -.52 -.8 -.6L-.6 -.6ZM.36 -.84C.44 -1.04 .62 -1.14 .8 -1.06C.96 -.98 1.08 -.78 1.12 -.5C1 -.46 .88 -.52 .8 -.6L.6 -.6Z');
+          path(c, '#ff5a0a', 'M-.52 -.5L-.16 -.3C-.2 -.16 -.44 -.18 -.52 -.5ZM.52 -.5L.16 -.3C.2 -.16 .44 -.18 .52 -.5Z'); path(c, '#fff3dc', 'M-.42 .44L-.34 .16L-.26 .42ZM.42 .44L.34 .16L.26 .42Z'); path(c, '#6b2a08', 'M-.2 -.12C-.12 -.2 .12 -.2 .2 -.12C.18 .02 .08 .08 0 .1C-.08 .08 -.18 .02 -.2 -.12Z'); c.restore(); c.restore();
+        }
+        // the boards: each one jumps when it is rammed, and at last they all fly off at you
+        for (i = 0; i < n; i++) {
+          var x = -W - 0.15 + (i + 0.5) * w, f = x / W, close = Math.exp(-f * f * 5), late = Math.abs(f) * 90, p = on(t, burst + late * 0.6, burst + 430 + late), z = 1 + Math.pow(p, 1.5) * 4 + bump * close * 0.09, a = Math.atan2(-0.3 + rnd(i) * 0.9, f + 0.001), far = Math.pow(p, 1.3) * (W + H + 4), h = H + 0.9 - (top - m); if (p === 1) continue;
+          c.save(); c.translate(x + Math.cos(a) * far + side * bump * close * 0.05, m + H + 0.5 - h / 2 + Math.sin(a) * far * 0.8); c.rotate((rnd(i + 5) - 0.5) * 7 * p + (rnd(i + 3) - 0.5) * 0.16 * bump * close + (t > hits[1] ? (rnd(i + 30) - 0.5) * 0.07 : 0)); c.scale(z, z);
+          var b = w / 2 - 0.025, H2 = h / 2 + (rnd(i + 8) - 0.5) * 0.12; [[ink, 0.045], [wood[i % 3], 0]].forEach(function (l) { var e = l[1]; poly(c, l[0], [[-b - e, H2 + 0.6], [-b - e, -H2 + 0.24 - e], [0, -H2 - e * 1.4], [b + e, -H2 + 0.24 - e], [b + e, H2 + 0.6]]); });
+          poly(c, 'rgba(255,190,120,.16)', [[-b, H2 + 0.6], [-b, -H2 + 0.24], [-b + 0.09, -H2 + 0.17], [-b + 0.09, H2 + 0.6]]); limb(c, 'rgba(23,11,4,.35)', [[w * 0.12, -H2 + 0.55], [w * 0.15, -H2 + 1.2 + rnd(i)], [w * 0.1, H2]], 0.03);
+          [0.62, h - 0.95].forEach(function (y) { [-1, 1].forEach(function (e) { dot(c, ink, e * w * 0.24, -H2 + y, 0.045); }); }); c.restore();
+        }
+        // splinters and sparks of light through the gaps on every hit
+        hits.forEach(function (h, j) { for (i = 0; i < 12; i++) { var u = on(t, h, h + 330), a = i * 0.5236 + j; if (!u || u === 1) continue; var r = u * (1.2 + rnd(i + j * 12) * 1.3) * (j === 2 ? 2.6 : 1); c.save(); c.translate(Math.cos(a) * r, 0.2 + Math.sin(a) * r * 0.8 + u * u * 0.8); c.rotate(i + u * 8); poly(c, i % 2 ? '#c98147' : ink, [[-0.17, 0], [0, -0.035], [0.17, 0.01], [0, 0.04]]); c.restore(); } });
         wake(c, t, W, H, m);
       });
-      k.shake(open); k.shake(open + 90);
+      hits.forEach(k.shake); k.shake(burst + 90);
     },
     // a shadow cowboy spins a lasso in front of a silver moon, faster and wider, then throws it at you: the loop flies open around you and the logo is inside it
     DAL: function (k) {
