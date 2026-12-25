@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1600, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -761,42 +761,48 @@
       });
       k.shake(fire + 40); k.shake(fire + 160);
     },
-    // a white stairway climbs through golden clouds to the gates of heaven; the clouds part, you rise up the stairs, the gates swing open and the light behind them is the logo
+    // a shadow with a halo climbs a white stairway through golden clouds, step by step, with you right behind; at the top it pushes the gates of heaven open and walks into the light, which is the logo
     NO: function (k) {
-      var land = 1760, open = 820, gold = '#d3bc8d', lit = '#f3e3bd', dim = '#a88c52', ink = '#1b150a', f = 1.35, puffs = [];
-      times(26, function (i) { var e = i % 2 ? 1 : -1; puffs.push([e * (1.7 + rnd(i) * 1.5), 0.1 + rnd(i + 9) * 1.5, 0.6 + i * 0.32, 0.55 + rnd(i + 4) * 0.35]); });
+      var land = 1900, top = 1000, open = 1060, gold = '#d3bc8d', lit = '#f3e3bd', dim = '#a88c52', ink = '#1b150a', f = 1.35, STEPS = 8, puffs = [];
+      times(24, function (i) { var e = i % 2 ? 1 : -1; puffs.push([e * (2 + rnd(i) * 1.4), 0.1 + rnd(i + 9) * 1.5, 0.6 + i * 0.32, 0.55 + rnd(i + 4) * 0.35]); });
       // a fleur-de-lis, about 1 tall, its middle at 0, 0
       function lily(c, col) { path(c, col, 'M0 -.55C.16 -.34 .2 -.18 .1 .06L.05 .14L-.05 .14L-.1 .06C-.2 -.18 -.16 -.34 0 -.55Z'); path(c, col, 'M.1 .12C.12 -.1 .28 -.26 .42 -.16C.54 -.06 .46 .12 .33 .08C.4 .02 .34 -.06 .27 0C.2 .06 .2 .1 .19 .14ZM-.1 .12C-.12 -.1 -.28 -.26 -.42 -.16C-.54 -.06 -.46 .12 -.33 .08C-.4 .02 -.34 -.06 -.27 0C-.2 .06 -.2 .1 -.19 .14Z'); path(c, col, 'M-.25 .14L.25 .14L.25 .22L-.25 .22ZM-.06 .22L.06 .22L.12 .4L0 .5L-.12 .4ZM.1 .22C.12 .34 .24 .36 .28 .28L.2 .22ZM-.1 .22C-.12 .34 -.24 .36 -.28 .28L-.2 .22Z'); }
-      // a cloud: its flat bottom at y
       function cloud(c, x, y, r) { [['#e6cd94', 0.1], ['#fffaf0', 0]].forEach(function (l) { [[-0.9, 0, 0.55], [-0.35, -0.3, 0.72], [0.4, -0.18, 0.66], [0.95, 0.06, 0.5], [0, 0.12, 0.7]].forEach(function (q) { dot(c, l[0], x + q[0] * r, y + (q[1] + l[1]) * r, q[2] * r); }); }); }
-      reveal(k, 300, land + 40, '#fff,#fffaf0 34%,#f6e6bd 72%,#e0c587', 0.8, 700, { at: open + 60, ease: 'cubic-bezier(.3,.1,.3,1)' });
+      // how many steps are climbed: each one is a push and a rest
+      function climbed(t) { var u = on(t, 60, top) * STEPS, w = Math.floor(u); return w + ease(Math.min(1, (u - w) * 1.35)); }
+      reveal(k, 300, land + 40, '#fff,#fffaf0 34%,#f6e6bd 72%,#e0c587', 0.8, 640, { at: open + 170, ease: 'cubic-bezier(.3,.1,.3,1)' });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, n, end = f / (1.25 * Math.max(W / 0.95, H + Math.abs(m))), p = on(t, 0, land), d = 7.6 * Math.pow(end / 7.6, Math.pow(p, 1.25)), S = f / d, sw = ease(on(t, open, open + 520)), part = out(on(t, 60, 620));
-        sky(c, W, H, m, ['#6f5522', '#d3b571', '#f8ebc8']);
+        var i, n, up = climbed(t), end = f / (1.25 * Math.max(W / 0.95, H + Math.abs(m))), near = 2.35, start = near + STEPS * 0.5, thru = on(t, open + 130, land), d = t < open + 130 ? start - up * 0.5 : near * Math.pow(end / near, Math.pow(thru, 1.4)), S = f / d, sw = ease(on(t, open, open + 420)), part = out(on(t, 60, 520)), bob = Math.abs(Math.sin(up * 3.1416)) * 0.05 * (1 - on(t, top, top + 60));
+        c.save(); c.translate(0, bob); sky(c, W, H, m, ['#6f5522', '#d3b571', '#f8ebc8']);
         for (i = 0; i < 14; i++) { var a = i * 0.4488 + t / 4200; poly(c, 'rgba(255,248,224,.38)', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.2) * 12, Math.sin(a + 0.2) * 12]]); }
         dot(c, 'rgba(255,250,235,.6)', 0, -0.2 * S, 2.3 * S); cloud(c, -2 * S, 1 * S, 1.1 * S); cloud(c, 2 * S, 1 * S, 1.1 * S);
         // the gate, its middle at 0, 0: behind it the light, then two leaves on their hinges, then the pillars
         c.save(); c.scale(S, S);
         function arch() { c.beginPath(); c.moveTo(-1, 1.02); c.lineTo(-1, -0.75); c.bezierCurveTo(-1, -1.75, 1, -1.75, 1, -0.75); c.lineTo(1, 1.02); c.closePath(); }
-        c.globalCompositeOperation = 'destination-out'; arch(); c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - on(sw, 0, 0.3); if (sw < 0.3) { c.fillStyle = '#fff8e6'; arch(); c.fill(); } c.globalAlpha = 1;
+        c.globalCompositeOperation = 'destination-out'; arch(); c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - on(sw, 0, 0.4); if (sw < 0.4) { c.fillStyle = '#fff8e6'; arch(); c.fill(); } c.globalAlpha = 1;
         c.save(); arch(); if (sw < 0.4) c.clip();
         if (sw < 1) [-1, 1].forEach(function (e) {
-          c.save(); c.translate(e, 0); c.transform(Math.max(0.001, Math.cos(sw * 1.5)), e * sw * -0.1, 0, 1 + sw * 0.16, 0, 0); c.translate(-e, 0);
+          c.save(); c.translate(e, 0); c.transform(Math.max(0.001, Math.cos(sw * 1.5)), e * sw * 0.1, 0, 1 - sw * 0.14, 0, 0); c.translate(-e, 0);
           function bar(x, y, w, h) { c.fillStyle = ink; c.fillRect(x - 0.02, y - 0.02, w + 0.04, h + 0.04); c.fillStyle = gold; c.fillRect(x, y, w, h); }
-          for (i = 0; i < 6; i++) { bar(e * (0.04 + i * 0.19) - 0.025, -1.6 + i * i * 0.022, 0.05, 2.7); }
+          c.fillStyle = '#fffaf0'; c.fillRect(e > 0 ? 0 : -1, -1.7, 1, 2.72); for (i = 0; i < 6; i++) bar(e * (0.04 + i * 0.19) - 0.025, -1.6 + i * i * 0.022, 0.05, 2.7);
           [-0.6, 0.45, 0.92].forEach(function (y) { bar(e > 0 ? 0 : -1, y, 1, 0.08); });
           dot(c, ink, e * 0.5, -0.05, 0.36); dot(c, gold, e * 0.5, -0.05, 0.335); dot(c, '#fff8e6', e * 0.5, -0.05, 0.27); c.save(); c.translate(e * 0.5, -0.05); c.scale(0.46, 0.46); lily(c, ink); c.restore(); c.restore();
         });
         c.restore(); c.strokeStyle = ink; c.lineWidth = 0.2; arch(); c.stroke(); c.strokeStyle = gold; c.lineWidth = 0.14; c.stroke(); c.strokeStyle = lit; c.lineWidth = 0.04; c.stroke();
         [-1, 1].forEach(function (e) { poly(c, ink, [[e * 1.02, -0.95], [e * 1.46, -0.95], [e * 1.46, 1.1], [e * 1.02, 1.1]]); poly(c, '#fffaf0', [[e * 1.06, -0.9], [e * 1.42, -0.9], [e * 1.42, 1.1], [e * 1.06, 1.1]]); poly(c, '#e6cd94', [[e * 1.3, -0.9], [e * 1.42, -0.9], [e * 1.42, 1.1], [e * 1.3, 1.1]]); poly(c, ink, [[e * 0.96, -1.1], [e * 1.52, -1.1], [e * 1.52, -0.9], [e * 0.96, -0.9]]); poly(c, gold, [[e * 1, -1.06], [e * 1.48, -1.06], [e * 1.48, -0.94], [e * 1, -0.94]]); c.save(); c.translate(e * 1.24, -1.42); c.scale(0.66, 0.66); lily(c, ink); c.scale(0.86, 0.86); lily(c, gold); c.restore(); });
         c.save(); c.translate(0, -1.86); lily(c, ink); c.scale(0.88, 0.88); lily(c, gold); c.restore(); c.restore();
-        // the stairs, from the gate down to you
-        for (n = 0; n < 24; n++) { var z = d - n * 0.36, z2 = z + 0.36, y = 1.02 + n * 0.17, q = f / z, q2 = f / z2; if (z < 0.12) break; if (n) poly(c, n % 2 ? '#fffdf6' : '#fff6e0', [[-1.5 * q2, y * q2], [1.5 * q2, y * q2], [1.5 * q, y * q], [-1.5 * q, y * q]]); poly(c, '#e3c98c', [[-1.5 * q, y * q], [1.5 * q, y * q], [1.5 * q, (y + 0.17) * q], [-1.5 * q, (y + 0.17) * q]]); poly(c, dim, [[-1.5 * q, (y + 0.14) * q], [1.5 * q, (y + 0.14) * q], [1.5 * q, (y + 0.17) * q], [-1.5 * q, (y + 0.17) * q]]); }
-        // clouds along the stairs, far ones first; they start in the middle and part
-        var away = Math.pow(on(t, open + 60, land - 120), 1.5);
-        puffs.slice().reverse().forEach(function (u) { var z = u[2] - (7.6 - d); if (z < 0.25 || away === 1) return; var q = f / z; cloud(c, (u[0] * mix(0.15, 1, part) + (u[0] < 0 ? -4 : 4) * away) * q, (1 + (d - z) * 0.47 + u[1] * 0.5 - (1 - part) * 0.7) * q, u[3] * q * mix(1.5, 1, part)); });
+        // the stairs, from the gate down to you, one step for each step climbed
+        for (n = 0; n < 24; n++) { var z = d - n * 0.5, z2 = z + 0.5, y = 1.02 + n * 0.24, q = f / z, q2 = f / z2; if (z < 0.12) break; if (n) poly(c, n % 2 ? '#fffdf6' : '#fff6e0', [[-1.5 * q2, y * q2], [1.5 * q2, y * q2], [1.5 * q, y * q], [-1.5 * q, y * q]]); poly(c, '#e3c98c', [[-1.5 * q, y * q], [1.5 * q, y * q], [1.5 * q, (y + 0.24) * q], [-1.5 * q, (y + 0.24) * q]]); poly(c, dim, [[-1.5 * q, (y + 0.2) * q], [1.5 * q, (y + 0.2) * q], [1.5 * q, (y + 0.24) * q], [-1.5 * q, (y + 0.24) * q]]); }
+        // the one who climbs, always the same distance ahead of you until the top, then in through the gates
+        var inn = on(t, open + 120, open + 520), step = STEPS - up, fz = d - step * 0.5 + 0.12 + inn * 0.5, fq = f / Math.max(0.3, fz), push = ease(on(t, top - 40, open)) * (1 - ease(on(t, open + 200, open + 380))), st = Math.sin(up * 3.1416 + 0.001) * (Math.floor(up) % 2 ? 1 : -1);
+        if (inn < 1) { c.save(); c.globalAlpha = 1 - inn; c.translate(0, (1.02 + step * 0.24) * fq); c.scale(fq * 0.92 * (1 - inn * 0.4), fq * 0.92 * (1 - inn * 0.4));
+          [-1, 1].forEach(function (e) { var l = Math.max(0, st * e); limb(c, ink, [[e * 0.09, -0.5], [e * 0.11, -0.25 - l * 0.12], [e * 0.1, -0.04 - l * 0.2]], 0.13); var hx = mix(0.27, 0.5, push), hy = mix(-0.55 + st * e * 0.1, -1.02, push); limb(c, ink, [[e * 0.17, -1.02], [e * mix(0.27, 0.36, push), mix(-0.78, -0.9, push)], [e * hx, hy]], 0.1); });
+          path(c, ink, 'M-.2 -1.08C-.12 -1.16 .12 -1.16 .2 -1.08L.25 -.28C.1 -.22 -.1 -.22 -.25 -.28Z'); dot(c, ink, 0, -1.28, 0.13, 0.155); c.strokeStyle = ink; c.lineWidth = 0.075; c.beginPath(); c.ellipse(0, -1.52, 0.2, 0.06, 0, 0, 7); c.stroke(); c.strokeStyle = '#ffd766'; c.lineWidth = 0.045; c.stroke(); c.restore(); }
+        // clouds along the stairs; they start in the middle and part, and drift off once the gates open
+        var away = Math.pow(on(t, open + 100, land - 120), 1.5);
+        puffs.slice().reverse().forEach(function (u) { var z = u[2] - (start - d); if (z < 0.25 || away === 1) return; var q = f / z; cloud(c, (u[0] * mix(0.3, 1, part) + (u[0] < 0 ? -4 : 4) * away) * q, (1 + (d - z) * 0.48 + u[1] * 0.5 - (1 - part) * 0.7) * q, u[3] * q * mix(1.4, 1, part)); });
         [-1, 1].forEach(function (e) { for (i = 0; i < 3; i++) cloud(c, e * mix(0.5 + i * 0.9, W + 1.6 + i * 0.4, part) + e * away * 3, m + (i - 1) * H * 0.75, 1.5); });
-        wake(c, t, W, H, m);
+        c.restore(); wake(c, t, W, H, m);
       });
     },
     // a giant walks through from left to right: only the legs fit on screen, every step shakes it, and the logo drops in behind
