@@ -142,7 +142,7 @@ service cloud.firestore {
     // The reminder job proves who it is with a key made from PUSH_SECRET. Only the key's fingerprint is here, and nobody can read these.
     match /robots/{uid} {
       allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['key'])
-        && request.resource.data.key is string && hashing.sha256(request.resource.data.key).toBase64() == '1qv60aV5L5Nufycj7D4Cu7HT+3SjWjbU/mkDj0XzyGA=';
+        && request.resource.data.key is string && hashing.sha256(request.resource.data.key).toBase64() in ['1qv60aV5L5Nufycj7D4Cu7HT-3SjWjbU_mkDj0XzyGA=', '1qv60aV5L5Nufycj7D4Cu7HT-3SjWjbU_mkDj0XzyGA'];
       allow delete: if signedIn() && request.auth.uid == uid;
     }
     function robot() { return signedIn() && exists(/databases/$(database)/documents/robots/$(request.auth.uid)); }

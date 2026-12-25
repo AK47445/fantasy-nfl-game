@@ -61,9 +61,9 @@ There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're k
 
 ## Notifications
 
-Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called twice an hour by `.github/workflows/reminders.yml`. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too:
+Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called twice an hour by `.github/workflows/reminders.yml`. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too, with and without a `=` at the end:
 
-`PUSH_SECRET=... node -e 'const k=require("./api/_push.js").keys();console.log(require("crypto").createHash("sha256").update(k.robot).digest("base64"))'`
+`PUSH_SECRET=... node -e 'const k=require("./api/_push.js").keys();console.log(require("crypto").createHash("sha256").update(k.robot).digest("base64url"))'`
 
 ## Leaving a draft
 
