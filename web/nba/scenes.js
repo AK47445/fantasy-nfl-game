@@ -294,45 +294,46 @@
     burst(k, 12, function (i) { var s = 80 + i % 3 * 30; return k.sprite('shoe', 2, s, s, 0, '', i % 2); }, 3.1, 720, land - 30);
   }, { hit: X.crash, fx: function (o, at, L) { times(19, function (i) { var p = (200 + i * 37) / 1520; X.whoosh(o, at(p - 0.1), 0.17, 0.2, 900, 2600, [i % 2 ? 0.8 : -0.8, 0]); X.clang(o, at(p), 0.34, 640 + i * 7 % 5 * 130 + i * 14); }); X.whoosh(o, at(0.62), L * 0.36, 0.8, 200, 4600); times(14, function (i, t) { X.ping(o, at(0.62 + Math.sqrt(t) * 0.34), 0.2); }); } });
 
-  // a night in the Rockies: a gold seam cracks open under the peak and a whole avalanche of gold comes down the mountain at you, buries the screen, and the logo comes out of the bright dust
-  add('DEN', 1760, function (k) {
-    var land = 1760, crack = 260, fall = 440, cover = 1330, bits = [];
-    // what comes down: clouds of gold dust and, on top of them, nuggets. at: when it leaves the peak. v: how far to the side it runs.
-    times(330, function (i, n) { bits.push({ at: fall + (i < 70 ? rnd(i + 200) * 150 : 60 + n * 640), v: (rnd(i) * 2 - 1) * 1.05, r: 0.75 + rnd(i + 5) * 0.6, i: i }); if (i % 4 === 0) bits.push({ at: fall + n * 700 - 15, v: (rnd(i + 90) * 2 - 1) * 1.05, r: 0.13 + rnd(i + 44) * 0.16, i: i, gold: 1 }); });
-    bits.sort(function (a, b) { return b.at - a.at; });
-    reveal(k, cover, land + 40, '#fff,#fffaf0 28%,#ffe28a 62%,#fec524', 0.78, 480, { at: cover + 60, fade: true });
+  // the Mile High City: you shoot straight up the mountain from Denver, past the pines and the snow and out through the clouds, the counter stops at 5,280 feet, one mile, and the sun behind the peak opens on the logo
+  add('DEN', 1800, function (k) {
+    var land = 1800, go = 120, top = 1090, open = 1370, P = 13;
+    reveal(k, open, land + 40, '#fff,#fff8e2 26%,#ffdf80 58%,#fec524', 0.3, 420, { at: open });
     film(k, land + 60, function (c, t, W, H, m) {
-      var i, j, s = Math.min(1.15, W / 1.9), px = 0.05 * s, py = -0.95 * s, low = m + H + 0.4, x, y, u, shiver = on(t, crack, fall) * Math.sin(t / 7) * 0.014, clear = 1 - ease(on(t, cover + 40, cover + 300));
-      if (t < cover) {
-        sky(c, W, H, m, ['#060d24', '#102a5c', '#3f6fae']); for (i = 0; i < 50; i++) dot(c, '#e8f3ff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.2 - 1) * H, 0.011 + rnd(i + 20) * 0.016);
-        dot(c, 'rgba(190,220,255,.12)', 0.75 * W, m - 0.62 * H, 0.62 * s); dot(c, 'rgba(200,225,255,.16)', 0.75 * W, m - 0.62 * H, 0.46 * s); dot(c, '#eef6ff', 0.75 * W, m - 0.62 * H, 0.33 * s); dot(c, '#cfe0f5', 0.75 * W - 0.1 * s, m - 0.62 * H - 0.06 * s, 0.07 * s); dot(c, '#cfe0f5', 0.75 * W + 0.12 * s, m - 0.62 * H + 0.1 * s, 0.05 * s);
-        c.save(); c.translate(shiver, 0);
-        // a peak with snow on it: its top, how wide it is per unit down, and its colors, light side first
-        function peak(x, y, w, a, b, snow, shade, d) { var h = low - y; poly(c, a, [[x, y], [x + w * h, low], [x - w * h, low]]); poly(c, b, [[x, y], [x + w * h, low], [x + 0.1 * h, low], [x + 0.2 * d, y + 1.1 * d], [x + 0.03 * d, y + 0.6 * d]]);
-          var z = [[-0.9, 0.98], [-0.62, 0.8], [-0.46, 1.08], [-0.24, 0.72], [-0.06, 1], [0.08, 0.7]], q = [[0.08, 0.7], [0.28, 1.02], [0.44, 0.76], [0.66, 1.1], [0.9, 0.98]]; function at(p) { return [x + p[0] * w * d, y + p[1] * d]; } poly(c, snow, [[x, y]].concat(z.map(at))); poly(c, shade, [[x, y]].concat(q.map(at))); }
-        [[-0.95, 0.12], [0.98, 0.2], [-1.75, 0.35], [1.85, 0.02], [-2.7, 0.1], [2.8, 0.3]].forEach(function (p) { peak(p[0] * s * 1.25, p[1] * s - 0.3 * s, 0.85, '#29508a', '#1d3d70', '#c6daf2', '#9cb9dd', 0.5 * s); });
-        peak(px, py, 0.8, '#1d3f78', '#12294f', '#fff', '#b9d0ec', 1.15 * s);
-        // the seam: a jagged gold line right under the top, glowing wider until it gives way
-        u = on(t, crack, crack + 130); if (u) { var hot = on(t, crack, fall + 60), P = times2(9, function (i, n) { return [px + (n - 0.5) * 0.86 * s * u, py + (0.46 + (i % 2 ? 0.07 : -0.05) + Math.abs(n - 0.5) * 0.22) * s]; }); limb(c, '#e8741a', P, (0.05 + 0.1 * hot) * s); limb(c, '#fec524', P, (0.03 + 0.065 * hot) * s); limb(c, '#fff8dc', P, (0.012 + 0.03 * hot) * s); }
-        // pines on the near hills
-        [['#0d2347', 0.62, 0.62, 3], ['#081730', 0.82, 0.8, 50]].forEach(function (r) { var gy = m + H * r[1]; c.fillStyle = r[0]; c.beginPath(); c.moveTo(-W - 0.4, low + 0.4); for (i = 0; i <= 24; i++) { x = -W - 0.4 + i * (W * 2 + 0.8) / 24; c.lineTo(x, gy - Math.cos(x * 1.1 + r[3]) * 0.1 - Math.abs(x / W) * 0.16); } c.lineTo(W + 0.4, low + 0.4); c.fill(); for (i = -16; i <= 16; i++) { x = i * 0.27 * s + rnd(i + r[3]) * 0.16; var h = (0.4 + rnd(i + r[3] + 9) * 0.34) * r[2] * s; y = gy - Math.abs(x / W) * 0.16 + 0.08; if (Math.abs(x) < W + 0.3) for (j = 0; j < 3; j++) poly(c, r[0], [[x, y - h * (1 - j * 0.24)], [x + h * (0.17 + j * 0.06), y - h * (0.55 - j * 0.27)], [x - h * (0.17 + j * 0.06), y - h * (0.55 - j * 0.27)]]); } });
-        c.restore();
-      }
-      if (t >= cover && t < cover + 320) { c.globalAlpha = clear; full(c, W, H, m, '#fff'); }
-      // the avalanche, the farthest first. q: 0 up at the seam, 1 right on top of you
-      if (t < cover) bits.forEach(function (b) {
-        u = (t - b.at) / 640; if (u <= 0 || u >= 1.25) return; var q = Math.pow(u, 1.9), z = (0.12 + q * 1.5) * Math.max(0.8, Math.min(1.25, W / 2.4)), wide = 0.3 * s + q * W * 1.55; x = px * (1 - q) + b.v * wide; y = py + 0.5 * s + (low + 0.7 - py - 0.5 * s) * q;
-        if (b.gold) { y -= Math.abs(Math.sin(u * 8 + b.i)) * 0.62 * z + 0.12 * z; var r = b.r * z; if (Math.abs(x) > W + r || y > low + r) return; c.save(); c.translate(x, y); c.rotate(u * 8 * (b.i % 2 ? 1 : -1)); [['#7a3d08', 1.28, 0], ['#fec524', 1, 0], ['#fff3b0', 0.42, 0.28]].forEach(function (l) { poly(c, l[0], times2(8, function (v) { var d = r * l[1] * (0.74 + rnd(b.i * 9 + v) * 0.55); return [Math.cos(v * 0.785) * d * 1.18 - l[2] * r, Math.sin(v * 0.785) * d - l[2] * r]; })); }); c.restore(); return; }
-        r = b.r * z * 0.4; y -= Math.sin(Math.min(1, u) * 3.14) * 0.12; if (Math.abs(x) > W + r || y - r > low) return; var tone = b.i % 3; dot(c, '#d98a14', x, y + r * 0.16, r * 1.03); dot(c, tone ? '#fdb927' : '#ffcf4f', x, y, r); dot(c, tone ? '#ffd45e' : '#ffe698', x - r * 0.12, y - r * 0.26, r * 0.72);
-      });
-      // the cloud it pushes ahead rolls up over you, brighter and brighter, until there is nothing else
-      if (t > 930 && t < cover) [['#f3a51c', 0], ['#ffd45e', 0.75], ['#ffe9a6', 1.5], ['#fffaf0', 2.3]].forEach(function (l, n) {
-        var front = mix(low + 0.8 + l[1], m - H - 1.6 + l[1] * 0.35, Math.pow(on(t, 930, cover - 30), 1.25)); c.fillStyle = l[0]; c.fillRect(-W - 0.3, front, W * 2 + 0.6, H * 2 + 6); for (i = 0; i < 15; i++) dot(c, l[0], (i / 7 - 1) * (W + 0.2) + Math.sin(t / 160 + i * 2 + n) * 0.08, front + 0.1 - rnd(i + n * 20) * 0.3 + Math.sin(t / 110 + i * 1.7) * 0.07, (0.3 + rnd(i + n * 9) * 0.22) * Math.max(0.8, W / 2.4)); });
-      u = on(t, cover - 60, cover); if (u && t < cover) { c.globalAlpha = u; full(c, W, H, m, '#fff'); } c.globalAlpha = 1;
+      var i, j, x, y, r, s = Math.min(1.15, W / 1.75), rise = ease(Math.pow(on(t, go, top), 1.15)), fast = 1 - Math.abs(on(t, go, top) * 2 - 1), base = m + H * 0.72, peak = 0.7 * s, C = peak - base + P, up = rise * C, swell = Math.pow(on(t, open, land), 1.7), g;
+      if (swell === 1) return;
+      function Y(alt) { return base + up - alt; } // where a height on the mountain is on the screen
+      // the sky, from the blue morning over town to the sunrise above the clouds
+      g = c.createLinearGradient(0, Y(P + 3), 0, Y(-1)); [[0, '#12306b'], [0.1, '#d9583c'], [0.17, '#ff9d45'], [0.24, '#ffd98a'], [0.34, '#9cc7ee'], [0.7, '#4a86c8'], [1, '#bfdcf2']].forEach(function (p) { g.addColorStop(p[0], p[1]); }); full(c, W, H, m, g);
+      // the sun comes up behind the peak
+      var sun = ease(on(t, top - 260, top + 90)), sy = (1 - sun) * 1.5 * s;
+      if (sun) { for (i = 0; i < 18; i++) { var a = i * 0.349 + t / 2600; poly(c, 'rgba(255,240,190,' + 0.3 * sun + ')', [[0, sy], [Math.cos(a) * 7, sy + Math.sin(a) * 7], [Math.cos(a + 0.175) * 7, sy + Math.sin(a + 0.175) * 7]]); } dot(c, 'rgba(255,238,180,.45)', 0, sy, 1.02 * s); dot(c, '#fff3c4', 0, sy, 0.86 * s); }
+      // the mountains behind, slower
+      var far = base + up * 0.36; [['#7ba6d6', 3.6, 0], ['#5a8bc4', 2.7, 7]].forEach(function (r) { for (i = -4; i <= 4; i++) { x = (i + 0.5 * (r[2] ? 1 : 0)) * 1.15 * s; y = far - r[1] * s - rnd(i + 30 + r[2]) * 0.8 * s; if (y > m + H + 0.3) continue; poly(c, r[0], [[x, y], [x + 4, y + 5], [x - 4, y + 5]]); poly(c, '#e4f0fb', [[x, y], [x + 0.3 * s, y + 0.375 * s], [x + 0.1 * s, y + 0.3 * s], [x, y + 0.42 * s], [x - 0.12 * s, y + 0.3 * s], [x - 0.3 * s, y + 0.375 * s]]); } });
+      // the mountain you climb: its two edges, the ridge down the middle, and rock and snow all over it
+      function wide(d) { return d * 0.66 * s + Math.min(0.07, d * 0.03) * Math.sin(d * 7); } function ridge(d) { return Math.min(1, d) * 0.16 * Math.sin(d * 3.1) * s; }
+      var from = Math.max(0, P - (base + up - (m - H)) - 0.6), to = Math.min(P + 1, from + H * 2 + 1.4), L = [], M = [], N = [];
+      for (i = Math.floor(from / 0.2); i <= Math.ceil(to / 0.2); i++) { var d = Math.max(0, i * 0.2); y = Y(P - d); L.push([-wide(d), y]); M.push([ridge(d) + (i % 2 ? 0.05 : -0.05) * Math.min(1, d) * s, y]); N.push([wide(d), y]); }
+      poly(c, '#2f62a6', L.concat(M.slice().reverse())); poly(c, '#173a73', M.concat(N.slice().reverse()));
+      for (i = 0; i < 230; i++) { d = 0.5 + i * 0.055; if (d < from || d > to) continue; x = (rnd(i) * 2 - 1) * wide(d) * 0.9; if (Math.abs(x) > W + 0.8) continue; y = Y(P - d); var h = (0.16 + rnd(i + 7) * 0.4) * s, lit = x < ridge(d), snow = rnd(i + 3) > d / 7.5; poly(c, snow ? lit ? '#fff' : '#b5cdea' : lit ? ['#3f77bd', '#264f8a'][i % 2] : ['#214b8c', '#102b58'][i % 2], [[x, y], [x + h * 0.5, y + h], [x - h * 0.4, y + h * 0.82]]); }
+      // the snow on its top
+      if (from < 2) { [[-1, '#fff'], [1, '#c3d8f0']].forEach(function (q) { var Q = [[0, Y(P)]]; for (i = 1; i <= 7; i++) Q.push([q[0] * wide(i * 0.17), Y(P - i * 0.17)]); for (i = 6; i >= 0; i--) Q.push([q[0] * wide(1.2) * i / 6.5 + ridge(1.2) * (i ? 0 : 1), Y(P - 1.2 - (i % 2 ? 0.34 : 0.02) * s)]); poly(c, q[1], Q); }); }
+      // the pines, the farthest up first, and Denver at the bottom
+      for (i = 70; i >= 0; i--) { var alt = i * 0.062 - 0.25; y = Y(alt); h = (0.42 + rnd(i) * 0.3) * s * (1.25 - alt * 0.12); if (y - h > m + H + 0.1 || y < m - H) continue; for (var e = 0; e < 3; e++) { x = ((e + rnd(i * 3 + e)) / 1.5 - 1) * (W + 0.3); if (Math.abs(x) > wide(P - alt) - 0.1) continue; for (j = 0; j < 3; j++) poly(c, i % 2 ? '#123a4d' : '#0d2c40', [[x, y - h * (1 - j * 0.24)], [x + h * (0.17 + j * 0.07), y - h * (0.55 - j * 0.27)], [x - h * (0.17 + j * 0.07), y - h * (0.55 - j * 0.27)]]); } }
+      if (Y(0) < m + H + 2.4 * s) for (i = -9; i <= 9; i++) { x = i * 0.36 * s; h = (0.45 + rnd(i + 50) * 0.75 + Math.max(0, 0.5 - Math.abs(Math.abs(i) - 3) * 0.2)) * s; y = Y(-0.6); if (Math.abs(x) > W + 0.3) continue; c.fillStyle = i % 2 ? '#0e2240' : '#16325c'; c.fillRect(x - 0.17 * s, y - h - 0.3 * s, 0.34 * s, h + 4); c.fillStyle = '#ffd35a'; for (j = 0; j < 24; j++) if (rnd(i * 24 + j + 300) > 0.45) c.fillRect(x + (-0.12 + j % 3 * 0.09) * s, y - h - 0.22 * s + Math.floor(j / 3) * 0.13 * s, 0.05 * s, 0.07 * s); }
+      // the clouds you go through, and end up above
+      var sea = P + peak - Math.min(m + H - 0.42, peak + 1.75 * s); [['#fbc9a0', 0, 0.42], ['#ffe6cc', 0.22, 0.38], ['#fffaf2', 0.5, 0.4]].forEach(function (l, n) { y = Y(sea - l[1] * s); if (y > m + H + 1 || y < m - H * 3 - 5) return; var deep = Y(sea - Math.max(1.4, m + H - peak)); for (i = -10; i <= 10; i++) { x = i * 0.42 * s + n * 0.2 + t * 0.00006 * (n + 1); var r = l[2] * s * (0.8 + rnd(i + n * 30) * 0.6); if (Math.abs(x) > W + r) continue; dot(c, l[0], x, y + 0.24 * s, r); if (n === 2) dot(c, l[0], x, deep, r); } c.fillStyle = l[0]; c.fillRect(-W - 0.3, y + 0.25 * s, W * 2 + 0.6, Math.max(0, deep - y - 0.25 * s)); });
+      // the wind
+      c.lineCap = 'round'; for (i = 0; i < 30; i++) { x = (rnd(i) * 2 - 1) * W; y = m - H - 1 + (rnd(i + 40) * 9 + up * 1.7) % (H * 2 + 2); c.strokeStyle = 'rgba(255,255,255,' + 0.55 * fast * rnd(i + 9) + ')'; c.lineWidth = 0.012 + rnd(i + 2) * 0.014; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 0.9 * fast); c.stroke(); }
+      // the counter, each digit in its own place so that it does not shake about
+      var hit = on(t, top, top + 160), gone = on(t, open - 90, open + 30), feet = Math.round(5280 * rise), text = (feet > 999 ? Math.floor(feet / 1000) + ',' + ('00' + feet % 1000).slice(-3) : '' + feet), size = 0.62 * s * (1 + 0.28 * Math.sin(hit * 3.14) ) * (1 - gone * gone);
+      if (gone < 1) { c.save(); c.globalAlpha = on(t, 60, 180); c.scale(size, size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; var X0 = 0, w = text.split('').map(function (q) { return q === ',' ? 0.3 : 0.68; }), all = w.reduce(function (a, b) { return a + b; }, 0);
+        [0, 1].forEach(function (pass) { X0 = -all / 2; c.font = '900 1px Archivo,Arial Black,Arial,sans-serif'; text.split('').forEach(function (q, i) { var cx = X0 + w[i] / 2; X0 += w[i]; if (!pass) { c.strokeStyle = '#0e2240'; c.lineWidth = 0.25; c.strokeText(q, cx, 0); } else { c.fillStyle = hit ? '#fec524' : '#fff'; c.fillText(q, cx, 0); } }); c.font = '900 .3px Archivo,Arial Black,Arial,sans-serif'; if (!pass) { c.lineWidth = 0.11; c.strokeText('FEET', 0, 0.68); } else { c.fillStyle = '#fff'; c.fillText('FEET', 0, 0.68); } }); c.restore(); }
+      // the sun swells over everything, and the logo is in it
+      if (t >= open) { r = 0.86 * s + swell * (Math.hypot(W, Math.abs(m) + H) + 0.5); dot(c, '#ffb52e', 0, 0, r + 0.16 * s); dot(c, '#fff3c4', 0, 0, r + 0.07 * s); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, r); c.globalCompositeOperation = 'source-over'; }
       wake(c, t, W, H, m);
     });
-    [crack + 20, fall, fall + 130, fall + 260, fall + 390, fall + 520, fall + 650, fall + 780].forEach(k.shake);
-  }, { hit: function () {}, lead: 1.3, fx: function (o, at) { function T(ms) { return at(ms / 1760); } X.crash(o, T(260), 0.3); X.noise(o, T(260), 0.1, 0.8, 'bandpass', 2600, 700); X.rumble(o, T(280), 1.1, 0.8); X.noise(o, T(440), 0.95, 0.75, 'bandpass', 260, 1500, { a: 0.6 }); X.boom(o, T(460), 0.5); times(18, function (i, n) { X.ping(o, T(520 + n * 760), 0.07 + n * 0.09); }); X.boom(o, T(1300), 0.8); X.sparkle(o, T(1360), 20, 0.7, 0.5); } });
+    k.shake(top + 10); k.shake(open + 20);
+  }, { fx: function (o, at) { function T(ms) { return at(ms / 1800); } X.rumble(o, T(120), 1.0, 0.8); X.whoosh(o, T(120), 1.0, 1.3, 200, 3000); X.noise(o, T(200), 0.85, 0.75, 'bandpass', 500, 2600, { a: 0.5 }); times(16, function (i, n) { X.ping(o, T(170 + n * 940), 0.05 + n * 0.05); }); X.crash(o, T(1090), 0.4); X.boom(o, T(1090), 0.6); X.whoosh(o, T(1300), 0.45, 0.7, 300, 2400); X.sparkle(o, T(1380), 16, 0.7, 0.4); } });
 
   // foot down in the Motor City: a speedometer as big as the screen revs through the gears, hits the red, and blows
   add('DET', 1540, function (k) {
