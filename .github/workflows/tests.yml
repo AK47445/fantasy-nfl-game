@@ -23,3 +23,5 @@ jobs:
         run: node web/tests/engine.test.js
       - name: NBA engine tests
         run: node web/tests/nba.test.js
+      - name: Notification tests
+        run: node web/tests/push.test.js

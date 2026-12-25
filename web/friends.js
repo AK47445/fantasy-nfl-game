@@ -129,6 +129,12 @@
         var tap = $('tap'); if (tap) tap.click();
         open();
       }
+      var from = new URLSearchParams(location.search).get('invite'); // opened from a notification
+      if (from) {
+        var c = new URL(location.href); c.searchParams.delete('invite'); history.replaceState(null, '', c.pathname + c.search);
+        if ($('tap')) $('tap').click();
+        accepting = from; setTimeout(function () { if (accepting) { accepting = null; R.toast('That invite is gone. Ask them to send another.'); } }, 12000);
+      }
       F.db.collection('config').doc('king').get().then(function () { kingOn = true; crownKey = ''; loadCrowns(); }, function () { /* those rules came later: no king until they're published */ });
       F.db.collection('config').doc('pics').get().then(function () { picOn = true; Object.keys(stamps).forEach(loadPic); refresh(); }, function () { /* those rules came later too */ });
       A.onUser(function () { follow(F); });
@@ -149,6 +155,7 @@
         if (uid !== id) return;
         q.docChanges().forEach(function (c) { if (c.type === 'removed') delete into[c.doc.id]; else into[c.doc.id] = c.doc.data(); });
         learn(Object.keys(into).map(function (k) { return into === pairs ? other(into[k]) : into[k].from; }), into === invites);
+        if (into === invites) takeInvite();
         if (into === pairs) { loadCrowns(); Object.keys(stamps).forEach(loadPic); }
         refresh();
       };
@@ -243,8 +250,15 @@
       $('friendsBox').hidden = true;
       return A.fb().then(function (F) {
         return F.db.collection('invites').doc(uid + '_' + u).set({ from: uid, to: u, room: code, sport: window.RND_SPORT, hard: !!R.setup.hard, at: F.FieldValue.serverTimestamp() });
-      }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); });
+      }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); if (R.pushInvite) R.pushInvite(u); });
     }).catch(function (e) { delete sent[u]; refresh(); fail(e); });
+  }
+  // An invite tapped in a notification joins by itself, as soon as it has loaded. In a draft, it waits in the bar.
+  var accepting = null;
+  function takeInvite() {
+    var v = accepting && invites[accepting + '_' + uid];
+    if (!v || Date.now() - when(v) > FRESH || !$('draft').hidden || O.room()) return;
+    var from = accepting; accepting = null; joinFrom(from);
   }
   function joinFrom(from) {
     var v = invites[from + '_' + uid]; if (!v) return;
@@ -290,6 +304,7 @@
         el.innerHTML = '<label class="field"><span>' + (me ? 'New username' : 'Pick a username') + '</span><input id="frName" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(idea) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends use it to find you.</p><p id="frMsg" class="fr-msg" aria-live="polite"></p><div class="again">' + (me ? btn('back', '', 'Cancel') : '') + btn('save', '', 'Save', 'btn') + '</div>';
       } else {
         el.innerHTML = '<div class="fr-me"><span id="frPic"></span><div class="fr-who"><b>@' + esc(me) + '</b>' + btn('rename', '', 'Change name', 'linkish') + '<span id="frPicTools"></span></div>' + btn('share', '', 'Share my link') + '</div>' +
+          (R.bellReady && R.bellReady() ? '<button type="button" class="linkish fr-bell" data-bell="open" id="frBell">🔔 Notifications</button>' : '') +
           '<label class="field" for="frAdd"><span>Add a friend</span></label><div class="fr-add"><input id="frAdd" maxlength="17" placeholder="Their username" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="' + esc(store(AKEY) || '') + '">' + btn('add', '', 'Add', 'btn') + '</div><p id="frMsg" class="fr-msg" aria-live="polite"></p><div id="frLists"></div>';
         if (store(AKEY)) { say('Tap Add to send @' + store(AKEY) + ' a friend request.'); store(AKEY, null); }
       }
@@ -448,6 +463,7 @@
     return '<span class="ava">' + (u && pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((p.name || '?')[0].toUpperCase())) + '</span>';
   };
   R.friends = {
+    accept: function (from) { accepting = from; takeInvite(); accepting = null; },
     finished: function (room, rows) {
       ended = null;
       if (!on || !uid || !me || room.uids.indexOf(uid) < 0) return;

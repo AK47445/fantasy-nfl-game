@@ -1,0 +1,10 @@
+name: streak reminders
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # twice an hour, so everyone's evening is covered whatever their time zone
+  workflow_dispatch: {}
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 --retry 2 -X POST https://ayank.org/roll-and-draft/api/remind

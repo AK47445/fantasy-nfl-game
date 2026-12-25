@@ -27,7 +27,7 @@ service cloud.firestore {
     // ---------- Friends (web/friends.js) ----------
     // Nothing is stored here. Being able to read it tells the game these rules are published, so it can show Friends.
     match /config/{name} {
-      allow get: if name in ['friends', 'king', 'pics'];
+      allow get: if name in ['friends', 'king', 'pics', 'push'];
     }
 
     // Usernames: one owner per name, one name per person. A name and its owner's profile always change together.
@@ -136,6 +136,31 @@ service cloud.firestore {
         && request.resource.data.hard is bool && request.resource.data.at == request.time
         && get(/databases/$(database)/documents/friendships/$(pairOf(request.resource.data.from, request.resource.data.to))).data.status == 'friends';
       allow delete: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
+
+    // ---------- Notifications (web/notify.js and api/) ----------
+    // The reminder job proves who it is with a key made from PUSH_SECRET. Only the key's fingerprint is here, and nobody can read these.
+    match /robots/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['key'])
+        && request.resource.data.key is string && hashing.sha256(request.resource.data.key).toBase64() == '1qv60aV5L5Nufycj7D4Cu7HT+3SjWjbU/mkDj0XzyGA=';
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    function robot() { return signedIn() && exists(/databases/$(database)/documents/robots/$(request.auth.uid)); }
+    // Where to reach someone's phones. A friend can read it only while they have an invite waiting for that person.
+    match /push/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid
+        || exists(/databases/$(database)/documents/invites/$(request.auth.uid + '_' + uid)) || robot());
+      allow create, update: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['subs']) && request.resource.data.subs is map && request.resource.data.subs.size() <= 5;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    // Time zone and daily streaks of people who want a reminder. The job can only mark that today's was sent.
+    match /reminders/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow read: if robot();
+      allow create, update: if google() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['tz', 'nfl', 'nba', 'sent']);
+      allow update: if robot() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sent']);
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // Online rooms. Anyone signed in (a guest account is fine) can look up a room by its code.

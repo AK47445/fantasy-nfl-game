@@ -899,3 +899,9 @@ body:has(.playing) footer{visibility:hidden}
 .gm-teams small{flex:none;white-space:nowrap}.gm-teams b{min-width:0}#gamesBox .panel{min-height:min(66dvh,520px)}
 @media(max-width:400px){#gamesBox{padding:12px}.gm-head{padding-left:14px}.gm-days{padding-left:14px;padding-right:14px}.gm-list{padding:0 12px 14px}.gm-list li{gap:8px;padding:10px 8px}.gm-when{width:80px;padding-left:8px}.gm-teams p{gap:8px}.gm-teams img{width:32px;height:32px}.gm-teams b{font-size:17px}}
 #gamesBox .gm-list{margin:0}
+/* notifications */
+.bellbar{display:flex;align-items:center;border-radius:6px;background:var(--panel);box-shadow:var(--shadow)}.bellbar[hidden]{display:none}
+.bellbar button:first-child{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 4px 8px 16px;border:0;background:none;color:var(--ink);font:700 16px/1.25 Archivo,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+.bellbar svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--turf);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.bellbar .x{flex:none;width:48px;height:48px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+.bell-rows{display:flex;flex-direction:column;gap:8px;margin:12px 0}.bell-rows .qhard{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border:0;border-radius:6px;background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation}.bell-rows .qh-t{flex:1;min-width:0}
+.bell-steps{margin:12px 0;padding-left:22px;line-height:1.5}.bell-steps li{margin:8px 0}#acctBell,.fr-bell{display:block;margin:12px 0 0;min-height:44px}#acctBell[hidden],.fr-bell[hidden]{display:none}

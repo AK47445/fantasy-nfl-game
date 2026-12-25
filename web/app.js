@@ -66,7 +66,7 @@
       });
     });
   }
-  function signOut() { return fb().then(function (F) { return F.auth.signOut(); }); }
+  function signOut() { return (R.pushOff ? R.pushOff() : Promise.resolve()).then(fb).then(function (F) { return F.auth.signOut(); }); }
   // Online rooms need an account, but not a Google one: guests get a quiet anonymous one.
   function ensureUser() {
     return fb().then(function (F) { return F.auth.currentUser || F.auth.signInAnonymously().then(function (c) { return c.user; }); });
@@ -93,8 +93,9 @@
     var s = stats;
     $('acctIn').innerHTML = '<div class="acct-top">' + (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '') +
       '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small></div></div>' +
-      statTiles(s) + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
+      statTiles(s) + '<button type="button" class="linkish" id="acctBell" data-bell="open" hidden>🔔 Notifications</button>' + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
+    if (R.bell) R.bell();
   });
   document.addEventListener('click', function (e) {
     if (e.target.id === 'signOutBtn') { signOut().then(function () { $('acctBox').hidden = true; R.toast('Signed out'); }); return; }
@@ -124,7 +125,7 @@
     try { localStorage.setItem(SKEY, JSON.stringify(stats)); } catch (e) {}
     renderStats();
     if (signedIn()) fb().then(function (F) {
-      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { console.warn(e); });
+      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).then(function () { if (R.dailySaved) R.dailySaved(); }).catch(function (e) { console.warn(e); });
     });
   }
   function syncStats(F) {

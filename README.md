@@ -59,6 +59,12 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 
 There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're kept on the device and in the player's own account (`users/{uid}.badges`), and people who played before badges existed get the ones their stats already prove.
 
+## Notifications
+
+Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called twice an hour by `.github/workflows/reminders.yml`. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too:
+
+`PUSH_SECRET=... node -e 'const k=require("./api/_push.js").keys();console.log(require("crypto").createHash("sha256").update(k.robot).digest("base64"))'`
+
 ## Leaving a draft
 
 **Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
