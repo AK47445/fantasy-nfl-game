@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1700, DEN: 1720, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1700, DEN: 1720, DET: 1620, GB: 1780, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -396,39 +396,42 @@
       });
       [650, 780, 910, 1040].forEach(k.shake);
     },
-    // the Lambeau Leap: under the lights and the falling snow a shadow player runs at you with the ball, leaps into the stands, right into you, and the dark opens on the logo
+    // a wall of cheese: a big knife runs round and carves the oval and the G out of it, then the cheese cracks and its wedges tumble away from the logo
     GB: function (k) {
-      var land = 1700, jump = 800, full1 = 1220, ink = '#0b1a14', flakes = times2(70, function (i) { return [rnd(i) * 2.2 - 1.1, rnd(i + 80), 0.018 + rnd(i + 40) * 0.035, 0.6 + rnd(i + 20)]; });
-      // the player from the front, his feet at 0, 0, 2.5 tall. a is the stride; j is 0 running, 1 in the air with his arms out
-      function player(c, a, j) {
-        [-1, 1].forEach(function (e) { var u = Math.max(0, Math.sin(a + (e > 0 ? 3.14 : 0))) * (1 - j), kx = e * mix(0.22, 0.42, j), ky = mix(-0.5 - u * 0.32, -0.62, j), fx = e * mix(0.2, 0.62, j), fy = mix(-0.04 - u * 0.62, -0.16 - (e > 0 ? 0.25 : 0), j); limb(c, ink, [[e * 0.15, -1], [kx, ky]], 0.27); limb(c, ink, [[kx, ky], [fx, fy]], 0.19); dot(c, ink, fx + e * 0.03, fy + 0.02, 0.13, 0.08); });
-        path(c, ink, 'M-.28 -.9L.28 -.9C.32 -1.2 .42 -1.4 .5 -1.62L-.5 -1.62C-.42 -1.4 -.32 -1.2 -.28 -.9Z'); path(c, ink, 'M-.58 -1.5C-.64 -1.82 -.4 -1.92 0 -1.92C.4 -1.92 .64 -1.82 .58 -1.5C.4 -1.42 -.4 -1.42 -.58 -1.5Z');
-        var sw = Math.sin(a) * 0.1 * (1 - j); limb(c, ink, [[-0.5, -1.62], [mix(-0.72, -0.95, j), mix(-1.22 - sw, -1.95, j)], [mix(-0.42, -1.3, j), mix(-1.02 - sw * 2, -2.3, j)]], 0.2); limb(c, ink, [[0.5, -1.62], [mix(0.74, 0.95, j), mix(-1.24, -1.95, j)], [mix(0.42, 1.28, j), mix(-1.2, -2.32, j)]], 0.2);
-        // the ball: tucked in, then held high
-        c.save(); c.translate(mix(0.4, 1.36, j), mix(-1.24, -2.5, j)); c.rotate(mix(0.7, -0.5, j)); path(c, '#ffb612', 'M-.27 0C-.14 -.2 .14 -.2 .27 0C.14 .2 -.14 .2 -.27 0Z'); limb(c, ink, [[-0.1, 0], [0.1, 0]], 0.03); c.restore();
-        dot(c, ink, 0, -2.14, 0.27, 0.29); path(c, '#ffb612', 'M-.17 -2.17C-.1 -2.12 .1 -2.12 .17 -2.17L.16 -2.09C.08 -2.05 -.08 -2.05 -.16 -2.09Z'); [-1, 1].forEach(function (e) { limb(c, ink, [[e * 0.2, -2], [e * 0.12, -1.86]], 0.07); });
-      }
-      reveal(k, full1 - 20, land + 40, '#fff,#e9f3ec 32%,#5f9a78 72%,#203731', 0.86, 460, { at: full1 + 60 });
+      var land = 1780, from = 190, done = 1010, crack = 1130, pic = img('gbrand'), G, edge, ink = '#5a2f00', cheese = '#ffc229';
+      var holes = times2(46, function (i) { return [rnd(i) * 2 - 1, rnd(i + 50) * 2 - 1, 0.07 + Math.pow(rnd(i + 90), 2) * 0.34]; });
+      reveal(k, done, land + 40, '#fff,#e9f3ec 32%,#5f9a78 72%,#203731', 1, 200, { at: done });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, r, x, y, hy = m - H * 0.02, s = Math.min(1, W / 1.7), p = on(t, 0, jump), j = ease(on(t, jump, jump + 200)), fly = Math.pow(on(t, jump, full1), 3), z = t < jump ? s * 0.32 / (1 - 0.68 * p) : s * mix(1, 15, fly), fy = mix(mix(hy + 0.12, m + H * 0.86, Math.pow(p, 2.2)), z * 1.35, ease(on(t, jump, jump + 200))), a = t / 62, g = Math.pow(on(t, full1, land), 1.5), D = Math.hypot(W, H + Math.abs(m)) + 0.5;
-        if (t < full1) {
-          sky(c, W, H, m, ['#08130f', '#17382d', '#2f6b52']);
-          // two banks of lights, the stands full of heads, and the field running up to you
-          [-1, 1].forEach(function (d) { x = d * W * 0.66; y = m - H * 0.66; poly(c, 'rgba(255,240,190,.13)', [[x - 0.5, y], [x + 0.5, y], [-d * W * 0.1 + 1.6, m + H + 0.5], [-d * W * 0.1 - 1.9, m + H + 0.5]]); limb(c, ink, [[x, y], [x, hy]], 0.09); c.fillStyle = ink; c.fillRect(x - 0.56, y - 0.3, 1.12, 0.6); for (i = 0; i < 8; i++) dot(c, '#fff3c4', x - 0.39 + i % 4 * 0.26, y - 0.13 + (i >> 2) * 0.26, 0.1); });
-          for (r = 0; r < 4; r++) { c.fillStyle = ['#1f4a3a', '#1a3f31', '#153428', '#102a20'][r]; c.fillRect(-W - 0.3, hy - 0.75 + r * 0.19, W * 2 + 0.6, 1); for (i = 0; i < 46; i++) { x = ((i + r % 2 * 0.5) / 45 * 2 - 1) * (W + 0.2); if (Math.abs(x) < W + 0.1) dot(c, i * 7 % 5 === r % 5 ? '#ffb612' : ['#1f4a3a', '#1a3f31', '#153428', '#102a20'][r], x, hy - 0.77 + r * 0.19 - Math.abs(Math.sin(t / 110 + i * 1.7 + r)) * 0.05, 0.075); } }
-          c.fillStyle = '#e6f0ea'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 3); for (i = 0; i < 9; i++) { var q = 0.25 / (1 - ((i + t / 260 % 1) / 9) * 0.97); y = hy + q * 0.62; c.fillStyle = '#c3d8cb'; c.fillRect(-W - 0.3, y, W * 2 + 0.6, 0.07 * q); } [-1, 1].forEach(function (d) { poly(c, '#c3d8cb', [[d * 0.35, hy], [d * 0.4, hy], [d * 3.6, m + H + 0.4], [d * 3.3, m + H + 0.4]]); });
-          // his shadow and the snow he kicks up, then him
-          if (t < jump) { dot(c, 'rgba(11,26,20,.25)', 0, fy + 0.02, z * 0.7, z * 0.12); for (i = 0; i < 8; i++) { var u = (t / 230 + i / 8) % 1; dot(c, '#fff', (i % 2 ? 1 : -1) * z * (0.25 + u * 0.7), fy - Math.sin(u * 3.14) * z * 0.35, z * 0.11 * (1 - u) + 0.01); } }
-          c.save(); c.translate(Math.sin(a) * 0.03 * z * (1 - j), fy - Math.abs(Math.sin(a)) * 0.1 * z * (1 - j)); c.scale(z, z); c.rotate(-0.1 * j); player(c, a, j); c.restore();
-          c.globalAlpha = on(t, full1 - 70, full1 - 10); full(c, W, H, m, ink); c.globalAlpha = 1;
-        } else {
-          // the dark opens in the shape of the logo's oval, with a gold rim
-          full(c, W, H, m, ink); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, g * D * 1.5, g * D * 1.02); c.globalCompositeOperation = 'source-over'; c.strokeStyle = '#ffb612'; c.lineWidth = 0.05 + g * 0.35; c.beginPath(); c.ellipse(0, 0, g * D * 1.5, g * D * 1.02, 0, 0, 7); if (g) c.stroke();
+        var i, size = k.size / k.unit, big = Math.min(2.15, (W * 2 - 0.3) / size, (H * 2 - 0.6) / size / 0.655), z = mix(big, 1, ease(on(t, done - 10, crack + 40))), w = size * z, rx = w / 2, ry = rx * 0.655, p = ease(on(t, from, done)) * 0.85 + on(t, from, done) * 0.15, a0 = -1.2, a = a0 + p * 6.2832, D = Math.hypot(W, H + Math.abs(m)) + 0.5, g = Math.pow(on(t, crack + 20, land), 1.55), n = 9, cy = m * (1 - ease(on(t, done - 10, crack + 40))) * 0.6;
+        G = G || flat(pic, cheese); edge = edge || flat(pic, ink);
+        function wall(way) { // way: only the holes near this wedge
+          full(c, W + 2, H + 2, m, cheese); holes.forEach(function (h) { var x = h[0] * (W + 0.1), y = m + h[1] * H, q = Math.hypot(x / (rx + h[2]), (y - cy) / (ry + h[2])); if (q < 1.12 || way !== undefined && x * Math.cos(way) + y * Math.sin(way) < Math.hypot(x, y) * 0.75 - h[2]) return; dot(c, '#d98a0c', x, y, h[2]); dot(c, '#eda31a', x + h[2] * 0.1, y + h[2] * 0.13, h[2] * 0.84); }); c.fillStyle = '#ffdc6e'; c.fillRect(-W - 1, m - H - 0.5, W * 2 + 2, 0.62);
         }
-        flakes.forEach(function (f) { y = m - H - 0.1 + (f[1] + t / 1000 * f[3]) % 1 * (H * 2 + 0.2); x = f[0] * W + Math.sin(t / 300 + f[1] * 9) * 0.1; if (!g || Math.hypot(x / 1.5, y / 1.02) > g * D) dot(c, '#fff', x, y, f[2]); });
+        // the carving: everything the knife has passed is cut deep, only the G still stands up
+        function carving() {
+          if (!p) return; c.save(); c.translate(0, cy); if (p < 1) { c.beginPath(); c.moveTo(0, 0); for (var j = 0; j <= 40; j++) { var b = a0 + (a - a0) * j / 40; c.lineTo(Math.cos(b) * 9, Math.sin(b) * 9 * 0.655); } c.closePath(); c.clip(); }
+          dot(c, ink, 0, 0, rx * 1.035, ry * 1.05); dot(c, '#8f4f04', 0, 0, rx, ry); c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.clip(); dot(c, '#b96c08', 0.02 * w, 0.045 * w, rx, ry); if (G) { put(c, edge, 1, 0, 0.012 * w, 0.028 * w, w, 0, 1); put(c, G, 1, 0, 0, 0, w, 0, 1); } c.restore(); c.restore();
+        }
+        if (t < crack + 20) { wall(); carving(); }
+        else for (i = 0; i < n; i++) { // wedges
+          var b0 = i / n * 6.2832 + 0.2 + rnd(i) * 0.25, b1 = (i + 1) / n * 6.2832 + 0.2 + rnd((i + 1) % n) * 0.25, mid = (b0 + b1) / 2, r = g * (D + 2.6); c.save(); c.translate(Math.cos(mid) * r, Math.sin(mid) * r + g * g * 0.8); c.translate(Math.cos(mid) * 2, Math.sin(mid) * 2); c.rotate((rnd(i + 4) - 0.5) * 1.8 * g); c.translate(-Math.cos(mid) * 2, -Math.sin(mid) * 2);
+          function wedge() { c.beginPath(); c.moveTo(0, 0); for (var j = 0; j <= 6; j++) { var b = mix(b0, b1, j / 6); c.lineTo(Math.cos(b) * (D + 1.5), Math.sin(b) * (D + 1.5)); } c.closePath(); }
+          c.save(); wedge(); c.clip(); wall(mid); c.restore(); wedge(); c.strokeStyle = ink; c.lineWidth = 0.05 + g * 0.05; c.lineJoin = 'round'; c.stroke(); c.restore();
+        }
+        // the cracks run out from the carving
+        var q = on(t, crack - 70, crack + 20); if (q && t < crack + 20) for (i = 0; i < n; i++) { var b2 = i / n * 6.2832 + 0.2 + rnd(i) * 0.25; limb(c, ink, times2(7, function (j, v) { var r = mix(0.9 * rx, D + 0.5, v * q); return [Math.cos(b2) * r - (j % 2 ? 0.05 : -0.05) * Math.sin(b2), cy + Math.sin(b2) * r + (j % 2 ? 0.05 : -0.05) * Math.cos(b2)]; }), 0.05); }
+        // the window onto the logo itself, which is exactly where the carving was
+        var see = on(t, done + 60, crack + 40); if (see && t < crack + 20) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = see * see; dot(c, '#000', 0, cy, rx * 1.01, ry * 1.01); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        // curls of cheese fly off the blade
+        for (i = 0; i < 34; i++) { var at0 = from + i / 34 * (done - from), u = on(t, at0, Math.min(at0 + 420, crack + 60)); if (!u || u === 1) continue; var pa = a0 + (ease(on(at0, from, done)) * 0.85 + on(at0, from, done) * 0.15) * 6.2832, x = Math.cos(pa) * rx + Math.cos(pa + 0.6) * u * 1.3 * (0.5 + rnd(i)), y = cy + Math.sin(pa) * ry + Math.sin(pa + 0.6) * u * 0.9 - Math.sin(u * 3.14) * 0.35 + u * u * 1.6; c.save(); c.translate(x, y); c.rotate(i + u * 9); c.strokeStyle = ink; c.lineWidth = 0.13; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 0.11 + rnd(i + 6) * 0.08, 0, 3.9); c.stroke(); c.strokeStyle = i % 2 ? '#ffe28a' : '#ffd04a'; c.lineWidth = 0.075; c.stroke(); c.restore(); }
+        // the knife: its tip on the cut, its handle off towards you at the lower right
+        var inn = out(on(t, 30, from)), away = Math.pow(on(t, done, done + 170), 1.6); if (away < 1) {
+          c.save(); c.translate(mix(W + 1.5, Math.cos(a) * rx, inn) + away * (W + 3), mix(m + H, cy + Math.sin(a) * ry, inn) + away * 2); c.rotate(0.62 + Math.sin(a) * 0.16 + Math.sin(t / 28) * 0.025); c.scale(Math.min(1, W / 2.4) * 1.15, Math.min(1, W / 2.4) * 1.15);
+          var blade = 'M0 0C.35 -.34 .9 -.46 1.5 -.46L2.5 -.46L2.5 .12L.5 .12C.3 .12 .12 .08 0 0Z'; c.save(); c.lineJoin = 'round'; path(c, '#22323a', blade); c.strokeStyle = '#22323a'; c.lineWidth = 0.1; c.stroke(PATHS[blade]); path(c, '#e6edf0', blade); path(c, '#b3c1c8', 'M0 0C.12 .08 .3 .12 .5 .12L2.5 .12L2.5 -.06L.7 -.06C.4 -.06 .2 -.04 0 0Z'); limb(c, '#0f231c', [[2.55, -0.17], [4.4, -0.17]], 0.6); limb(c, '#2a5c48', [[2.55, -0.17], [4.4, -0.17]], 0.44); [2.85, 3.4, 3.95].forEach(function (x) { dot(c, '#ffb612', x, -0.17, 0.07); }); c.restore(); c.restore();
+        }
         wake(c, t, W, H, m);
       });
-      k.shake(jump); k.shake(full1 - 40);
+      k.shake(from); k.shake(crack); k.shake(crack + 80);
     },
     // a red cape waves across the whole screen and the shadow of a bull charges at you behind it, bigger and bigger, until it hits the cape and rips it apart from the middle, and the logo is there
     HOU: function (k) {
