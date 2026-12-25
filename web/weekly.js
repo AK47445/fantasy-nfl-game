@@ -20,6 +20,7 @@
   /* ---------- this week's games ---------- */
   function loadWeek() {
     return getJSON(API + 'scoreboard').then(function (j) {
+      R.liveJson = j; if (R.live) R.live(j);
       var type = j.season && j.season.type; // 2 regular season, 3 playoffs
       var games = (j.events || []).map(function (ev) {
         var c = ev.competitions[0], t = c.competitors;

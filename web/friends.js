@@ -2,10 +2,12 @@
    Needs a Google sign-in, so a username follows its owner between devices and can't be lost with a guest account.
    Database (rules in firestore.rules):
      usernames/{name}      {uid}                      who has a name; made together with the profile, so names are unique
-     profiles/{uid}        {username}                 all that other players can see
+     profiles/{uid}        {username, pic}            all that other players can see; pic changes whenever the picture does
+     avatars/{uid}         {img}                      a small square JPEG as text. Only its owner and their friends can read it
      friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts.
                            {w0, w1, ties, last}       their record: wins for uids[0], for uids[1], ties, and the last game counted
        /games/{game}       {winner, sport, hard}      one per online draft they both played, so no draft counts twice
+     standings/{uid}       {w, l, t, pair, last}      everyone's wins, losses and ties against all their friends, for who's the king
      invites/{from_to}     {from, to, room, sport}    one per pair, so inviting again replaces the last one
    Until those rules are published the reads are refused, and everything here stays hidden. */
 (function () {
@@ -15,7 +17,8 @@
   var A = R.app, O = R.online, esc = R.esc;
   var $ = function (id) { return document.getElementById(id); };
   var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
-  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null;
+  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '';
+  var picOn = false, stamps = {}, pics = {}, PICS = 'rnd-pics', JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/; // stamps: uid -> the profile's pic number. pics: uid -> image
   // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
 
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
@@ -46,10 +49,74 @@
     if (!need.length) return Promise.resolve();
     return A.fb().then(function (F) {
       return Promise.all(need.map(function (u) {
-        return F.db.collection('profiles').doc(u).get().then(function (d) { names[u] = d.exists ? d.data().username : ''; }, function () { if (!names[u]) delete names[u]; });
+        return F.db.collection('profiles').doc(u).get().then(function (d) { names[u] = d.exists ? d.data().username : ''; stamps[u] = d.exists && d.data().pic || 0; loadPic(u); }, function () { if (!names[u]) delete names[u]; });
       }));
     }).then(refresh);
   }
+
+  /* ---------- profile pictures ---------- */
+  // Pictures are kept on this phone too, and only fetched again when the number in the profile changes.
+  function kept() { try { return JSON.parse(localStorage.getItem(PICS)) || {}; } catch (e) { return {}; } }
+  function keep1(u, n, img) {
+    var k = kept(); delete k[u]; if (img) k[u] = [n, img];
+    var ids = Object.keys(k); while (ids.length > 40) delete k[ids.shift()];
+    try { localStorage.setItem(PICS, JSON.stringify(k)); } catch (e) {}
+  }
+  function loadPic(u) {
+    var n = stamps[u], had = pics[u];
+    if (!picOn || !uid) return;
+    if (!n) { if (had) { delete pics[u]; keep1(u); shown(u); } return; }
+    if (had && had.n === n) return;
+    if (u !== uid && !(pairs[pairId(uid, u)] && pairs[pairId(uid, u)].status === 'friends')) return; // friends only
+    var k = kept()[u];
+    if (k && k[0] === n && JPEG.test(k[1])) { pics[u] = { n: n, img: k[1] }; shown(u); return; }
+    A.fb().then(function (F) { return F.db.collection('avatars').doc(u).get(); }).then(function (d) {
+      var img = d.exists && d.data().img;
+      if (stamps[u] !== n || !JPEG.test(img)) return; // nothing but a plain picture ever reaches the page
+      pics[u] = { n: n, img: img }; keep1(u, n, img); shown(u);
+    }).catch(function (e) { console.warn('no picture', e); });
+  }
+  function shown(u) { if (u === uid && R.renderAcct) R.renderAcct(); refresh(); }
+  function face(u) { return '<span class="ava">' + (pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((names[u] || '?')[0].toUpperCase())) + '</span>'; }
+  // Any photo becomes a 192px square from its middle. Drawing it again also leaves out where it was taken.
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var c = document.createElement('canvas'), w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h), out;
+        c.width = c.height = 192;
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 192, 192); x.imageSmoothingQuality = 'high';
+        x.drawImage(img, (w - side) / 2, h > w ? (h - side) * 0.35 : 0, side, side, 0, 0, 192, 192); // faces sit a bit above the middle of a tall photo
+        URL.revokeObjectURL(url);
+        for (var q = 0.86; q > 0.3; q -= 0.12) { out = c.toDataURL('image/jpeg', q); if (out.length < 22000) break; }
+        if (JPEG.test(out) && out.length < 30000) ok(out); else no(new Error('That picture couldn\'t be used. Try another.'));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('That file isn\'t a picture this phone can open. Try another.')); };
+      img.src = url;
+    });
+  }
+  function savePic(img) {
+    var id = uid, n = img ? Date.now() : 0;
+    return A.fb().then(function (F) {
+      var b = F.db.batch(), ref = F.db.collection('avatars').doc(id);
+      if (img) b.set(ref, { img: img }); else b.delete(ref);
+      b.set(F.db.collection('profiles').doc(id), n ? { username: me, pic: n } : { username: me });
+      return b.commit();
+    }).then(function () {
+      if (uid !== id) return;
+      stamps[id] = n; if (img) pics[id] = { n: n, img: img }; else delete pics[id];
+      keep1(id, n, img); shown(id);
+    });
+  }
+  var picker = document.createElement('input');
+  picker.type = 'file'; picker.accept = 'image/*'; picker.hidden = true; picker.id = 'picFile';
+  document.body.appendChild(picker);
+  picker.addEventListener('change', function () {
+    var f = picker.files && picker.files[0]; picker.value = '';
+    if (!f || !uid || !me) return;
+    say('Saving your picture…');
+    shrink(f).then(savePic).then(function () { say('Looking good. Friends can see your picture now.'); }, function (e) { if (e.code) console.warn(e); say(!e.code && e.message || 'Couldn\'t save your picture. Check your connection and try again.', true); });
+  });
 
   /* ---------- start: are the rules in place, and who's signed in ---------- */
   A.fb().then(function (F) {
@@ -62,6 +129,14 @@
         var tap = $('tap'); if (tap) tap.click();
         open();
       }
+      var from = new URLSearchParams(location.search).get('invite'); // opened from a notification
+      if (from) {
+        var c = new URL(location.href); c.searchParams.delete('invite'); history.replaceState(null, '', c.pathname + c.search);
+        if ($('tap')) $('tap').click();
+        accepting = from; setTimeout(function () { if (accepting) { accepting = null; R.toast('That invite is gone. Ask them to send another.'); } }, 12000);
+      }
+      F.db.collection('config').doc('king').get().then(function () { kingOn = true; crownKey = ''; loadCrowns(); }, function () { /* those rules came later: no king until they're published */ });
+      F.db.collection('config').doc('pics').get().then(function () { picOn = true; Object.keys(stamps).forEach(loadPic); refresh(); }, function () { /* those rules came later too */ });
       A.onUser(function () { follow(F); });
       follow(F);
       refresh();
@@ -72,7 +147,7 @@
     var id = A.signedIn() ? A.user.uid : null;
     if (id === uid) { refresh(); return; }
     off.forEach(function (fn) { fn(); }); off = [];
-    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {};
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {};
     refresh();
     if (!uid) return;
     function keep(into) {
@@ -80,13 +155,50 @@
         if (uid !== id) return;
         q.docChanges().forEach(function (c) { if (c.type === 'removed') delete into[c.doc.id]; else into[c.doc.id] = c.doc.data(); });
         learn(Object.keys(into).map(function (k) { return into === pairs ? other(into[k]) : into[k].from; }), into === invites);
+        if (into === invites) takeInvite();
+        if (into === pairs) { loadCrowns(); Object.keys(stamps).forEach(loadPic); }
         refresh();
       };
     }
     function lost(e) { console.warn('friends stopped updating', e); }
-    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; refresh(); }, lost));
+    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; stamps[id] = d.exists && d.data().pic || 0; loadPic(id); refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
     off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
+  }
+
+  /* ---------- who's the king: you and your friends, by wins against friends ---------- */
+  // Read again when a friend is added or a draft gets counted, and each time the Friends screen opens.
+  function loadCrowns(fresh) {
+    if (!kingOn || !uid) return;
+    var id = uid, all = [uid].concat(friends().slice(0, 50)), key = Object.keys(pairs).sort().map(function (k) { return k + pairs[k].status + pairs[k].last; }).join();
+    if (!fresh && key === crownKey) return;
+    crownKey = key;
+    A.fb().then(function (F) {
+      return Promise.all(all.map(function (u) { return F.db.collection('standings').doc(u).get().then(function (d) { if (uid === id) crowns[u] = d.exists ? d.data() : {}; }, function () {}); }));
+    }).then(refresh);
+  }
+  function table() {
+    var rows = [uid].concat(friends()).filter(function (u) { return crowns[u] && names[u]; }).map(function (u) {
+      var c = crowns[u], w = c.w || 0, l = c.l || 0, t = c.t || 0, n = w + l + t;
+      return { u: u, w: w, n: n, rate: n ? w / n : 0, text: n ? w + '–' + l + (t ? '–' + t : '') : 'No games' };
+    });
+    function better(a, b) { return b.w - a.w || b.rate - a.rate || b.n - a.n; }
+    rows.sort(function (a, b) { return better(a, b) || names[a.u].localeCompare(names[b.u]); });
+    rows.forEach(function (r, i) { r.place = i && !better(rows[i - 1], r) ? rows[i - 1].place : i + 1; });
+    rows.top = rows.filter(function (r) { return r.place === 1 && r.w; });
+    return rows;
+  }
+  function kingLine(rows) {
+    var top = rows.top;
+    return !top.length ? 'The crown is up for grabs' : top.length > 1 ? 'Tied for the crown' : top[0].u === uid ? 'You\'re the king' : at(top[0].u) + ' is the king';
+  }
+  function kingHTML() {
+    if (!kingOn || !friends().length) return '';
+    var rows = table();
+    if (rows.length < 2) return '';
+    return '<h3 class="king">👑 ' + kingLine(rows) + '</h3><ol class="lboard">' + rows.map(function (r) {
+      return '<li' + (r.u === uid ? ' class="me"' : '') + '><span class="rk">' + (rows.top.indexOf(r) >= 0 ? '👑' : r.place) + '</span>' + face(r.u) + '<b>' + at(r.u) + '</b>' + (r.n ? '<small>' + Math.round(r.rate * 100) + '% wins</small>' : '') + '<span class="pt' + (r.n ? '' : ' none') + '">' + r.text + '</span></li>';
+    }).join('') + '</ol><p class="fr-note">' + (rows.top.length ? 'Most wins in online drafts against friends. Win rate breaks a tie.' : 'Beat a friend in an online draft to take it.') + '</p>';
   }
 
   /* ---------- the things you can do ---------- */
@@ -101,7 +213,7 @@
         var b = F.db.batch();
         if (me) b.delete(F.db.collection('usernames').doc(me));
         b.set(ref, { uid: uid });
-        b.set(F.db.collection('profiles').doc(uid), { username: name });
+        b.set(F.db.collection('profiles').doc(uid), stamps[uid] ? { username: name, pic: stamps[uid] } : { username: name });
         return b.commit();
       });
     });
@@ -138,8 +250,15 @@
       $('friendsBox').hidden = true;
       return A.fb().then(function (F) {
         return F.db.collection('invites').doc(uid + '_' + u).set({ from: uid, to: u, room: code, sport: window.RND_SPORT, hard: !!R.setup.hard, at: F.FieldValue.serverTimestamp() });
-      }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); });
+      }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); if (R.pushInvite) R.pushInvite(u); });
     }).catch(function (e) { delete sent[u]; refresh(); fail(e); });
+  }
+  // An invite tapped in a notification joins by itself, as soon as it has loaded. In a draft, it waits in the bar.
+  var accepting = null;
+  function takeInvite() {
+    var v = accepting && invites[accepting + '_' + uid];
+    if (!v || Date.now() - when(v) > FRESH || !$('draft').hidden || O.room()) return;
+    var from = accepting; accepting = null; joinFrom(from);
   }
   function joinFrom(from) {
     var v = invites[from + '_' + uid]; if (!v) return;
@@ -158,12 +277,18 @@
   box.className = 'modal'; box.id = 'friendsBox'; box.hidden = true;
   box.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="friendsT"><button type="button" class="x fr-x" data-fr="close" aria-label="Close">×</button><h2 id="friendsT">Friends</h2><div id="friendsIn"></div></div>';
   document.body.appendChild(box);
-  function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); } refresh(); }
+  function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li><span class="ava">' + esc((names[u] || '?')[0].toUpperCase()) + '</span><b>' + at(u) + (recordText(u) ? '<small>' + recordText(u) + '</small>' : '') + '</b>' + buttons + '</li>'; }
+  function row(u, buttons) { return '<li>' + face(u) + '<b>' + at(u) + (recordText(u) ? '<small>' + recordText(u) + '</small>' : '') + '</b>' + buttons + '</li>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
+
+  function myPic() {
+    var has = !!pics[uid];
+    draw($('frPic'), picOn ? '<button type="button" class="pic-btn" data-fr="pic" aria-label="' + (has ? 'Change your picture' : 'Add a picture') + '">' + face(uid) + '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></i></button>' : '');
+    draw($('frPicTools'), picOn ? btn('pic', '', has ? 'Change picture' : 'Add a picture', 'linkish') + (has ? btn('nopic', '', 'Remove', 'linkish') : '') : '');
+  }
 
   // The frame (with its text boxes) is only redrawn when the screen changes; the lists under it redraw on every update.
   function renderPanel() {
@@ -178,14 +303,17 @@
         var idea = me || clean(A.firstName(A.user)).replace(/[^a-z0-9_]/g, '').slice(0, 16);
         el.innerHTML = '<label class="field"><span>' + (me ? 'New username' : 'Pick a username') + '</span><input id="frName" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(idea) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends use it to find you.</p><p id="frMsg" class="fr-msg" aria-live="polite"></p><div class="again">' + (me ? btn('back', '', 'Cancel') : '') + btn('save', '', 'Save', 'btn') + '</div>';
       } else {
-        el.innerHTML = '<div class="fr-me"><div><b>@' + esc(me) + '</b>' + btn('rename', '', 'Change', 'linkish') + '</div>' + btn('share', '', 'Share my link') + '</div>' +
+        el.innerHTML = '<div class="fr-me"><span id="frPic"></span><div class="fr-who"><b>@' + esc(me) + '</b>' + btn('rename', '', 'Change name', 'linkish') + '<span id="frPicTools"></span></div>' + btn('share', '', 'Share my link') + '</div>' +
+          (R.bellReady && R.bellReady() ? '<button type="button" class="linkish fr-bell" data-bell="open" id="frBell">🔔 Notifications</button>' : '') +
           '<label class="field" for="frAdd"><span>Add a friend</span></label><div class="fr-add"><input id="frAdd" maxlength="17" placeholder="Their username" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="' + esc(store(AKEY) || '') + '">' + btn('add', '', 'Add', 'btn') + '</div><p id="frMsg" class="fr-msg" aria-live="polite"></p><div id="frLists"></div>';
         if (store(AKEY)) { say('Tap Add to send @' + store(AKEY) + ' a friend request.'); store(AKEY, null); }
       }
     }
     if (now !== 'main') return;
+    myPic();
     var pals = friends(), met = played().filter(function (u) { return u !== uid && names[u] && !known(u); });
     var html = group('Wants to be friends', asking(), function (u) { return btn('accept', u, 'Accept', 'btn', 'Accept @' + names[u]) + btn('drop', u, '×', 'x', 'Decline @' + names[u]); }) +
+      kingHTML() +
       group('Your friends', pals, function (u) { return sure === u ? btn('drop', u, 'Remove?', 'ghost pal-sure') : inviteBtn(u) + btn('sure', u, '×', 'x', 'Remove @' + names[u]); }) +
       (pals.length ? '' : '<p class="fr-empty">No friends yet. Type a username above, or tap <b>Share my link</b> and send it to someone.</p>') +
       group('Played with', met, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
@@ -223,22 +351,36 @@
       if (inv) html = '<div><b>' + at(inv.from) + ' invited you to play</b><small>' + (inv.sport === 'nba' ? 'NBA' : 'NFL') + ' draft' + (inv.hard ? ' · Hard mode' : '') + '</small></div>' + btn('join', inv.from, 'Join', 'btn') + btn('later', inv.from + inv.room, '×', 'x', 'Not now');
       else if (ask && box.hidden) html = '<div><b>' + at(ask) + ' wants to be friends</b></div>' + btn('accept', ask, 'Accept', 'btn') + btn('later', ask, '×', 'x', 'Not now');
     }
-    draw(bar, html);
+    draw(bar, html && html.replace('<div>', face(inv ? inv.from : ask) + '<div>'));
     if (bar.hidden !== !html) bar.hidden = !html;
   }
   setInterval(function () { if (on) renderBar(); }, 1000); // the bar waits for a draft to end, and old invites run out
 
   /* ---------- the tile on the main menu ---------- */
   var tile = document.createElement('button');
-  tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mPals'; tile.hidden = true; tile.setAttribute('data-fr', 'open');
-  tile.innerHTML = '<i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6M19 6v6M16 9h6"/></svg></i><span><b>Friends</b><small id="mPalsSub"></small></span><em id="mPalsTag"></em>';
-  var after = $('mJoin') && $('mJoin').parentNode;
-  if (after) after.parentNode.insertBefore(tile, after.nextSibling);
+  tile.type = 'button'; tile.id = 'mPals'; tile.hidden = true; tile.setAttribute('data-fr', 'open');
+  tile.innerHTML = 'Friends<em id="mPalsTag"></em>';
+  if ($('fBtns')) $('fBtns').appendChild(tile);
+  var plain = $('mPalsSub') ? $('mPalsSub').textContent : '';
+  // you and your friends in a row, the king wearing the crown. Tapping a friend invites them.
+  function crewHTML(rows) {
+    var king = rows && rows.top.length === 1 ? rows.top[0].u : null;
+    function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : at(u)) + '</span>'; }
+    var ids = friends().sort(function (a, b) { return (b === king) - (a === king); });
+    return '<button type="button" data-fr="open" aria-label="You. Open Friends">' + one(uid) + '</button>' + ids.slice(0, 12).map(function (u) {
+      return '<button type="button" data-fr="invite" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="Invite @' + esc(names[u] || '') + ' to play">' + one(u) + '</button>';
+    }).join('') + '<button type="button" data-fr="open" aria-label="Add a friend"><span class="ava plus">+</span><span class="cr-n">Add</span></button>';
+  }
   function renderTile() {
     if (tile.hidden !== !on) tile.hidden = !on;
     if (!on) return;
     var n = friends().length, a = asking().length;
-    var sub = uid && me ? (n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap to invite one to a draft.' : 'You\'re @' + me + '. Add friends and invite them in one tap.') : 'Pick a username, add friends, and invite them in one tap.';
+    var rows = uid && me && kingOn && n ? table() : null, one = rows && rows.top.length === 1 ? rows.top[0].u : null;
+    if (one === uid && one && R.badge) R.badge('king');
+    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their face to challenge them.')
+      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to invite them to a draft.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
+    var crew = $('crew');
+    if (crew) { var show = !!(uid && me); if (show) draw(crew, crewHTML(rows)); if (crew.hidden !== !show) crew.hidden = !show; }
     var tag = a ? a + ' new' : '';
     if ($('mPalsSub').textContent !== sub) $('mPalsSub').textContent = sub;
     if ($('mPalsTag').textContent !== tag) $('mPalsTag').textContent = tag;
@@ -254,6 +396,10 @@
       up[win === 'tie' ? 'ties' : win === p.uids[0] ? 'w0' : 'w1'] = F.FieldValue.increment(1);
       b.set(ref.collection('games').doc(game.id), { winner: win, sport: game.sport, hard: game.hard, at: F.FieldValue.serverTimestamp() });
       b.update(ref, up);
+      if (kingOn) p.uids.forEach(function (x) {
+        var inc = function (yes) { return F.FieldValue.increment(yes ? 1 : 0); };
+        b.set(F.db.collection('standings').doc(x), { w: inc(win === x), l: inc(win !== x && win !== 'tie'), t: inc(win === 'tie'), pair: id, last: game.id }, { merge: true });
+      });
       return b.commit();
     }).catch(function () { /* the other phone counted it first */ });
   }
@@ -263,7 +409,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'h2h'; }
     var share = $('winner').querySelector('.sharebar'); // it's added after this first runs
     if (!el.parentNode || (share && el.nextElementSibling !== share && !(el.nextElementSibling || {}).id)) $('winner').insertBefore(el, share);
-    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join(''));
+    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join('') + (kingOn && table().top.length === 1 ? '<p><span>👑 ' + kingLine(table()) + '</span></p>' : ''));
   }
 
   function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); renderRecord(); }
@@ -293,6 +439,8 @@
     else if (what === 'rename') { view = 'name'; refresh(); $('frName').focus(); }
     else if (what === 'back') { view = ''; refresh(); }
     else if (what === 'share') share();
+    else if (what === 'pic') picker.click();
+    else if (what === 'nopic') savePic(null).then(function () { say('Picture removed.'); }, fail);
     else if (what === 'accept') accept(u).then(function () { R.toast('You\'re now friends with @' + names[u]); }).catch(fail);
     else if (what === 'ask') request(u).then(R.toast).catch(fail);
     else if (what === 'sure') { sure = u; refresh(); setTimeout(function () { if (sure === u) { sure = null; refresh(); } }, 4000); }
@@ -307,7 +455,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; refresh(); } });
 
   /* ---------- what online.js tells us ---------- */
+  // Faces next to the names at the end of a draft. If nobody playing has a picture, nobody gets a circle.
+  function whose(p) { return p.isAi ? null : R.isOnline() ? O.uidOf(p) : R.hooks.only && R.hooks.only() === p ? uid : null; }
+  R.hooks.face = function (p) {
+    if (!picOn || !uid || !R.G || !R.G.participants.some(function (x) { return pics[whose(x)]; })) return '';
+    var u = whose(p);
+    return '<span class="ava">' + (u && pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((p.name || '?')[0].toUpperCase())) + '</span>';
+  };
   R.friends = {
+    accept: function (from) { accepting = from; takeInvite(); accepting = null; },
     finished: function (room, rows) {
       ended = null;
       if (!on || !uid || !me || room.uids.indexOf(uid) < 0) return;
@@ -326,6 +482,9 @@
       return all;
     },
     room: renderRoom,
+    face: face,
+    has: function (u) { return !!pics[u]; },
+    mine: function () { return uid && pics[uid] ? pics[uid].img : ''; },
     // the lobby closed or the draft started: take back invites nobody can use any more
     over: function (code) { Object.keys(sent).forEach(function (u) { if (sent[u] === code) clearInvite(uid, u); }); sent = {}; },
     played: function (uids) {

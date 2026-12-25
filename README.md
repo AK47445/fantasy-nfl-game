@@ -53,13 +53,25 @@ After a roll, each player's card has a button for every open spot they fit, and 
 
 Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
 
+## Main menu
+
+`web/home.js` builds it. A team rolls by itself at the top and shows its three best players; tap the logo to roll again. Under it: Draft your team (CPU level and Hard mode are behind Options), friends, the daily challenge with its countdown, your streak and today's top score, and the weekly league. `web/live.js` shows the day's real games with logos to swipe through, the full schedule in a pop-up when one is tapped, and the top performers while games are on. It comes from ESPN's public scoreboard and hides itself when there's nothing.
+
+There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're kept on the device and in the player's own account (`users/{uid}.badges`), and people who played before badges existed get the ones their stats already prove.
+
+## Notifications
+
+Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called twice an hour by `.github/workflows/reminders.yml`. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too, with and without a `=` at the end:
+
+`PUSH_SECRET=... node -e 'const k=require("./api/_push.js").keys();console.log(require("crypto").createHash("sha256").update(k.robot).digest("base64url"))'`
+
 ## Leaving a draft
 
 **Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
 
 ## Friends
 
-Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other, and the daily leaderboard has a Friends tab. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
+Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other and toward who's the king (most wins among you and your friends), and the daily leaderboard has a Friends tab. Players can add a profile picture, shrunk to a small square on their phone and shown only to friends. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
 
 ## Hard mode
 

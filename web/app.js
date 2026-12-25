@@ -66,7 +66,7 @@
       });
     });
   }
-  function signOut() { return fb().then(function (F) { return F.auth.signOut(); }); }
+  function signOut() { return (R.pushOff ? R.pushOff() : Promise.resolve()).then(fb).then(function (F) { return F.auth.signOut(); }); }
   // Online rooms need an account, but not a Google one: guests get a quiet anonymous one.
   function ensureUser() {
     return fb().then(function (F) { return F.auth.currentUser || F.auth.signInAnonymously().then(function (c) { return c.user; }); });
@@ -74,12 +74,13 @@
 
   /* ---------- header button and account box ---------- */
   var acct = $('acctBtn');
+  function myFace() { return R.friends && R.friends.mine() || user.photoURL; } // the picture they added, or their Google one
   function renderAcct() {
     acct.hidden = false;
     if (signedIn()) {
       acct.classList.add('in');
       var fn = firstName(user);
-      acct.innerHTML = (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((fn || '?')[0]) + '</i>') + '<span>' + esc(fn) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      acct.innerHTML = (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((fn || '?')[0]) + '</i>') + '<span>' + esc(fn) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
       acct.title = 'Signed in as ' + (user.displayName || '');
     } else {
       acct.classList.remove('in');
@@ -90,10 +91,11 @@
   acct.addEventListener('click', function () {
     if (!signedIn()) { signIn().catch(function () {}); return; }
     var s = stats;
-    $('acctIn').innerHTML = '<div class="acct-top">' + (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '') +
+    $('acctIn').innerHTML = '<div class="acct-top">' + (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '') +
       '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small></div></div>' +
-      statTiles(s) + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
+      statTiles(s) + '<button type="button" class="linkish" id="acctBell" data-bell="open" hidden>🔔 Notifications</button>' + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
+    if (R.bell) R.bell();
   });
   document.addEventListener('click', function (e) {
     if (e.target.id === 'signOutBtn') { signOut().then(function () { $('acctBox').hidden = true; R.toast('Signed out'); }); return; }
@@ -123,13 +125,16 @@
     try { localStorage.setItem(SKEY, JSON.stringify(stats)); } catch (e) {}
     renderStats();
     if (signedIn()) fb().then(function (F) {
-      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { console.warn(e); });
+      F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).then(function () { if (R.dailySaved) R.dailySaved(); }).catch(function (e) { console.warn(e); });
     });
   }
   function syncStats(F) {
     return F.db.collection('users').doc(user.uid).get().then(function (d) {
       if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
+      var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
+      Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
+      keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
   }
   function dayBefore(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); // in UTC throughout, or places far ahead of it (New Zealand) land two days back
@@ -138,14 +143,57 @@
     var tiles = [[s.games, 'Drafts'], [s.wins, 'Wins'], [s.best ? fmt(s.best) : '–', 'Best score'], [s.bestGrade || '–', 'Best grade'], [s.daily.streak, 'Daily streak']];
     return '<div class="stat-tiles">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
   }
+  /* ---------- badges: the same set for both sports, on this device and in the account ---------- */
+  var BKEY = 'rnd-badges', BADGES = [
+    ['first', '🏈', 'First draft', 'Finish a draft'],
+    ['win', '🏆', 'Winner', 'Win a draft'],
+    ['s', '💎', 'S grade', 'Get an S grade: nearly every point, with no weak picks'],
+    ['hardcpu', '🤖', 'Bot beater', 'Beat a CPU set to Hard'],
+    ['hardmode', '🧠', 'Big brain', 'Win a draft in Hard mode, with no stats showing'],
+    ['friend', '🤝', 'Bragging rights', 'Win an online draft against a friend'],
+    ['king', '👑', 'The king', 'Have the most wins of all your friends'],
+    ['streak', '🔥', 'On fire', 'Play the daily challenge 7 days in a row'],
+    ['both', '🌟', 'Two-sport star', 'Finish a draft in both NFL and NBA'],
+    ['regular', '🎖️', 'Regular', 'Finish 25 drafts']
+  ];
+  var badges = (function () { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } })(), fresh = [], picked = null;
+  function otherGames() { try { return JSON.parse(localStorage.getItem(NBA ? 'rnd-stats-v1' : 'rnd-nba-stats-v1')).games || 0; } catch (e) { return 0; } }
+  function keepBadges(up) {
+    try { localStorage.setItem(BKEY, JSON.stringify(badges)); } catch (e) {}
+    if (up && signedIn()) fb().then(function (F) { return F.db.collection('users').doc(user.uid).set({ badges: badges }, { merge: true }); }).catch(function (e) { console.warn(e); });
+  }
+  // Earn one. Returns whether it's new.
+  function badge(id) {
+    if (badges[id]) return false;
+    badges[id] = Date.now(); fresh.push(id); keepBadges(true); renderStats();
+    return true;
+  }
+  // The ones the saved stats already prove, for people who played before there were badges.
+  function backfill() {
+    var all = stats.games + otherGames();
+    [['first', all], ['win', stats.wins], ['s', (stats.grades || {}).S], ['streak', stats.daily.bestStreak >= 7], ['both', stats.games && otherGames()], ['regular', all >= 25]].forEach(function (x) { if (x[1]) badge(x[0]); });
+  }
+  function badgeGrid() {
+    var got = BADGES.filter(function (b) { return badges[b[0]]; }).length, next = BADGES.filter(function (b) { return !badges[b[0]]; })[0], show = BADGES.filter(function (b) { return b[0] === picked; })[0] || next;
+    return '<h3 class="bd-h">Badges <span>' + got + ' of ' + BADGES.length + '</span></h3><div class="badges">' + BADGES.map(function (b) {
+      return '<button type="button" data-badge="' + b[0] + '" class="' + (badges[b[0]] ? 'got' : '') + (show === b ? ' on' : '') + '" aria-label="' + b[2] + (badges[b[0]] ? ', earned' : ', not earned yet') + '"><i aria-hidden="true">' + b[1] + '</i><span>' + b[2] + '</span></button>';
+    }).join('') + '</div>' + (show ? '<p class="bd-how" aria-live="polite"><b>' + (badges[show[0]] ? 'Earned' : picked ? 'To earn it' : 'Next up') + ':</b> ' + show[3] + '.</p>' : '<p class="bd-how"><b>You have them all.</b> Respect.</p>');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-badge]'); if (!b) return;
+    picked = b.getAttribute('data-badge'); renderStats();
+    var again = document.querySelector('[data-badge="' + picked + '"]'); if (again) again.focus({ preventScroll: true });
+  });
+  R.badge = badge;
+
   function renderStats() {
     var box = $('myStats');
     if (!box) return;
-    box.innerHTML = '<h2 id="statsT">Your stats</h2>' + statTiles(stats) +
-      (stats.games ? '' : '<p>Finish a draft to start your stats.</p>') +
-      (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep them on every device and get on the daily leaderboard.</p>');
+    box.innerHTML = '<h2 id="statsT">' + (stats.games ? 'Your stats' : 'Things to earn') + '</h2>' + (stats.games ? statTiles(stats) : '') + badgeGrid() +
+      (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep ' + (stats.games ? 'them' : 'your badges and stats') + ' on every device and get on the daily leaderboard.</p>');
   }
   document.addEventListener('click', function (e) { if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });
+  backfill(); fresh = [];
   renderStats();
   onUser(renderStats);
 
@@ -155,6 +203,8 @@
     return mine.length === 1 ? mine[0] : null;
   }
 
+  H.only = function () { return R.G ? me(R.G) : null; }; // the one person playing on this phone
+  R.renderAcct = renderAcct;
   var firstDaily = false;
   var prevStart = H.start;
   H.start = function (G) {
@@ -182,6 +232,17 @@
         submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
       }
       saveStats();
+      var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
+      fresh = []; badge('first'); backfill();
+      if (rev.grade === 'S') badge('s');
+      if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
+      if (won && R.setup.hard) badge('hardmode');
+      if (won && R.isOnline && R.isOnline() && humans > 1) badge('friend');
+      if (fresh.length) {
+        var b = document.createElement('div'); b.className = 'new-badges';
+        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b></span></p>'; }).join('');
+        $('winner').appendChild(b);
+      }
     }
     addShareBar(G, who, row, rev, share, st);
   };
@@ -201,7 +262,7 @@
       : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (R.setup.hard ? ' on hard mode' : '') + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
-    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
+    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button><button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
     $('winner').appendChild(bar);
     $('shareText').addEventListener('click', function () {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }
@@ -232,9 +293,9 @@
     }).then(function (all) {
       var rows = all.filter(function (r) { return r.x; }).sort(function (a, b) { return b.x.points - a.x.points; }), rest = all.filter(function (r) { return !r.x; });
       return '<ol class="lboard">' + rows.map(function (r, i) {
-        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span><b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
+        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
       }).join('') + rest.map(function (r) {
-        return '<li class="wait"><span class="rk">–</span><b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
+        return '<li class="wait"><span class="rk">–</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
       }).join('') + '</ol>' + (all.length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you stack up.</p>' : '');
     });
   }
@@ -376,5 +437,14 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard };
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard,
+    games: function () { return stats.games; },
+    streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
+    topToday: function () {
+      var day = todayDay();
+      return fb().then(function (F) { return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(1).get(); }).then(function (q) {
+        var x = q.docs[0] && q.docs[0].data();
+        return x ? { day: day, name: (x.name || 'Player').split(' ')[0], points: x.points || 0 } : null;
+      });
+    } };
 })();

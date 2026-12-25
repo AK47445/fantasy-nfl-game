@@ -1,5 +1,5 @@
 /* Roll & Draft main menu: the first thing you see, built for a phone.
-   Four big choices (play now, play with friends, the daily challenge, the weekly league) instead of one long page.
+   A team rolls at the top so the fun comes first, then the big choices: draft now, friends, the daily challenge, the weekly league.
    Player setup and game settings open as a sheet from the bottom on a phone, and sit beside the menu on a computer.
    It only rearranges what the lobby already has: every button here presses one of the game's own buttons. */
 (function () {
@@ -30,16 +30,20 @@
       '<button type="button" role="radio" data-sport="nfl" aria-checked="' + !NBA + '"><span aria-hidden="true">🏈</span>NFL</button>' +
       '<button type="button" role="radio" data-sport="nba" aria-checked="' + NBA + '"><span aria-hidden="true">🏀</span>NBA</button>' +
     '</div><button type="button" class="home-sound" id="mSound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>' +
-    '<div class="home-hero"><h1>Roll a team.<br>Draft a star.</h1><p>Each turn you get a random ' + (NBA ? 'NBA' : 'NFL') + ' team and pick one of its players. Fill ' + R.slots + ' spots. Most fantasy points wins.</p></div>' +
+    '<section class="home-hero" aria-label="Roll a team"><div class="hr-top"><div class="hr-words"><h1>Roll a team.<br>Draft a star.</h1><p id="hrHow">Roll ' + (NBA ? 'NBA' : 'NFL') + ' teams and take one player from each. Most fantasy points wins.</p></div>' +
+      '<button type="button" class="hr-logo" id="trRoll" aria-label="Roll another team"><span class="hr-pic" id="trLogo"><span>?</span></span><i>Roll</i></button></div>' +
+      '<p class="hr-team" id="trInfo" aria-live="polite">Rolling…</p><div class="hr-list" id="trList"></div></section>' +
     '<div class="home-menu">' +
       '<button type="button" class="mtile main resume" id="mResume" hidden><i>' + ICON.play + '</i><span><b>Resume draft</b><small id="mResumeSub"></small></span></button>' +
-      '<div class="play-card"><button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Play now</b><small id="mPlaySub"></small></span></button>' +
-      '<div class="quick" id="mQuick"><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
+      '<div class="play-card"><button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Draft your team</b><small id="mPlaySub"></small></span></button>' +
+      '<button type="button" class="opts-btn" id="mOpts" aria-expanded="false" aria-controls="mQuick"><b>Options</b><span id="mOptsSub"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+      '<div class="quick" id="mQuick" hidden><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
       '<div><span>CPU level</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
       '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats. Pick from what you know.</small></span><i class="qh-s" aria-hidden="true"></i></button></div></div>' +
-      '<button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small>Send a link. Everyone drafts live on their own phone.</small></span></button>' +
-      '<div class="mtile-sub"><button type="button" class="linkish" id="mJoin">Got a code? Join a room</button></div>' +
-      '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small></span><em id="mDailyTag"></em></button>' +
+      // friends.js adds the faces and the Friends button
+      '<div class="fcard"><button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small id="mPalsSub">Send a link. Everyone drafts live on their own phone.</small></span></button>' +
+        '<div class="crew" id="crew" hidden></div><div class="fbtns" id="fBtns"><button type="button" id="mJoin">Join with a code</button></div></div>' +
+      '<button type="button" class="mtile" id="mDaily"><i>' + ICON.daily + '</i><span><b>Daily challenge</b><small id="mDailySub"></small><span class="d-meta" id="mDailyMeta"></span></span><em id="mDailyTag"></em></button>' +
       '<button type="button" class="mtile" id="mWeekly" hidden><i>' + ICON.weekly + '</i><span><b id="mWeeklyT">Weekly league</b><small id="mWeeklySub"></small></span><em id="mWeeklyTag"></em></button>' +
     '</div>' +
     '<div class="home-row">' +
@@ -70,6 +74,23 @@
   function text(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
   function hide(id, h) { var e = $(id); if (e.hidden !== h) e.hidden = h; }
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' days ago'; }
+  /* the daily card: time left, your streak, and the score to beat */
+  var top = null, topAt = 0;
+  function dailyMeta(done) {
+    var now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
+    var min = Math.max(1, Math.ceil((end - now) / 60000)), left = min >= 60 ? Math.floor(min / 60) + 'h ' + min % 60 + 'm' : min + 'm';
+    var streak = R.app ? R.app.streak() : 0;
+    var html = '<span>⏳ ' + (done ? 'New teams in ' : '') + left + (done ? '' : ' left') + '</span>' + (streak ? '<span>🔥 ' + streak + (streak === 1 ? ' day' : ' days') + '</span>' : '') +
+      (top && top.day === todayDay() ? '<span>🏆 ' + esc(top.name) + ' ' + R.fmt(top.points) + '</span>' : '');
+    var el = $('mDailyMeta'); if (el.drawn !== html) { el.innerHTML = html; el.drawn = html; }
+  }
+  function topScore() { // one small read, now and then
+    if (!R.app || document.hidden || Date.now() - topAt < 10 * 60000) return;
+    topAt = Date.now();
+    R.app.topToday().then(function (t) { top = t; render(); }).catch(function () {});
+  }
+  setInterval(function () { if (!document.hidden && !$('lobby').hidden) { render(); topScore(); } }, 30000);
+
   function render() {
     var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.setup.cpu || 'normal';
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
@@ -80,8 +101,12 @@
     hide('mResume', !sv);
     if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
     text('mPlaySub', playSub());
+    text('mOptsSub', (cpuN ? cpuN + (cpuN === 1 ? ' CPU' : ' CPUs') + ' · ' + cpu[0].toUpperCase() + cpu.slice(1) : 'No CPUs') + (R.setup.hard ? ' · Hard mode' : ''));
+    var played = !!(R.app && R.app.games());
+    hide('hrHow', played); // they know how it works by now
     var done = R.dailyDone(todayDay());
-    text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today. New teams tomorrow.' : ($('dailyS') && $('dailyS').textContent) || 'The same ' + R.slots + ' teams for everyone today.');
+    text('mDailySub', done ? 'You scored ' + R.fmt(done.points) + ' today.' : 'Name a player from each of ' + R.slots + ' teams. Everyone gets the same ones.');
+    dailyMeta(done);
     text('mDailyTag', done ? (done.grade || 'Done') : 'New');
     if ($('mDailyTag').className !== (done ? 'done' : '')) $('mDailyTag').className = done ? 'done' : '';
     var wk = $('weeklyTile');
@@ -96,8 +121,9 @@
     var app = $('installTile');
     hide('mApp', !app || app.hidden);
   }
-  render();
+  render(); topScore();
   R.home = render;
+  $('mOpts').addEventListener('click', function () { var q = $('mQuick'); q.hidden = !q.hidden; $('mOpts').setAttribute('aria-expanded', String(!q.hidden)); });
   $('mResume').addEventListener('click', function () { R.resume.go(); });
   // keep in step with the lobby: the player list, the settings, the daily card, and tiles that appear later
   new MutationObserver(render).observe(lobby, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
@@ -132,39 +158,40 @@
     soundState();
   } else $('mSound').hidden = true;
 
-  /* ---------- try a roll: spin for a team and see who you could draft ---------- */
-  var TEAMS = window.FNG_TEAMS, rows = window.FNG_PLAYERS || [], tries = 0;
-  var tryCard = document.createElement('section');
-  tryCard.className = 'tryroll';
-  tryCard.innerHTML = '<div class="tr-head"><h2>Try a roll</h2><span>See how it works, no draft needed</span></div>' +
-    '<div class="tr-body"><div class="tr-logo" id="trLogo"><span>?</span></div><div class="tr-info" id="trInfo"><b>Which team will you get?</b><small>Every turn starts like this. Tap Roll and see who you could draft.</small></div></div>' +
-    '<div class="tr-list" id="trList"></div>' +
-    '<div class="tr-actions"><button type="button" class="btn" id="trRoll">Roll a team</button><button type="button" class="ghost" id="trPlay" hidden>Draft for real</button></div>';
-  lobby.appendChild(tryCard);
+  /* ---------- the roll at the top: spins once by itself, then on every tap ---------- */
+  var TEAMS = window.FNG_TEAMS, rows = window.FNG_PLAYERS || [], rolling = false, lastTeam = null;
   var teamKeys = Object.keys(TEAMS).filter(function (t) { return rows.some(function (r) { return r[2] === t; }); });
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function logoImg(t) { return '<img src="' + RND_LOGO(t) + '" alt="' + esc(R.teamName(t)) + ' logo">'; }
   function rollTry() {
-    var btn = $('trRoll'); if (btn.disabled || !teamKeys.length) return;
-    btn.disabled = true; tries++;
-    $('trList').innerHTML = ''; $('trPlay').hidden = true;
-    var pick = teamKeys[Math.floor(Math.random() * teamKeys.length)], steps = 14, i = 0;
+    if (rolling || !teamKeys.length) return;
+    rolling = true;
+    var pick; do { pick = teamKeys[Math.floor(Math.random() * teamKeys.length)]; } while (pick === lastTeam && teamKeys.length > 1);
+    lastTeam = pick;
+    var steps = still ? 0 : 14, i = 0, old = $('trList').children.length;
+    if (!old) $('trList').innerHTML = '<div class="hr-p wait"></div><div class="hr-p wait"></div><div class="hr-p wait"></div>'; else $('trList').classList.add('dim');
+    $('trLogo').classList.remove('landed');
     (function flip() {
       var t = i < steps ? teamKeys[Math.floor(Math.random() * teamKeys.length)] : pick;
       $('trLogo').innerHTML = logoImg(t);
-      $('trLogo').classList.toggle('landed', i >= steps);
       if (i < steps) { i++; setTimeout(flip, 45 + Math.pow(i / steps, 2) * 160); return; }
-      var best = rows.filter(function (r) { return r[2] === pick; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 3);
-      $('trInfo').innerHTML = '<b>' + esc(R.teamName(pick)) + '</b><small>Here are the 3 best players you could draft from them. In a real draft you pick one for an open spot.</small>';
+      $('trLogo').classList.add('landed');
+      var best = rows.filter(function (r) { return r[2] === pick && r[1] !== 'DST'; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 3);
+      $('trInfo').innerHTML = '<b>' + esc(R.teamName(pick)) + '</b> Who\'s your pick?';
+      $('trList').classList.remove('dim');
       $('trList').innerHTML = best.map(function (r, k) {
         var p = { name: r[0], position: r[1], team: r[2], points: r[3], photo: r[5] };
-        return '<div class="tr-p" style="animation-delay:' + k * 90 + 'ms"><span class="face">' + R.mug(p) + '<span class="pos ' + r[1] + '">' + esc(R.sl(r[1])) + '</span></span><span class="nm"><b>' + esc(r[0]) + '</b><small>' + r[4] + ' games</small></span><span class="pts">' + R.fmt(r[3]) + '<small>pts</small></span></div>';
+        return '<div class="hr-p" style="animation-delay:' + k * 90 + 'ms">' + R.mug(p) + '<b>' + esc(r[0]) + '</b><small>' + esc(R.sl(r[1])) + ' · ' + R.fmt(r[3]) + '</small></div>';
       }).join('');
-      if (R.theme) R.theme(pick);
-      btn.textContent = 'Roll again'; btn.disabled = false; $('trPlay').hidden = false;
+      if (R.theme && !$('lobby').hidden) R.theme(pick);
+      rolling = false;
     })();
   }
   $('trRoll').addEventListener('click', rollTry);
-  $('trPlay').addEventListener('click', function () { if (R.theme) R.theme(null); play(); });
+  (function first() { // once the title screen is out of the way, so the spin is seen
+    if ($('tap')) { setTimeout(first, 200); return; }
+    if (!$('lobby').hidden) setTimeout(rollTry, 150);
+  })();
 
   /* ---------- the setup sheet ---------- */
   var head = document.createElement('div');
@@ -198,7 +225,7 @@
   // Some settings can't start a draft (no years picked, not enough rookies for everyone). Say why and open them, instead of doing nothing.
   function play() {
     var why = R.cantStart(R.setup.players.length);
-    if (why) { openSheet(true); R.toast(why); } else press('#startBtn');
+    if (why) { openSheet(true); R.toast(why); } else { if (R.theme) R.theme(null); press('#startBtn'); }
   }
   $('mPlay').addEventListener('click', play);
   $('mFriends').addEventListener('click', function () { press('#onlineTile .ghost'); });

@@ -87,7 +87,7 @@
     exHTML +
     '<h4 class="nx-h4">Difficulty</h4><div class="nx-levels">' + LEVELS.map(function (l) {
       return '<button type="button" class="nx-lv" data-lv="' + l[0] + '" aria-pressed="' + ((R.setup.cpu || 'normal') === l[0]) + '"><b>' + l[1] + '</b><span>' + l[2] + '</span><small>' + l[3] + '</small></button>';
-    }).join('') + '</div><p class="nx-tip">Tap one to use it in your next game. You can also change it under Play now.</p>' +
+    }).join('') + '</div><p class="nx-tip">Tap one to use it in your next game. You can also change it under Options.</p>' +
     '<p class="nx-tip">Every CPU pick card shows its reasoning under \u201cCPU\u2019s thinking\u201d. Turn off \u201cShow points\u201d and it stays hidden.</p></div>';
 
   var TABS = ['One game', 'One season', 'Your team', 'The CPU'], NEXT = ['Next: a whole season', 'Next: your team', 'Next: how the CPU thinks', 'Start over'];

@@ -87,9 +87,12 @@ td:first-child{font-weight:600;width:28%}
     <tbody>
       <tr><td>Email address</td><td>Firebase's sign-in system, so Google knows it's you next time. The game itself doesn't save or show it.</td><td>Only the two of us, if we look in the Firebase console</td></tr>
       <tr><td>Name and photo</td><td>Your account record in the game's database</td><td>You. Your first name, last initial and photo also show on a daily leaderboard you post a score to</td></tr>
-      <tr><td>Stats and weekly leagues</td><td>Your account record</td><td>Only you</td></tr>
+      <tr><td>Stats, badges and weekly leagues</td><td>Your account record</td><td>Only you</td></tr>
       <tr><td>Username (optional)</td><td>The game's database</td><td>Players who know it, share a room with you or are your friends. They never see your Google name or email through it</td></tr>
+      <tr><td>Profile picture (optional)</td><td>The game's database, as a small square copy. Where and when the photo was taken isn't kept</td><td>You and your friends. Remove it any time on the Friends screen</td></tr>
       <tr><td>Friends, requests, invites and your record against each friend</td><td>The game's database</td><td>You and the other person</td></tr>
+      <tr><td>Your total wins and losses against friends</td><td>The game's database</td><td>You and your friends</td></tr>
+      <tr><td>Notifications (optional): your device's push address, time zone and daily streaks</td><td>The game's database</td><td>Used only to send what you turned on. While a friend has an invite waiting for you, the address is readable by their game so the invite can be sent. Turn notifications off or sign out and that device's address is removed</td></tr>
       <tr><td>Daily challenge score and grade</td><td>That day's leaderboard</td><td>Anyone who opens the leaderboard</td></tr>
     </tbody>
   </table></div>
@@ -98,8 +101,9 @@ td:first-child{font-weight:600;width:28%}
   <ul>
     <li><b>Google Firebase</b> runs sign-in, online rooms and the leaderboard. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy</a></li>
     <li><b>Vercel</b> hosts the site. Like any web host, its servers see standard request information such as your IP address. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel privacy</a></li>
-    <li><b>ESPN</b> serves player photos, and the weekly league's live scores come from ESPN's public scoreboard. Your browser loads these straight from ESPN, so ESPN's servers see those requests. <a href="https://privacy.thewaltdisneycompany.com/en/" target="_blank" rel="noopener">ESPN / Disney privacy</a></li>
+    <li><b>ESPN</b> serves player photos, and the weekly league's live scores and the real-game schedule and highlights on the main menu come from ESPN's public scoreboard. Your browser loads these straight from ESPN, so ESPN's servers see those requests. <a href="https://privacy.thewaltdisneycompany.com/en/" target="_blank" rel="noopener">ESPN / Disney privacy</a></li>
   </ul>
+  <p>If you turn on notifications, they're delivered by your browser's own push service (Apple, Google, Mozilla or Microsoft). The message is encrypted on the way.</p>
   <p>There are no analytics, no ad networks and no tracking cookies.</p>
 
   <h3>Deleting your data</h3>
