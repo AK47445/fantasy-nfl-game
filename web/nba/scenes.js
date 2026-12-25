@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'jazznote', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -599,29 +599,30 @@
     k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.5, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 380, land - 50);
   }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.347), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.355), 1500, 0.32, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); [0, 1, 2].forEach(function (i) { X.slash(o, at((1570 + i * 34) / 1900), 0.8, 0.6 - i * 0.3); }); } });
 
-  // a run up the piano: every key throws up a note, and the last chord is the logo
-  add('UTAH', 1360, function (k) {
-    var land = 1360, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, n = innerWidth > 700 ? 15 : 8, kw = 2 * W / n, kh = Math.min(1.5, low * 0.5), y = low - kh / 2, run = 10, first = 190, gap = 92;
-    function when(i) { return first + i * gap; }
-    glow(k, 'rgba(120,60,200,.7)', 1500, [[0, 0.8, 0.4, 0, 0], [0, 0.5, 0.9, 0, 0.8, 0.4], [0, 0, 1.3, 0, 1, 0.88], [0, 0, 1.5, 0, 0]], 1440, 0);
-    // five lines of music, waving
-    times(5, function (i) { k.near(k.box(innerWidth * 1.3 / k.zoom, 4, 'background:linear-gradient(90deg,transparent,rgba(249,160,27,.8) 20% 80%,transparent)'), 0, [[-2 * W - 2, -0.62 + i * 0.27, 1, -3], [0, -0.62 + i * 0.27, 1, -3, 1, 0.25], [0, -0.56 + i * 0.25, 1, 2, 1, 0.55], [0, -0.6 + i * 0.27, 1, -2, 1, 0.86], [0, 0, 1, 0, 0]], land, i * 25, { under: true }); });
-    times(n, function (i) {
-      var x = -W + (i + 0.5) * kw, f = [[x, y + kh + 0.4, 1, 0], [x, y, 1, 0, 1, (90 + i * 6) / 1500]];
-      times(run, function (r) { if (Math.round((r + 0.5) / run * n - 0.5) === i) f.push([x, y, 1, 0, 1, (when(r) - 25) / 1500], [x, y + 0.16, 1, 0, 1, when(r) / 1500], [x, y, 1, 0, 1, (when(r) + 60) / 1500]); });
-      f.push([x, y, 1, 0, 1, 0.8], [x, y + 0.2, 1, 0, 1, land / 1500 - 0.002], [x, y + kh + 0.6, 1, 0]);
-      k.near(k.box(px(k, kw) - 3, px(k, kh), 'border-radius:0 0 10px 10px;background:linear-gradient(#cfd2da,#fff 25%,#fff 88%,#b9bdc8)'), 0, f, 1500, 0, { ease: 'linear', gone: true });
+  // a saxophone solo in the spotlight: every note jumps out of the bell, and the last big one is the logo
+  add('UTAH', 1480, function (k) {
+    var land = 1480, W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, h = Math.min(4.3, low * 1.6), w = h * 640 / 900, sx = w * 0.15, sy = Math.min(0.95, low - h / 2 - 0.05), bx = 0, by = sy - h * 0.09, beats = [250, 400, 500, 650, 750, 850, 950, 1050], rock = [[sx + 0.4, low + h * 0.6, 1, 24, 1]];
+    glow(k, 'rgba(110,60,210,.8)', 1600, [[0, 0.8, 0.5, 0, 0], [0, 0.5, 0.9, 0, 0.9, 0.25], [0, 0, 1.3, 0, 1, 0.88], [0, 0, 1.5, 0, 0]], 1540, 0);
+    // two spotlights cross on it
+    [-1, 1].forEach(function (s) { k.raw(k.box(px(k, 2.6), px(k, 9), 'transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,226,160,.6),rgba(180,120,255,.12) 80%,transparent)'), s * W * 0.8, 4.5 - k.top / k.unit - 0.2, [{ transform: 'rotate(' + -s * 20 + 'deg)', opacity: 0 }, { transform: 'rotate(' + s * 20 + 'deg)', opacity: 1, offset: 0.2 }, { transform: 'rotate(' + s * 13 + 'deg)', opacity: 1, offset: 0.55 }, { transform: 'rotate(' + s * 22 + 'deg)', opacity: 1, offset: 0.85 }, { transform: 'rotate(' + s * 30 + 'deg)', opacity: 0 }], land, 0, { under: true }); });
+    k.near(k.box(px(k, 3.6), px(k, 0.7), 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,150,.55),transparent)'), 0, [[0, sy + h * 0.47, 0.4, 0, 0], [0, sy + h * 0.47, 1, 0, 1, 0.2], [0, sy + h * 0.47, 1, 0, 1, 0.85], [0, sy + h * 0.47, 1, 0, 0]], land, 0, { under: true });
+    // the horn swings in, dips and kicks on each note, winds up, and blows
+    rock.push([sx, sy, 1, -4, 1, 170 / 1560]);
+    beats.forEach(function (t, i) { var s = i % 2 ? 1 : -1; rock.push([sx, sy + 0.1, 0.99, s * 3, 1, (t - 40) / 1560], [sx + s * 0.05, sy - 0.08, 1.04, s * 8, 1, (t + 20) / 1560]); });
+    rock.push([sx + 0.1, sy + 0.3, 0.92, -14, 1, 1230 / 1560], [sx, sy - 0.12, 1.12, 7, 1, 1310 / 1560], [sx, sy, 1.05, 3, 1, 1370 / 1560], [sx + 0.3, low + h * 0.7, 1, 20]);
+    k.near(k.pic('sax', px(k, w), px(k, h)), 0, rock, 1560, 0, { ease: 'linear', gone: true });
+    beats.forEach(function (t, i) {
+      var s = i % 2 ? 1 : -1, n = px(k, 0.62), r = Math.min(W * 0.8, 1.2 + i % 3 * 0.55), up = -1 - i % 4 * 0.3;
+      k.near(k.sprite('goldnote', 2, n, n * 1.2, 0, i % 3 === 1 ? 'filter:hue-rotate(225deg) saturate(1.3) brightness(1.25)' : '', i % 2), 0, [[bx, by, 0.2, 0, 0], [bx + s * r * 0.35, by - 0.9, 1.15, s * -16, 1, 0.2], [s * r, up * 0.6, 1, s * 14, 1, 0.5], [s * r * 0.75, up * 1.2, 1.1, s * -14, 1, 0.75], [s * r * 1.05, up * 1.6, 0.8, s * 12, 0]], 640, t, { gone: true });
+      // a puff of sound off the rim
+      k.near(k.box(px(k, 1.1), px(k, 0.34), 'border-radius:50%;border:5px solid rgba(255,214,120,.9)'), 0, [[bx, by, 0.5, 0, 0], [bx, by - 0.15, 0.9, 0, 1, 0.2], [bx + s * 0.15, by - 1, 1.7, s * 6, 0]], 330, t, { gone: true, ease: OUT });
     });
-    times(n - 1, function (i) { if (i % 7 === 2 || i % 7 === 6) return; var x = -W + (i + 1) * kw, by = low - kh * 0.71; k.near(k.box(px(k, kw * 0.56), px(k, kh * 0.6), 'border-radius:0 0 8px 8px;background:linear-gradient(90deg,#08060d,#3b3150 45%,#08060d)'), 0, [[x, by + kh + 0.4, 1, 0], [x, by, 1, 0, 1, (90 + i * 6) / 1500], [x, by, 1, 0, 1, land / 1500 - 0.002], [x, by + kh + 0.6, 1, 0]], 1500, 0, { ease: 'linear', gone: true }); });
-    times(run, function (r) {
-      var i = Math.round((r + 0.5) / run * n - 0.5), x = -W + (i + 0.5) * kw, t = when(r), s = px(k, 0.42), ms = land - t, ty = 0.5 - r * 0.12;
-      k.near(k.paint('jazznote', r % 2 ? 'hue-rotate(125deg) saturate(1.8) brightness(1.35)' : 'brightness(1.25)'), s * 1.5, [[x, low - kh, 0.3, 0, 0], [x, low - kh - 0.6, 1.2, -14, 1, 0.18], [x * 0.8, ty, 1, 10, 1, 0.55], [x * 0.7, ty - 0.1, 1, -6, 1, 0.8], [0, 0, 0.3, 200, 0]], ms, t, { gone: true });
-      k.near(k.box(px(k, kw * 1.5), px(k, 1), 'background:radial-gradient(50% 100% at 50% 100%,rgba(255,200,110,.85),transparent)'), 0, [[x, low - kh - 0.45, 0.6, 0, 0], [x, low - kh - 0.45, 1, 0, 1, 0.25], [x, low - kh - 0.45, 1, 0, 0]], 260, t, { gone: true });
-    });
-    k.shake(land); k.ring(land, 14); k.ring(land + 110, 6);
-    times(12, function (i) { var a = i * 0.5236, s = px(k, 0.4 + i % 3 * 0.12); k.near(k.paint('jazznote', i % 2 ? 'hue-rotate(125deg) saturate(1.8) brightness(1.35)' : 'brightness(1.25)'), s * 1.4, [[0, 0, 0.3, 0, 0], [Math.cos(a) * 1.8, Math.sin(a) * 1.4, 1, i % 2 ? 20 : -20, 1, 0.4], [Math.cos(a) * 2.6, Math.sin(a) * 1.8 - 0.4, 0.8, i % 2 ? -10 : 10, 0]], 760, land - 20, { ease: OUT, gone: true }); });
-    k.logo([[0, 0, 0.3, -30, 0], [0, 0, 1.35, 8, 1, 0.5], [0, 0, 0.95, -3, 1, 0.78], [0, 0]], 420, land - 90);
-  }, { lead: 2, inst: 'keys', hit: function () {}, fx: function (o, at) { [58, 60, 61, 63, 65, 67, 68, 70, 73, 75].forEach(function (m, i) { var t = at((190 + i * 92) / 1360); X.note(o, t, X.hz(m), 0.32, 0.4, { type: 'triangle', a: 0.004 }); X.note(o, t, X.hz(m) * 2, 0.18, 0.14); X.note(o, t, X.hz(m) * 3, 0.08, 0.07); }); times(4, function (i) { X.hat(o, at(0.14 + i * 0.27), 0.16); X.hat(o, at(0.14 + i * 0.27 + 0.18), 0.1); }); [46, 53, 58, 62, 65, 68, 72].forEach(function (m) { X.note(o, at(1), X.hz(m), 0.7, 0.2, { type: 'triangle', a: 0.004 }); }); } });
+    // the big note
+    glow(k, 'rgba(255,214,120,1)', 700, [[bx, by, 0.2, 0, 0], [bx, by, 0.5, 0, 0.7, 0.35], [bx, by - 0.1, 0.8, 0, 1, 0.6], [0, 0, 2, 0, 0]], 420, 1090); k.shake(1300); k.flash(1200);
+    times(3, function (i) { k.near(k.box(px(k, 1.5), px(k, 0.5), 'border-radius:50%;border:9px solid #ffd678'), 0, [[bx, by, 0.4, 0, 0], [bx, by - 0.3, 1.2, 0, 1, 0.2], [0, -1.6, 3.4, 0, 0]], 420, 1290 + i * 60, { gone: true, ease: OUT }); });
+    burst(k, 14, function (i) { var n = px(k, 0.42 + i % 3 * 0.12); return k.sprite('goldnote', 2, n, n * 1.2, 0, i % 3 === 1 ? 'filter:hue-rotate(225deg) saturate(1.3) brightness(1.25)' : '', i % 2); }, 2.8, 760, land - 70, { drop: -0.3 });
+    k.logo([[bx, by, 0.1, -20, 0], [bx, by - 0.2, 0.45, -14, 1, 0.12], [0, -0.75, 1.3, 8, 1, 0.55], [0, 0.05, 0.95, -2, 1, 0.82], [0, 0]], 420, 1290); k.shake(land); k.ring(land, 14); k.ring(land + 110, 6);
+  }, { lead: 2, inst: 'keys', hit: X.crash, fx: function (o, at, L) { function sax(t, m, d, v, up) { [1, 1.004].forEach(function (f) { X.note(o, t, X.hz(m) * f * (up || 0.94), d, v, { type: 'sawtooth', a: 0.02, to: X.hz(m) * f, vib: [6, 0.012], lp: [2600, 1300] }); }); X.noise(o, t, d * 0.5, v * 0.3, 'bandpass', 2400, 1800); } [58, 61, 63, 64, 65, 68, 65, 70].forEach(function (m, i) { sax(at([250, 400, 500, 650, 750, 850, 950, 1050][i] / 1480), m, 0.17, 0.17); }); sax(at(1290 / 1480), 74, 0.75, 0.22, 0.7); times(6, function (i) { X.hat(o, at(0.17 + i * 0.135), 0.2); X.hat(o, at(0.17 + i * 0.135 + 0.09), 0.12); }); [250, 650, 950].forEach(function (t) { X.kick(o, at(t / 1480), 0.5); }); } });
 
   // a wizard's staff slams down, a spell circle burns itself into the air, and the orbs it calls crash together
   add('WSH', 1450, function (k) {
