@@ -1,4 +1,5 @@
 /* Roll & Draft weekly league: draft for this week's real NFL games, then watch the points add up live.
+   One draft a week: once it's finished that's your team until ESPN moves to the next week, and an unfinished one picks up where it was.
    The draft works like any other, but only teams whose game hasn't kicked off can come up, and the number next to each
    player is his average a game this season. Live points come from ESPN's public box scores and are scored with the
    game's usual PPR rules. Field goal distances aren't in a live box score, so kickers are an estimate until the
@@ -44,18 +45,33 @@
   /* ---------- drafting ---------- */
   var prevPool = H.pool;
   H.pool = function () {
-    if (!R.setup.weekly) return prevPool && prevPool();
+    return R.setup.weekly ? R.setup.weekly.rows : prevPool && prevPool();
+  };
+  function rows() { // fixed when the draft starts, so coming back to it replays the same rolls
     var open = openTeams();
     return (window.FNG_PLAYERS || []).filter(function (r) { return open[r[2]] && r[4] > 0; }).map(function (r) {
       var x = r.slice(); x[3] = Math.round(r[3] / r[4] * 10) / 10; return x; // average a game
     });
+  }
+  // For resume.js: whose games have started since this draft began, and whether what's left is too little to finish it.
+  // shortcut: only checked when you come back, so a draft left paused on screen keeps its teams. Check every turn if people use that.
+  H.shut = function () {
+    var w = R.setup.weekly; if (!w) return null;
+    var open = openTeams(), teams = {};
+    w.rows.forEach(function (r) { if (!open[r[2]]) teams[r[2]] = true; });
+    return { teams: Object.keys(teams), late: window.FNG.mostPlayers(w.rows.filter(function (r) { return open[r[2]]; })) < R.setup.players.length };
   };
+  // This week's team. If there are two (a second device, before signing in), the first one drafted counts.
+  function mine() { return leagues().filter(function (l) { return l.id === week.id; }).sort(function (a, b) { return a.made - b.made; })[0]; }
+  function unfinished() { var s = R.resume && R.resume.saved(true); return s && s.week === week.id ? s : null; }
   function startWeekly() {
+    if (mine()) { openLive(); return; }
+    if (unfinished()) { lobbySetup = R.setup; R.resume.go(true); return; }
     var open = Object.keys(openTeams()).length;
     if (open < 6) { R.toast('Too many of this week\'s games have started. Come back for next week.'); return; }
     lobbySetup = R.setup;
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
-    s.weekly = { id: week.id, label: week.label, season: week.season }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true; s.hard = false;
+    s.weekly = { id: week.id, label: week.label, season: week.season, rows: rows() }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true; s.hard = false;
     R.setup = s;
     if (R.cantStart(s.players.length)) { // late in the week there may be fewer kickers left than people
       R.setup = lobbySetup; lobbySetup = null;
@@ -83,18 +99,19 @@
     };
     saveLeague(league);
     drafted = true;
-    $('againBtn').innerHTML = 'Draft again<small>' + esc(league.label) + '</small>';
+    $('againBtn').innerHTML = 'Your team<small>' + esc(league.label) + ', live</small>';
+    $('lobbyBtn').textContent = 'Main menu';
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
     var bar = document.createElement('div');
     bar.className = 'sharebar';
-    bar.innerHTML = '<p>This was a draft for <b>' + esc(league.label) + '</b>. The numbers above are season averages. The real score comes from this week\'s games.</p><div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button></div>';
+    bar.innerHTML = '<p>This is your team for <b>' + esc(league.label) + '</b>. The numbers above are season averages. The real score comes from this week\'s games. Come back to Weekly league any time to see how it\'s doing.</p><div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button></div>';
     $('winner').appendChild(bar);
-    $('wkFollow').addEventListener('click', function () { openLive(league.id); });
+    $('wkFollow').addEventListener('click', function () { openLive(); });
   };
 
   var prevStart = H.start;
   H.start = function (G) { if (prevStart) prevStart(G); drafted = false; };
-  // Draft again after a weekly draft is another weekly draft, not a normal one with the main menu's settings.
+  // There's no rematch after a weekly draft: that button opens your team.
   document.addEventListener('click', function (e) {
     if (!drafted || $('results').hidden || !e.target.closest('#againBtn')) return;
     e.stopImmediatePropagation(); e.preventDefault();
@@ -186,8 +203,8 @@
     return (g.state === 'post' ? 'Final · ' : g.detail + ' · ') + s;
   }
 
-  function openLive(id) {
-    var l = leagues().filter(function (x) { return x.id === id; })[0] || leagues()[0];
+  function openLive() {
+    var l = mine() || leagues()[0];
     if (!l) return;
     R.show('weekly');
     var box = $('weekly');
@@ -223,21 +240,16 @@
   /* ---------- the tile on the main screen ---------- */
   var tile = A.extra('weeklyTile', 'Weekly league', 'Draft for this week\'s real games. Points add up live as they\'re played.', 'Draft this week');
   tile.hidden = true;
-  var follow = document.createElement('button');
-  follow.type = 'button'; follow.className = 'ghost'; follow.textContent = 'Follow live'; follow.hidden = true;
-  tile.appendChild(follow);
   tile.querySelector('button').addEventListener('click', startWeekly);
-  follow.addEventListener('click', function () { openLive(week.id); });
   function renderTile() {
     if (!week) return;
-    var open = Object.keys(openTeams()).length, has = leagues().some(function (l) { return l.id === week.id; });
-    tile.hidden = !(open >= 6 || has);
+    var open = Object.keys(openTeams()).length, has = !!mine(), going = !has && unfinished();
+    tile.hidden = !(open >= 6 || has || going);
     tile.querySelector('b').textContent = 'Weekly league · ' + week.label;
     tile.dataset.week = week.label;
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
-    tile.querySelector('small').textContent = open >= 6 ? 'Draft from the ' + open + ' teams that haven\'t played yet this week. Points add up live during the games.' : 'This week\'s games are under way. Follow your league live.';
-    tile.querySelector('button').hidden = open < 6;
-    follow.hidden = !has;
+    tile.querySelector('small').textContent = has ? 'Your team is in. See how it\'s doing.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that haven\'t played yet. Points add up live during the games.';
+    tile.querySelector('button').textContent = has ? 'See your team' : going ? 'Resume draft' : 'Draft this week';
   }
   loadWeek().then(renderTile).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);

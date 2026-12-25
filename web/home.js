@@ -232,8 +232,7 @@
   $('mJoin').addEventListener('click', function () { var b = document.querySelectorAll('#onlineTile .ghost'); if (b[1]) b[1].click(); });
   $('mDaily').addEventListener('click', function () { if (R.dailyDone(todayDay()) && R.app) R.app.openBoard(); else press('#dailyBtn'); });
   $('mWeekly').addEventListener('click', function () {
-    var b = document.querySelectorAll('#weeklyTile .ghost'), draft = b[0], follow = b[1];
-    if (draft && !draft.hidden) draft.click(); else if (follow) follow.click();
+    press('#weeklyTile .ghost');
   });
   $('mSetup').addEventListener('click', function () { openSheet(false); });
   $('mSettings').addEventListener('click', function () { openSheet(true); });

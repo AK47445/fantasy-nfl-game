@@ -484,7 +484,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 </script>
 <script src="web/sport.js?v=9"></script>
 <script>RND_LOAD('teams');</script>
-<script src="web/engine.js?v=16"></script>
+<script src="web/engine.js?v=17"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -844,7 +844,7 @@ try{
   $('leaveBtn').addEventListener('click',function(){
     var b=$('leaveBtn'),live=window.RND.isOnline&&window.RND.isOnline();
     if(!b.classList.contains('sure')){
-      b.classList.add('sure');b.textContent=live?'Leave the room?':setup.daily||setup.weekly?'Leave and lose it?':'Save and leave?';
+      b.classList.add('sure');b.textContent=live?'Leave the room?':setup.daily?'Leave and lose it?':'Save and leave?';
       leaveTimer=setTimeout(unleave,4000);return;
     }
     if(live)window.RND.online.leave();
@@ -1545,12 +1545,12 @@ try{
 </script>
 <script>RND_LOAD('lines',true);</script>
 <script src="web/app.js?v=14"></script>
-<script src="web/resume.js?v=2"></script>
+<script src="web/resume.js?v=3"></script>
 <script src="web/online.js?v=14"></script>
-<script src="web/weekly.js?v=6"></script>
+<script src="web/weekly.js?v=7"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=6"></script>
-<script src="web/home.js?v=11"></script>
+<script src="web/home.js?v=12"></script>
 <script src="web/friends.js?v=6"></script>
 <script src="web/live.js?v=2"></script>
 <script src="web/notify.js?v=1"></script>
