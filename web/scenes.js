@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1960, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1620, GB: 1780, HOU: 1340, IND: 1800, JAX: 1620, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1960, CAR: 1740, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1620, GB: 1780, HOU: 1340, IND: 1800, JAX: 1620, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -194,26 +194,26 @@
       });
       [240, 400, 560, 700, 830, 960, 1090, 1220, 1350, 1480].forEach(k.shake);
     },
-    // black, and blue eyes open in it, one pair, then more and more, closer and closer; then the whole dark turns and runs: it was a pack of panthers, and the logo is behind them
+    // a shadow panther runs up a hill and leaps across a huge blue moon, and its shadow slides over the moon behind it: an eclipse, a burning blue ring, which opens on the logo
     CAR: function (k) {
-      var land = 1620, go = 1060, cat = img('toonjaguar'), shade, ink = '#03080e', HEAD = 'M0 -.5C.16 -.5 .28 -.52 .4 -.6C.52 -.78 .74 -.84 .84 -.74C.92 -.6 .86 -.4 .78 -.26C.88 .1 .74 .5 .46 .78C.28 .94 -.28 .94 -.46 .78C-.74 .5 -.88 .1 -.78 -.26C-.86 -.4 -.92 -.6 -.84 -.74C-.74 -.84 -.52 -.78 -.4 -.6C-.28 -.52 -.16 -.5 0 -.5Z', pack = [[0.42, -0.35, 0.34, 110], [-0.55, 0.3, 0.42, 300], [0.62, 0.45, 0.5, 430], [-0.3, -0.62, 0.4, 520], [0.12, 0.72, 0.52, 600], [-0.82, -0.3, 0.55, 660], [0.86, -0.05, 0.5, 700], [-0.72, 0.78, 0.6, 740], [0.5, -0.82, 0.5, 770], [0.8, 0.86, 0.6, 800], [-0.12, -0.25, 0.4, 820], [0, 0.12, 1.25, 860]];
-      reveal(k, go - 20, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: go + 130 });
+      var land = 1740, jump = 420, total = 1060, open = 1210, cat = img('toonjaguar'), shade, ink = '#02060c';
+      reveal(k, total, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: open + 100 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1, W / 2.2), g = Math.pow(on(t, go, land), 1.25), gap = g * (W + 3) - 0.55 * s; shade = shade || flat(cat, ink);
-        if (shade && t < go) put(c, shade, 8, 0, 0, 0, 0.01, 0, 0.01); // too small to see: the first real one then costs no slow frame
-        // the dark, whole at first, then two halves whose ragged edges are running panthers
-        if (t < go) full(c, W, H, m, ink); else [-1, 1].forEach(function (d) { c.fillStyle = ink; c.fillRect(d > 0 ? gap + 2.3 * s : -gap - 2.3 * s - W * 2 - 6, m - H - 0.5, W * 2 + 6, H * 2 + 1); });
-        if (shade && t >= go) for (i = 0; i < 44; i++) { var d = i % 2 ? 1 : -1, row = (i >> 1) % 11, w = (2 + rnd(i) * 0.7) * s; put(c, shade, 8, (t / 40 + i * 3) % 8, d * (gap + (i < 22 ? 0.7 : 1.9) * s + (rnd(i + 7) - 0.5) * 0.9 * s), m - H + (row + 0.5) / 11 * H * 2, w, 0, 1, d > 0); }
-        // a head for each pair of eyes: ears, and a slow creep towards you
-        pack.forEach(function (p, n) {
-          var u = on(t, p[3], p[3] + 130), z, x, y, e = 1; if (!u) return; z = p[2] * s * (1 + 0.28 * on(t, p[3], go)); x = p[0] * W; y = m + p[1] * H; if (n === 11) y = 0.1; if (t > go) { x += (x < 0 ? -1 : 1) * g * (W + 4); e = 1 - on(t, go, go + 110); if (!e) return; }
-          c.save(); c.translate(x, y); c.scale(z, z); c.save(); c.scale(1.06, 1.06); path(c, ink, HEAD); c.restore(); path(c, '#0a2233', HEAD);
-          // the eyes: narrow, slanted, one blink
-          var o = out(u) * (1 - 0.9 * Math.sin(on(t, p[3] + 190, p[3] + 280) * 3.1416)) * e; [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.36, 0.02); c.rotate(-0.3); c.scale(1, Math.max(0.03, o)); path(c, '#0085ca', 'M-.29 .05C-.18 -.17 .12 -.2 .33 -.1C.24 .12 -.1 .22 -.29 .05Z'); path(c, '#9fe2ff', 'M-.23 .04C-.14 -.11 .1 -.14 .26 -.08C.18 .08 -.08 .15 -.23 .04Z'); path(c, ink, 'M.02 -.13C.08 -.06 .08 .06 .02 .12C-.04 .06 -.04 -.06 .02 -.13Z'); c.restore(); }); c.restore();
-        });
+        var i, s = Math.min(1.1, W / 1.75), r = 1.32 * s, gy = Math.min(m + H * 0.62, 1.75 * s), cover = ease(on(t, 600, total)), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.8, R = g * D, burn = on(t, total, total + 110); shade = shade || flat(cat, ink);
+        sky(c, W, H, m, ['#021526', '#053c63', '#0a6ea6']); for (i = 0; i < 40; i++) dot(c, '#cfeeff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.5 - 1) * H, 0.012 + rnd(i + 20) * 0.016);
+        dot(c, 'rgba(120,205,255,.16)', 0, 0, r * 1.45); dot(c, 'rgba(150,220,255,.22)', 0, 0, r * 1.2); c.globalAlpha = Math.pow(cover, 2) * 0.86; full(c, W, H, m, ink); c.globalAlpha = 1; if (cover < 1) dot(c, '#e4f6ff', 0, 0, r); [[-0.4, -0.35, 0.2], [0.35, 0.3, 0.26], [0.2, -0.5, 0.12], [-0.45, 0.4, 0.13]].forEach(function (q) { if (cover < 1) dot(c, '#c3e8fb', q[0] * r, q[1] * r, q[2] * r); });
+        // the shadow only shows where it is over the moon
+        if (cover < 1) { c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); dot(c, ink, (cover - 1) * r * 2.1, 0, r * 1.02); c.restore(); }
+        // the ring of fire round it
+        if (burn) [['#0085ca', 0.36, 0], ['#5cc8ff', 0.2, 1], ['#fff', 0.07, 2]].forEach(function (l) { var rr = Math.max(r, R), P = times2(72, function (i) { var a = i * 0.08727, q = rr + burn * (l[1] * (i % 2 ? 0.35 : 0.75 + 0.5 * Math.sin(i * 1.9 + t / 70 + l[2])) + 0.03) * (1 + g * 2); return [Math.cos(a) * q, Math.sin(a) * q]; }); poly(c, l[0], P); });
+        if (cover === 1 && R < r) dot(c, ink, 0, 0, r); if (R) { if (R < r) dot(c, '#5cc8ff', 0, 0, Math.min(r, R + 0.08)); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R); c.globalCompositeOperation = 'source-over'; }
+        // the hill, and the panther: it runs up from the left, then one long leap, bigger as it comes past you
+        if (t < open + 200) { c.save(); c.translate(0, on(t, 900, total + 60) * (m + H - gy + 1.2)); c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.4, m + H + 3); c.lineTo(-W - 0.4, gy + 0.5); c.quadraticCurveTo(-1.6 * s, gy + 0.35, -0.85 * s, gy); c.quadraticCurveTo(-0.6 * s, gy + 0.05, -0.55 * s, gy + 0.4); c.quadraticCurveTo(0.3 * s, gy + 1, W + 0.4, gy + 0.9); c.lineTo(W + 0.4, m + H + 3); c.fill(); c.restore(); }
+        var u = on(t, jump, total), run = on(t, 30, jump), w = (1.55 + 1.5 * u) * s, x = t < jump ? mix(-W - 1.2, -1.15 * s, run) : mix(-1.15 * s, W + 2.2 * s, Math.pow(u, 1.15)), yy = t < jump ? gy - 0.36 * s + (1 - run) * 0.42 : mix(gy - 0.36 * s, gy - 0.6 * s, u) - Math.sin(Math.min(1, u * 1.05) * 3.1416) * (gy - 0.1 * s);
+        if (shade && u < 1) put(c, shade, 8, t < jump ? t / 38 % 8 : u < 0.12 ? 3 : u < 0.62 ? 4 : 5, x, yy - (t < jump ? Math.abs(Math.sin(t / 60)) * 0.06 * s : 0), w, t < jump ? -0.14 : mix(-0.4, 0.34, u), 1, true);
         wake(c, t, W, H, m);
       });
-      k.shake(870); k.shake(go); k.shake(go + 100);
+      k.shake(jump); k.shake(open); k.shake(open + 90);
     },
     // a rush through a dark pine forest towards a huge orange sun, a shadow bear stands up in front of it, facing you, lifts its head and roars, and the last pines close in and part on the logo
     CHI: function (k) {
