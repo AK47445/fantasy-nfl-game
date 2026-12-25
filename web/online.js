@@ -309,8 +309,8 @@
   function readName() {
     var n = ($('roomName').value || '').trim().slice(0, 16);
     if (!n) { err('Add your name so everyone knows who\'s who.'); return null; }
-    try { localStorage.setItem(NKEY, n); } catch (e) {}
     if (P.bad(n)) { err('That name isn\'t allowed. Try another.'); return null; }
+    try { localStorage.setItem(NKEY, n); } catch (e) {}
     return n;
   }
   function mySeat(name) { return Object.assign({ uid: myUid, name: name, ai: false }, A.look()); }
@@ -337,7 +337,7 @@
         }
         return attempt();
       });
-    }).then(function (c) { listen(c); return c; });
+    }).then(function (c) { justIn = true; listen(c); return c; });
   }
 
   function join() {
@@ -348,6 +348,7 @@
     enter(c, name);
   }
   function enter(c, name) {
+    var back = false;
     A.ensureUser().then(function (u) {
       myUid = u.uid;
       return A.fb().then(function (F) {
@@ -357,14 +358,15 @@
             if (!d.exists) throw new Error('No room with that code.');
             var r = d.data();
             if (sportOf(r) !== window.RND_SPORT) throw new Error('SPORT:' + sportOf(r));
-            if (r.uids.indexOf(myUid) >= 0) return; // already in: just reconnect
+            back = r.uids.indexOf(myUid) >= 0;
+            if (back) return; // already in: just reconnect
             if (r.status !== 'lobby') throw new Error('That draft already started.');
             if (r.players.length >= 12) throw new Error('That room is full.');
             tx.update(ref, { players: r.players.concat(mySeat(name)), uids: r.uids.concat(myUid) });
           });
         });
       });
-    }).then(function () { listen(c); }).catch(function (e) { if (/^SPORT:/.test(e.message)) { goSport(c, e.message.slice(6)); return; } err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
+    }).then(function () { justIn = !back; listen(c); }).catch(function (e) { if (/^SPORT:/.test(e.message)) { goSport(c, e.message.slice(6)); return; } err(e.message && e.message.length < 60 ? e.message : 'Couldn\'t join. Check the code and your connection.'); });
   }
 
   function listen(c) {
@@ -378,17 +380,33 @@
       unsubRoom = F.db.collection('rooms').doc(c).onSnapshot(function (d) {
         if (!d.exists) { leave('The room closed.'); return; }
         var was = room; room = d.data();
+        room.players.forEach(function (p) { if (!p.ai) p.name = P.nice(p.name); }); // someone else's phone may not have checked it
         if (room.uids.indexOf(myUid) < 0) { leave('You\'re not in this room anymore.'); return; }
         if (was && was.status === 'lobby' && room.status === 'lobby') was.players.forEach(function (p) { // someone gave up their seat before the start
           if (!p.ai && p.uid !== kicked && room.uids.indexOf(p.uid) < 0) R.toast(p.name + ' left the room');
         });
-        room.players.forEach(function (p) { if (!p.ai) p.name = P.nice(p.name); }); // someone else's phone may not have checked it
-        if (room.status === 'lobby') renderRoom();
+        if (room.status === 'lobby') { renderRoom(); welcome(was); }
         else if (room.round !== startedRound) begin(F, !was);
       }, function () { leave('Lost the connection to the room.'); });
     });
   }
 
+  /* ---------- walking in: everyone in the room sees the new player's favorite team's animation. A tap skips it ---------- */
+  var justIn = false, walkIns = [], walking = false;
+  function welcome(was) {
+    room.players.forEach(function (p) {
+      if (p.ai || !P.team(p.team)) return;
+      if (was ? was.uids.indexOf(p.uid) < 0 : justIn && p.uid === myUid) walkIns.push(p);
+    });
+    justIn = false; walkIn();
+  }
+  function walkIn() {
+    if (walking) return;
+    var p = walkIns.shift();
+    if (!p || !room || room.status !== 'lobby' || document.hidden) { walkIns = []; return; }
+    walking = true;
+    R.showTeam(p.team, p.uid === myUid ? 'You\'re in, ' + p.name : p.name + ' is here', function () { walking = false; walkIn(); });
+  }
   function renderRoom() {
     var host = isHost(), ps = room.players;
     show('<h2 id="roomT">Room ' + esc(room.code) + '</h2>' +
@@ -436,6 +454,7 @@
       if (first) {
         first = false;
         online = true; replay = fresh; R.setup = s; close();
+        if (walking) $('turnBox').click(); // ends a walk-in still playing
         R.startGame();
       }
       pump();

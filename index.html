@@ -1172,6 +1172,12 @@ try{
       logo.getAnimations().forEach(function(a){a.cancel();});$('scene').replaceChildren();done();
     }
   }
+  // The same animation outside a draft, when someone walks into an online room. If the draft starts first, it doesn't play.
+  function showTeam(team,small,done){
+    if(busy||calm()||!TEAMS[team]){done();return;}
+    var go=function(){if(busy||!$('draft').hidden){done();return;}busy=true;reveal(team,small,function(){busy=false;$('turnBox').hidden=true;done();});};
+    Promise.resolve(team).then(window.FNG_SCENES&&window.FNG_SCENES.prepare).then(go,go);
+  }
   // Runs something that is only for looks. If it breaks, the draft carries on.
   function flair(fn){try{fn();}catch(e){console.error(e);}}
   function touch(){return matchMedia('(pointer: coarse)').matches;}
@@ -1238,7 +1244,7 @@ try{
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
-    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
+    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy||away(G.currentParticipant()))return;
