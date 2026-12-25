@@ -385,12 +385,12 @@
   }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [[0, 0.08, 70, 190], [0.08, 0.07, 190, 90], [0.15, 0.065, 90, 230], [0.215, 0.07, 230, 100], [0.286, 0.17, 100, 330], [0.494, 0.13, 170, 360], [0.66, 0.3, 210, 430]].forEach(function (r) { [1, 1.5, 2.01].forEach(function (f, i) { X.note(o, at(r[0]), r[2] * f, L * r[1], 0.26 - i * 0.07, { type: 'sawtooth', a: 0.02, to: r[3] * f, hold: 1, lp: [700, 2600] }); }); }); [0.455, 0.625].forEach(function (p) { X.clang(o, at(p), 0.5, 150); X.kick(o, at(p), 0.8); X.noise(o, at(p), 0.12, 0.4, 'highpass', 3000); }); times(5, function (i) { X.glass(o, at(0.838 + i * 0.03), 0.5); }); X.blast(o, at(0.95), 0.8); } });
 
   // a samurai in front of a huge gold sun: one dash, five cuts, a click of the sword, and the screen slides apart in pieces
-  add('GS', 1520, function (k) {
-    var land = 1520, dash = 300, cuts = [390, 480, 560, 630, 690], click = 920, L = k.size / k.unit, snap;
+  add('GS', 1010, function (k) {
+    var land = 1010, dash = 250, cuts = [340, 430, 510, 580, 640], click = 860, snap;
     // the cuts, as [where it crosses the middle line, angle]
     var lines = [[0.1, 0.42], [-0.35, -0.6], [0.55, 1.25], [-0.75, 0.12], [0.8, -0.25]];
-    film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H) + 0.4, R = Math.min(1.75, W * 0.95), i, a = 1 - on(t, land - 30, land + 60), ground = Math.min(1.05, H * 0.5) + m * 0.35;
+    film(k, click + 520, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.4, R = Math.min(1.75, W * 0.95), i, ground = Math.min(1.05, H * 0.5) + m * 0.35;
       function man(c, x, y, s, low) { // straw hat, cloak and sword, as one black shape
         c.save(); c.translate(x, y); c.scale(s, Math.abs(s)); c.fillStyle = '#04081c'; if (low) c.scale(1, 0.8);
         c.beginPath(); c.moveTo(-0.62, -1.42); c.quadraticCurveTo(-0.2, -1.62, 0, -1.86); c.quadraticCurveTo(0.2, -1.62, 0.62, -1.42); c.quadraticCurveTo(0, -1.3, -0.62, -1.42); c.fill();
@@ -407,32 +407,28 @@
         c.fillStyle = '#04081c'; c.beginPath(); c.moveTo(-W - 0.2, m + H + 0.3); for (i = 0; i <= 90; i++) { x = -W - 0.1 + i / 90 * (W * 2 + 0.2); var y = ground + x * x * 0.05; c.lineTo(x, y + 0.04); c.lineTo(x + W / 90 + 0.1 + 0.05 * Math.sin(t / 90 + i * 0.5), y - 0.1 - rnd(i) * 0.24); } c.lineTo(W + 0.2, m + H + 0.3); c.fill();
         // gold leaves blowing across
         for (i = 0; i < 34; i++) { x = ((rnd(i) + t / (620 + rnd(i + 2) * 700)) % 1) * (W * 2 + 1) - W - 0.5; var yy = m - H + rnd(i + 9) * H * 1.8 + Math.sin(t / 160 + i) * 0.15; c.save(); c.translate(x, yy); c.rotate(t / 130 + i); c.fillStyle = i % 3 ? '#ffc72c' : '#fff0b8'; c.beginPath(); c.ellipse(0, 0, 0.09, 0.035 + 0.02 * Math.sin(t / 50 + i), 0, 0, 7); c.fill(); c.restore(); }
-        var size = Math.min(1.05, W * 0.62); if (t < dash + 60) man(c, -W * 0.42 + Math.pow(on(t, dash, dash + 60), 2) * W * 0.9, ground + 0.08, size, 0); else if (t > 710) man(c, W * 0.42, ground + 0.1, size, 1);
+var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (0.84 * run - 0.42), ground + 0.09, Math.min(1.05, W * 0.62), run > 0.5);
       }
       c.globalAlpha = 1;
       if (t < click) {
         scene(c, t);
-        if (t > dash && t < dash + 190) for (i = 0; i < 9; i++) { c.globalAlpha = (0.12 + i * 0.05) * (1 - on(t, dash + 50, dash + 190)); man(c, W * (-0.42 + i * 0.105 * on(t, dash, dash + 60)), ground + 0.09, Math.min(1.05, W * 0.62), 0); } c.globalAlpha = 1;
+        for (i = 1; i < 9; i++) { var late = on(t - i * 9, dash, dash + 190); if (late > 0 && late < 1) { c.globalAlpha = 0.3 - i * 0.03; man(c, W * (0.84 * late * late * (3 - 2 * late) - 0.42), ground + 0.09, Math.min(1.05, W * 0.62), late > 0.5); } } c.globalAlpha = 1;
         lines.forEach(function (l, n) { var u = on(t, cuts[n], cuts[n] + 75), old = on(t, cuts[n] + 60, cuts[n] + 260); if (!u) return; var d = n % 2 ? -1 : 1, ca = Math.cos(l[1]), sa = Math.sin(l[1]), cx = l[0] * W * 0.5, cy = l[0] * 0.5, from = -D * 1.3, to = from + D * 2.6 * u; c.save(); c.translate(cx, cy); c.rotate(l[1]); c.scale(d, 1); [[0.3, 'rgba(120,170,255,.4)'], [0.13, 'rgba(255,230,150,.9)'], [0.05, '#fff']].forEach(function (s) { c.fillStyle = s[1]; var w = s[0] * (1 - old * 0.93); c.beginPath(); c.moveTo(from, 0); c.lineTo((from + to) / 2, -w); c.lineTo(to, 0); c.lineTo((from + to) / 2, w); c.fill(); }); c.restore(); });
-        if (t > cuts[0]) { c.fillStyle = 'rgba(4,10,40,' + 0.4 * on(t, 710, 780) + ')'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
       } else {
-        // what was behind the picture
-        var g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#ffe58a'); g.addColorStop(1, '#ffb81c'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); put(c, k.mark, 1, 0, 0, 0, L * 1.8, 0, a); c.globalAlpha = 1;
         if (!snap) { // the picture as it was, and the pieces the cuts leave
           snap = { c: document.createElement('canvas'), p: [[[-W, m - H - 0.15], [W, m - H - 0.15], [W, m + H + 0.15], [-W, m + H + 0.15]]] }; var q = c.canvas.width / (W * 2); snap.c.width = c.canvas.width; snap.c.height = c.canvas.height; snap.h = c.canvas.height / q; snap.y = -c.getTransform().f / q; var s = snap.c.getContext('2d'); s.setTransform(c.getTransform()); scene(s, click);
           lines.forEach(function (l) { var nx = -Math.sin(l[1]), ny = Math.cos(l[1]), d0 = nx * l[0] * W * 0.5 + ny * l[0] * 0.5, next = []; snap.p.forEach(function (p) { var A = [], B = []; p.forEach(function (v, i) { var w = p[(i + 1) % p.length], dv = v[0] * nx + v[1] * ny - d0, dw = w[0] * nx + w[1] * ny - d0; (dv > 0 ? A : B).push(v); if (dv > 0 !== dw > 0) { var u = dv / (dv - dw), x = [v[0] + (w[0] - v[0]) * u, v[1] + (w[1] - v[1]) * u]; A.push(x); B.push(x); } }); if (A.length > 2) next.push(A); if (B.length > 2) next.push(B); }); snap.p = next; });
         }
-        var slip = t - click; if (t < land - 40) snap.p.forEach(function (p, n) {
-          var x = 0, y = 0; p.forEach(function (v) { x += v[0] / p.length; y += v[1] / p.length; }); var way = Math.atan2(y, x), u = slip / 1000, f = Math.pow(on(slip, 90, 570), 2) * (D + 1.4), nudge = out(on(slip, 0, 90)) * 0.09;
-          c.save(); c.translate(x + Math.cos(way) * (f + nudge), y + Math.sin(way) * (f + nudge) + f * 0.25); c.rotate((rnd(n) - 0.5) * (f * 0.35 + nudge * 0.5)); c.translate(-x, -y); c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.save(); c.clip(); c.drawImage(snap.c, -W, snap.y, W * 2, snap.h); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 0.035; c.stroke(); c.restore();
+        // they speed up from the first moment and never stop, tumbling a little and coming closer
+        var u = on(t, click, click + 520), f = (0.12 * u + 0.88 * u * u) * (D + 1.8); snap.p.forEach(function (p, n) {
+          var x = 0, y = 0; p.forEach(function (v) { x += v[0] / p.length; y += v[1] / p.length; }); var way = Math.atan2(y, x), z = 1 + u * 0.35;
+          c.save(); c.translate(x + Math.cos(way) * f, y + Math.sin(way) * f + f * 0.12); c.rotate((rnd(n) - 0.5) * u * 1.5); c.scale(z, z); c.translate(-x, -y); c.beginPath(); p.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); c.closePath(); c.save(); c.clip(); c.drawImage(snap.c, -W, snap.y, W * 2, snap.h); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 0.035; c.stroke(); c.restore();
         });
       }
       c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
-    }, { under: true });
-    cuts.forEach(k.shake); k.flash(click - 40); k.shake(click); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 1.8, 0, 0], [0, 0, 1.8, 0, 1, 0.05], [0, 0, 0.92, 0, 1, 0.7], [0, 0]], 300, land - 40, 'ease-in');
-    burst(k, 26, function (i) { return spark(k, i % 2 ? '#ffc72c' : '#2f6fe0', 28); }, 2.9, 720, land);
-  }, { hit: X.boom, lead: 1.2, fx: function (o, at, L) { function T(ms) { return at(ms / 1520); } X.noise(o, T(0), 0.6, 0.25, 'bandpass', 400, 900, { a: 0.3 }); X.tom(o, T(40), 0.5, 90); X.whoosh(o, T(290), 0.14, 0.9, 400, 5000); [390, 480, 560, 630, 690].forEach(function (t, i) { X.slash(o, T(t), 0.85, i % 2 ? 0.6 : -0.6); X.ping(o, T(t + 20), 0.25); }); X.clang(o, T(905), 0.55, 1250); X.kick(o, T(920), 0.7); X.rumble(o, T(1000), 0.5, 0.6); X.whoosh(o, T(1040), 0.42, 0.7, 2600, 260); } });
+    });
+    k.shake(click); reveal(k, click, land + 40, '#fff,#9dbff5 38%,#1d428a', 0.8, 560);
+  }, { hit: X.boom, lead: 1.2, fx: function (o, at, L) { function T(ms) { return at(ms / 1010); } X.noise(o, T(0), 0.6, 0.25, 'bandpass', 400, 900, { a: 0.3 }); X.tom(o, T(40), 0.5, 90); X.whoosh(o, T(240), 0.2, 0.9, 400, 5000); [340, 430, 510, 580, 640].forEach(function (t, i) { X.slash(o, T(t), 0.85, i % 2 ? 0.6 : -0.6); X.ping(o, T(t + 20), 0.25); }); X.clang(o, T(845), 0.5, 1250); X.whoosh(o, T(860), 0.45, 0.8, 2600, 260); } });
 
   // rockets scream across from every side until their smoke crosses the whole sky, then they all turn in and meet in one blast
   add('HOU', 1500, function (k) {
