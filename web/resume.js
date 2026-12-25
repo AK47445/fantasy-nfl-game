@@ -93,7 +93,8 @@
   var prevFinish = H.finish;
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
-    live = false; game = null; clear();
+    if (live) clear(); // finishing a daily challenge leaves a saved draft alone
+    live = false; game = null;
   };
 
   // For the main menu: is there a draft to go back to, and go back to it.
