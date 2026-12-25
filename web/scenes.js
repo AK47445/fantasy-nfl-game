@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1500, CIN: 1470, CLE: 1510, DAL: 1700, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1080, ATL: 960, BAL: 860, BUF: 1290, CAR: 1290, CHI: 1700, CIN: 1470, CLE: 1510, DAL: 1700, DEN: 1260, DET: 1800, GB: 1450, HOU: 1440, IND: 1760, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1140, MIA: 1550, MIN: 1360, NE: 1700, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1410, TB: 1420, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -170,23 +170,47 @@
       k.logo([[0, 0, 1.4, 0, 0], [0, 0, 1.4, 0, 1, 0.1], [0, 0, 1.55, -3, 1, 0.4], [0, 0]], 460, end - 60); k.ring(end - 30, 12);
       times(20, function (i) { var a = i * 0.314, r = 1.6 + i % 4 * 0.5; k.near(k.box(18 + i % 3 * 16, 26 + i % 4 * 10, 'background:' + (i % 2 ? '#0b1116' : '#0085CA') + ';clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%)'), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 1, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, 200, 1, 0.4], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 1.6, 0.6, 520, 0]], 800, end - 70, { ease: OUT }); });
     },
-    // a grizzly looms up out of the dark, roars, and its jaws snap shut over the whole screen; they open on the logo
+    // something huge takes bites out of the screen, chomp, chomp, chomp, and the last one swallows all that's left of it except the logo
     CHI: function (k) {
-      k.near(k.box(1300, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(200,56,3,.75),rgba(90,20,0,.35) 55%,transparent)'), 0, [[0, 0.2, 0.4, 0, 0], [0, 0.1, 1, 0, 1, 0.55], [0, 0.1, 1.3, 0, 1, 0.8], [0, 0, 1.3, 0, 0]], 1050, 100, { under: true });
-      // its breath in the cold
-      times(8, function (i, t, s) { k.near(k.paint('puff', 'sepia(.6) hue-rotate(-15deg) saturate(1.6) brightness(.55)'), 420, [[s * 0.2, 0.7, 0.3, i * 40, 0], [s * (0.7 + t), 0.8 - t * 0.4, 1, i * 40 + 20, 0.6, 0.35], [s * (1.5 + t * 1.6), 0.4 - t * 0.8, 1.6, i * 40 + 50, 0]], 620, 480 + i * 45, { under: true, ease: OUT }); });
-      var f = [[0, 1.6, 0.55, 0, 0], [0, 0.6, 0.75, 0, 1, 0.3], [0, 0.25, 1.1, 0, 1, 0.48]];
-      times(8, function (i) { f.push([i % 2 ? 0.05 : -0.05, 0.25 + i % 3 * 0.02, 1.12 + i * 0.02, i % 2 ? 2.4 : -2.4, 1, 0.52 + i * 0.04]); });
-      f.push([0, -0.2, 3.2, 0, 1, 0.97], [0, -0.2, 3.3, 0, 0]);
-      k.near(k.hold('grizzly', 4, 600, 627, 300, 430), 0, f, 1080, 100); [620, 760, 900].forEach(k.shake); k.ring(620, 6); k.ring(780, 6);
-      // the jaws meet just above the middle, so the bite lands on the logo
-      ['', '-'].forEach(function (s, i) {
-        var w = Math.max(innerWidth * 1.3, 1000), h = innerHeight * 0.72, jaw = k.pic('fangs', w / k.zoom, h / k.zoom);
-        var at = function (y) { return 'translateY(' + (i ? y : -y) * innerHeight + 'px) scale(' + (i ? 0.86 : 1) + ',' + s + '1)'; };
-        k.raw(jaw, 0, 0, [{ transform: at(1.4) }, { transform: at(0.2), offset: 0.3 }, { transform: at(0.24), offset: 0.38 }, { transform: at(0.2), offset: 0.46 }, { transform: at(1.5) }], 740, 900, { ease: 'ease-in-out' });
+      // each bite: where, as parts of half the screen, the way the mouth comes in, when, how big
+      var land = 1700, shut = 1290, open = 1360, bites = [[-0.86, -0.5, 0.5, 300, 1.25], [0.88, 0.42, 3.6, 580, 1.35], [0.62, -0.95, 2.1, 830, 1.2], [-0.62, 0.95, -1.05, 1010, 1.3]];
+      // a row of teeth along y = 0, pointing down, from x0 to x1
+      function row(c, x0, x1, n, h) { var w = (x1 - x0) / n, i, x, l; c.strokeStyle = '#070f1f'; c.lineWidth = 0.035; for (i = 0; i < n; i++) { x = x0 + i * w; l = h * [1, 0.62, 0.72, 0.6, 0.66][(i + 3) % 5]; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + w * 0.03, -0.1 * h); c.quadraticCurveTo(x + w * 0.1, l * 0.6, x + w / 2, l); c.quadraticCurveTo(x + w * 0.9, l * 0.6, x + w * 0.97, -0.1 * h); c.stroke(); c.fill(); c.fillStyle = '#d5dbe6'; c.beginPath(); c.moveTo(x + w * 0.62, -0.1 * h); c.quadraticCurveTo(x + w * 0.72, l * 0.5, x + w / 2, l); c.quadraticCurveTo(x + w * 0.9, l * 0.6, x + w * 0.97, -0.1 * h); c.fill(); } }
+      // a mouth from the side: two jaws on one hinge, facing right. gape in radians
+      function mouth(c, x, y, a, s, gape) {
+        c.save(); c.translate(x, y); c.rotate(a); c.scale(s, Math.cos(a) < 0 ? -s : s);
+        [-1, 1].forEach(function (d) { c.save(); c.scale(1, d); c.rotate(gape); path(c, '#070f1f', 'M-1.6 0C-1.7 1 -.9 1.25 .2 1.05C.9 .95 1.35 .6 1.35 .12L1.3 0Z'); path(c, '#9c2208', 'M-1.2 0L1.28 0L1.22 .2C.8 .34 -.6 .4 -1.2 .3Z'); c.save(); c.scale(1, -1); c.translate(0, -0.04); row(c, -0.55, 1.26, 5, 0.42); c.restore(); c.restore(); });
+        c.restore();
+      }
+      reveal(k, bites[0][3], land + 40, '#fff,#ffe0cc 35%,#ff8a4a 75%,#c83803', 0.88, 420, { at: open });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, j, a, s, p, D = Math.hypot(W, H), size = Math.min(1, W / 2.4);
+        if (t < shut + 20) {
+          full(c, W, H, m, '#c83803');
+          for (i = 0; i < 16; i++) { a = i * 0.3927 + t / 5200; poly(c, '#e35205', [[0, m], [Math.cos(a) * D * 1.3, m + Math.sin(a) * D * 1.3], [Math.cos(a + 0.196) * D * 1.3, m + Math.sin(a + 0.196) * D * 1.3]]); }
+          // what has been bitten off: a circle with tooth marks round its edge
+          bites.forEach(function (b, n) {
+            if (t < b[3]) return; var r = b[4] * size * 1.05, x = b[0] * W, y = m + b[1] * H;
+            function hole(grow) { c.beginPath(); for (i = 0; i < 9; i++) { a = i * 0.698 + n; c.moveTo(x + Math.cos(a) * r * 0.78 + r * 0.42 + grow, y + Math.sin(a) * r * 0.78); c.arc(x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * 0.42 + grow, 0, 7); } c.moveTo(x + r, y); c.arc(x, y, r * 0.9, 0, 7); c.fill(); }
+            c.fillStyle = '#0b162a'; hole(0.07); c.globalCompositeOperation = 'destination-out'; hole(0); c.globalCompositeOperation = 'source-over';
+          });
+          bites.forEach(function (b, n) {
+            var T = b[3], x = b[0] * W, y = m + b[1] * H, s = b[4] * size * 1.3, come = out(on(t, T - 230, T - 70)), go = on(t, T + 70, T + 230), r = (1 - come + go * go) * s * 3.4, gape = 0.62 * (1 - Math.pow(on(t, T - 75, T), 2));
+            // crumbs
+            var u = (t - T) / 480; if (u > 0 && u < 1) for (i = 0; i < 14; i++) { a = b[2] + (rnd(i + n * 9) - 0.5) * 2.6; j = 0.4 + u * (1 + rnd(i + n) * 2.2); c.save(); c.translate(x + Math.cos(a) * j, y + Math.sin(a) * j + u * u * 1.6); c.rotate(i + u * 7); s = 0.06 + rnd(i * 3 + n) * 0.12; poly(c, i % 3 ? '#e35205' : '#0b162a', [[-s, -s * 0.6], [s * 0.5, -s], [s, s * 0.7], [-s * 0.4, s]]); c.restore(); }
+            if (t > T - 230 && go < 1) mouth(c, x - Math.cos(b[2]) * r, y - Math.sin(b[2]) * r, b[2], b[4] * size * 1.3, gape);
+          });
+        }
+        // the big one: jaws as wide as the screen come down and up, clamp together, and open again on nothing but the logo
+        p = Math.pow(on(t, 1110, shut), 2.2); a = Math.pow(on(t, open, land), 1.5); s = H * 2 + 1.6;
+        if (p) [-1, 1].forEach(function (d) {
+          c.save(); c.translate(0, m * 0.35); c.scale(1, -d); c.translate(0, -(1 - p + a) * s); var w = W + 0.6, h = Math.min(1.3, W * 0.62);
+          c.fillStyle = '#070f1f'; c.fillRect(-w, -s * 1.5, w * 2, s * 1.5 - 0.05); c.beginPath(); c.moveTo(-w, -0.5); for (i = 0; i <= 6; i++) c.lineTo(-w + i * w / 3, i % 2 ? 0.02 : -0.2); c.lineTo(w, -1); c.lineTo(-w, -1); c.fill();
+          c.fillStyle = '#9c2208'; c.fillRect(-w, -0.62, w * 2, 0.6); c.fillStyle = '#c83803'; c.fillRect(-w, -0.62, w * 2, 0.12); c.translate(d * w / 10 * 0.5, 0); row(c, -w - w / 5, w + w / 5, 12, h * 0.8); c.restore();
+        });
+        wake(c, t, W, H, m);
       });
-      k.shake(1180); k.shake(1290);
-      k.logo([[0, 0, 0.7, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.15, 0, 1, 0.75], [0, 0]], 480, 1230);
+      bites.forEach(function (b) { k.shake(b[3]); }); k.shake(shut); k.shake(shut + 90);
     },
     // a snarling tiger so close it fills the screen, forehead to nose; its eyes open first, and they are the last thing to go
     CIN: function (k) {
