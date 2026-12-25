@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1720, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1600, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1720, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -132,34 +132,22 @@
       });
       cuts.forEach(function (u) { k.shake(u[0] + 60); }); k.shake(grab); k.shake(grab + 80);
     },
-    // one giant raven, black against a purple night: it lands wings folded, opens them wide, beats once and wraps them round the whole screen, then throws them open on the logo
+    // ravens: a few, then hundreds, pour in from every side and wheel round until they black out the screen, then they all burst outwards from the logo
     BAL: function (k) {
-      var land = 1560, wrap = 700, dark = 960, open = 1040, ink = '#07030f', edge = '#3b2388';
-      // one wing: its shoulder at 0, 0, reaching out to the right, l long; its feathers hang down. fold 1 is shut, 0 is spread
-      function wing(c, l, fold, flap) {
-        for (var q = 0; q < 2; q++) for (var i = 8; i >= 0; i--) { var f = i / 8, a = mix(mix(1.35, -0.42, f), 1.5, fold) + flap * (0.4 + f * 0.6), r = l * mix(0.62, 1, Math.sin(f * 1.7)) * mix(1, 0.72, fold), w = 0.15 * l; c.save(); c.translate(l * 0.1 * f, l * 0.02); c.rotate(a); c.fillStyle = q ? ink : edge; c.beginPath(); c.moveTo(0, -w * 0.7); c.quadraticCurveTo(r * 0.6, -w * 1.15, r * (q ? 0.985 : 1.01), q ? 0 : 0.01); c.quadraticCurveTo(r * 0.75, w * 0.9, 0, w * 0.9); c.closePath(); c.fill(); c.restore(); }
-      }
-      reveal(k, dark, land + 40, '#fff,#ebe2ff 32%,#8a6bd6 72%,#241773', 0.86, 460, { at: open + 60 });
+      var land = 1640, dark = 900, burst = 980, bird = img('tooncrow'), shade, lit, ink = '#07030f', flock = times2(170, function (i) { var u = i / 169; return { a: i * 2.39996, r: Math.sqrt(rnd(i + 3)), s: 0.42 + Math.pow(rnd(i + 200), 2) * 1.1 + u * 0.35, at: 20 + Math.pow(u, 0.55) * 560, f: rnd(i + 90) * 6 }; });
+      reveal(k, dark, land + 40, '#fff,#ebe2ff 32%,#8a6bd6 72%,#241773', 0.86, 460, { at: burst + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1.2, W / 1.9), come = out(on(t, 60, 340)), spread = ease(on(t, 330, 560)), flap = Math.sin(on(t, 520, wrap) * 3.14) * -0.35, near = Math.pow(on(t, wrap - 60, dark), 1.8), g = Math.pow(on(t, open, land), 1.35), y = m - 0.1 + (1 - come) * -(H + 2.4) + Math.sin(on(t, 520, wrap) * 3.14) * 0.18;
-        if (t < dark) {
-          sky(c, W, H, m, ['#140a33', '#3d2388', '#9a7be0']); for (i = 0; i < 12; i++) poly(c, 'rgba(180,150,240,.16)', [[0, m], [Math.cos(i * 0.5236 + 0.14) * 12, m + Math.sin(i * 0.5236 + 0.14) * 12], [Math.cos(i * 0.5236 + 0.38) * 12, m + Math.sin(i * 0.5236 + 0.38) * 12]]);
-          // a gravestone hill under it
-          c.fillStyle = ink; c.beginPath(); c.ellipse(0, m + H + 0.9, W * 1.25, 1.5, 0, 0, 7); c.fill(); [[-0.7, 0.45, -0.1], [-0.42, 0.55, 0.06], [0.5, 0.5, -0.05], [0.8, 0.42, 0.12]].forEach(function (q) { c.save(); c.translate(q[0] * W, m + H - 0.3 + q[0] * q[0] * 0.35); c.rotate(q[2]); path(c, ink, 'M-.2 .5L-.2 -.3C-.2 -.6 .2 -.6 .2 -.3L.2 .5Z'); c.restore(); });
-          var z = s * (1 + near * 3.2); c.save(); c.translate(0, mix(y, 0, near)); c.scale(z, z);
-          [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.2, -0.38); wing(c, 1.75, 1 - spread, flap); c.restore(); });
-          path(c, ink, 'M-.3 -.45C-.42 0 -.34 .5 0 .72C.34 .5 .42 0 .3 -.45Z'); for (i = -2; i < 3; i++) poly(c, ink, [[i * 0.07 - 0.07, 0.5], [i * 0.07 + 0.07, 0.5], [i * 0.17 + 0.04, 1.15], [i * 0.17 - 0.04, 1.15]]);
-          // the head: shaggy neck, a heavy beak, two eyes
-          path(c, ink, 'M-.32 -.3L-.36 -.52L-.27 -.5C-.3 -.86 -.16 -1 0 -1C.16 -1 .3 -.86 .27 -.5L.36 -.52L.32 -.3Z'); path(c, edge, 'M-.1 -.72C-.06 -.8 .06 -.8 .1 -.72L.02 -.32L-.02 -.32Z'); path(c, ink, 'M-.012 -.76L.012 -.76L.01 -.36L-.01 -.36Z'); [-1, 1].forEach(function (d) { path(c, '#ffc62f', d < 0 ? 'M-.22 -.8L-.09 -.72L-.13 -.68C-.18 -.69 -.21 -.74 -.22 -.8Z' : 'M.22 -.8L.09 -.72L.13 -.68C.18 -.69 .21 -.74 .22 -.8Z'); }); c.restore();
-        }
-        // its wings from close up: two fans of feathers that sweep in from the sides, then away
-        if (t > wrap) {
-          var shut = t < dark ? ease(on(t, wrap, dark - 20)) : 1 - g; if (t >= dark && t < open + 40) full(c, W, H, m, ink);
-          [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate((1 - shut) * (W + 1.9), 0); c.rotate((1 - shut) * -0.5); for (i = 0; i < 11; i++) { var f = i / 10, fy = mix(m - H - 0.7, m + H + 0.7, f), h = (H * 2 + 1.4) / 10, tip = -0.35 - 0.25 * Math.sin(f * 3.14), dy = (f - 0.5) * 0.9; [[edge, 0.05], [ink, 0]].forEach(function (l) { c.fillStyle = l[0]; c.beginPath(); c.moveTo(W + 3, fy - h * 0.75 - dy - l[1]); c.quadraticCurveTo(0.6, fy - h * 0.8 - l[1], tip - l[1] * 1.5, fy + dy * 0.3); c.quadraticCurveTo(0.5, fy + h * 0.75 + l[1], W + 3, fy + h * 0.75 - dy + l[1]); c.closePath(); c.fill(); }); } c.restore(); });
-        }
+        var D = Math.hypot(W, H + Math.abs(m)) + 0.3, s = Math.min(1.1, W / 2), g = Math.pow(on(t, burst, land), 1.5), R = g * (D + 1.2); shade = shade || flat(bird, ink); lit = lit || flat(bird, '#1d0f45');
+        if (t < dark + 20) { sky(c, W, H, m, ['#1a0d40', '#4a2fa0', '#b99cf0']); dot(c, 'rgba(240,230,255,.25)', 0, 0, 1.75 * s); dot(c, '#f3ecff', 0, 0, 1.45 * s); c.globalAlpha = on(t, dark - 170, dark); full(c, W, H, m, ink); c.globalAlpha = 1; } else full(c, W, H, m, ink);
+        if (t >= burst) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R + 0.5 * Math.min(1, g * 8)); c.globalCompositeOperation = 'source-over'; }
+        if (shade) flock.forEach(function (b, i) {
+          var u = on(t, b.at, b.at + 420), a, r, x, y, h, turn = 0.0021 * (t - b.at) * (1.1 - b.r * 0.5); if (!u) return; a = b.a + turn;
+          if (t < burst) { r = mix(D + 1.6, 0.25 + b.r * D, out(u)); h = a + 1.571 + (1 - u) * 1.3; } else { a = b.a + 0.0021 * (burst - b.at) * (1.1 - b.r * 0.5) + g * 0.5; r = mix(0.25 + b.r * D, R + rnd(i + 40) * 0.75, Math.min(1, g * 5)); h = a + 1.571 - Math.min(1, g * 6) * 1.35; }
+          x = Math.cos(a) * r; y = Math.sin(a) * r; if (Math.abs(x) > W + 1 || Math.abs(y - m) > H + 1) return; var left = Math.cos(h) < 0; put(c, i % 3 ? shade : lit, 6, (t / 38 + b.f) % 6, x, y, b.s * s * (1.35 + g * 1.2), left ? h - 3.1416 : h, 1, !left);
+        });
         wake(c, t, W, H, m);
       });
-      k.shake(330); k.shake(wrap); k.shake(dark - 40);
+      k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
     },
     // a shadow buffalo butts a snowball off the top of a hill, it rolls down at you, bigger and bigger, until it is the whole screen, and bursts open on the logo
     BUF: function (k) {
