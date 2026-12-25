@@ -777,6 +777,7 @@
         o = o || {}; el.style.left = x * U + 'px'; el.style.top = y * U + 'px'; (o.under ? under : stage).appendChild(el);
         el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
       },
+      stage: function (el, low) { (low ? under : stage).appendChild(el); }, // puts it in as it is, over the logo or under it
       mark: logo, unit: U, zoom: zoom, size: L, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
       logo: function (list, ms, delay, ease) { logo.animate(frames(list, U, U, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
       ring: function (delay, thick) { k.near(k.box(L / zoom, L / zoom, 'border:' + thick + 'px solid var(--turf);border-radius:50%'), 0, [[0, 0, 0.6, 0, 0], [0, 0, 1.2, 0, 1, 0.2], [0, 0, 5, 0, 0]], 750, delay, { ease: OUT }); },
