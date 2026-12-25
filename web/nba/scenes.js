@@ -327,25 +327,31 @@
     burst(k, 20, function (i) { var s = 9 + i % 4 * 7; return k.box(s, s * 1.4, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(170,225,245,.75) 45%,rgba(40,110,150,.5))'); }, 2.8, 720, 1480);
   }, { animal: ['bear', 0.8], hit: X.step, fx: function (o, at, L) { X.wave(o, at(0), L * 0.7, 0.45); [0.03, 0.15, 0.27, 0.4, 0.33, 0.45].forEach(function (p) { X.noise(o, at(p), 0.22, 0.5, 'bandpass', 2600, 700, { a: 0.02 }); }); X.noise(o, at(0.53), 0.7, 1.1, 'lowpass', 5200, 300); X.boom(o, at(0.53), 0.8); X.clap(o, at(0.805), 0.8); X.tom(o, at(0.805), 0.7, 90); } });
 
-  // a ring of fire lights up, and a burning ball flies through it straight at the screen
-  add('MIA', 1280, function (k) {
-    var land = 1280, R = 1.3;
-    glow(k, 'rgba(249,110,27,.7)', 1400, [[0, 0, 0.3, 0, 0], [0, 0, 1, 0, 0.9, 0.35], [0, 0, 1.4, 0, 1, 0.88], [0, 0, 1.6, 0, 0]], 1340, 0);
-    k.near(k.box(px(k, R * 2 + 0.12), px(k, R * 2 + 0.12), 'border-radius:50%;border:' + 15 * k.zoom + 'px solid #e8e2dc;box-shadow:0 0 34px #ff7a1a,inset 0 0 34px #ff7a1a'), 0, [[0, 0, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.14], [0, 0, 1, 0, 1, 0.86], [0, 0, 2.7, 0, 0]], land, 0, { under: true });
-    // the flames run around it both ways from the bottom
-    times(22, function (i) {
-      var a = 1.5708 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2856, x = Math.cos(a) * R, y = Math.sin(a) * R, at = 90 + Math.ceil(i / 2) * 32, turn = a * 57.3 + 90, d = 0.3;
-      k.near(k.seq('titanfire', 20, px(k, 0.62), px(k, 1.24), times2(24, function (j) { return [j < 5 ? j * 3 : 13 + (j * 2 + i) % 7, at + j * 48]; })), 0, [[x, y, 0.1, turn, 0], [x + Math.cos(a) * d, y + Math.sin(a) * d, 1.1, turn, 1, 0.12], [x + Math.cos(a) * d, y + Math.sin(a) * d, 0.95, turn, 1, 0.8], [x * 2.9, y * 2.9, 2, turn, 0]], land - at + 20, at);
+  // the ball heats up with every bounce until it is a ball of fire, then it dunks itself and the whole floor goes up
+  add('MIA', 1480, function (k) {
+    var W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, y = Math.min(1.35, low - 0.7), f = [], heat = [], bounces = [[0, 330, 1.5, -1.05], [330, 650, 1.9, -0.35], [650, 990, 2.5, 0.3]], T = 1330;
+    function p(at, x, yy, s, turn) { f.push([x, yy, s, turn, 1, at / T]); }
+    glow(k, 'rgba(255,80,10,.85)', 1500, [[0, y, 0.1, 0, 0], [0, y, 0.35, 0, 0.6, 0.25], [0, 0.6, 0.8, 0, 0.8, 0.6], [0, 0, 1.6, 0, 1, 0.88], [0, 0, 1.8, 0, 0]], 1480, 0);
+    k.near(k.box(px(k, W * 2 + 1), px(k, 0.9), 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,60,.55),transparent)'), 0, [[0, y + 0.55, 1, 0, 0], [0, y + 0.55, 1, 0, 1, 0.2], [0, y + 0.55, 1, 0, 1, 0.8], [0, y + 0.55, 1, 0, 0]], 1450, 0, { under: true });
+    p(0, -W - 0.8, -0.6, 1, 0); p(150, -1.5 * Math.min(1, W / 2), y, 1, 120);
+    bounces.forEach(function (b, n) { var x0 = f[f.length - 1][0], t0 = n ? b[0] : 150, d = b[1] - t0; times(9, function (i, t) { if (i) p(t0 + d * t, x0 + ((b[3] * Math.min(1, W / 2)) - x0) * t, y - b[2] * 0.75 * 4 * t * (1 - t), 1, 120 + n * 200 + t * 200); }); });
+    p(1160, 0, -Math.min(2.4, k.top / k.unit - 0.5), 1.25, 800); p(1215, 0, -Math.min(2.4, k.top / k.unit - 0.5), 1.3, 830); p(1325, 0, y - 0.3, 1.5, 860); f.push([0, y - 0.3, 1.5, 860, 1]);
+    // fire that streams off it, more after each bounce
+    times(11, function (i) { var late = 330 + i % 4 * 70 + (i > 4 ? 320 : 0), s = px(k, 1.05 + i % 3 * 0.25), lag = 26 + i * 13; k.near(k.seq('fireball', 10, s, s, times2(14, function (j) { return [3 + (j + i) % 4, late + j * 62]; })), 0, f.filter(function (q) { return q[5] === undefined || q[5] * T >= late - lag; }).map(function (q, j, all) { var a = late - lag; return [q[0], q[1] - 0.16, j ? 0.75 + i % 3 * 0.12 : 0.2, q[3] * 0.4 + i * 60, 0.9, q[5] === undefined || !j ? undefined : (q[5] * T - a) / (T - a)]; }), T - (late - lag), late, { ease: 'linear', gone: true }); });
+    k.near('basketball', px(k, 0.95), f, T, 0, { ease: 'linear', gone: true });
+    glow(k, 'rgba(255,190,60,.9)', 420, f.map(function (q) { return [q[0], q[1], q[2], 0, Math.max(0, ((q[5] === undefined ? 1 : q[5]) - 0.2) * 0.9), q[5]]; }), T, 0);
+    // every bounce sets the floor alight
+    [[150, -1.5, 0.6], [330, -1.05, 0.9], [650, -0.35, 1.2], [990, 0.3, 1.5]].forEach(function (b, n) {
+      var x = b[1] * Math.min(1, W / 2), h = px(k, 1.5 * b[2]); k.shake(b[0]);
+      times(n + 2, function (i, t, s) { k.near(k.seq('titanfire', 20, h / 2, h, times2(16, function (j) { return [Math.min(19, 4 + j + i * 3 % 7), b[0] + j * 42]; })), 0, [[x + s * i * 0.16, y + 0.45 - b[2] * 0.4, 0.4], [x + s * i * 0.27, y + 0.45 - b[2] * (0.75 - i * 0.09), 1 - i * 0.13, s * i * 5, 1, 0.3], [x + s * i * 0.3, y + 0.45 - b[2] * (0.75 - i * 0.09), 1 - i * 0.13, s * i * 8, 0]], 460, b[0], { gone: true, ease: 'linear' }); });
+      times(8, function (i, t, s) { k.near(spark(k, '#ff7a1e', 22), 0, [[x, y + 0.4, 0.4, s * 40, 0], [x + s * (0.3 + t * 0.7) * b[2], y - 0.2 - i % 3 * 0.25, 1, s * 50, 1, 0.4], [x + s * (0.5 + t) * b[2], y + 0.5, 0.5, s * 120, 0]], 400, b[0], { gone: true }); });
     });
-    // the ball: small and far away, then through the ring and into the screen
-    var fly = [[0.9, 0.9, 0.05, 0, 0], [0.75, 0.55, 0.12, 200, 1, 0.12], [0.3, -0.25, 0.35, 420, 1, 0.45], [0, 0, 1, 640, 1, 0.75], [0, 0, 3.9, 800]];
-    times(6, function (j) { k.near(k.sprite('fireball', 10, px(k, 2.1), px(k, 2.1), 0, '', 4 + j % 3), 0, fly.map(function (p) { return [p[0], p[1], p[2] * (1 - j * 0.09), p[3] * 0.3 + j * 60, p[4] === undefined ? 0.95 : p[4], p[5]]; }), 690, 590 + j * 16, { ease: 'ease-in', gone: true }); });
-    k.near('basketball', px(k, 1.05), fly, 690, 600, { ease: 'ease-in', gone: true });
-    k.shake(480); k.flash(land - 130); k.shake(land); k.shake(land + 90); k.ring(land, 14);
-    times(14, function (i) { var a = i * 0.4488, s = 0.75 + i % 3 * 0.3; k.near(k.sprite('fireball', 10, px(k, s), px(k, s), 520, '', land), 0, [[Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.6, i * 50], [Math.cos(a) * 2.3, Math.sin(a) * 1.7, 1.3, i * 50 + 60]], 540, land, { ease: OUT, gone: true }); });
-    burst(k, 18, function (i) { return spark(k, i % 2 ? '#ff7a1a' : '#ffd36b', 26); }, 2.6, 620, land);
-    k.logo([[0, 0, 2.6, 0, 0], [0, 0, 1.9, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 380, land - 60);
-  }, { hit: X.boom, fx: function (o, at, L) { X.noise(o, at(0.05), 0.5, 0.9, 'bandpass', 300, 1300, { a: 0.3 }); X.sizzle(o, at(0.1), L * 0.85, 0.35); X.whoosh(o, at(0.46), L * 0.54, 0.9, 250, 2600); X.blast(o, at(1), 1); } });
+    // the dunk: a wall of fire from the middle out
+    k.shake(1320); k.shake(1390); k.flash(1200);
+    var n = Math.ceil(W / 0.42) * 2 + 1; times(n, function (i) { var x = (i - (n - 1) / 2) * 0.42, late = 1290 + Math.abs(x) * 34, h = px(k, 4.4 + i % 3 * 0.8); k.near(k.seq('titanfire', 20, h / 2, h, times2(14, function (j) { return [Math.min(19, 7 + j + i % 3), late + j * 34]; })), 0, [[x, y + 1, 0.4, 0, 0], [x, y - 0.6, 1, 0, 1, 0.25], [x, y - 0.8, 1.05, 0, 1, 0.5], [x, y - 0.6, 1.1, 0, 0]], 330, late, { under: true, gone: true, ease: 'linear' }); });
+    k.logo([[0, y - 0.3, 1.2, 0, 0], [0, y - 0.35, 1.3, 0, 1, 0.12], [0, -0.35, 1.2, 0, 1, 0.6], [0, 0.05, 0.96, 0, 1, 0.85], [0, 0]], 340, 1310); k.shake(1480); k.ring(1480, 14);
+    burst(k, 24, function (i) { return spark(k, i % 2 ? '#ff5a12' : '#ffc23c', 26); }, 2.9, 760, 1320);
+  }, { hit: X.boom, fx: function (o, at, L) { [0.1, 0.223, 0.44, 0.67].forEach(function (p, i) { X.kick(o, at(p), 0.7 + i * 0.1); X.note(o, at(p), 190, 0.12, 0.4, { to: 120 }); X.noise(o, at(p), 0.3, 0.25 + i * 0.18, 'lowpass', 2600, 300); }); X.noise(o, at(0.25), L * 0.65, 0.4, 'bandpass', 500, 1500, { a: L * 0.4 }); X.whoosh(o, at(0.72), L * 0.16, 0.7, 500, 3500); X.blast(o, at(0.89), 1); X.sizzle(o, at(0.95), 0.6, 0.3); } });
 
   // a huge rack of antlers rises out of the forest, thrashes left and right, and comes down with the logo under it
   add('MIL', 1350, function (k) {
