@@ -167,9 +167,15 @@
     k.logo([[0, 0, 0.9, 0, 0], [0, 0, 0.95, 0, 1, 0.05], [0, 0, 1.45, 0, 1, 0.55], [0, 0, 0.94, 0, 1, 0.8], [0, 0]], 400, land - 210);
   }, { hit: X.ping, fx: function (o, at, L) { times(30, function (i, t) { X.noise(o, at(t * 0.72), 0.02, 0.42, 'bandpass', 1500 + i % 2 * 500); }); [560, 850, 1180].forEach(function (s, i) { X.kick(o, at(s / 1560), 0.9); X.clang(o, at(s / 1560), 0.4, 420 + i * 90); X.bell(o, at(s / 1560), 0.5, [523, 659, 1047][i]); }); times(9, function (i) { X.bell(o, at(0.77 + i * 0.026), 0.3, i % 2 ? 1568 : 1319); }); X.sparkle(o, at(0.78), 30, 0.9, 0.7); times(16, function (i) { X.ping(o, at(0.8) + i * 0.045, 0.35); }); } });
 
-  // hundreds of hornets pour in from every side and build one giant hornet, and it stings the screen
-  add('CHA', 1500, function (k) {
-    var land = 1500, bugs = [];
+  // hundreds of hornets pour in from every side and build one giant hornet, then the whole swarm rushes into the camera
+  add('CHA', 1720, function (k) {
+    var land = 1720, go = 1090, bugs = [], face = document.createElement('canvas'), f = face.getContext('2d');
+    // one hornet from the front, for when they come at you
+    face.width = 360; face.height = 260; f.translate(180, 120);
+    [-1, 1].forEach(function (d) { f.save(); f.scale(d, 1); f.fillStyle = 'rgba(200,250,255,.6)'; f.strokeStyle = 'rgba(255,255,255,.8)'; f.lineWidth = 3; [[-0.35, 128, 34], [0.25, 96, 26]].forEach(function (w) { f.save(); f.translate(30, 0); f.rotate(w[0]); f.beginPath(); f.ellipse(w[1] / 2 + 8, 0, w[1] / 2 + 14, w[2] / 2 + 6, 0, 0, 7); f.fill(); f.stroke(); f.restore(); }); f.restore(); });
+    [['#ffc62e', 96, 34], ['#12081f', 76, 42], ['#ffc62e', 56, 46]].forEach(function (p) { f.fillStyle = p[0]; f.beginPath(); f.ellipse(0, p[1] - 10, p[2] * 0.86, 36, 0, 0, 7); f.fill(); });
+    f.fillStyle = '#12081f'; f.beginPath(); f.ellipse(0, 10, 50, 46, 0, 0, 7); f.fill(); f.fillStyle = '#ffc62e'; f.beginPath(); f.moveTo(-40, -8); f.quadraticCurveTo(0, -50, 40, -8); f.lineTo(16, 44); f.quadraticCurveTo(0, 56, -16, 44); f.fill();
+    [-1, 1].forEach(function (d) { f.save(); f.scale(d, 1); f.fillStyle = '#12081f'; f.beginPath(); f.moveTo(5, 8); f.lineTo(46, -26); f.quadraticCurveTo(54, 14, 22, 28); f.fill(); f.fillStyle = '#5ff3ff'; f.beginPath(); f.moveTo(14, 8); f.lineTo(41, -14); f.quadraticCurveTo(43, 10, 23, 20); f.fill(); f.strokeStyle = '#12081f'; f.lineWidth = 7; f.lineCap = 'round'; f.beginPath(); f.moveTo(12, -30); f.quadraticCurveTo(22, -70, 52, -78); f.stroke(); f.lineWidth = 8; f.beginPath(); f.moveTo(4, 38); f.lineTo(13, 54); f.lineTo(3, 60); f.stroke(); f.restore(); });
     // the giant one from above, stinger down: [middle x, y, half width, half height, turn, how many, color]
     [[0, -1.32, 0.36, 0.28, 0, 24, 1], [0, -0.72, 0.44, 0.4, 0, 34, 2], [0, 0.5, 0.5, 0.98, 0, 88, 3], [0, 1.72, 0.05, 0.34, 0, 9, 2]].forEach(function (b) { for (var i = 0; i < b[5]; i++) { var r = Math.sqrt((i + 0.5) / b[5]), a = i * 2.4; bugs.push([b[0] + Math.cos(a) * r * b[2], b[1] + Math.sin(a) * r * b[3], b[6], 0]); } });
     [-1, 1].forEach(function (d) {
@@ -178,28 +184,38 @@
       for (i = 0; i < 6; i++) bugs.push([d * (0.12 + i * 0.07), -1.55 - i * 0.1 + i * i * 0.006, 2, 0]);
     });
     film(k, land + 60, function (c, t, W, H, m) {
-      var fit = Math.min(1.05, W / 2.05, H / 2.3), hit = on(t, 1190, land - 40), zoom = fit * (1 - 0.16 * Math.sin(on(t, 1080, 1240) * 3.14) + Math.pow(hit, 3) * 9), up = out(on(t, 0, 500)), i;
+      var fit = Math.min(1.05, W / 2.05, H / 2.3), zoom = fit * (1 - 0.14 * Math.sin(on(t, 960, 1160) * 3.14)), up = out(on(t, 0, 500)), i;
       var g = c.createRadialGradient(0, m, 0, 0, m, Math.max(W, H) * 1.25); g.addColorStop(0, 'rgba(0,150,165,' + up + ')'); g.addColorStop(0.5, 'rgba(40,24,110,' + up + ')'); g.addColorStop(1, 'rgba(10,5,40,' + up + ')'); c.globalAlpha = 1 - on(t, land - 20, land + 60); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
       // honeycomb behind them, lighting up in a wave
       c.lineWidth = 0.035; var R = 0.62;
       for (var gx = -Math.ceil(W / (R * 1.5)); gx <= W / (R * 1.5) + 1; gx++) for (var gy = -Math.ceil(H / (R * 1.732)) - 1; gy <= H / (R * 1.732) + 1; gy++) { var hx = gx * R * 1.5, hy = m + (gy + (gx & 1) / 2) * R * 1.732, wave = Math.max(0, Math.sin(Math.hypot(hx, hy - m) * 1.1 - t / 95)); c.strokeStyle = 'rgba(120,235,235,' + (0.1 + wave * 0.4) * up + ')'; c.beginPath(); for (i = 0; i < 6; i++) c[i ? 'lineTo' : 'moveTo'](hx + Math.cos(i * 1.0472) * R * 0.94, hy + Math.sin(i * 1.0472) * R * 0.94); c.closePath(); c.stroke(); }
       var flap = Math.cos(t / 16) * on(t, 850, 950);
-      c.translate(0, m * 0.35 - hit * hit * fit * 14); c.scale(zoom, zoom);
+      c.save(); c.translate(0, m * 0.35); c.scale(zoom, zoom); var rush = [];
       bugs.forEach(function (b, i) {
-        var a = rnd(i) * 6.283, far = (Math.hypot(W, H) + 0.6) / fit, p = on(t, rnd(i + 400) * 330, 640 + rnd(i + 800) * 260), e = p * p * (3 - 2 * p), swirl = Math.sin(e * 3.14) * (i % 2 ? 1.5 : -1.5);
+        var a = rnd(i) * 6.283, far = (Math.hypot(W, H) + 0.6) / fit, p = on(t, rnd(i + 400) * 330 - 170, 600 + rnd(i + 800) * 290), e = p * p * (3 - 2 * p), swirl = Math.sin(e * 3.14) * (i % 2 ? 1.5 : -1.5);
         var tx = b[3] ? b[3] * (0.32 + (Math.abs(b[0]) - 0.32) * (0.88 + 0.12 * flap)) : b[0], ty = b[1] + (b[3] ? (Math.abs(b[0]) - 0.32) * 0.16 * flap : 0), x = Math.cos(a) * far * (1 - e) + tx * e - Math.sin(a) * swirl, y = Math.sin(a) * far * (1 - e) + ty * e + Math.cos(a) * swirl;
         x += Math.sin(t / 21 + i) * 0.018; y += Math.cos(t / 18 + i * 2) * 0.018;
         var col = b[2] === 0 ? '#b9fbff' : b[2] === 1 ? '#ffc62e' : b[2] === 2 ? '#12081f' : Math.floor((b[1] + 0.5) / 0.28) % 2 ? '#12081f' : '#ffc62e', turn = p < 1 ? a + (i % 2 ? -0.7 : 0.7) * (1 - 2 * e) - 1.57 : b[3] ? b[3] * 1.3 : 0;
+        // its turn to leave the big one and come at you
+        var q = (t - go - rnd(i + 60) * 330) / 300; if (q > 0) { if (q < 1) rush.push([q, x, y, i]); return; }
         c.save(); c.translate(x, y); c.rotate(turn);
         c.fillStyle = b[2] ? 'rgba(210,250,255,.55)' : 'rgba(210,250,255,.4)'; c.beginPath(); c.ellipse(-0.07, -0.01, 0.065, 0.03, 0.5, 0, 7); c.ellipse(0.07, -0.01, 0.065, 0.03, -0.5, 0, 7); c.fill();
         c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, 0.05, 0.088, 0, 0, 7); c.fill(); if (p < 1) { c.fillStyle = '#12081f'; c.fillRect(-0.05, -0.015, 0.1, 0.03); }
         c.restore();
       });
+      c.restore();
+      rush.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
+        var q = r[0], i = r[3], near = 1 / (1.04 - q), a = rnd(i + 7) * 6.283, x = (r[1] * zoom + Math.cos(a) * q * 0.35) * (0.5 + near * 0.5), y = m * 0.35 + (r[2] * zoom + Math.sin(a) * q * 0.35) * (0.5 + near * 0.5), s = fit * (0.16 + 0.3 * (near - 0.96));
+        if (Math.abs(x) - s / 2 > W || Math.abs(y - m) - s / 2 > H) return;
+        c.globalAlpha = 1 - on(t, land - 20, land + 60); c.save(); c.translate(x, y); c.rotate(Math.sin(t / 45 + i) * 0.25); c.scale(1, 1 + 0.08 * Math.sin(t / 6 + i)); c.drawImage(face, -s / 2, -s * 0.36, s, s * 0.72); c.restore();
+      });
+      // the last ones are so close that they are only a dark blur
+      var shut = on(t, land - 140, land - 40); if (shut) { c.globalAlpha = shut * (1 - on(t, land - 20, land + 60)); c.fillStyle = '#12081f'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
     }, { under: true });
-    k.shake(910); k.shake(land - 60); k.shake(land); k.flash(land - 130); k.ring(land, 14);
+    k.shake(910); [1150, 1240, 1320, 1400, 1480, 1560].forEach(k.shake); k.shake(land); k.flash(land - 130); k.ring(land, 14);
     k.logo([[0, 0, 2.4, 0, 0], [0, 0, 2, 0, 1, 0.25], [0, 0, 0.88, 0, 1, 0.65], [0, 0]], 380, land - 100, 'ease-in');
     burst(k, 24, function (i) { return spark(k, i % 2 ? '#00b7c3' : '#ffc62e', 28); }, 2.8, 700, land);
-  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [0, 7, 12].forEach(function (n, i) { X.note(o, at(0), 148 * Math.pow(2, n / 12), L * 0.98, 0.16, { type: 'sawtooth', a: L * 0.5, to: 205 * Math.pow(2, n / 12), vib: [27 + i * 4, 0.07], lp: [900, 2600] }); }); times(10, function (i, t) { X.note(o, at(t * 0.5), 260 + i % 4 * 45, 0.24, 0.1, { type: 'sawtooth', a: 0.08, to: 190, vib: [30, 0.06], lp: [1800, 900], pan: i % 2 ? 0.8 : -0.8 }); }); X.whoosh(o, at(0.8), L * 0.19, 0.9, 400, 4200); X.slash(o, at(0.95), 0.7, 0); } });
+  }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [0, 7, 12].forEach(function (n, i) { X.note(o, at(0), 148 * Math.pow(2, n / 12), L * 0.98, 0.16, { type: 'sawtooth', a: L * 0.5, to: 205 * Math.pow(2, n / 12), vib: [27 + i * 4, 0.07], lp: [900, 2600] }); }); times(10, function (i, t) { X.note(o, at(t * 0.5), 260 + i % 4 * 45, 0.24, 0.1, { type: 'sawtooth', a: 0.08, to: 190, vib: [30, 0.06], lp: [1800, 900], pan: i % 2 ? 0.8 : -0.8 }); }); times(12, function (i, t) { X.note(o, at(0.64 + t * 0.26), 210 + i % 5 * 40, 0.3, 0.16, { type: 'sawtooth', a: 0.12, to: 420 + i % 4 * 70, vib: [34, 0.08], lp: [700, 4200], pan: [0, i % 2 ? 0.9 : -0.9] }); }); X.whoosh(o, at(0.66), L * 0.32, 0.9, 300, 4600); } });
 
   // two herds of black bulls charge from both sides of a red screen, and the two leaders smash into each other
   add('CHI', 1450, function (k) {
