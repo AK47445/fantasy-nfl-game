@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -958,24 +958,30 @@
       });
       hits.forEach(k.shake); k.shake(hits[2] + 90);
     },
-    // the seahawk bursts up out of the sea, spreads huge wings and beats them, blowing feathers everywhere
+    // a shadow hawk folds its wings and dives out of a green evening sky into the sea; the splash throws up a wall of waves that covers the screen, then drops away and leaves the logo
     SEA: function (k) {
-      var y0 = k.swell([[0.35, 1, 0.8, false], [0.7, 1.45, 1.15, true], [1.2, 1.95, 1.5, true]], 'hue-rotate(6deg) saturate(1.7)', 0, 1550);
-      k.logo([[0, 3.6, 0.7, -14], [0, 3.4, 0.75, -10, 1, 0.24], [0, -0.7, 1.15, 5, 1, 0.52], [0, 0.1, 1, -2, 1, 0.68], [0, -0.14, 1, 0, 1, 0.8], [0, 0.05, 1, 0, 1, 0.9], [0, 0]], 1850, 100);
-      k.shake(640); k.spray(0, y0 + 0.2, 1.7, 600); k.spray(-0.5, y0 + 0.3, 1.1, 660); k.spray(0.5, y0 + 0.3, 1.1, 660);
-      [-1, 1].forEach(function (s) {
-        var wing = k.box(0, 0, '');
-        times(10, function (i, t) {
-          var len = 520 - t * 250, f = k.box(len, 10, 'position:absolute;left:0;top:0;margin:-5px 0;transform-origin:0 50%'), p = k.sprite('plume', 5, len * 0.24, len, 0, '', i % 3 === 1 ? 4 : i % 3 ? 1 : 3);
-          p.style.cssText += ';position:absolute;left:50%;top:50%;transform:rotate(90deg)'; f.appendChild(p);
-          wing.appendChild(f);
-          var open = -48 + t * 78;
-          f.animate([{ transform: 'rotate(80deg) scaleX(.1)', opacity: 0 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.24 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.42 }, { transform: 'rotate(' + open + 'deg) scaleX(1)', opacity: 1, offset: 0.58 }, { transform: 'rotate(' + (open + 38) + 'deg) scaleX(.92)', opacity: 1, offset: 0.76 }, { transform: 'rotate(' + (open - 6) + 'deg) scaleX(1.1)', opacity: 0 }], { duration: 1250, delay: 980 + i * 12, easing: 'ease-in-out', fill: 'both' });
-        });
-        wing.style.scale = s + ' 1';
-        k.raw(wing, s * 0.25, 0, [{ opacity: 1 }, { opacity: 1 }], 2300, 0, { under: true });
+      var land = 1620, hit = 640, full1 = 960, fall = 1040, bird = img('toonfalcon'), shade, navy = '#002244', cols = ['#69be28', '#2f8fb8', '#0d5c8c', '#0a3f6b', '#002244'];
+      reveal(k, full1, land + 40, '#fff,#e6f4ea 32%,#6fa8c0 72%,#002244', 0.86, 460, { at: fall + 170 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, j, s = Math.min(1.1, W / 1.9), sea = m + H * 0.42, up = out(on(t, hit, full1)), g = Math.pow(on(t, fall, land), 1.5), x, y, u;
+        shade = shade || flat(bird, '#001528');
+        // one row of waves with curling tops, its crest at height yy
+        function row(col, yy, a, w, ph, foam) { var P = Math.ceil((W + 1) / w) + 1; function trace(o) { c.beginPath(); c.moveTo(-P * w, m + H + 4); for (var j = -P; j <= P; j++) { var X = j * w + ph % w; c.lineTo(X, yy + a * 0.55 - o); c.bezierCurveTo(X + w * 0.35, yy + a * 0.5 - o, X + w * 0.5, yy - a * 0.5 - o, X + w * 0.86, yy - a * 0.5 - o); c.bezierCurveTo(X + w * 1.04, yy - a * 0.46 - o, X + w * 1.06, yy - a * 0.1 - o, X + w * 0.92, yy - a * 0.06 - o); c.bezierCurveTo(X + w * 0.96, yy + a * 0.1 - o, X + w * 0.9, yy + a * 0.4 - o, X + w, yy + a * 0.55 - o); } c.lineTo(P * w + w, m + H + 4); c.closePath(); } if (foam) { trace(foam); c.fillStyle = '#fff'; c.fill(); } trace(0); c.fillStyle = col; c.fill(); }
+        if (t < fall) {
+          sky(c, W, H, m, ['#00213f', '#1b6d86', '#9fdc6a']); var R = Math.min(1.25, W * 0.72); dot(c, 'rgba(240,255,215,.25)', 0, m - H * 0.12, R * 1.2); dot(c, '#f3ffdc', 0, m - H * 0.12, R);
+          for (i = -6; i < 7; i++) { x = i * W * 0.2; y = 0.35 + rnd(i + 9) * 0.6; poly(c, '#12506a', [[x - W * 0.17, sea + 0.1], [x, sea - y], [x + W * 0.17, sea + 0.1]]); poly(c, '#eaf7ff', [[x - W * 0.045, sea - y * 0.73], [x, sea - y], [x + W * 0.045, sea - y * 0.73], [x + W * 0.012, sea - y * 0.8], [x - W * 0.012, sea - y * 0.7]]); }
+          // the hawk: across the moon, a beat, then straight down
+          if (shade && t < hit + 30) { var dive = Math.pow(on(t, 390, hit), 1.8), glide = out(on(t, 0, 400)); x = mix(-W - 1.6, 0.05, glide) + dive * 0.05; y = mix(m - H * 0.55, m - H * 0.2, glide) - Math.sin(on(t, 330, 460) * 3.14) * 0.22 + dive * (sea + 0.5 - (m - H * 0.2)); c.save(); c.beginPath(); c.rect(-W - 1, m - H - 1, W * 2 + 2, sea + 0.15 - (m - H - 1)); c.clip(); c.translate(x, y); c.rotate(ease(on(t, 370, 470)) * 1.5); c.scale(1, 1 - 0.62 * ease(on(t, 400, 520))); put(c, shade, 6, t < 400 ? t / 55 % 6 : 1, 0, 0, 2.7 * s, 0, 1, true); c.restore(); }
+        }
+        // the sea: five rows. they rise into a wall at the splash, then fall away, the back ones last
+        [0, 1, 2, 3, 4].forEach(function (n) { var r = 4 - n, calm = sea + 0.06 + n * 0.3, wall = m - H - 0.9 + n * (H * 2 + 0.6) * 0.21, lag = Math.pow(on(t, fall, land - r * 45), 1.55), a = mix(0.14, 0.62, up) * (1 + n * 0.06), hump = up * (1 - up) * -1.2; y = mix(calm, wall, up) + lag * (H * 2.3 + 2.6 - n * 0.2); row(cols[n], y + hump, a, mix(0.55, 1.5, up), t / 1000 * (n % 2 ? 1.3 : -1.1) + n * 0.6 + 40, mix(0.04, 0.12, up)); });
+        // the splash
+        u = on(t, hit, hit + 420); if (u && u < 1) for (i = 0; i < 26; i++) { var e = i % 2 ? 1 : -1, v = rnd(i), px = e * u * (0.4 + v * 2.4) * s, py = sea - Math.sin(u * (2.2 + rnd(i + 5))) * (1 + rnd(i + 9) * 2.2) * s; dot(c, i % 3 ? '#fff' : '#cdeaf5', px, py, (0.09 + rnd(i + 3) * 0.17) * (1 - u * 0.5)); }
+        // drops thrown at you as the wall falls
+        if (t > fall) for (i = 0; i < 16; i++) { u = on(t, fall + i * 12, fall + 420 + i * 10); if (!u || u === 1) continue; dot(c, i % 2 ? '#fff' : '#a9d8ea', (rnd(i) * 2 - 1) * W, m - H * 0.6 + u * u * (H * 2 + 1) * (0.6 + rnd(i + 4)), 0.05 + rnd(i + 8) * 0.12, 0.08 + rnd(i + 8) * 0.18); }
+        wake(c, t, W, H, m);
       });
-      [1480, 1880].forEach(function (d) { times(12, function (i, t, s) { k.near(k.sprite('plume', 5, 90 * 0.275, 90, 0, '', i % 2 ? 3 : 4), 0, [[s * 0.7, 0, 0.4, s * 60, 0], [s * (1.6 + t * 1.8), 0.9 - (i % 5) * 0.5, 1, s * 200, 1, 0.4], [s * (2.4 + t * 2.4), 1.8 - (i % 5) * 0.4, 1, s * 380, 0]], 760, d, { ease: OUT }); }); });
+      k.shake(hit); k.shake(hit + 100); k.shake(full1);
     },
     // through the twisting tunnels of a gold mine into the daylight at the far end, which fills the screen, and the logo comes out of the white
     SF: function (k) {
