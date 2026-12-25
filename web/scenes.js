@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -311,40 +311,33 @@
       });
       [320, 560, 800, 1000].forEach(k.shake); k.shake(rip); k.shake(rip + 90);
     },
-    // Cleveland steel: a ladle fills the mould with molten metal, the mould splits, and the orange helmet comes out glowing
+    // Cleveland steel: molten orange runs down into a helmet-shaped mould and fills it, the seam glows, and the mould slides apart with the helmet standing there
     CLE: function (k) {
-      var z = k.zoom, L = k.size * 1.3, me = 'url(web/logos/CLE.webp) 50% 50%/contain no-repeat', M = Math.min(820, innerWidth / z * 0.98), top = -k.top / k.unit, lipY = Math.max(top + 1.15, -1.5), m = z / k.unit, split = 1290;
-      function shaped(css) { var d = document.createElement('div'); d.style.cssText = 'width:' + L + 'px;height:' + L + 'px;margin:' + -L / 2 + 'px;-webkit-mask:' + me + ';mask:' + me + ';' + css; return d; }
-      k.near(k.box(1500, 1300, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,10,.7),rgba(160,40,0,.3) 50%,transparent)'), 0, [[0, -1, 0.5, 0, 0], [0, -0.8, 0.7, 0, 0.5, 0.2], [0, -0.3, 1, 0, 0.8, 0.5], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.8, 0, 0]], 1650, 0, { under: true });
-      times(4, function (i, t, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-20deg) brightness(.38)'), 640, [[s * 2.2, 1.2 - t * 2, 1, i * 50, 0], [s * 1.9, 1 - t * 2, 1.2, i * 50 + 10, 0.9, 0.3], [s * 1.5, 0.7 - t * 2, 1.4, i * 50 + 25, 0]], 1450, i * 20, { under: true }); });
-      // the mould, in two halves that will come apart
-      [-1, 1].forEach(function (s) {
-        var d = k.pic('flask', M, M * 0.8); d.style.clipPath = s < 0 ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)'; d.style.backgroundSize = '100% 100%';
-        k.near(d, 0, [[0, 0.1, 1, 0, 0], [0, 0, 1, 0, 1, 0.13], [0, 0, 1, 0, 1, 0.77], [s * 0.05, 0, 1, s * 0.6, 1, 0.8], [s * 0.05, 0, 1, s * 0.6, 1, 0.83], [s * 2.2, 0.35, 1.05, s * 16, 1, 0.94], [s * 3.4, 1.2, 1.1, s * 30, 0]], split / 0.8, 0, { under: true });
+      var land = 1520, pour = 260, full1 = 900, open = 1060, pic = img('../logos/CLE'), hole, hot, glowing, ink = '#1a0d06';
+      reveal(k, 200, land + 40, '#fff,#ffeadd 32%,#ff8d4f 72%,#d63a00', 1, 200, { at: 200 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, size = k.size / k.unit, g = Math.pow(on(t, open, land - 20), 1.7), p = on(t, pour + 120, full1), top = m - H - 0.3, neck = -size * 0.33, seam = on(t, full1 - 40, open - 40), buzz = seam * (1 - on(t, open, open + 60)) * Math.sin(t / 9) * 0.012;
+        hole = hole || flat(pic, ink); hot = hot || flat(pic, '#ff5a0a'); glowing = glowing || flat(pic, '#ffc62f'); if (!hole || !hot || !glowing) return full(c, W, H, m, ink);
+        [-1, 1].forEach(function (d) {
+          c.save(); c.translate(d * g * (W + 0.6) + buzz * d, 0); c.beginPath(); c.rect(d > 0 ? 0 : -W - 1, m - H - 1, W + 1, H * 2 + 2); c.clip();
+          // the plate, its frame and rivets
+          full(c, W, H, m, '#5b341d'); c.fillStyle = '#6d4125'; c.fillRect(-W + 0.35, m - H + 0.35, W * 2 - 0.7, H * 2 - 0.7); c.fillStyle = '#4a2916'; c.fillRect(-W + 0.6, m - H + 0.6, W * 2 - 1.2, H * 2 - 1.2);
+          var nx = Math.max(2, Math.round(W / 0.8)), ny = Math.max(2, Math.round(H / 0.8)); for (i = -nx; i <= nx; i++) [-1, 1].forEach(function (e) { dot(c, ink, i / nx * (W - 0.18), m + e * (H - 0.2), 0.09); dot(c, '#8a5836', i / nx * (W - 0.18) - 0.015, m + e * (H - 0.2) - 0.02, 0.065); }); for (i = -ny + 1; i < ny; i++) [-1, 1].forEach(function (e) { dot(c, ink, e * (W - 0.18), m + i / ny * (H - 0.2), 0.09); dot(c, '#8a5836', e * (W - 0.18) - 0.015, m + i / ny * (H - 0.2) - 0.02, 0.065); });
+          // the mould: a funnel, a channel and the shape of the helmet
+          poly(c, ink, [[-0.75, top], [0.75, top], [0.13, top + 0.95], [0.13, neck], [-0.13, neck], [-0.13, top + 0.95]]); put(c, hole, 1, 0, 0, 0, size, 0, 1);
+          // the metal: down the channel, then up inside the helmet
+          var y = mix(top, neck + size * 0.3, on(t, pour, pour + 130)); if (t > pour) { poly(c, '#ff5a0a', [[-0.55, top], [0.55, top], [0.1, top + 0.95], [0.1, y], [-0.1, y], [-0.1, top + 0.95]]); limb(c, '#ffc62f', [[0, top], [0, y - 0.05]], 0.08); }
+          if (p && !g) { c.save(); c.beginPath(); y = mix(size * 0.42, -size * 0.45, p); c.moveTo(-size, size); for (i = 0; i <= 16; i++) { var x = -size * 0.6 + i * size * 1.2 / 16; c.lineTo(x, y + Math.sin(x * 9 + t / 60) * 0.035); } c.lineTo(size, size); c.closePath(); c.clip(); put(c, glowing, 1, 0, 0, 0, size, 0, 1); c.translate(0, 0.07); c.clip(); put(c, hot, 1, 0, 0, -0.07, size, 0, 1); c.restore(); }
+          // the seam lights up before it opens
+          if (seam) { limb(c, '#ff5a0a', [[0, m + H + 0.2], [0, mix(m + H + 0.2, top, seam)]], 0.13); limb(c, '#fff0b0', [[0, m + H + 0.2], [0, mix(m + H + 0.2, top, seam)]], 0.05); }
+          c.restore();
+        });
+        // the helmet itself stays in the middle, still hot, and cools into the logo
+        if (g) put(c, hot, 1, 0, 0, 0, size, 0, 1 - on(t, open + 60, open + 300));
+        for (i = 0; i < 22; i++) { var u = on(t, pour + 150 + i * 28, pour + 520 + i * 28), a = -0.4 - rnd(i) * 2.3; if (u && u < 1) dot(c, i % 2 ? '#ffc62f' : '#ff7a2a', Math.cos(a) * u * (0.8 + rnd(i + 3)), neck + Math.sin(a) * u * 0.9 + u * u * 1.2, 0.05 * (1 - u) + 0.015); }
+        wake(c, t, W, H, m);
       });
-      // the hollow, then the metal rising in it
-      var hole = shaped('background:radial-gradient(#0a0503,#1c0f08)'); k.raw(hole, 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.13 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], split, 0);
-      var steel = shaped('background:url(web/props/molten.webp) 0 0/' + 300 * z + 'px'), glow = document.createElement('div'); glow.style.cssText = 'width:0;height:0'; glow.appendChild(steel);
-      // A window slides up while the metal behind it stays put, so the browser paints it only once
-      var pane = document.createElement('div'), metal = document.createElement('div'); pane.style.cssText = 'position:absolute;overflow:hidden;width:' + L * 1.6 + 'px;height:' + L * 1.6 + 'px;margin:' + -L * 0.8 + 'px';
-      metal.style.cssText = 'position:absolute;left:50%;top:50%;filter:drop-shadow(0 0 14px #ff8a1e) drop-shadow(0 0 44px rgba(255,90,0,.9))'; metal.appendChild(steel); pane.appendChild(metal); glow.appendChild(pane);
-      [[pane, 1], [metal, -1]].forEach(function (p) { p[0].animate([1.22, 0.3].map(function (y) { return { transform: 'translateY(' + p[1] * y * L + 'px)' }; }), { duration: 590, delay: 430, fill: 'both' }); });
-      k.raw(glow, 0, 0, [{ opacity: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], 1230, 420);
-      // the ladle swings in, tips about its lip, pours, and leaves
-      var S = 0.74, ld = k.pic('ladle', 640 * S, 700 * S); ld.style.margin = -302 * S * z + 'px 0 0 ' + -92 * S * z + 'px'; ld.style.transformOrigin = 92 / 6.4 + '% ' + 302 / 7 + '%';
-      k.raw(ld, 0.02, lipY, [{ transform: 'translate(120%,-60%) rotate(6deg)', opacity: 1 }, { transform: 'translate(4%,-3%) rotate(-4deg)', offset: 0.2, easing: 'ease-in-out' }, { transform: 'rotate(-40deg)', offset: 0.33 }, { transform: 'rotate(-64deg)', offset: 0.89, easing: 'ease-in' }, { transform: 'translate(20%,-10%) rotate(-10deg)', offset: 0.94 }, { transform: 'translate(120%,-90%) rotate(0deg)', opacity: 1 }], 1400, 0, { ease: 'ease-out' });
-      var drop = (0.42 - lipY) / m, st = k.box(46, drop, 'margin-top:0;background:linear-gradient(90deg,rgba(255,90,0,.9),rgba(255,235,150,.35) 45%,rgba(255,90,0,.9)),url(web/props/molten.webp) 50% 0/' + 170 * z + 'px;border-radius:26px 26px 14px 14px;filter:drop-shadow(0 0 16px #ff7a10);clip-path:polygon(8% 0,92% 0,74% 100%,26% 100%)');
-      st.animate([{ backgroundPosition: '0 0,50% 0' }, { backgroundPosition: '0 0,50% ' + 1360 * z + 'px' }], { duration: 900, delay: 350 });
-      // the last of it drops into the mould before the ladle swings away
-      k.raw(st, -0.0, lipY + 0.03, [{ transform: 'translateY(0) scaleY(0)' }, { transform: 'translateY(0) scaleY(1)', offset: 0.12 }, { transform: 'translateY(0) scaleY(1)', offset: 0.81, easing: 'ease-in' }, { transform: 'translateY(100%) scaleY(0)' }], 630, 390); st.style.transformOrigin = '50% 0';
-      times(46, function (i) { var a = -2.9 + (i * 0.618 % 1) * 2.66, r = 0.7 + i % 5 * 0.36, s = 5 + i % 3 * 4; k.near(k.box(s, s, 'border-radius:50%;background:#fff0b0;box-shadow:0 0 12px 3px #ff7a10'), 0, [[0, 0.1, 1, 0], [Math.cos(a) * r, 0.05 + Math.sin(a) * r * 0.9, 1, 0, 1, 0.45], [Math.cos(a) * r * 1.5, 1.3, 0.3, 0, 0]], 520, 450 + i * 12.5, { gone: true, ease: 'ease-out' }); });
-      [470, 700, 930].forEach(k.shake);
-      // it cracks open: steam, sparks, and the casting cooling from white to orange
-      k.shake(split - 40); k.shake(split + 60); k.flash(split - 20);
-      k.near(k.box(26, M * 0.8, 'background:linear-gradient(90deg,transparent,#fff6c8 45% 55%,transparent);box-shadow:0 0 50px 16px rgba(255,130,20,.8)'), 0, [[0, 0, 0.2, 0, 0], [0, 0, 1, 0, 1, 0.5], [0, 0, 1.5, 0, 0]], 260, split - 120);
-      times(11, function (i, t, s) { k.near(k.paint('puff', 'brightness(1.25)'), 360, [[s * 0.2, 0.7 - t * 1.1, 0.3, i * 50, 0], [s * (0.9 + i % 4 * 0.35), 0.5 - t * 1.4, 1.1, i * 50 + 30, 0.85, 0.35], [s * (1.7 + i % 4 * 0.6), 0.1 - t * 2, 2, i * 50 + 70, 0]], 720, split - 10 + i * 13, { ease: OUT }); });
-      times(26, function (i) { var a = i * 0.2417, r = 1.5 + i % 4 * 0.5; k.near(k.box(5, 26, 'border-radius:9px;background:#ffe2a0;box-shadow:0 0 12px #ff7a10'), 0, [[0, 0, 1, a * 57.3 + 90], [Math.cos(a) * r, Math.sin(a) * r * 0.8, 1, a * 57.3 + 90, 1, 0.5], [Math.cos(a) * r * 1.3, Math.sin(a) * r + 0.7, 0.4, a * 57.3 + 160, 0]], 560, split, { gone: true, ease: OUT }); });
-      k.logo([[0, 0, 1.3, 0, 0], [0, 0, 1.3, 0, 0, 0.1], [0, 0, 1.42, 0, 1, 0.45], [0, 0, 0.96, 0, 1, 0.8], [0, 0]], 520, split - 10); k.ring(split + 170, 14);
+      k.shake(open); k.shake(open + 90);
     },
     // a white star runs for it; the lasso catches it, hauls it back to the middle, and a white swirl spins it into the Cowboys star
     DAL: function (k) {
