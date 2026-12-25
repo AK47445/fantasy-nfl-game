@@ -713,27 +713,25 @@
       });
       k.shake(1100);
     },
-    // shadow dolphins leap in mirrored pairs across a giant orange sun, each pair bigger, and the splash of the last one covers the screen and runs down off the logo
+    // a pod of shadow dolphins leaps past a low sun, each in its own time and height, one the other way, and the splash of the last and biggest one covers the screen and runs down off the logo
     MIA: function (k) {
-      var land = 1700, cover = 1190, fish = img('toondolphin'), shade, pairs = [[60, 640, 1.5, 0.95, 0.3, 0], [300, 660, 1.9, 1.25, 0.34, 0], [540, 660, 2.4, 1.6, 0.42, 1], [760, 640, 3.6, 2.1, 0.5, 2]]; // when, for how long, how long the dolphin is, how high, where it meets the sea, behind which wave
+      var land = 1700, cover = 1190, fish = img('toondolphin'), shade, pod = [[30, 600, 1.1, 0.5, 0.3, 0, -0.15, 0.55], [150, 680, 1.45, 1.05, 0.32, 0, -0.75, 0.2], [330, 600, 1.25, 0.65, 0.34, 0, 0.1, 0.95], [430, 700, 1.9, 1.45, 0.42, 1, 0.85, -0.35], [640, 620, 1.7, 0.7, 0.44, 1, -0.95, -0.1], [740, 680, 3.3, 1.9, 0.5, 2, -0.95, 0.8]]; // when, for how long, how long the dolphin is, how high, where it meets the sea, behind which wave, from where to where
       reveal(k, cover, land + 40, '#fff,#d9f6f6 32%,#5cc8cc 72%,#008e97', 0.86, 480, { at: cover + 120 });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, s = Math.min(1, W / 2.7), sea = m + H * 0.4, R = Math.min(1.55, W * 0.95), p;
         function waves(y, col, amp, len, speed, foam) { [0, 1].forEach(function (q) { if (q && !foam) return; c.fillStyle = q ? col : foam || col; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); for (i = 0; i <= 44; i++) { var X = -W - 0.4 + i * (W * 2 + 0.8) / 44; c.lineTo(X, y + (q ? 0.09 : 0) - amp * Math.pow(Math.abs(Math.sin(X * len + t / speed)), 1.4)); } c.lineTo(W + 0.4, m + H + 0.6); c.fill(); }); }
         shade = shade || flat(fish, '#04282e');
         function leap(q) {
-          p = on(t, q[0], q[0] + q[1]); if (!p || p === 1) return; var base = m + H * q[4] + 0.5 * s, w = q[2] * s;
-          [-1, 1].forEach(function (d) {
-            var x = d * mix(-Math.min(W * 0.95, 2.6 * s), Math.min(W * 0.95, 2.6 * s), p), y = base - Math.sin(p * 3.1416) * (q[3] * s + H * 0.32), v = Math.cos(p * 3.1416) * 1.05;
+          p = on(t, q[0], q[0] + q[1]); if (!p || p === 1) return; var base = m + H * q[4] + 0.5 * s, w = q[2] * s, d = q[7] > q[6] ? 1 : -1, wide = Math.min(W * 0.95, 2.4 * s), a = q[6] * wide;
+            var x = mix(a, q[7] * wide, p), y = base - Math.sin(p * 3.1416) * (q[3] * s + H * 0.32), v = Math.cos(p * 3.1416) * 1.05;
             if (shade) put(c, shade, 5, Math.min(4, p * 5), x, y, w, d * -v, 1, d > 0);
             // drops
-            for (i = 0; i < 7; i++) { var u = on(p, 0.02 + i * 0.02, 0.4 + i * 0.05); if (u && u < 1) dot(c, i % 2 ? '#fff' : '#bfeef0', d * (-Math.min(W * 0.95, 2.6 * s) + (rnd(i) - 0.35) * 1.3 * u * s), base - 0.4 - Math.sin(u * 3.14) * (0.5 + rnd(i + 3) * 0.9) * s, 0.06 * s * (1 + rnd(i + 6))); }
-          });
+            for (i = 0; i < 7; i++) { var u = on(p, 0.02 + i * 0.02, 0.4 + i * 0.05); if (u && u < 1) dot(c, i % 2 ? '#fff' : '#bfeef0', a + d * (rnd(i) - 0.35) * 1.3 * u * s, base - 0.4 - Math.sin(u * 3.14) * (0.5 + rnd(i + 3) * 0.9) * s, 0.06 * s * (1 + rnd(i + 6))); }
         }
         if (t < cover) {
-          sky(c, W, H, m, ['#fc4c02', '#ff8a3c', '#ffd08a']); for (i = 0; i < 18; i++) { var a = i * 0.349 + t / 2600; poly(c, 'rgba(255,214,140,.35)', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.17) * 12, Math.sin(a + 0.17) * 12]]); }
-          var up = (1 - out(on(t, 0, 500))) * 1.2; dot(c, '#ffb14a', 0, up, R * 1.14); dot(c, '#fff0c2', 0, up, R);
-          waves(sea, '#5cc8cc', 0.12, 2.1, 330); pairs.forEach(function (q) { if (!q[5]) leap(q); }); waves(m + H * 0.52, '#1fa9b0', 0.16, 1.7, -290, '#c9f2f2'); pairs.forEach(function (q) { if (q[5] === 1) leap(q); }); waves(m + H * 0.7, '#008e97', 0.2, 1.3, 260, '#c9f2f2'); pairs.forEach(function (q) { if (q[5] === 2) leap(q); });
+          sky(c, W, H, m, ['#fc4c02', '#ff8a3c', '#ffd08a']);
+          var up = (1 - out(on(t, 0, 500))) * 1.2, sx = W * 0.36; dot(c, 'rgba(255,214,140,.35)', sx, up, R * 1.42); dot(c, '#ffb14a', sx, up, R * 1.14); dot(c, '#fff0c2', sx, up, R); [[-0.62, -0.62, 0.5], [0.72, -0.78, 0.36], [-0.2, -0.86, 0.3]].forEach(function (q) { [-0.7, 0, 0.75].forEach(function (e, j) { dot(c, 'rgba(255,240,205,.75)', q[0] * W + e * q[2] + t / 9000, m + q[1] * H - (j === 1 ? 0.06 : 0), q[2] * 0.75, q[2] * 0.2); }); });
+          waves(sea, '#5cc8cc', 0.12, 2.1, 330); pod.forEach(function (q) { if (!q[5]) leap(q); }); waves(m + H * 0.52, '#1fa9b0', 0.16, 1.7, -290, '#c9f2f2'); pod.forEach(function (q) { if (q[5] === 1) leap(q); }); waves(m + H * 0.7, '#008e97', 0.2, 1.3, 260, '#c9f2f2'); pod.forEach(function (q) { if (q[5] === 2) leap(q); });
         }
         // the wave comes up over everything, then runs down
         if (t > 760) { var g = Math.pow(on(t, cover + 30, land), 1.35), rise = ease(on(t, 860, cover)); p = t < cover ? mix(m + H * 0.9, m - H - 0.6, rise) : mix(m - H - 0.6, m + H + 0.8, g); waves(p + 0.0, '#006a73', 0.3 + 0.2 * Math.sin(Math.max(rise * (t < cover), g) * 3.14), 1.15, -170, '#f2fdfd'); waves(p + 0.34, '#005058', 0.24, 1.5, 200, '#7fd8db'); waves(p + 0.75, '#003f48', 0.24, 1.2, -240, '#1fa9b0'); for (var b = 1; b < 9; b++) waves(p + 0.75 + b * 0.62, b % 2 ? '#005058' : '#003f48', 0.22, 1.1 + (b % 3) * 0.25, b % 2 ? 210 : -230, b % 2 ? '#1fa9b0' : '#0c7a82');
