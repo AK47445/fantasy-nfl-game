@@ -674,10 +674,10 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.shake(960);
   }, { hit: X.step, lead: 1.4, fx: function (o, at) { function T(ms) { return at(ms / 1230); } X.noise(o, T(0), 1, 0.25, 'bandpass', 500, 1100, { a: 0.3 }); [30, 170, 300, 400].forEach(function (t, i) { X.hoof(o, T(t + 20), 0.6 + (i === 3) * 0.5); X.hoof(o, T(t + 75), 0.6 + (i === 3) * 0.5); X.whoosh(o, T(t + 120), 0.35, 0.35 + (i === 3) * 0.4, 500, 1800, [-0.7, 0.7]); }); X.hoof(o, T(950), 1.2); X.hoof(o, T(1000), 1); X.note(o, T(700), 98, 0.6, 0.3, { type: 'sawtooth', a: 0.4, to: 196, lp: [300, 1800] }); X.sparkle(o, T(1170), 12, 0.5, 0.3); } });
 
-  // a wolf in front of a huge cartoon moon lifts its head and howls at the sky; the pack's eyes light up in the pines, rush past you, and the last ring of the howl opens on the logo
+  // a wolf in front of a huge cartoon moon lifts its head and howls at the sky; the pack's eyes light up in the black ground, rush past you, and the last ring of the howl opens on the logo
   add('MIN', 1860, function (k) {
     var land = 1860, lift = 420, howl = 740, dark = 1220, open = 1480, ink = '#040d18', pack = [];
-    [[-0.74, 0.62, 0.6], [0.72, 0.56, 0.55], [-0.42, 0.8, 0.85], [0.46, 0.84, 0.95], [-0.86, 0.9, 0.95], [0.88, 0.8, 0.8], [0.04, 0.93, 1.05], [-0.6, 0.42, 0.42], [0.58, 0.36, 0.42], [-0.18, 0.66, 0.5], [0.24, 0.62, 0.48]].forEach(function (p, i) { pack.push({ x: p[0], y: p[1], z: p[2], at: 860 + i * 38 }); });
+    [[-0.8, 0.3, 0.62], [0.78, 0.26, 0.6], [-0.4, 0.42, 0.8], [0.5, 0.5, 0.85], [-0.9, 0.84, 0.95], [0.9, 0.8, 0.9], [0.06, 0.82, 1.05], [-0.62, 0.78, 0.8], [0.64, 0.86, 0.8], [-0.14, 0.4, 0.62], [0.25, 0.34, 0.6], [-0.3, 0.92, 0.9], [0.36, 0.92, 0.9]].forEach(function (p, i) { pack.push({ x: p[0], y: p[1], z: p[2], at: 860 + i * 38 }); });
     // the wolf sitting, facing right, its paws at y = 0, about 1.75 tall. up: 0 looking ahead, 1 nose to the sky. jaw: how far its mouth is open
     function wolf(c, up, jaw, t) {
       path(c, ink, 'M-.42 -.3C-.7 -.3 -.86 -.16 -1.1 -.18C-1.22 -.19 -1.3 -.26 -1.38 -.34C-1.36 -.1 -1.2 .04 -.96 .05C-.76 .06 -.6 .03 -.4 0Z');
@@ -697,7 +697,9 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     function pine(c, col, x, y, h) { for (var j = 0; j < 4; j++) poly(c, col, [[x, y - h * (1 - j * 0.2)], [x + h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)], [x - h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)]]); c.fillStyle = col; c.fillRect(x - h * 0.02, y - h * 0.1, h * 0.04, h * 0.14); }
     reveal(k, open, land + 40, '#fff,#e6ffd0 30%,#78be20 72%,#236192', 0.7, 460, { at: open + 40 });
     film(k, land + 60, function (c, t, W, H, m) {
-      var i, s = Math.min(1.12, W / 1.6), r = 1.28 * s, my = -0.24 * s, gy = 1.12 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, night = on(t, dark, dark + 170), up = ease(on(t, lift, howl - 30)), dip = Math.sin(on(t, lift - 130, lift + 110) * 3.14), jaw = ease(on(t, howl - 90, howl + 40)), g = Math.pow(on(t, open, land), 1.5) * D;
+      var i, s = Math.min(1.12, W / 1.6), r = 1.28 * s, gy = Math.min(1.12 * s, m + H - 0.98 * s), my = gy - 1.36 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, night = on(t, dark, dark + 170), up = ease(on(t, lift, howl - 30)), dip = Math.sin(on(t, lift - 130, lift + 110) * 3.14), jaw = ease(on(t, howl - 90, howl + 40)), g = Math.pow(on(t, open, land), 1.5) * D;
+      // where the black ground starts: the rock in the middle, sloping down to both sides
+      function ground(x) { x /= s; return gy + s * (x < 0 ? 0.4 * ease(on(-x, 0.8, 2.3)) : 0.07 * on(x, 0.56, 0.6) + 0.08 * on(x, 0.72, 0.8) + 0.25 * ease(on(x, 0.8, 2.3))) + 0.02 * Math.sin(x * 9) * s; }
       if (night < 1) {
         sky(c, W, H, m, ['#07152b', '#0c2f4f', '#1c5a6e']);
         for (i = 0; i < 46; i++) dot(c, '#dff5ff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.4 - 1) * H, 0.011 + rnd(i + 20) * 0.016);
@@ -706,15 +708,15 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
         var rise = (1 - out(on(t, 0, 420))) * 0.7; dot(c, 'rgba(210,240,220,.14)', 0, my + rise, r * 1.46); dot(c, 'rgba(215,245,225,.2)', 0, my + rise, r * 1.2); dot(c, '#f1fbe6', 0, my + rise, r); [[-0.42, -0.42, 0.19], [-0.6, 0.12, 0.12], [0.62, 0.12, 0.17], [-0.12, -0.72, 0.09], [-0.36, 0.34, 0.08], [0.3, 0.52, 0.12]].forEach(function (q) { dot(c, '#d3e8c4', q[0] * r, my + rise + q[1] * r, q[2] * r); });
         // pines on both sides, behind the rock and in front of it
         times(16, function (i, n, e) { var x = e * (0.5 + n * 0.62) * W; pine(c, '#0f3a4d', x, gy + 0.35 * s, (0.95 + rnd(i) * 0.6) * s); }); times(14, function (i, n, e) { pine(c, '#092536', e * (0.62 + n * 0.5) * W, gy + 0.75 * s, (1.1 + rnd(i + 30) * 0.7) * s); });
-        c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); c.lineTo(-W - 0.4, gy + 0.62 * s); c.quadraticCurveTo(-1.5 * s, gy + 0.5 * s, -0.98 * s, gy + 0.05 * s); c.quadraticCurveTo(-0.3 * s, gy - 0.05 * s, 0.6 * s, gy); c.lineTo(0.84 * s, gy + 0.2 * s); c.lineTo(0.8 * s, gy + 0.42 * s); c.quadraticCurveTo(1.6 * s, gy + 0.6 * s, W + 0.4, gy + 0.66 * s); c.lineTo(W + 0.4, m + H + 0.6); c.fill();
-        c.save(); c.translate(-0.02 * s, gy); c.scale(1.02 * s, 1.02 * s); if (jaw) c.translate(Math.sin(t / 14) * 0.004, 0); var nose = wolf(c, up - dip * 0.22 + (jaw ? Math.sin(t / 90) * 0.02 : 0), jaw * (0.85 + 0.15 * Math.sin(t / 50)), t); c.restore();
+        var edge = [[-W - 0.4, m + H + 0.6]]; for (i = 0; i <= 80; i++) { var x = -W - 0.4 + i * (W * 2 + 0.8) / 80; edge.push([x, ground(x)]); } edge.push([W + 0.4, m + H + 0.6]); poly(c, ink, edge);
+        c.save(); c.translate(-0.02 * s, gy + 0.03 * s); c.scale(1.02 * s, 1.02 * s); if (jaw) c.translate(Math.sin(t / 14) * 0.004, 0); var nose = wolf(c, up - dip * 0.22 + (jaw ? Math.sin(t / 90) * 0.02 : 0), jaw * (0.85 + 0.15 * Math.sin(t / 50)), t); c.restore();
         // the howl, going up from its mouth
         c.lineCap = 'round'; for (i = 0; i < 5; i++) { var v = (t - howl - i * 105) / 520; if (v <= 0 || v >= 1) continue; c.globalAlpha = 1 - v; c.strokeStyle = i % 2 ? '#78be20' : '#2f7fc0'; c.lineWidth = (0.05 + v * 0.07) * s; c.beginPath(); c.arc(nose[0] * s, gy + nose[1] * s, (0.16 + v * 1.7) * s, -1.72, -0.42); c.stroke(); } c.globalAlpha = 1;
       }
       if (night) { c.globalAlpha = night; full(c, W, H, m, ink); c.globalAlpha = 1; }
-      // the pack: eyes that open in the dark, then run at you and past you
+      // the pack: eyes that open in the black ground, then run at you and past you, never above it
       pack.forEach(function (p, i) {
-        var lid = out(on(t, p.at, p.at + 110)), near = Math.pow(on(t, dark + 40, land + 40), 2.1), grow = 1 + near * 7; if (!lid) return; var x = p.x * W * 0.95 * (1 + near * 2.4), y = m + p.y * H * 0.94 * (1 - near * 0.7 * (i % 3)) + Math.sin(t / 45 + i) * 0.03 * grow * on(t, dark, dark + 100), z = p.z * 0.36 * s * grow; if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return;
+        var lid = out(on(t, p.at, p.at + 110)), near = Math.pow(on(t, dark + 40, land + 40), 2.1), grow = 1 + near * 7; if (!lid) return; var x = p.x * W * 0.95, top = ground(x) + 0.15 * s, y = top + (m + H - 0.14 * s - top) * p.y, z = p.z * 0.3 * s * grow; x *= 1 + near * 2.4; y += near * (0.3 + p.y) * H * 0.8 + Math.sin(t / 45 + i) * 0.03 * grow * on(t, dark, dark + 100); if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return;
         [-1, 1].forEach(function (d) { c.save(); c.translate(x, y); c.scale(d * z, z * lid); path(c, '#3f7a0c', 'M.1 .16L.74 -.26C.74 .14 .5 .32 .28 .28C.18 .27 .12 .22 .1 .16Z'); path(c, '#b9f24a', 'M.16 .15L.68 -.17C.66 .12 .46 .25 .3 .23C.22 .22 .18 .19 .16 .15Z'); dot(c, ink, 0.42, 0.08, 0.045, 0.13); dot(c, '#fff', 0.5, 0, 0.03); c.restore(); });
       });
       // the last ring of the howl, and the logo inside it
