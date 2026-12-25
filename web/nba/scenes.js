@@ -669,10 +669,10 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.shake(960);
   }, { hit: X.step, lead: 1.4, fx: function (o, at) { function T(ms) { return at(ms / 1230); } X.noise(o, T(0), 1, 0.25, 'bandpass', 500, 1100, { a: 0.3 }); [30, 170, 300, 400].forEach(function (t, i) { X.hoof(o, T(t + 20), 0.6 + (i === 3) * 0.5); X.hoof(o, T(t + 75), 0.6 + (i === 3) * 0.5); X.whoosh(o, T(t + 120), 0.35, 0.35 + (i === 3) * 0.4, 500, 1800, [-0.7, 0.7]); }); X.hoof(o, T(950), 1.2); X.hoof(o, T(1000), 1); X.note(o, T(700), 98, 0.6, 0.3, { type: 'sawtooth', a: 0.4, to: 196, lp: [300, 1800] }); X.sparkle(o, T(1170), 12, 0.5, 0.3); } });
 
-  // a wolf in front of a huge cartoon moon lifts its head and howls at the sky; the pack's eyes light up in the black ground, rush past you, and the last ring of the howl opens on the logo
-  add('MIN', 1860, function (k) {
-    var land = 1860, lift = 420, howl = 740, dark = 1220, open = 1480, ink = '#040d18', pack = [];
-    [[-0.8, 0.3, 0.62], [0.78, 0.26, 0.6], [-0.4, 0.42, 0.8], [0.5, 0.5, 0.85], [-0.9, 0.84, 0.95], [0.9, 0.8, 0.9], [0.06, 0.82, 1.05], [-0.62, 0.78, 0.8], [0.64, 0.86, 0.8], [-0.14, 0.4, 0.62], [0.25, 0.34, 0.6], [-0.3, 0.92, 0.9], [0.36, 0.92, 0.9]].forEach(function (p, i) { pack.push({ x: p[0], y: p[1], z: p[2], at: 860 + i * 38 }); });
+  // a wolf in front of a huge cartoon moon lifts its head and howls at the sky; the pack's eyes light up in the black ground, the wolves leap out of it at you one after another, and the last ring of the howl opens on the logo
+  add('MIN', 1940, function (k) {
+    var land = 1940, lift = 360, howl = 660, leap = 1150, dark = 1580, open = 1600, ink = '#040d18', pack = [];
+    [[-0.8, 0.3, 0.62], [0.78, 0.26, 0.6], [-0.4, 0.42, 0.8], [0.5, 0.5, 0.85], [-0.9, 0.84, 0.95], [0.9, 0.8, 0.9], [0.06, 0.82, 1.05], [-0.62, 0.78, 0.8], [0.64, 0.86, 0.8], [-0.14, 0.4, 0.62], [0.25, 0.34, 0.6], [-0.3, 0.92, 0.9], [0.36, 0.92, 0.9]].forEach(function (p, i) { pack.push({ x: p[0], y: p[1], z: p[2], at: 760 + i * 26, go: leap + [2, 3, 5, 4, 0, 1, 7, 6, 5, 8, 9, 3, 7][i] * 27, last: i === 6 }); });
     // the wolf sitting, facing right, its paws at y = 0, about 1.75 tall. up: 0 looking ahead, 1 nose to the sky. jaw: how far its mouth is open
     function wolf(c, up, jaw, t) {
       path(c, ink, 'M-.42 -.3C-.7 -.3 -.86 -.16 -1.1 -.18C-1.22 -.19 -1.3 -.26 -1.38 -.34C-1.36 -.1 -1.2 .04 -.96 .05C-.76 .06 -.6 .03 -.4 0Z');
@@ -692,7 +692,7 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     function pine(c, col, x, y, h) { for (var j = 0; j < 4; j++) poly(c, col, [[x, y - h * (1 - j * 0.2)], [x + h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)], [x - h * (0.1 + j * 0.045), y - h * (0.68 - j * 0.2)]]); c.fillStyle = col; c.fillRect(x - h * 0.02, y - h * 0.1, h * 0.04, h * 0.14); }
     reveal(k, open, land + 40, '#fff,#e6ffd0 30%,#78be20 72%,#236192', 0.7, 460, { at: open + 40 });
     film(k, land + 60, function (c, t, W, H, m) {
-      var i, s = Math.min(1.12, W / 1.6), r = 1.28 * s, gy = Math.min(1.12 * s, m + H - 0.98 * s), my = gy - 1.36 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, night = on(t, dark, dark + 170), up = ease(on(t, lift, howl - 30)), dip = Math.sin(on(t, lift - 130, lift + 110) * 3.14), jaw = ease(on(t, howl - 90, howl + 40)), g = Math.pow(on(t, open, land), 1.5) * D;
+      var i, s = Math.min(1.12, W / 1.6), r = 1.28 * s, gy = Math.min(1.12 * s, m + H - 0.98 * s), my = gy - 1.36 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, night = t >= dark ? 1 : 0, up = ease(on(t, lift, howl - 30)), dip = Math.sin(on(t, lift - 130, lift + 110) * 3.14), jaw = ease(on(t, howl - 90, howl + 40)), g = Math.pow(on(t, open, land), 1.5) * D;
       // where the black ground starts: the rock in the middle, sloping down to both sides
       function ground(x) { x /= s; return gy + s * (x < 0 ? 0.4 * ease(on(-x, 0.8, 2.3)) : 0.07 * on(x, 0.56, 0.6) + 0.08 * on(x, 0.72, 0.8) + 0.25 * ease(on(x, 0.8, 2.3))) + 0.02 * Math.sin(x * 9) * s; }
       if (night < 1) {
@@ -709,19 +709,26 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
         c.lineCap = 'round'; for (i = 0; i < 5; i++) { var v = (t - howl - i * 105) / 520; if (v <= 0 || v >= 1) continue; c.globalAlpha = 1 - v; c.strokeStyle = i % 2 ? '#78be20' : '#2f7fc0'; c.lineWidth = (0.05 + v * 0.07) * s; c.beginPath(); c.arc(nose[0] * s, gy + nose[1] * s, (0.16 + v * 1.7) * s, -1.72, -0.42); c.stroke(); } c.globalAlpha = 1;
       }
       if (night) { c.globalAlpha = night; full(c, W, H, m, ink); c.globalAlpha = 1; }
-      // the pack: eyes that open in the black ground, then run at you and past you, never above it
-      pack.forEach(function (p, i) {
-        var lid = out(on(t, p.at, p.at + 110)), near = Math.pow(on(t, dark + 40, land + 40), 2.1), grow = 1 + near * 7; if (!lid) return; var x = p.x * W * 0.95, top = ground(x) + 0.15 * s, y = top + (m + H - 0.14 * s - top) * p.y, z = p.z * 0.3 * s * grow; x *= 1 + near * 2.4; y += near * (0.3 + p.y) * H * 0.8 + Math.sin(t / 45 + i) * 0.03 * grow * on(t, dark, dark + 100); if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return;
-        [-1, 1].forEach(function (d) { c.save(); c.translate(x, y); c.scale(d * z, z * lid); path(c, '#3f7a0c', 'M.1 .16L.74 -.26C.74 .14 .5 .32 .28 .28C.18 .27 .12 .22 .1 .16Z'); path(c, '#b9f24a', 'M.16 .15L.68 -.17C.66 .12 .46 .25 .3 .23C.22 .22 .18 .19 .16 .15Z'); dot(c, ink, 0.42, 0.08, 0.045, 0.13); dot(c, '#fff', 0.5, 0, 0.03); c.restore(); });
+      // the pack: eyes that open in the black ground, crouch, and jump. Each one is a black wolf's head as soon as it is out of the dark. The last one lands on you.
+      pack.map(function (p) { return { p: p, u: on(t, p.go, p.go + (p.last ? 380 : 400)) }; }).sort(function (a, b) { return a.p.last ? 1 : b.p.last ? -1 : a.u - b.u; }).forEach(function (q, i) {
+        var p = q.p, u = q.u, lid = out(on(t, p.at, p.at + 110)), low = Math.sin(on(t, p.go - 130, p.go + 40) * 3.1416); if (!lid || u === 1 || night && !p.last) return;
+        var top = ground(p.x * W * 0.95) + 0.15 * s, x0 = p.x * W * 0.95, y0 = top + (m + H - 0.14 * s - top) * p.y, up = Math.sin(Math.min(1, u * 1.25) * 1.571), grow = 1 + (p.last ? 60 : 9) * Math.pow(u, 2.5), z = p.z * 0.3 * s * grow;
+        var x = p.last ? x0 * (1 - up) : x0 * (1 + 0.9 * u * u), y = p.last ? mix(y0, m, up) : y0 - up * (0.75 + rnd(i) * 0.3) * (y0 - m + H * 0.25) + low * 0.06 * s; if (Math.abs(x) > W + z * 1.5 || Math.abs(y - m) > H + z * 2) return;
+        c.save(); c.translate(x, y); c.rotate((p.last ? 0 : p.x) * 0.35 * Math.sin(u * 3.14)); c.scale(z, z);
+        if (u) { var h = 'M-.2 -.6L.26 -.64L.6 -1.32L.94 -.62L1.12 -.2L1 -.12L1.2 .22L.98 .26L1.06 .62L.8 .62L.78 .94L.54 .92L.36 1.34L.16 1.5L-.2 1.5Z'; ['#16445a', ink].forEach(function (col, n) { [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); path(c, col, h); if (!n) { c.strokeStyle = col; c.lineWidth = 0.07 / Math.sqrt(grow); c.lineJoin = 'round'; c.stroke(PATHS[h]); } c.restore(); }); }); }
+        [-1, 1].forEach(function (d) { c.save(); c.scale(d, lid * (1 - 0.45 * low)); path(c, '#3f7a0c', 'M.1 .16L.74 -.26C.74 .14 .5 .32 .28 .28C.18 .27 .12 .22 .1 .16Z'); path(c, '#b9f24a', 'M.16 .15L.68 -.17C.66 .12 .46 .25 .3 .23C.22 .22 .18 .19 .16 .15Z'); dot(c, ink, 0.42, 0.08, 0.045, 0.13); dot(c, '#fff', 0.5, 0, 0.03); c.restore(); });
+        // teeth, once it is close
+        if (u > 0.25) { poly(c, '#5a1020', [[-0.3, 0.86], [0.3, 0.86], [0.2, 1.24], [-0.2, 1.24]]); [-1, 1].forEach(function (d) { poly(c, '#eef6e4', [[d * 0.29, 0.85], [d * 0.13, 0.85], [d * 0.2, 1.1]]); poly(c, '#eef6e4', [[d * 0.2, 1.25], [d * 0.08, 1.25], [d * 0.14, 1.08]]); }); }
+        c.restore();
       });
       // the last ring of the howl, and the logo inside it
       if (g) { dot(c, '#236192', 0, 0, g * 1.16 + 0.08); dot(c, '#78be20', 0, 0, g * 1.1 + 0.05); dot(c, '#e6ffd0', 0, 0, g * 1.03 + 0.02); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, g); c.globalCompositeOperation = 'source-over'; }
       wake(c, t, W, H, m);
     });
-    [howl + 40, dark + 200, dark + 300, dark + 400, open + 60].forEach(k.shake);
+    [howl + 40, leap + 260, leap + 330, leap + 400, dark, open + 60].forEach(k.shake);
   }, { hit: X.hoof, lead: 1.4, fx: function (o, at, L) {
-    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.36), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
-    X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.69), at(0.98), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
+    [[0, 0.5], [7, 0.16], [0.15, 0.3]].forEach(function (n) { var t = at(0.34), f = 330 * Math.pow(2, n[0] / 12); X.note(o, t, f, 0.22, n[1], { type: 'triangle', a: 0.08, to: f * 1.75, hold: 1 }); X.note(o, t + 0.2, f * 1.75, 0.5, n[1], { type: 'triangle', a: 0.03, hold: 1, vib: [5, 0.015] }); X.note(o, t + 0.68, f * 1.75, 0.3, n[1] * 0.8, { type: 'triangle', a: 0.03, to: f * 1.1 }); });
+    X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); times(7, function (i) { X.whoosh(o, at((1230 + i * 38) / 1940), 0.2, 0.45, 400, 1900, [i % 2 ? -0.7 : 0.7, 0]); }); X.noise(o, at(0.68), 0.35, 0.5, 'bandpass', 180, 420, { a: 0.1, q: 3 }); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
   } });
 
   // shadow pelicans dive in pairs into a cartoon sea, a huge one comes straight down the middle, and the logo rises out of its splash
