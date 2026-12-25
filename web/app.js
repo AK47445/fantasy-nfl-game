@@ -74,12 +74,13 @@
 
   /* ---------- header button and account box ---------- */
   var acct = $('acctBtn');
+  function myFace() { return R.friends && R.friends.mine() || user.photoURL; } // the picture they added, or their Google one
   function renderAcct() {
     acct.hidden = false;
     if (signedIn()) {
       acct.classList.add('in');
       var fn = firstName(user);
-      acct.innerHTML = (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((fn || '?')[0]) + '</i>') + '<span>' + esc(fn) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      acct.innerHTML = (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((fn || '?')[0]) + '</i>') + '<span>' + esc(fn) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
       acct.title = 'Signed in as ' + (user.displayName || '');
     } else {
       acct.classList.remove('in');
@@ -90,7 +91,7 @@
   acct.addEventListener('click', function () {
     if (!signedIn()) { signIn().catch(function () {}); return; }
     var s = stats;
-    $('acctIn').innerHTML = '<div class="acct-top">' + (user.photoURL ? '<img src="' + esc(user.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '') +
+    $('acctIn').innerHTML = '<div class="acct-top">' + (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '') +
       '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small></div></div>' +
       statTiles(s) + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
@@ -155,6 +156,8 @@
     return mine.length === 1 ? mine[0] : null;
   }
 
+  H.only = function () { return R.G ? me(R.G) : null; }; // the one person playing on this phone
+  R.renderAcct = renderAcct;
   var firstDaily = false;
   var prevStart = H.start;
   H.start = function (G) {
@@ -232,9 +235,9 @@
     }).then(function (all) {
       var rows = all.filter(function (r) { return r.x; }).sort(function (a, b) { return b.x.points - a.x.points; }), rest = all.filter(function (r) { return !r.x; });
       return '<ol class="lboard">' + rows.map(function (r, i) {
-        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span><b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
+        return '<li' + (r.uid === user.uid ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><span class="gd">' + esc(r.x.grade || '') + '</span><span class="pt">' + fmt(r.x.points || 0) + '</span></li>';
       }).join('') + rest.map(function (r) {
-        return '<li class="wait"><span class="rk">–</span><b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
+        return '<li class="wait"><span class="rk">–</span>' + R.friends.face(r.uid) + '<b>@' + esc(r.name) + '</b><small>' + (r.uid === user.uid ? 'Your turn' : 'Not yet') + '</small></li>';
       }).join('') + '</ol>' + (all.length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you stack up.</p>' : '');
     });
   }

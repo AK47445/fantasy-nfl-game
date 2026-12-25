@@ -460,7 +460,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=33">
+<link rel="stylesheet" href="web/broadcast.css?v=34">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -1363,7 +1363,7 @@ try{
       :'points, won by <b>'+fmt(gap)+'</b> over '+called(st[1].participant);
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>';
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
-      return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span><b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('againBtn').innerHTML=setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
     $('lobbyBtn').textContent=setup.daily?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
@@ -1411,7 +1411,7 @@ try{
     var rows=G.participants.map(function(p){return {p:p,sum:0};}),lead=null;
     duel.className='duel'+(small?' small':'');duel.style.setProperty('--h',h+'px');
     duel.innerHTML='<div class="dl-head"><span id="dlNote" aria-live="polite">'+(st.length>1?'The showdown':'Your team')+'</span><b id="dlSlot">Ready?</b><div class="dl-dots">'+order.map(function(){return '<i></i>';}).join('')+'</div></div>'
-      +'<ol style="height:'+h*rows.length+'px">'+rows.map(function(r,i){return '<li style="--c:'+color(r.p)+';--y:'+i*h+'px"><div class="dl-in"><div class="dl-top"><b>'+esc(r.p.name)+(r.p===you&&!/^you$/i.test(r.p.name.trim())?' <small>You</small>':'')+'</b><span class="dl-sum">0</span></div><div class="dl-bar"><i></i></div><div class="dl-pick"></div></div></li>';}).join('')+'</ol>';
+      +'<ol style="height:'+h*rows.length+'px">'+rows.map(function(r,i){return '<li style="--c:'+color(r.p)+';--y:'+i*h+'px"><div class="dl-in"><div class="dl-top">'+(hook('face',r.p)||'')+'<b>'+esc(r.p.name)+(r.p===you&&!/^you$/i.test(r.p.name.trim())?' <small>You</small>':'')+'</b><span class="dl-sum">0</span></div><div class="dl-bar"><i></i></div><div class="dl-pick"></div></div></li>';}).join('')+'</ol>';
     rows.forEach(function(r,i){r.el=duel.querySelectorAll('li')[i];});
     step(1100,function(){music('play','place');});
     order.forEach(function(s,n){step(n===order.length-1?1900:small?1000:1400,function(){
@@ -1544,14 +1544,14 @@ try{
 })();
 </script>
 <script>RND_LOAD('lines',true);</script>
-<script src="web/app.js?v=11"></script>
+<script src="web/app.js?v=12"></script>
 <script src="web/resume.js?v=2"></script>
-<script src="web/online.js?v=12"></script>
+<script src="web/online.js?v=13"></script>
 <script src="web/weekly.js?v=5"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=5"></script>
 <script src="web/home.js?v=10"></script>
-<script src="web/friends.js?v=3"></script>
+<script src="web/friends.js?v=4"></script>
 <script src="web/reactions.js?v=2"></script>
 <script src="web/focus.js?v=1"></script>
 </body>

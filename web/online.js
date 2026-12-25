@@ -308,7 +308,7 @@
       '<p class="muted">Friends open the link, or go to the game and tap <b>Join</b> with code <b>' + esc(room.code) + '</b>.</p>' +
       '<div class="roomlink"><input readonly value="' + esc(link(room.code)) + '" aria-label="Room link"><button class="ghost" type="button" data-room="copy">' + (navigator.share && matchMedia('(pointer: coarse)').matches ? 'Share' : 'Copy') + '</button></div>' +
       '<ul class="seats">' + ps.map(function (p, i) {
-        return '<li><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i><b>' + esc(p.name) + '</b>' +
+        return '<li><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i>' + (R.friends && !p.ai && R.friends.has(p.uid) ? R.friends.face(p.uid) : '') + '<b>' + esc(p.name) + '</b>' +
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
       }).join('') + '</ul><div id="roomFriends"></div>' +
@@ -433,7 +433,7 @@
   // for friends.js: make a room, or go into one, without the form
   var AUTO = 'rnd-autojoin';
   R.online = {
-    room: function () { return room; }, name: myName, create: start, leave: leave,
+    room: function () { return room; }, uidOf: function (p) { var s = seat(p); return s && !s.ai ? s.uid : null; }, name: myName, create: start, leave: leave,
     join: function (c, name, sport) {
       if (sport !== window.RND_SPORT) { try { sessionStorage.setItem(AUTO, c); } catch (e) {} goSport(c, sport); return; }
       code = c; nameForm('join', 'Join room ' + c); $('roomName').value = name; err('Joining…'); enter(c, name);

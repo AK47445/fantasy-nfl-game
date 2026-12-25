@@ -820,3 +820,17 @@ body:has(.playing) footer{visibility:hidden}
 #reactBar.up{left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom))}
 .sharebar .again{flex-wrap:wrap;white-space:normal;max-width:100%}
 .dl-pick .mug .ini{font-size:14px}
+/* Profile pictures */
+.ava{overflow:hidden}.ava img,.pals .ava img{display:block;width:100%;height:100%;object-fit:cover}
+.lboard .ava,.seats .ava,.dl-top .ava,.st-top .ava,#palBar .ava{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--turf);color:#07130C;font:900 15px Archivo,sans-serif}
+.lboard .ava img{border-radius:0;background:none}
+.dl-top .ava,.st-top .ava,#palBar .ava{width:36px;height:36px}.dl-top{align-items:center}.duel.small .dl-top .ava{width:24px;height:24px;font-size:12px}
+.st-top:has(.ava){gap:10px}
+.fr-me{justify-content:flex-start}.fr-me .fr-who{flex:1;min-width:120px}.fr-me #frPicTools{display:flex;flex-wrap:wrap;gap:0 14px}.fr-me #frPic:empty,.fr-me #frPicTools:empty{display:none}
+.pic-btn{position:relative;display:block;width:76px;height:76px;padding:0;border:0;background:none;cursor:pointer}
+.pic-btn .ava{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--turf);color:#07130C;font:900 34px Archivo,sans-serif}
+.pic-btn i{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);border:3px solid var(--panel2)}
+.pic-btn svg{width:16px;height:16px;fill:none;stroke:#07130C;stroke-width:2;stroke-linejoin:round}
+.st-top .place{flex:none;width:auto;min-width:22px}
+@media(max-width:560px){.st-top,.st-top:has(.ava){gap:9px}.st-top b{font-size:20px}.st-top .tp{font-size:23px}.st-top .place{font-size:28px;min-width:18px}.st-top .gl{width:28px;height:28px;font-size:18px}.st-top .ava{width:30px;height:30px}.st-top small{margin-left:2px;padding:1px 5px;font-size:11px}}
+@media(max-width:380px){.st-top b{font-size:18px}.st-top .tp{font-size:20px}}
