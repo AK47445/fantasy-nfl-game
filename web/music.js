@@ -99,6 +99,11 @@
     if (!clips[name]) return;
     var s = o.context.createBufferSource(); s.buffer = clips[name]; s.connect(o); heardTo(o, t + s.buffer.duration * (over || 1)); s.start(Math.max(0, t - 0.03)); // an mp3 opens with a sliver of silence
   }
+  function piece(o, name, t, from, d) { // only d seconds of a recording, from where it says
+    if (!clips[name]) return;
+    var s = o.context.createBufferSource(), g = o.context.createGain(); s.buffer = clips[name]; s.connect(g); g.connect(o); heardTo(o, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02); g.gain.setValueAtTime(1, t + d - 0.1); g.gain.linearRampToValueAtTime(0, t + d); s.start(t, from, d);
+  }
   function stomp(o, t) { clip(o, 'stomp', t, 0.6); note(o, t, 80, 0.5, 0.35, { to: 30 }); }
   function animal(o, name, t) {
     if (name === 'cardinal') return times(4, function (i) { note(o, t + i * 0.17, 4300, 0.14, 0.42, { type: 'triangle', to: 2000, a: 0.02, hold: 1 }); note(o, t + i * 0.17, 8600, 0.14, 0.07, { to: 4000, a: 0.02, hold: 1 }); });
@@ -148,7 +153,7 @@
     SEA: { key: 45, chord: MIN, inst: 'low', tag: '. 7 12', animal: ['hawk', 0.66], hit: function () {}, fx: function (o, at) { function T(ms) { return at(ms / 1760); } noise(o, T(20), 1.1, 0.5, 'bandpass', 600, 1300, { a: 0.6 }); [[300, 0.4], [660, 0.7], [1010, 1]].forEach(function (q) { boom(o, T(q[0]), q[1]); rumble(o, T(q[0]), 0.35, q[1] * 0.8); }); crash(o, T(1150), 0.5); whoosh(o, T(1160), 0.55, 0.8, 300, 2600); } },
     SF: { key: 60, chord: MAJ, inst: 'chime', lead: 2.6, tag: '. 28 31', soft: true, fx: function (o, at) { function T(ms) { return at(ms / 1760); } noise(o, T(0), 1.55, 0.8, 'bandpass', 240, 2200, { a: 0.8 }); times(12, function (i, t) { whoosh(o, T(60 + 1200 * t), 0.15, 0.25 + t * 0.35, 700, 2200, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); [260, 560, 860].forEach(function (t) { sparkle(o, T(t), 4, 0.2, 0.25); }); sparkle(o, T(1680), 10, 0.5, 0.4); } },
     TB: { key: 50, chord: MIN, inst: 'squeeze', lead: 1.56, tag: '. 7 0', hit: tom, fx: function (o, at) { function T(ms) { return at(ms / 1800); } wave(o, T(0), 0.8, 0.35); rumble(o, T(420), 0.8, 1); [520, 700, 850, 1000].forEach(function (t, i) { whoosh(o, T(t), 0.35, 0.4, 250 + i * 60, 900, [i % 2 ? 0.7 : -0.7, 0]); noise(o, T(t) + 0.25, 0.12, 0.45, 'lowpass', 900, 200); }); times(5, function (i) { noise(o, T(880 + i * 60), 0.05, 0.5, 'bandpass', 1300 - i * 120); }); boom(o, T(1200), 1); wave(o, T(1270), 0.7, 0.7); } },
-    TEN: { key: 52, chord: SEV, inst: 'twang', lead: 2.2, tag: '. 10 12', hit: function () {}, fx: function (o, at) { clip(o, 'fist', at(0.06 / 2.4)); } }, // the whole scene in one recording: rumble, fist, rock, sword, fire
+    TEN: { key: 52, chord: SEV, inst: 'twang', lead: 2.2, tag: '. 10 12', hit: function () {}, fx: function (o, at) { function T(ms) { return at(ms / 1700); } piece(o, 'fist', T(30), 0.13, 0.8); piece(o, 'fist', T(640), 1, 0.45); piece(o, 'fist', T(740), 1.42, 0.98); } }, // one recording, played in three parts: rumble, fist and rock; the sword; the fire
     WAS: { key: 53, chord: MAJ, inst: 'brass', lead: 2.24, tag: '. 7 12', fx: function (o, at, L, hits) { [0.1, 0.3, 0.4, 0.5].forEach(function (p) { ping(o, at(p), 0.6); }); [0.75, 0.81].forEach(function (p) { note(o, at(p), 1900, 0.06, 0.2, { type: 'square', hold: 1 }); }); glass(o, at(0.875), 1); } }
   };
 

@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1640, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1640, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 1700, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -1069,10 +1069,10 @@
     },
     // a shadow fist punches up through the ground with a sword in it, fire runs up the blade in flat tongues, spreads over the whole screen, and burns off upwards to leave the logo
     TEN: function (k) {
-      var land = 2400, up = 420, clang1 = 1080, lit = 1200, full1 = 1860, off = 1940, ink = '#0a1428', fire = ['#c8102e', '#ff5a1f', '#ff9a2a', '#ffd45a'];
+      var land = 1700, up = 300, clang1 = 660, lit = 730, full1 = 1200, off = 1230, ink = '#0a1428', fire = ['#c8102e', '#ff5a1f', '#ff9a2a', '#ffd45a'];
       reveal(k, full1, land + 40, '#fff,#e6f1fc 32%,#7db4e6 72%,#0c2340', 0.86, 460, { at: off + 130 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, s = Math.min(0.95, W / 1.6), ground = m + H * 0.62, rise = out(on(t, up, up + 260)), y = mix(ground + 4.6 * s, ground - 0.35 * s, rise), burn = on(t, lit, lit + 420), grow = ease(on(t, 1480, full1)), g = Math.pow(on(t, off, land), 1.5), quake = t < up + 200 ? Math.sin(t / 17) * 0.02 : 0, u;
+        var i, j, s = Math.min(0.95, W / 1.6), ground = m + H * 0.62, rise = out(on(t, up, up + 210)), y = mix(ground + 4.6 * s, ground - 0.35 * s, rise), burn = on(t, lit, lit + 300), grow = ease(on(t, 910, full1)), g = Math.pow(on(t, off, land), 1.5), quake = t < up + 200 ? Math.sin(t / 17) * 0.02 : 0, u;
         // a row of flames: tops at height yy, a tall; if low is given its underside is ragged too
         function flames(col, yy, a, w, ph, low) { var n = Math.ceil((W + 0.6) / w), P; c.fillStyle = col; c.beginPath(); c.moveTo(-n * w, low === undefined ? m + H + 1 : low); for (j = -n; j < n; j++) { var q = 0.55 + 0.45 * Math.sin(ph + j * 2.4 + t / 95), x = j * w; c.quadraticCurveTo(x + w * 0.05, yy + a * 0.1, x + w * (0.5 + 0.16 * Math.sin(ph + j + t / 130)), yy - a * q); c.quadraticCurveTo(x + w * 0.62, yy + a * 0.25, x + w, yy + a * 0.35); } if (low === undefined) c.lineTo(n * w, m + H + 1); else for (j = n; j > -n; j--) { P = j * w; c.quadraticCurveTo(P - w * 0.1, low + a * 0.1, P - w * 0.5, low + a * (0.3 + 0.5 * rnd(j + 20))); c.quadraticCurveTo(P - w * 0.7, low - a * 0.1, P - w, low); } c.closePath(); c.fill(); }
         if (t < full1 + 20) {
@@ -1088,10 +1088,10 @@
           path(c, ink, 'M-.4 -.52C-.3 -.68 .26 -.7 .4 -.62C.53 -.57 .53 -.43 .46 -.39C.55 -.34 .55 -.2 .47 -.16C.54 -.11 .53 .03 .45 .06C.5 .11 .47 .25 .37 .28C.31 .4 .3 .5 .32 .62L.66 5L-.66 5L-.34 .62C-.34 .46 -.43 .32 -.48 .12C-.55 -.14 -.53 -.36 -.4 -.52Z');
           c.strokeStyle = '#4b92db'; c.lineWidth = 0.03; c.lineCap = 'round'; c.stroke(new Path2D('M.4 -.385C.3 -.375 .24 -.38 .17 -.385M.41 -.16C.3 -.15 .16 -.15 .06 -.15M.39 .06C.26 .07 .08 .06 -.05 .05M-.14 .24C-.1 .06 .02 -.08 .12 -.22C.2 -.34 .1 -.46 -.03 -.39C-.17 -.31 -.26 -.22 -.38 -.2')); c.restore();
           // the ground: it cracks, bulges and breaks open
-          var swell = on(t, 120, up) * 0.28 * (1 - rise * 0.4); c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.5, m + H + 0.6); c.lineTo(-W - 0.5, ground); c.lineTo(-1.5 * s, ground); if (rise) { [[-0.95, -0.2], [-0.85, -0.42], [-0.62, -0.1], [0.62, -0.12], [0.8, -0.46], [0.98, -0.16]].forEach(function (q) { c.lineTo(q[0] * s, ground + q[1] * s); }); } else c.quadraticCurveTo(0, ground - swell * 2, 1.5 * s, ground); c.lineTo(1.5 * s, ground); c.lineTo(W + 0.5, ground); c.lineTo(W + 0.5, m + H + 0.6); c.fill();
-          [[-1, 0.9], [1, 0.8], [-1, 0.35], [1, 0.3]].forEach(function (q, n) { u = on(t, 80 + n * 70, 380 + n * 60); if (u) limb(c, '#4b92db', times2(6, function (j, v) { return [q[0] * v * u * (1.1 + n * 0.35) * s, ground + 0.12 + v * u * q[1] * 0.7 + (j % 2 ? 0.05 : -0.05)]; }), 0.035); });
+          var swell = on(t, 70, up) * 0.28 * (1 - rise * 0.4); c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.5, m + H + 0.6); c.lineTo(-W - 0.5, ground); c.lineTo(-1.5 * s, ground); if (rise) { [[-0.95, -0.2], [-0.85, -0.42], [-0.62, -0.1], [0.62, -0.12], [0.8, -0.46], [0.98, -0.16]].forEach(function (q) { c.lineTo(q[0] * s, ground + q[1] * s); }); } else c.quadraticCurveTo(0, ground - swell * 2, 1.5 * s, ground); c.lineTo(1.5 * s, ground); c.lineTo(W + 0.5, ground); c.lineTo(W + 0.5, m + H + 0.6); c.fill();
+          [[-1, 0.9], [1, 0.8], [-1, 0.35], [1, 0.3]].forEach(function (q, n) { u = on(t, 50 + n * 45, 250 + n * 40); if (u) limb(c, '#4b92db', times2(6, function (j, v) { return [q[0] * v * u * (1.1 + n * 0.35) * s, ground + 0.12 + v * u * q[1] * 0.7 + (j % 2 ? 0.05 : -0.05)]; }), 0.035); });
           // rocks thrown up
-          u = on(t, up, up + 760); if (u && u < 1) for (i = 0; i < 18; i++) { var e = i % 2 ? 1 : -1, x = e * (0.3 + u * (0.6 + rnd(i) * 2.6)) * s, Y = ground - Math.sin(Math.min(1, u * (1 + rnd(i + 3) * 0.4)) * 3.14) * (0.9 + rnd(i + 7) * 2) * s, r = 0.09 + rnd(i + 11) * 0.17; c.save(); c.translate(x, Y); c.rotate(i + u * 6 * e); poly(c, i % 3 ? ink : '#214a7c', [[-r, -r * 0.4], [-r * 0.2, -r], [r * 0.9, -r * 0.5], [r * 0.8, r * 0.6], [-r * 0.4, r * 0.9]]); c.restore(); }
+          u = on(t, up, up + 620); if (u && u < 1) for (i = 0; i < 18; i++) { var e = i % 2 ? 1 : -1, x = e * (0.3 + u * (0.6 + rnd(i) * 2.6)) * s, Y = ground - Math.sin(Math.min(1, u * (1 + rnd(i + 3) * 0.4)) * 3.14) * (0.9 + rnd(i + 7) * 2) * s, r = 0.09 + rnd(i + 11) * 0.17; c.save(); c.translate(x, Y); c.rotate(i + u * 6 * e); poly(c, i % 3 ? ink : '#214a7c', [[-r, -r * 0.4], [-r * 0.2, -r], [r * 0.9, -r * 0.5], [r * 0.8, r * 0.6], [-r * 0.4, r * 0.9]]); c.restore(); }
           // a glint as the sword locks, and then it catches fire
           u = on(t, clang1 - 40, clang1 + 170); if (u && u < 1) { c.save(); c.translate(0, y - 2.4 * s); c.rotate(u); var gl = Math.sin(u * 3.14) * 0.75 * s; poly(c, '#fff', times2(8, function (i) { var a = i * 0.7854, q = i % 2 ? gl * 0.16 : gl; return [Math.sin(a) * q, -Math.cos(a) * q]; })); c.restore(); } c.restore();
         }
@@ -1100,7 +1100,7 @@
         for (i = 0; i < 24; i++) { u = (t / 620 + rnd(i)) % 1; if (t > lit + 200 && g < 0.9) dot(c, i % 2 ? '#ffd45a' : '#ff9a2a', (rnd(i + 30) * 2 - 1) * W * (0.25 + 0.75 * grow) + Math.sin(t / 130 + i) * 0.08, m + H - u * (H * 2 + 0.3), 0.035 * (1 - u) + 0.012); }
         wake(c, t, W, H, m);
       });
-      [60, 210, 350, up + 40, up + 160, clang1].forEach(k.shake);
+      [40, 170, up + 40, up + 160, clang1].forEach(k.shake);
     },
     // a steel radar scope picks up a target, locks on, and the glass bursts to show what it found
     WAS: function (k) {
