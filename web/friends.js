@@ -161,7 +161,7 @@
       };
     }
     function lost(e) { console.warn('friends stopped updating', e); }
-    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; stamps[id] = d.exists && d.data().pic || 0; loadPic(id); refresh(); }, lost));
+    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; loadPic(id); refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
     off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
   }
@@ -202,22 +202,25 @@
   }
 
   /* ---------- the things you can do ---------- */
-  function saveName(name) {
-    name = clean(name);
-    if (!NAME.test(name)) return Promise.reject(new Error('Use 3 to 16 letters, numbers or underscores.'));
+  // The username is the player's name everywhere. The database keeps it in small letters, so Sam and sam are the same name;
+  // the profile remembers the capitals.
+  function saveName(typed) {
+    var name = clean(typed);
+    if (!NAME.test(name)) return Promise.reject(new Error('Use 3 to 16 letters, numbers or underscores, with no spaces.'));
     if (name === me) return Promise.resolve();
-    if (window.RND_PROFILE.bad(name)) return Promise.reject(new Error('That username isn\'t allowed. Try another.'));
+    var id = uid;
+    if (window.RND_PROFILE.bad(name)) return Promise.reject(new Error('That name isn\'t allowed. Try another.'));
     return A.fb().then(function (F) {
       var ref = F.db.collection('usernames').doc(name);
       return ref.get().then(function (d) {
-        if (d.exists) throw new Error('@' + name + ' is taken. Try another.');
+        if (d.exists) throw new Error(name + ' is taken. Try another.');
         var b = F.db.batch();
         if (me) b.delete(F.db.collection('usernames').doc(me));
         b.set(ref, { uid: uid });
         b.set(F.db.collection('profiles').doc(uid), stamps[uid] ? { username: name, pic: stamps[uid] } : { username: name });
-        return b.commit();
+        return b.commit().then(function () { if (uid === id) me = names[id] = name; });
       });
-    });
+    }).catch(function (e) { throw e.code ? new Error('Couldn\'t save that name. Someone may have just taken it, or you\'re offline.') : e; });
   }
   function request(to) {
     var p = pairs[pairId(uid, to)];
@@ -302,7 +305,7 @@
       else if (now === 'wait') el.innerHTML = '<p>Loading…</p>';
       else if (now === 'name') {
         var idea = me || clean(A.firstName(A.user)).replace(/[^a-z0-9_]/g, '').slice(0, 16);
-        el.innerHTML = '<label class="field"><span>' + (me ? 'New username' : 'Pick a username') + '</span><input id="frName" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(idea) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends use it to find you.</p><p id="frMsg" class="fr-msg" aria-live="polite"></p><div class="again">' + (me ? btn('back', '', 'Cancel') : '') + btn('save', '', 'Save', 'btn') + '</div>';
+        el.innerHTML = '<label class="field"><span>' + (me ? 'New player name' : 'Pick your player name') + '</span><input id="frName" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(idea) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Nobody else can have the same one, and friends use it to find you.</p><p id="frMsg" class="fr-msg" aria-live="polite"></p><div class="again">' + (me ? btn('back', '', 'Cancel') : '') + btn('save', '', 'Save', 'btn') + '</div>';
       } else {
         el.innerHTML = '<div class="fr-me"><span id="frPic"></span><div class="fr-who"><b>@' + esc(me) + '</b>' + btn('rename', '', 'Change name', 'linkish') + '<span id="frPicTools"></span></div>' + btn('share', '', 'Share my link') + '</div>' +
           (R.bellReady && R.bellReady() ? '<button type="button" class="linkish fr-bell" data-bell="open" id="frBell">🔔 Notifications</button>' : '') +
@@ -355,7 +358,7 @@
     draw(bar, html && html.replace('<div>', face(inv ? inv.from : ask) + '<div>'));
     if (bar.hidden !== !html) bar.hidden = !html;
   }
-  setInterval(function () { if (on) renderBar(); }, 1000); // the bar waits for a draft to end, and old invites run out
+  setInterval(function () { if (on) { renderBar(); if (uid && me === null) A.askName(); } }, 1000); // the bar waits for a draft to end, and old invites run out
 
   /* ---------- the tile on the main menu ---------- */
   var tile = document.createElement('button');
@@ -420,7 +423,7 @@
     var field = $(view === 'name' || !me ? 'frName' : 'frAdd'), naming = field.id === 'frName';
     if (b) b.disabled = true;
     say(naming ? 'Saving…' : 'Looking…');
-    (naming ? saveName(field.value) : addByName(field.value)).then(function (t) {
+    (naming ? saveName(field.value).then(function () { A.typedName(field.value.trim().replace(/^@/, '')); }) : addByName(field.value)).then(function (t) {
       if (naming) { view = ''; refresh(); return; }
       field.value = ''; say(t);
     }).catch(function (e) {
@@ -468,6 +471,8 @@
     return small(p) || '<span class="ava">' + esc((p.name || '?')[0].toUpperCase()) + '</span>';
   };
   R.friends = {
+    me: function () { return uid ? me : undefined; }, // undefined: not known yet, null: no name picked
+    saveName: saveName,
     accept: function (from) { accepting = from; takeInvite(); accepting = null; },
     finished: function (room, rows) {
       ended = null;

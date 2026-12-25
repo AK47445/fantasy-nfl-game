@@ -45,7 +45,7 @@
     F.auth.onAuthStateChanged(function (u) {
       user = u; look = myLook();
       renderAcct();
-      if (signedIn()) syncStats(F).then(submitPending);
+      if (signedIn()) syncStats(F).then(submitPending); asked = false;
       listeners.forEach(function (fn) { try { fn(u); } catch (e) { console.error(e); } });
     });
   }).catch(function (e) { console.warn('Sign-in is unavailable right now', e); });
@@ -93,7 +93,19 @@
   /* ---------- your look: name, icon, favorite team in each sport, and title. On this device and in the account; the newest wins ---------- */
   var LOOK = 'rnd-look', SPORT = window.RND_SPORT, look = {}, edit = null; // edit: the look being changed, until it's saved
   function myLook() { try { var l = JSON.parse(localStorage.getItem(LOOK)); return signedIn() && l && l.uid === user.uid ? l : {}; } catch (e) { return {}; } }
-  function nameOf(l) { return l.name ? P.nice(l.name) : firstName(user); }
+  // The name is the player's username, so no two people have the same one. l.name is how they typed it, with its capitals.
+  function mine() { return R.friends && R.friends.me(); }
+  function myName() { var me = mine(), typed = look.name || ''; return me ? (typed.toLowerCase() === me ? typed : me) : ''; }
+  function nameOf(l) { return l === look ? myName() || firstName(user) : l.name ? P.nice(l.name) : 'Your name'; }
+  var named = [submitPending], asked = false; // run once the player has a name: scores wait for it
+  function gotName() { named.forEach(function (fn) { fn(); }); }
+  function typedName(t) { keepLook(Object.assign({}, look, { name: t, uid: user.uid, at: Date.now() }), true); gotName(); }
+  // Everyone who signs in gets asked for a name once a visit, between other things, until they have one.
+  function askName() {
+    if (asked || !signedIn() || $('tap') || $('lobby').hidden || document.querySelector('.modal:not([hidden])') || document.body.classList.contains('sheet-open')) return;
+    asked = true; openEdit(true); $('acctBox').hidden = false;
+  }
+  function pickName() { openEdit(true); $('acctBox').hidden = false; }
   function keepLook(l, up) {
     look = l;
     try { localStorage.setItem(LOOK, JSON.stringify(l)); } catch (e) {}
@@ -130,12 +142,13 @@
     if (R.bell) R.bell();
   }
   function choice(kind, id, on, html, label, off) { return '<button type="button" data-pf="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' : '') + (off ? ' disabled' : '') + '>' + html + '</button>'; }
-  function openEdit() {
-    edit = Object.assign({}, look);
+  function openEdit(first) {
+    var want = String(look.name || firstName(user)).normalize('NFKD').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
+    edit = Object.assign({}, look, { name: myName() || want });
     var how = { rookie: 'Yours from the start', legend: 'Earn every badge' }; BADGES.forEach(function (b) { how[b[0]] = b[3]; });
     var t = P.team(edit[SPORT]), now = hasTitle(edit.title) ? edit.title : 'rookie';
-    $('acctIn').innerHTML = '<div id="pfCard">' + card(edit) + '</div>' +
-      '<label class="field"><span>Player name</span><input id="pfName" maxlength="16" autocomplete="nickname" value="' + esc(edit.name || '') + '" placeholder="' + esc(firstName(user)) + '"></label><p class="fr-msg bad" id="pfErr" aria-live="polite"></p>' +
+    $('acctIn').innerHTML = '<div id="pfCard">' + card(edit) + '</div>' + (first ? '<p class="pf-first"><b>Pick your player name.</b> Nobody else can have the same one. It shows in online rooms and on the leaderboards.</p>' : '') +
+      '<label class="field"><span>Player name</span><input id="pfName" maxlength="16" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(edit.name) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends add you with it too.</p><p class="fr-msg bad" id="pfErr" aria-live="polite"></p>' +
       '<h3>Icon</h3><div class="pf-icons">' + choice('icon', '', !edit.icon, myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : esc(nameOf(edit)[0]), 'My picture') +
         Object.keys(P.ICONS).map(function (k) { return choice('icon', k, edit.icon === k, P.icon(k, t), k); }).join('') + '</div>' +
       '<h3>Favorite ' + (NBA ? 'NBA' : 'NFL') + ' team</h3><div class="pf-icons pf-logos">' + choice(SPORT, '', !t, 'None') +
@@ -145,10 +158,15 @@
     $('acctBox').querySelector('.panel').scrollTop = 0;
   }
   function saveLook() {
-    var name = $('pfName').value.trim();
-    if (name && P.bad(name)) { $('pfErr').textContent = 'That name isn\'t allowed. Try another.'; $('pfName').focus(); return; }
-    edit.name = name; edit.uid = user.uid; edit.at = Date.now();
-    keepLook(edit, true); openProfile(); R.toast('Profile saved');
+    var name = $('pfName').value.trim().replace(/^@/, ''), l = edit, id = user.uid, b = $('pfSave');
+    if (!R.friends || mine() === undefined) { $('pfErr').textContent = 'Still connecting. Try again in a moment.'; return; }
+    b.disabled = true;
+    R.friends.saveName(name).then(function () {
+      if (!user || user.uid !== id) return;
+      l.name = name; l.uid = id; l.at = Date.now();
+      keepLook(l, true); gotName(); R.toast('Profile saved');
+      if (edit === l) openProfile();
+    }).catch(function (e) { b.disabled = false; $('pfErr').textContent = e.message; $('pfName').focus(); });
   }
   $('acctIn').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -262,7 +280,7 @@
     box.innerHTML = '<h2 id="statsT">' + (stats.games ? 'Your stats' : 'Things to earn') + '</h2>' + (stats.games ? statTiles(stats) : '') + badgeGrid() +
       (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep ' + (stats.games ? 'them' : 'your badges and stats') + ' on every device and get on the daily leaderboard.</p>');
   }
-  document.addEventListener('click', function (e) { if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });
+  document.addEventListener('click', function (e) { if (e.target.id === 'boardName') { $('boardBox').hidden = true; pickName(); } if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });
   backfill(); fresh = [];
   renderStats();
   onUser(renderStats);
@@ -345,10 +363,10 @@
   /* ---------- daily leaderboard: everyone's first try, top 50 ---------- */
   var PKEY = RND_KEY('rnd-daily-pending');
   function submitScore(s) {
-    if (!signedIn()) { try { localStorage.setItem(PKEY, JSON.stringify(s)); } catch (e) {} return; }
+    if (!signedIn() || !myName()) { try { localStorage.setItem(PKEY, JSON.stringify(s)); } catch (e) {} return; } // sent once they have a name
     fb().then(function (F) {
       return F.db.collection('daily').doc(boardDay(s.day)).collection('scores').doc(user.uid).set({
-        name: look.name ? P.nice(look.name) : P.short(user.displayName), photo: P.pack(look.icon, look[SPORT], user.photoURL), points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
+        name: myName(), photo: P.pack(look.icon, look[SPORT], user.photoURL), points: Math.round(s.points * 10) / 10, grade: s.grade, share: s.share, at: F.FieldValue.serverTimestamp()
       });
     }).then(function () { try { localStorage.removeItem(PKEY); } catch (e) {} }).catch(function () { /* already on the board today: the first try is the one that counts */ });
   }
@@ -395,7 +413,7 @@
         return '<li' + (mine === r ? ' class="me"' : '') + '><span class="rk">' + (i + 1) + '</span>' + (P.face(l.icon, l.team) || (l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i></i>')) +
           '<b>' + esc(l.name) + '</b>' + P.logo(l.team) + '<span class="gd">' + esc(r.grade || '') + '</span><span class="pt">' + fmt(r.points || 0) + '</span></li>';
       }).join('') + '</ol>' : '<p class="muted">Nobody\'s on the board yet today. Be the first.</p>') +
-        (signedIn() ? (mine ? '' : '<p class="muted">Play today\'s challenge to get on the board. Your first try is the one that counts.</p>')
+        (signedIn() ? (mine ? '' : !myName() ? '<p class="muted"><button type="button" class="linkish" id="boardName">Pick a player name</button> to put your score on the board.</p>' : '<p class="muted">Play today\'s challenge to get on the board. Your first try is the one that counts.</p>')
           : '<p class="muted"><button type="button" class="linkish" id="boardSign">Sign in with Google</button> to put your score on the board.</p>'));
     })).catch(function () { put('<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'); });
   }
@@ -510,7 +528,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: function () { return look.name ? P.nice(look.name) : ''; }, look: seatLook, extra: extra, openBoard: openBoard,
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {

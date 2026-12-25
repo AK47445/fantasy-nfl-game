@@ -935,3 +935,4 @@ body:has(.playing) footer{visibility:hidden}
 .pf-save{position:sticky;bottom:-26px;margin:16px -26px -26px;padding:12px 26px;background:var(--panel)}.pf-save .btn{margin:0}
 .pf-note a{color:inherit}.acct.in span:not(.ava){max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seats .ico,.lboard .ico,.dl-top .ico,.st-top .ico{font:400 23px/1 system-ui,sans-serif}
+.pf-first{margin-top:12px;color:var(--ink)}
