@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1980, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1980, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1960, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 2040, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1700, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -545,21 +545,25 @@
       });
       [420, 640, 820, 970, 1100, 1210].forEach(k.shake);
     },
-    // a shadow jaguar runs to the bank of a river and leaps it, right across the full moon; as it jumps the moon goes into eclipse, blood red, and when the shadow moves off, the logo is in the moon, which grows over the whole screen
+    // a shadow jaguar runs to the bank of a river and leaps it, right across the sun; as it jumps the moon slides over the sun behind it and day turns to night, and when the moon moves off, the logo is in the sun, which grows over the whole screen
     JAX: function (k) {
-      var land = 1980, jump = 520, down = 1180, total = 1120, leave = 1230, cat = img('toonjaguar'), shade, ink = '#00161a';
+      var land = 2040, jump = 520, down = 1180, total = 1225, leave = 1330, cat = img('toonjaguar'), shade, ink = '#00161a';
       reveal(k, total, land + 40, '#fffdf2,#fff0b8 30%,#5fbcb6 74%,#006778', 0.86, 300, { at: total });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, s = Math.min(1, W / 1.35), R = 1.22 * s, ry = 1.12 * s, sea = 1.42 * s, D = Math.hypot(W, H + Math.abs(m)) + 0.4, z = Math.pow(D * 1.12 / R, Math.pow(on(t, leave - 60, land - 20), 1.7)), w = 1.75 * s, u = on(t, jump, down), bank = 1.05 * s, from = -bank - 0.45 * s, to = bank + 0.75 * s, x = t < jump ? mix(-W - w * 0.7, from, Math.pow(t / jump, 0.9)) : u < 1 ? mix(from, to, u) : to + (t - down) * 0.0045 * s; shade = shade || flat(cat, ink);
-        // everything goes dark with the moon
-        var red = ease(on(t, jump + 120, total)) * (1 - ease(on(t, leave, leave + 330))); sky(c, W, H, m, ['#002a31', '#006778', '#4fc0b8']); if (red) { c.globalAlpha = red; sky(c, W, H, m, ['#07080f', '#1d1420', '#5a211f']); for (i = 0; i < 40; i++) dot(c, '#ffd9c0', (rnd(i) * 2 - 1) * W, m - H + rnd(i + 50) * H * 1.3, 0.012 + rnd(i + 9) * 0.014); c.globalAlpha = 1; } c.save(); c.scale(z, z);
-        // the moon; the shadow of the earth follows the jaguar over it and turns it red, and where the shadow leaves again the logo is in it
-        dot(c, 'rgba(255,226,140,.22)', 0, 0, R * 1.2); if (red) { c.globalAlpha = red; dot(c, '#4a1512', 0, 0, R * 1.2); c.globalAlpha = 1; }
-        c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip(); dot(c, '#ffe08a', 0, 0, R + 0.1); if (t > total) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R + 0.1); c.globalCompositeOperation = 'source-over'; }
-        var sx = t < total ? mix(-2.5 * R, 0, ease(on(t, jump + 60, total))) : 2.5 * R * Math.pow(on(t, leave, leave + 330), 1.3), g = c.createRadialGradient(sx, 0, 0, sx, 0, R * 1.4); g.addColorStop(0, '#d9502b'); g.addColorStop(0.6, '#a8301c'); g.addColorStop(0.93, '#5c1713'); g.addColorStop(1, 'rgba(60,14,14,0)'); dot(c, g, sx, 0, R * 1.4); c.restore();
-        // trees far off on both sides, the river, and the moon on the water
+        // the day goes dark with the sun
+        var dark = ease(on(t, jump + 180, total)) * (1 - ease(on(t, leave, leave + 340))); sky(c, W, H, m, ['#006778', '#3fa9ae', '#ffe3a3']); if (dark) { c.globalAlpha = dark; sky(c, W, H, m, ['#020a10', '#04222b', '#0d4a52']); for (i = 0; i < 40; i++) dot(c, '#fff', (rnd(i) * 2 - 1) * W, m - H + rnd(i + 50) * H * 1.3, 0.012 + rnd(i + 9) * 0.014); c.globalAlpha = 1; } c.save(); c.scale(z, z);
+        // the sun, and round it the glow you only see when it is covered
+        dot(c, 'rgba(255,240,190,.35)', 0, 0, R * 1.2); var g;
+        if (dark) { c.globalAlpha = dark; g = c.createRadialGradient(0, 0, R * 0.95, 0, 0, R * 1.75); g.addColorStop(0, '#fff'); g.addColorStop(0.12, 'rgba(255,240,200,.85)'); g.addColorStop(0.4, 'rgba(255,205,110,.3)'); g.addColorStop(1, 'rgba(255,190,90,0)'); dot(c, g, 0, 0, R * 1.75); c.globalAlpha = 1; }
+        // the moon comes in right behind the jaguar, black, and covers it; where it leaves again the logo is in the sun
+        c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip(); dot(c, '#ffd65c', 0, 0, R + 0.1); if (t > total) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R + 0.1); c.globalCompositeOperation = 'source-over'; }
+        dot(c, '#03090c', t < total ? Math.min(0, x - 0.42 * w - R * 1.02) : 2.1 * R * Math.pow(on(t, leave, leave + 340), 1.4), 0, R * 1.02); c.restore();
+        // the first light at the edge
+        var f1 = Math.max(0, Math.sin(on(t, leave - 50, leave + 200) * 3.1416)); if (f1) { g = c.createRadialGradient(-R, 0, 0, -R, 0, 0.75 * s * f1); g.addColorStop(0, '#fff'); g.addColorStop(0.25, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,236,180,0)'); dot(c, g, -R, 0, 0.75 * s * f1); }
+        // trees far off on both sides, the river, and the sun on the water
         for (i = 0; i < 22; i++) { var X = (i % 2 ? 1 : -1) * (R * 0.92 + Math.floor(i / 2) / 10 * W * 1.05), h = (0.5 + rnd(i + 2) * 0.5) * (0.75 + i * 0.025) * s; c.save(); c.translate(X, sea); c.rotate((rnd(i + 7) - 0.5) * 0.3); c.scale(h * 0.42, h * 1.5); path(c, '#00424b', 'M0 0C-.6 -.25 -.5 -.75 0 -1C.5 -.75 .6 -.25 0 0Z'); c.restore(); }
-        ['#005361', '#1c1019'].forEach(function (col, n) { c.globalAlpha = n ? red : 1; c.fillStyle = col; c.fillRect(-W - 0.4, sea, W * 2 + 0.8, H * 2 + 1); }); c.globalAlpha = 1; for (i = 0; i < 7; i++) limb(c, red > 0.5 ? '#c2412a' : '#ffe08a', [[-(0.62 - i * 0.07) * s + Math.sin(t / 150 + i * 2) * 0.06, sea + (0.09 + i * 0.12) * s], [(0.62 - i * 0.07) * s + Math.sin(t / 130 + i * 3) * 0.06, sea + (0.09 + i * 0.12) * s]], 0.05 * s);
+        ['#2b8f97', '#031a21'].forEach(function (col, n) { c.globalAlpha = n ? dark : 1; c.fillStyle = col; c.fillRect(-W - 0.4, sea, W * 2 + 0.8, H * 2 + 1); }); c.globalAlpha = 1; for (i = 0; i < 7; i++) limb(c, dark > 0.5 ? '#cfe6e2' : '#ffe9a8', [[-(0.62 - i * 0.07) * s + Math.sin(t / 150 + i * 2) * 0.06, sea + (0.09 + i * 0.12) * s], [(0.62 - i * 0.07) * s + Math.sin(t / 130 + i * 3) * 0.06, sea + (0.09 + i * 0.12) * s]], 0.05 * s);
         // the two banks
         [-1, 1].forEach(function (d) { poly(c, ink, [[W + 1, ry - 0.1 * s], [bank + 0.8 * s, ry - 0.03 * s], [bank, ry], [bank - 0.1 * s, ry + 0.07 * s], [bank + 0.03 * s, ry + 0.2 * s], [bank + 0.08 * s, ry + 0.42 * s], [bank + 0.3 * s, ry + 0.75 * s], [bank + 0.42 * s, m + H + 1.4], [W + 1, m + H + 1.4]].map(function (p) { return [p[0] * d, p[1]]; })); });
         // the jaguar: one stride into the leap, highest in the middle of the moon, down on the far bank and on
