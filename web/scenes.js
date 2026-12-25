@@ -444,10 +444,10 @@
       k.flash(1290); [1310, 1400, 1480].forEach(k.shake);
       k.logo([[0, 0, 3, 0, 0], [0, 0, 2.4, 0, 1, 0.2], [0, 0, 0.88, 0, 1, 0.6], [0, 0]], 420, 1270, 'ease-in'); k.ring(1430, 14);
     },
-    // a herd of shadow horses, all one color, gallops straight at you until it fills the screen; the last ones run past on both sides of you and the logo is in the gap
+    // the first herd in one solid color: horses gallop straight at you out of a white moon, the leader always in front, until it fills the screen; the rest run by on both sides of you and the logo is in the gap
     IND: function (k) {
       var land = 1800, shut = 1280, blue = '#002c5f', herd = [];
-      times(6, function (r) { for (var x = -4; x <= 4; x++) if (Math.abs(x) <= r + 1) herd.push({ x: (x + (r % 2 ? 0.5 : 0)) * 1.32 + (r ? (rnd(r * 11 + x + 5) - 0.5) * 0.35 : 0), z: r * 0.78 + (r ? rnd(x + r * 7) * 0.35 : Math.abs(x) * 0.3), ph: rnd(r * 5 + x + 9) * 6 }); });
+      herd.push({ x: 0, z: 0, ph: 0 }); times(26, function (i) { herd.push({ x: (i % 2 ? 1 : -1) * [0.95, 1.9, 3.1, 1.35, 4.3, 2.5, 5.4][(i >> 1) % 7] * (0.9 + rnd(i) * 0.25), z: 0.4 + i * 0.19, ph: rnd(i) * 6 }); });
       // one horse coming at you with its head turned a little to the right, 2.7 tall, its hooves at 0, 0
       function horse(c, x, y, s, ph, d) {
         var v = Math.sin(ph + 1) * 0.07;
@@ -468,6 +468,7 @@
         var i, q, x, y, hy = m + H * 0.06, f = 1.5, near = 0.3 + 5.2 * Math.pow(1 - on(t, 0, shut), 1.35), gone = Math.pow(on(t, shut + 20, land), 1.2), s = H / 2.1;
         if (t < shut) {
           sky(c, W, H, m, ['#3f86d8', '#9cc8f7', '#e9f2fd', '#c9def7', '#8fb9ea']); dot(c, '#fff', 0, hy - 0.55, Math.min(1.45, W * 0.85));
+          for (i = 0; i < 9; i++) { x = (i - 4) * W * 0.27; poly(c, '#8fb9ea', [[x - 0.9, hy + 0.05], [x + (rnd(i) - 0.5) * 0.5, hy - 0.3 - rnd(i + 4) * 0.4], [x + 0.9, hy + 0.05]]); }
           c.fillStyle = '#b9d5f5'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 2);
           for (i = 0; i < 22; i++) { q = f / (0.35 + (i * 0.45 + near * 1.6) % 9.9); c.fillStyle = '#a5c7ef'; c.fillRect(-W - 0.3, hy + 0.95 * q, W * 2 + 0.6, 0.08 * q); }
           herd.map(function (h) { return { h: h, z: h.z + near }; }).sort(function (a, b) { return b.z - a.z; }).forEach(function (o, n) {
