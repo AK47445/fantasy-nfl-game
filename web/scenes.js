@@ -866,9 +866,9 @@
         c.restore(); wake(c, t, W, H, m);
       });
     },
-    // a shadow giant walks up behind the New York skyline, every step makes the buildings jump, then he reaches out and his hand comes right over the screen to grab it; the fingers drag down off it and the logo is there
+    // a shadow giant walks up behind the New York skyline, every step makes the buildings jump, then he reaches out and the shadow of his hand closes over the screen; the fingers slide off it and the logo is there
     NYG: function (k) {
-      var land = 1760, steps = [230, 500, 770], lift = 800, stamp = 1220, up = 1300, ink = '#050b26', blue = '#0b2265', city = [];
+      var land = 1760, steps = [230, 500, 770], lift = 800, stamp = 1220, up = 1235, ink = '#050b26', city = [];
       times(2, function (r) { times(26, function (i) { city.push({ r: r, x: (i / 25 * 2 - 1) * 1.08, w: 0.2 + rnd(i + r * 30) * 0.16, h: (r ? 0.5 : 0.9) + rnd(i + 7 + r * 30) * (r ? 0.7 : 0.75), top: Math.floor(rnd(i + 50 + r * 9) * 3), s: i + r * 40 }); }); });
       // the giant from the front, his feet at 0, 0, 2.5 tall. a is the stride, l is how far his arm is up
       function giant(c, a, l) {
@@ -877,22 +877,25 @@
       }
       reveal(k, stamp, land + 40, '#fff,#e6ebfa 32%,#6f86cf 72%,#0b2265', 0.86, 460, { at: up + 110 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1, W / 1.5), p = on(t, 0, lift), hop = 0, base = m + H + 0.05, g = Math.pow(on(t, up, land - 40), 1.25), l = ease(on(t, lift, lift + 170)), come = Math.pow(on(t, lift + 90, stamp), 2.2);
+        var i, s = Math.min(1, W / 1.5), p = on(t, 0, lift), hop = 0, base = m + H + 0.05, g = ease(on(t, up - 20, land + 10)), l = ease(on(t, lift, lift + 170)), come = Math.pow(ease(on(t, lift + 60, stamp + 60)), 2.4);
         steps.forEach(function (q) { var u = on(t, q, q + 200); hop = Math.max(hop, Math.sin(u * 3.14)); });
         if (t < stamp) {
           sky(c, W, H, m, ['#0a1440', '#2a3f9a', '#ff8f7a']); var R = Math.min(1.5, W * 0.85); dot(c, 'rgba(255,240,220,.2)', 0, m - H * 0.15, R * 1.2); dot(c, '#fff0dc', 0, m - H * 0.15, R);
           var z = s * mix(1, 1.62, p); c.save(); c.translate(Math.sin(t / 172 + 1.4) * 0.1 * s, base - 0.1 + (1 - out(on(t, 0, 260))) * 1.2); c.scale(z, z); c.rotate(Math.sin(t / 172 + 1.4) * 0.03); giant(c, t / 86 + 0.5, l); c.restore();
           city.forEach(function (b) { var x = b.x * W, w = b.w * mix(0.75, 1, on(W, 1.6, 3.4)), h = b.h * (0.8 + H * 0.1), j = hop * (0.1 + rnd(b.s) * 0.14), y = base - h - j, col = b.r ? ink : '#132766'; c.fillStyle = col; c.fillRect(x - w, y, w * 2, h + j + 0.5); if (b.top === 1) poly(c, col, [[x - w * 0.6, y + 0.02], [x, y - 0.34], [x + w * 0.6, y + 0.02]]); if (b.top === 2) { c.fillRect(x - w * 0.55, y - 0.14, w * 1.1, 0.2); limb(c, col, [[x, y], [x, y - 0.42]], 0.035); } c.fillStyle = b.r ? '#ffd36b' : '#7f95e0'; for (i = 0; i < 12; i++) if (rnd(b.s * 13 + i) > 0.5) c.fillRect(x - w * 0.62 + i % 3 * w * 0.48, y + 0.12 + (i / 3 | 0) * 0.19, w * 0.24, 0.09); });
         }
-        // his open hand: it comes over you with the fingers spread, closes on the screen, and is dragged down off it
-        if (t > lift + 90) {
-          var big = Math.max((W + 0.4) / 0.42, (H + 0.5) / 0.44), q = t < stamp ? mix(0.35, big, come) : big * mix(1, 0.62, g), curl = ease(on(t, stamp - 170, up)), A = on(t, lift + 90, lift + 150), sx = 0.62 * s * 1.62 * (1 - on(come, 0, 0.5)), sy = t < stamp ? mix(base - 2.4 * s, m, on(come, 0, 0.6)) : m + g * (H + big * 1.45);
-          c.save(); c.translate(sx, sy); c.rotate((1 - come) * 0.3 - g * 0.05); c.scale(q, q); c.globalAlpha = A;
-          // each finger: its root on the palm, which way it points, and how long it is; the tips bend in as it grabs
-          var hand = [[-0.36, -0.36, -0.42, 0.86], [-0.13, -0.46, -0.13, 1], [0.12, -0.45, 0.12, 0.95], [0.35, -0.34, 0.38, 0.76], [-0.42, 0.14, -1.08, 0.78]].map(function (f, n) { var a = f[2] * (1 + 0.12 * Math.sin(t / 60 + n) * (1 - come)), l = f[3], b = a * (1 - curl * 0.9), p = [f[0], f[1]], e = [p[0] + Math.sin(a) * l * 0.42, p[1] - Math.cos(a) * l * 0.42], h = [e[0] + Math.sin(b) * l * 0.3, e[1] - Math.cos(b) * l * 0.3]; return [p, e, h, [h[0] + Math.sin(b * 0.7) * l * 0.2, h[1] - Math.cos(b * 0.7) * l * 0.2], n === 4 ? 0.26 : 0.215]; });
-          [[ink, 0.05], [blue, 0]].forEach(function (l) { limb(c, l[0], [[0.02, 0.3], [0.1, 3]], 0.66 + l[1]); hand.forEach(function (f) { limb(c, l[0], [f[0], f[1], f[2], f[3]], f[4] + l[1]); }); c.fillStyle = c.strokeStyle = l[0]; c.lineWidth = l[1]; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-0.46, -0.36); c.quadraticCurveTo(0, -0.62, 0.46, -0.34); c.bezierCurveTo(0.56, 0, 0.5, 0.4, 0.34, 0.56); c.lineTo(-0.3, 0.56); c.bezierCurveTo(-0.5, 0.4, -0.58, 0.1, -0.46, -0.36); c.closePath(); c.fill(); if (l[1]) c.stroke(); });
-          // the lines of the palm and the joints
-          [[[-0.4, -0.12], [-0.1, -0.2], [0.42, -0.14]], [[-0.36, 0.06], [0, 0], [0.38, 0.12]], [[-0.24, -0.1], [-0.1, 0.16], [-0.14, 0.5]]].forEach(function (P) { limb(c, '#1b3a94', P, 0.028); }); hand.forEach(function (f) { [f[1], f[2]].forEach(function (p) { var a = Math.atan2(f[3][1] - f[1][1], f[3][0] - f[1][0]) + 1.571; limb(c, '#1b3a94', [[p[0] - Math.cos(a) * 0.06, p[1] - Math.sin(a) * 0.06], [p[0] + Math.cos(a) * 0.06, p[1] + Math.sin(a) * 0.06]], 0.022); }); }); c.restore();
+        // his open hand, one black shape: it comes over you with the fingers spread, closes on the screen, and slides down off it
+        if (t > lift + 60) {
+          var big = Math.max((W + 0.5) / 0.42, (H + 0.6) / 0.44), q = t < up ? mix(0.35, big, come) : big * mix(1, 0.42, g), curl = ease(on(t, stamp - 200, up + 60)), sx = 0.62 * s * 1.62 * (1 - on(come, 0, 0.5)) + g * 0.35 * s, sy = t < up ? mix(base - 2.4 * s, m, ease(on(come, 0, 0.6))) : m + g * (H * 1.1 + big * 0.75);
+          c.save(); c.translate(sx, sy); c.rotate((1 - come) * 0.3 - g * 0.22); c.scale(q, q); c.fillStyle = ink;
+          // each finger: its root on the palm, which way it points, and how long it is; it bends more towards the tip as it grabs
+          c.globalAlpha = on(t, lift + 60, lift + 130);
+          [[-0.34, -0.3, -0.36, 0.82], [-0.12, -0.38, -0.11, 0.98], [0.12, -0.37, 0.12, 0.93], [0.34, -0.26, 0.36, 0.74], [-0.36, 0.2, -1.02, 0.78]].forEach(function (f, n) {
+            var a = f[2] * (1 + 0.1 * Math.sin(t / 90 + n) * (1 - come)), x = f[0], y = f[1], A = [], B = [], r, b; for (i = 0; i <= 24; i++) { var v = i / 24; r = (n === 4 ? 0.155 : 0.135) * (1 - 0.3 * v) + 0.008 * Math.cos(v * 12.6); b = a * (1 - curl * v * 1.1); A.push([x - Math.cos(b) * r, y - Math.sin(b) * r]); B.unshift([x + Math.cos(b) * r, y + Math.sin(b) * r]); if (i < 24) { x += Math.sin(b) * f[3] / 24; y -= Math.cos(b) * f[3] / 24; } }
+            poly(c, ink, A.concat(times2(13, function (j, v) { var e = b + 3.1416 + v * 3.1416; return [x + Math.cos(e) * r, y + Math.sin(e) * r]; }), B));
+          });
+          var arm = 0.6 + 3 * on(come, 0.02, 0.3); c.beginPath(); c.moveTo(-0.47, -0.3); c.bezierCurveTo(-0.3, -0.5, 0.3, -0.5, 0.47, -0.26); c.bezierCurveTo(0.56, 0.1, 0.42, 0.4, 0.3, 0.62); c.lineTo(0.42, arm); c.lineTo(-0.3, arm); c.lineTo(-0.27, 0.62); c.bezierCurveTo(-0.46, 0.42, -0.56, 0.1, -0.47, -0.3); c.fill();
+          c.globalAlpha = 1; c.restore();
         }
         // dust as he pulls it away
         if (t > stamp) for (i = 0; i < 18; i++) { var v = on(t, up - 20, up + 400), e = i % 2 ? 1 : -1; if (!v || v === 1) break; dot(c, i % 3 ? '#dfe5f8' : '#fff', e * (0.3 + rnd(i) * W + v * 1.5), m + H + 0.1 - Math.sin(v * 3.14) * 0.55 * rnd(i + 5), (0.2 + rnd(i + 2) * 0.35) * (1 - v)); }
