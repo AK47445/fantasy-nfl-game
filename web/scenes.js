@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1560, BUF: 1600, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1620, DAL: 1700, DEN: 1600, DET: 1620, GB: 1700, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1480, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -893,27 +893,39 @@
       });
       [430, 580, 720, 830].forEach(k.shake); k.shake(boom1); k.shake(boom1 + 90);
     },
-    // the Liberty Bell swings, rings and cracks wide open; eagles pour out of it with the logo
+    // the Liberty Bell as a big flat shape swings across the sky; each ring cracks it more, the third splits the bell and the whole screen, and shadow eagles pour out past you with the logo behind them
     PHI: function (k) {
-      function swing(a) { return { transform: 'rotate(' + a + 'deg)', transformOrigin: '50% 6%' }; }
-      var S = 540, z = parseFloat(k.box(S, S, '').style.width), f = [[0, 0], [30, 0.2], [-28, 0.42], [24, 0.64], [-14, 0.82], [0, 0.995]], bell = k.paint('oldbell', 'drop-shadow(0 0 26px rgba(255,205,120,.45))');
-      bell.style.cssText += ';width:' + z + 'px;height:' + z + 'px;margin:' + -z / 2 + 'px';
-      k.raw(bell, 0, 0, f.map(function (p, i) { var o = swing(p[0]); o.offset = p[1]; o.opacity = i ? 1 : 0; return o; }).concat([{ transform: 'none', opacity: 0 }]), 985, 60);
-      [260, 480, 690].forEach(function (d) { times(2, function (i) { k.near(k.box(300, 300, 'border:7px solid #ffd98a;border-radius:50%'), 0, [[0, 0.4, 0.7, 0, 0], [0, 0.4, 1.2, 0, 0.8, 0.2], [0, 0.4, 3.6, 0, 0]], 650, d + i * 90, { ease: OUT }); }); k.shake(d); });
-      // green light leaks out just before it breaks
-      k.near(k.box(520, 520, 'border-radius:50%;background:radial-gradient(closest-side,#e8fff8,#19b9a2 30%,rgba(0,110,96,.5) 60%,transparent)'), 0, [[0, 0.3, 0.1, 0, 0], [0, 0.2, 0.7, 0, 0.9, 0.55], [0, 0, 2.2, 0, 1, 0.75], [0, 0, 3, 0, 0]], 620, 760);
-      k.shake(1040); k.flash(1020);
-      var pts = [[0, 0], [50, 0], [100, 0], [100, 50], [100, 100], [66, 100], [33, 100], [0, 100], [0, 50]];
-      pts.forEach(function (p, i) {
-        var q = pts[(i + 1) % pts.length], x = (p[0] + q[0] - 100) / 40, y = (p[1] + q[1] - 100) / 50, piece = k.paint('oldbell', 'none'); piece.style.clipPath = 'polygon(50% 55%,' + p[0] + '% ' + p[1] + '%,' + q[0] + '% ' + q[1] + '%)';
-        k.near(piece, S, [[0, 0, 1, 0, 0], [0, 0, 1, 0, 1, 0.02], [x * 0.8, y - 0.3, 1, x * 40, 1, 0.4], [x * 1.8, y + 3.4, 0.9, x * 120, 0]], 850, 1040, { ease: 'linear' });
+      var land = 1640, rings = [330, 650, 970], split = 1040, bird = img('tooneagle'), shade, ink = '#01191d';
+      reveal(k, rings[2], land + 40, '#fff,#e3f1f0 32%,#5f9c9b 72%,#004c54', 0.86, 460, { at: split + 40 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1.12, W / 1.55), n = 13, g = Math.pow(on(t, split, land - 20), 1.55), last = 0, zig = [], swing; shade = shade || flat(bird, ink);
+        // it hangs from above and swings; it strikes at the end of each swing, and at the third stops in the middle
+        swing = t < rings[2] ? Math.cos((t - rings[0]) / 320 * 3.1416) * 0.36 * (t < rings[0] ? out(on(t, 0, 260)) : t > rings[1] ? 1 - ease(on(t, rings[1], rings[2])) : 1) : 0;
+        if (t > rings[1] && t < rings[2]) swing = -0.36 * (1 - ease(on(t, rings[1], rings[2])));
+        var drop = (1 - out(on(t, 0, 300))) * (H * 2 + 1), py = m - H - 1.1 - drop, len = H + 1.35 - m;
+        rings.forEach(function (r) { last = Math.max(last, on(t, r, r + 30) * (1 - on(t, r, r + 260))); });
+        for (i = 0; i <= n; i++) zig.push([(rnd(i + 3) - 0.5) * 0.45 + (i % 2 ? 0.08 : -0.08), m - H - 0.3 + i * (H * 2 + 0.6) / n]);
+        function scene() {
+          sky(c, W, H, m, ['#00333a', '#0a6b70', '#a8d8c8']); dot(c, 'rgba(230,250,240,.3)', 0, 0, 1.95 * s); dot(c, '#e9f7ee', 0, 0, 1.65 * s);
+          rings.forEach(function (r) { for (i = 0; i < 2; i++) { var u = on(t, r + i * 70, r + 420 + i * 70); if (u && u < 1) { c.globalAlpha = 1 - u; c.strokeStyle = '#fff'; c.lineWidth = 0.09; c.beginPath(); c.arc(0, 0.2, (0.9 + u * 2.6) * s, 0, 7); c.stroke(); } } }); c.globalAlpha = 1;
+          // skyline, a row of old roofs with one clock tower
+          c.fillStyle = ink; c.fillRect(-W - 0.3, m + H - 0.35, W * 2 + 0.6, 1); for (i = 0; i < 15; i++) { var x = (i / 14 * 2 - 1) * W, h = 0.2 + rnd(i) * 0.35; poly(c, ink, [[x - 0.26, m + H], [x - 0.26, m + H - 0.3 - h], [x, m + H - 0.5 - h], [x + 0.26, m + H - 0.3 - h], [x + 0.26, m + H]]); } [-0.72].forEach(function (f) { var x = f * W, y = m + H - 0.6; poly(c, ink, [[x - 0.2, m + H], [x - 0.2, y - 0.5], [x - 0.13, y - 0.55], [x - 0.13, y - 0.85], [x, y - 1.35], [x + 0.13, y - 0.85], [x + 0.13, y - 0.55], [x + 0.2, y - 0.5], [x + 0.2, m + H]]); dot(c, '#ffe9a8', x, y - 0.28, 0.1); });
+          // the bell
+          c.save(); c.translate(0, py); c.rotate(swing + last * Math.sin(t / 11) * 0.012); limb(c, ink, [[0, -1], [0, len - 1.25 * s]], 0.14 * s); c.translate(0, len); c.scale(s, s);
+          c.save(); c.rotate(-swing * 0.8); limb(c, ink, [[0, -0.2], [0, 1.02]], 0.1); dot(c, ink, 0, 1.06, 0.17); c.restore();
+          poly(c, ink, [[-0.75, -1.2], [0.75, -1.2], [0.62, -0.98], [-0.62, -0.98]]); [[ink, 0.07], ['#a5acaf', 0]].forEach(function (l) { c.fillStyle = c.strokeStyle = l[0]; c.lineWidth = l[1] * 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-0.38, -0.94); c.quadraticCurveTo(0, -1.12, 0.38, -0.94); c.bezierCurveTo(0.62, -0.4, 0.56, 0.4, 1.02, 0.84); c.lineTo(1.02, 0.96); c.lineTo(-1.02, 0.96); c.lineTo(-1.02, 0.84); c.bezierCurveTo(-0.56, 0.4, -0.62, -0.4, -0.38, -0.94); c.closePath(); c.fill(); if (l[1]) c.stroke(); });
+          path(c, '#d5dadc', 'M-.3 -.88C-.48 -.3 -.42 .4 -.8 .82L-.6 .82C-.28 .4 -.34 -.3 -.16 -.92Z'); [[-0.62, 0.45], [-0.5, 0.49], [0.5, 0.71], [0.62, 0.79]].forEach(function (q) { limb(c, ink, [[-q[1], q[0]], [q[1], q[0]]], 0.03); });
+          // the crack, further with every ring
+          var far = Math.max(on(t, rings[0], rings[0] + 60) * 0.35, on(t, rings[1], rings[1] + 60) * 0.7, on(t, rings[2], rings[2] + 60)), P = [[0.02, 0.98], [0.12, 0.7], [-0.06, 0.45], [0.1, 0.15], [-0.05, -0.15], [0.08, -0.45], [-0.03, -0.75], [0.03, -1.05]], cut = P.slice(0, 1 + Math.ceil(far * 7)); if (far) { limb(c, ink, cut, 0.09); if (far > 0.6) limb(c, '#fff6cf', cut, 0.035); } c.restore();
+        }
+        if (t < split) scene();
+        else [-1, 1].forEach(function (d) { c.save(); c.translate(d * g * (W + 0.8), 0); c.rotate(d * g * 0.1); c.beginPath(); c.moveTo(d * (W + 2), m - H - 1); c.lineTo(zig[0][0], m - H - 1); zig.forEach(function (q) { c.lineTo(q[0] - d * 0.01, q[1]); }); c.lineTo(zig[n][0], m + H + 1); c.lineTo(d * (W + 2), m + H + 1); c.closePath(); c.clip(); scene(); c.beginPath(); zig.forEach(function (q) { c.lineTo(q[0], q[1]); }); c.strokeStyle = '#fff'; c.lineWidth = 0.12; c.stroke(); c.restore(); });
+        // the eagles; one is drawn too small to see from the start, so that the first real one doesn't cost a slow frame
+        if (shade && t < split) put(c, shade, 6, 0, 0, 0, 0.01, 0, 0.01);
+        if (shade && t > split) for (i = 0; i < 9; i++) { var u = on(t, split - 20 + i * 24, split + 330 + i * 28); if (!u || u === 1) continue; var e = i % 2 ? 1 : -1, a = [-0.75, 0.15, 0.55, -0.35, -0.1, 0.7, -0.95, -0.6, 0.35][i], r = Math.pow(u, 1.2 + rnd(i) * 0.5) * (W + 3); put(c, shade, 6, (t / 45 + i) % 6, e * Math.cos(a) * r, Math.sin(a) * r * 0.85, (0.5 + u * 3.2) * s, e * a * 0.6, 1, e > 0); }
+        wake(c, t, W, H, m);
       });
-      times(13, function (i) {
-        var a = i * 0.4833 - 1.2, x = Math.cos(a), y = Math.sin(a), d = aim(x * k.aspect, y), big = i % 3 ? 1.1 : 1.9;
-        k.go(k.sprite('baldeagle', 6, 300, 320, 330), 0, [[x * 0.06, y * 0.06 + 0.04, 0.15, d.turn, 0], [x * 0.3, y * 0.36, 0.6, d.turn, 1, 0.2], [x * 1.75, y * 1.9, big, d.turn]], 820 + i % 4 * 60, 1030 + i % 5 * 45, { flip: d.flip, ease: 'cubic-bezier(.3,.3,.7,1)' });
-      });
-      k.logo([[0, 0.2, 0, 0, 0], [0, 0, 1.4, -4, 1, 0.55], [0, 0]], 460, 1040);
-      times(16, function (i) { var a = i * 0.3927, r = 1.7 + i % 3 * 0.5; var s = 95 + i % 3 * 28; k.near(k.sprite('plume', 5, s * 0.275, s, 0, '', i % 2 ? 1 : 4), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 80, 1, 0.4], [Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.75 + 1.2, 1, a * 80 + 160, 0]], 950, 1060, { ease: OUT }); });
+      rings.forEach(k.shake); k.shake(split + 60);
     },
     // a ball of lava the size of the logo crashes down, a hammer pounds it twice, and it cools into the logo
     PIT: function (k) {
