@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'basketball', 'buck', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'buck', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -503,31 +503,42 @@
     burst(k, 26, function (i) { var s = 18 + i % 4 * 13; return k.box(s, s * 1.4, 'clip-path:polygon(' + (i % 2 ? '40% 0,100% 60%,0 100%' : '0 10%,100% 0,60% 100%') + ');background:linear-gradient(130deg,#fff,rgba(160,195,255,.6) 50%,#12173f)'); }, 3, 740, land - 60);
   }, { hit: function () {}, animal: ['grizzly', 0.6], fx: function (o, at, L) { X.noise(o, at(0), L, 0.14, 'bandpass', 300, 200); [160, 430, 690].forEach(function (t, i) { X.boom(o, at(t / 1520), 0.6 + i * 0.12); X.kick(o, at(t / 1520), 1); X.glass(o, at(t / 1520), 0.35 + i * 0.12); }); X.blast(o, at(960 / 1520), 0.9); X.boom(o, at(960 / 1520), 1); X.glass(o, at(960 / 1520), 0.6); times(3, function (i) { X.slash(o, at((1215 + i * 45) / 1520), 0.7, i * 0.4 - 0.4); }); X.boom(o, at(1), 0.6); } });
 
-  // the ball heats up with every bounce until it is a ball of fire, then it dunks itself and the whole floor goes up
-  add('MIA', 1480, function (k) {
-    var W = innerWidth / 2 / k.unit, low = (innerHeight - k.top) / k.unit, y = Math.min(1.35, low - 0.7), f = [], heat = [], bounces = [[0, 330, 1.5, -1.05], [330, 650, 1.9, -0.35], [650, 990, 2.5, 0.3]], T = 1330;
-    function p(at, x, yy, s, turn) { f.push([x, yy, s, turn, 1, at / T]); }
-    glow(k, 'rgba(255,80,10,.85)', 1500, [[0, y, 0.1, 0, 0], [0, y, 0.35, 0, 0.6, 0.25], [0, 0.6, 0.8, 0, 0.8, 0.6], [0, 0, 1.6, 0, 1, 0.88], [0, 0, 1.8, 0, 0]], 1480, 0);
-    k.near(k.box(px(k, W * 2 + 1), px(k, 0.9), 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,60,.55),transparent)'), 0, [[0, y + 0.55, 1, 0, 0], [0, y + 0.55, 1, 0, 1, 0.2], [0, y + 0.55, 1, 0, 1, 0.8], [0, y + 0.55, 1, 0, 0]], 1450, 0, { under: true });
-    p(0, -W - 0.8, -0.6, 1, 0); p(150, -1.5 * Math.min(1, W / 2), y, 1, 120);
-    bounces.forEach(function (b, n) { var x0 = f[f.length - 1][0], t0 = n ? b[0] : 150, d = b[1] - t0; times(9, function (i, t) { if (i) p(t0 + d * t, x0 + ((b[3] * Math.min(1, W / 2)) - x0) * t, y - b[2] * 0.75 * 4 * t * (1 - t), 1, 120 + n * 200 + t * 200); }); });
-    p(1160, 0, -Math.min(2.4, k.top / k.unit - 0.5), 1.25, 800); p(1215, 0, -Math.min(2.4, k.top / k.unit - 0.5), 1.3, 830); p(1325, 0, y - 0.3, 1.5, 860); f.push([0, y - 0.3, 1.5, 860, 1]);
-    // fire that streams off it, more after each bounce
-    times(11, function (i) { var late = 330 + i % 4 * 70 + (i > 4 ? 320 : 0), s = px(k, 1.05 + i % 3 * 0.25), lag = 26 + i * 13; k.near(k.seq('fireball', 10, s, s, times2(14, function (j) { return [3 + (j + i) % 4, late + j * 62]; })), 0, f.filter(function (q) { return q[5] === undefined || q[5] * T >= late - lag; }).map(function (q, j, all) { var a = late - lag; return [q[0], q[1] - 0.16, j ? 0.75 + i % 3 * 0.12 : 0.2, q[3] * 0.4 + i * 60, 0.9, q[5] === undefined || !j ? undefined : (q[5] * T - a) / (T - a)]; }), T - (late - lag), late, { ease: 'linear', gone: true }); });
-    k.near('basketball', px(k, 0.95), f, T, 0, { ease: 'linear', gone: true });
-    glow(k, 'rgba(255,190,60,.9)', 420, f.map(function (q) { return [q[0], q[1], q[2], 0, Math.max(0, ((q[5] === undefined ? 1 : q[5]) - 0.2) * 0.9), q[5]]; }), T, 0);
-    // every bounce sets the floor alight
-    [[150, -1.5, 0.6], [330, -1.05, 0.9], [650, -0.35, 1.2], [990, 0.3, 1.5]].forEach(function (b, n) {
-      var x = b[1] * Math.min(1, W / 2), h = px(k, 1.5 * b[2]); k.shake(b[0]);
-      times(n + 2, function (i, t, s) { k.near(k.seq('titanfire', 20, h / 2, h, times2(16, function (j) { return [Math.min(19, 4 + j + i * 3 % 7), b[0] + j * 42]; })), 0, [[x + s * i * 0.16, y + 0.45 - b[2] * 0.4, 0.4], [x + s * i * 0.27, y + 0.45 - b[2] * (0.75 - i * 0.09), 1 - i * 0.13, s * i * 5, 1, 0.3], [x + s * i * 0.3, y + 0.45 - b[2] * (0.75 - i * 0.09), 1 - i * 0.13, s * i * 8, 0]], 460, b[0], { gone: true, ease: 'linear' }); });
-      times(8, function (i, t, s) { k.near(spark(k, '#ff7a1e', 22), 0, [[x, y + 0.4, 0.4, s * 40, 0], [x + s * (0.3 + t * 0.7) * b[2], y - 0.2 - i % 3 * 0.25, 1, s * 50, 1, 0.4], [x + s * (0.5 + t) * b[2], y + 0.5, 0.5, s * 120, 0]], 400, b[0], { gone: true }); });
-    });
-    // the dunk: a wall of fire from the middle out
-    k.shake(1320); k.shake(1390); k.flash(1200);
-    var n = Math.ceil(W / 0.42) * 2 + 1; times(n, function (i) { var x = (i - (n - 1) / 2) * 0.42, late = 1290 + Math.abs(x) * 34, h = px(k, 4.4 + i % 3 * 0.8); k.near(k.seq('titanfire', 20, h / 2, h, times2(14, function (j) { return [Math.min(19, 7 + j + i % 3), late + j * 34]; })), 0, [[x, y + 1, 0.4, 0, 0], [x, y - 0.6, 1, 0, 1, 0.25], [x, y - 0.8, 1.05, 0, 1, 0.5], [x, y - 0.6, 1.1, 0, 0]], 330, late, { under: true, gone: true, ease: 'linear' }); });
-    k.logo([[0, y - 0.3, 1.2, 0, 0], [0, y - 0.35, 1.3, 0, 1, 0.12], [0, -0.35, 1.2, 0, 1, 0.6], [0, 0.05, 0.96, 0, 1, 0.85], [0, 0]], 340, 1310); k.shake(1480); k.ring(1480, 14);
-    burst(k, 24, function (i) { return spark(k, i % 2 ? '#ff5a12' : '#ffc23c', 26); }, 2.9, 760, 1320);
-  }, { hit: X.boom, fx: function (o, at, L) { [0.1, 0.223, 0.44, 0.67].forEach(function (p, i) { X.kick(o, at(p), 0.7 + i * 0.1); X.note(o, at(p), 190, 0.12, 0.4, { to: 120 }); X.noise(o, at(p), 0.3, 0.25 + i * 0.18, 'lowpass', 2600, 300); }); X.noise(o, at(0.25), L * 0.65, 0.4, 'bandpass', 500, 1500, { a: L * 0.4 }); X.whoosh(o, at(0.72), L * 0.16, 0.7, 500, 3500); X.blast(o, at(0.89), 1); X.sizzle(o, at(0.95), 0.6, 0.3); } });
+  // a Miami night drive: straight down a neon road between the palms, into a huge sunset that burns up the whole screen
+  add('MIA', 1520, function (k) {
+    var land = 1520;
+    film(k, land + 60, function (c, t, W, H, m) {
+      var p = t / land, z0 = 26 * (0.3 * p + 0.7 * p * p), up = out(on(t, 0, 160)), R = Math.min(1.75, W * 0.88), burn = Math.pow(on(t, 1080, land - 20), 2.6), hy = R * 0.52, i, j, x, y, g, z;
+      if (t > 1440) { c.globalAlpha = 1 - on(t, land - 40, land + 60); c.fillStyle = '#fff3b8'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); return; }
+      c.globalAlpha = up;
+      g = c.createLinearGradient(0, m - H, 0, hy); g.addColorStop(0, '#0b0221'); g.addColorStop(0.5, '#4a0a5e'); g.addColorStop(0.85, '#d0206e'); g.addColorStop(1, '#ff7a3c'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      c.fillStyle = '#fff'; for (i = 0; i < 50; i++) c.fillRect((rnd(i) * 2 - 1) * W, m - H + rnd(i + 50) * (hy - m + H) * 0.6, 0.018, 0.018);
+      // the sun, sliced by bands that sink through it
+      g = c.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 2.1); g.addColorStop(0, 'rgba(255,120,90,.75)'); g.addColorStop(1, 'rgba(255,40,120,0)'); c.fillStyle = g; c.fillRect(-W, m - H, W * 2, H * 2);
+      var S = R * (1 + burn * 7); c.save(); c.beginPath(); c.arc(0, 0, S, 0, 7); c.clip(); g = c.createLinearGradient(0, -R, 0, R); g.addColorStop(0, '#fff3a0'); g.addColorStop(0.4, '#ffb02e'); g.addColorStop(0.75, '#ff3d6e'); g.addColorStop(1, '#c2188f'); c.fillStyle = g; c.fillRect(-S, -S, S * 2, S * 2);
+      for (i = 0; i < 7; i++) { var q = (i + t / 260) % 7 / 7; c.fillStyle = 'rgba(74,10,94,' + (1 - on(burn, 0, 0.25)) + ')'; c.fillRect(-R, -R * 0.12 + q * R * 1.1, R * 2, 0.015 + q * 0.11); } c.restore();
+      // the ground, and the grid coming at you
+      g = c.createLinearGradient(0, hy, 0, m + H); g.addColorStop(0, '#5a0d5c'); g.addColorStop(0.3, '#16052e'); g.addColorStop(1, '#07010f'); c.fillStyle = g; c.fillRect(-W, hy, W * 2, m + H - hy + 0.2);
+      var f = (m + H - hy) * 0.62; c.lineCap = 'butt';
+      [[0.09, 0.22], [0.022, 1]].forEach(function (l) { c.strokeStyle = 'rgba(255,60,170,' + l[1] + ')'; c.lineWidth = l[0]; c.beginPath(); for (i = 0; i < 26; i++) { z = i + 1 - z0 % 1; y = hy + f / z; if (z < 0.35) continue; c.moveTo(-W, y); c.lineTo(W, y); } for (i = -16; i <= 16; i++) { if (Math.abs(i) < 2) continue; c.moveTo(i * f * 0.04, hy + f * 0.04); c.lineTo(i * f * 2.2, hy + f * 2.2); } c.stroke(); });
+      // the road
+      c.fillStyle = '#0a0414'; c.beginPath(); c.moveTo(-0.03, hy); c.lineTo(0.03, hy); c.lineTo(f * 2.6, hy + f * 1.9); c.lineTo(-f * 2.6, hy + f * 1.9); c.fill(); c.lineWidth = 0.05; [-1, 1].forEach(function (d) { c.strokeStyle = '#2ee6ff'; c.beginPath(); c.moveTo(d * 0.03, hy); c.lineTo(d * f * 2.6, hy + f * 1.9); c.stroke(); });
+      c.fillStyle = '#fff'; for (i = 0; i < 16; i++) { z = i * 1.5 + 1.5 - z0 % 1.5; if (z < 0.4) continue; var ya = hy + f / z, yb = hy + f / (z + 0.6); c.beginPath(); c.moveTo(-0.05 / z * f, ya); c.lineTo(0.05 / z * f, ya); c.lineTo(0.05 / (z + 0.6) * f, yb); c.lineTo(-0.05 / (z + 0.6) * f, yb); c.fill(); }
+      // palms, farthest first: black, with a neon edge
+      for (j = 9; j >= 0; j--) [-1, 1].forEach(function (d) {
+        z = (j + 1) * 2 - z0 % 2; if (z < 0.5) return; var s = f / z, n = Math.floor(z0 / 2) + j; x = d * 1.95 * s; if (Math.abs(x) > W + s * 1.5) return;
+        c.save(); c.translate(x, hy + s); c.scale(s * d, s); c.globalAlpha *= Math.min(1, 14 / z / z + 0.2);
+        c.fillStyle = '#0a0216'; c.strokeStyle = n % 2 ? '#ff4fb0' : '#2ee6ff'; c.lineWidth = 0.03;
+        c.beginPath(); c.moveTo(-0.09, 0.05); c.quadraticCurveTo(0.12, -1.3, -0.32, -2.55); c.lineTo(-0.22, -2.6); c.quadraticCurveTo(0.27, -1.3, 0.11, 0.05); c.closePath(); c.fill(); c.stroke();
+        for (i = 0; i < 9; i++) { var a = -3.5 + i * 0.49, l = 0.95 + (i % 3) * 0.12, ex = Math.cos(a) * l, ey = Math.sin(a) * l * 0.72 + 0.42 * Math.abs(Math.cos(a)), cx = Math.cos(a) * l * 0.55, cy = Math.sin(a) * l * 0.85 - 0.16; c.beginPath(); c.moveTo(-0.27, -2.58); c.quadraticCurveTo(-0.27 + cx, -2.58 + cy - 0.1, -0.27 + ex, -2.58 + ey); c.quadraticCurveTo(-0.27 + cx * 0.95, -2.58 + cy + 0.17, -0.27, -2.58); c.fill(); c.stroke(); }
+        c.restore();
+      });
+      // the sun takes over
+      if (burn) { S = R * (0.4 + burn * 9); g = c.createRadialGradient(0, 0, 0, 0, 0, S); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#fff0a8'); g.addColorStop(0.75, 'rgba(255,140,40,.95)'); g.addColorStop(1, 'rgba(230,20,60,0)'); c.globalAlpha *= Math.min(1, burn * 5); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+    }, { under: true });
+    [1330, 1420].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.05, 0, 0], [0, 0, 0.12, 0, 1, 0.12], [0, 0, 1.45, 0, 1, 0.6], [0, 0, 0.93, 0, 1, 0.82], [0, 0]], 420, land - 230);
+    burst(k, 28, function (i) { return spark(k, ['#ff4fb0', '#ffb02e', '#2ee6ff'][i % 3], 32); }, 3, 700, land - 10);
+  }, { hit: X.crash, lead: 1.2, fx: function (o, at, L) { times(12, function (i) { X.note(o, at(i / 12), [55, 55, 65.4, 55, 73.4, 55, 65.4, 82.4, 55, 55, 98, 110][i], L / 13, 0.3, { type: 'sawtooth', a: 0.005, lp: [500 + i * 130, 260] }); if (i % 3 === 0) X.kick(o, at(i / 12), 0.8); if (i % 6 === 3) X.clap(o, at(i / 12), 0.5); }); times(9, function (i, t) { X.whoosh(o, at(0.1 + Math.sqrt(t) * 0.78), 0.2, 0.3 + t * 0.3, 1800, 500, [i % 2 ? 0.2 : -0.2, i % 2 ? 1 : -1]); }); X.whoosh(o, at(0.72), L * 0.28, 0.9, 200, 4800); X.blast(o, at(0.97), 0.6); } });
 
   // headlights come round a bend at night and there is a giant buck in the road; it looks up, then leaps right over you
   add('MIL', 1500, function (k) {
