@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1620, GB: 1780, HOU: 1340, IND: 1800, JAX: 1620, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1960, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1620, GB: 1780, HOU: 1340, IND: 1800, JAX: 1620, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -149,31 +149,36 @@
       });
       k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
     },
-    // a stampede: the ground shakes, a herd of shadow buffalo thunders across, each row closer and bigger than the last, until they are a wall over the whole screen; when the last ones have run past, the logo is there
+    // a stampede: the ground shakes and a herd of shadow buffalo thunders across, every row closer, bigger and darker than the one behind it, until the nearest are too big for the screen; when the last of them has run past, the logo is there
     BUF: function (k) {
-      var land = 1700, wall = 1080, bull = img('toonbuffalo'), shades, rows = [[0.02, 0.75, 60, 1.6], [0.2, 1.15, 230, 1.9], [0.45, 1.75, 420, 2.4]], cols = ['#3a66b8', '#1b4391', '#0b2a66', '#00153a'];
-      reveal(k, wall, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: wall + 150 });
+      var land = 1960, shut = 1350, bull = img('toonbuffalo'), shades, cols = ['#3a66b8', '#2752a2', '#18408c', '#0d2f72', '#072255', '#00153a'], from = [40, 200, 370, 530, 680], fast = [7, 8.4, 10.5, 13.5, 17.5];
+      // the nearest run as a pack: how far each is behind the first, and how far down, in widths
+      var pack = [[0, 0.02], [0.3, 0.24], [0.42, -0.26], [0.78, 0.08], [0.86, -0.32], [0.92, 0.36]];
+      reveal(k, shut, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: shut + 170 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, j, s = Math.min(1, W / 2), hy = m - H * 0.12, front = mix(-W - 3.4 * s, W + 3 * s, Math.pow(on(t, 640, wall), 1.25)), rear = mix(-W - 1.6 * s, W + 2.6 * s, Math.pow(on(t, wall - 20, land), 1.15)), ink = cols[3]; shades = shades || (bull.naturalWidth && cols.map(function (q) { return flat(bull, q); }));
-        if (t < wall) {
+        var i, j, u, x, s = Math.min(1, W / 2), hy = m - H * 0.12, far = 0.75 * s, big = Math.max(5.6 * s, H * 2.7), wide = (W * 2 + 2) / 7.5; shades = shades || (bull.naturalWidth && cols.map(function (q) { return flat(bull, q); }));
+        function one(n, i, x, y, w) { if (shades && x > -W - w * 0.6 && x < W + w * 0.6) put(c, shades[n], 8, (t / 41 + i * 2.7) % 8, x, y - Math.abs(Math.sin(t / 72 + i * 1.9)) * 0.045 * w, w, Math.sin(t / 72 + i) * 0.04, 1, true); }
+        if (t < shut) {
           sky(c, W, H, m, ['#1d4fb0', '#7fa9ea', '#f3dcc4']); dot(c, 'rgba(255,250,240,.35)', W * 0.35, hy - 0.5, 0.95 * s); dot(c, '#fffaf0', W * 0.35, hy - 0.5, 0.75 * s);
           for (i = 0; i < 9; i++) { var X = (i / 8 * 2 - 1) * W; poly(c, '#6f97da', [[X - W * 0.24, hy + 0.05], [X + (rnd(i) - 0.5) * 0.3, hy - 0.25 - rnd(i + 4) * 0.4], [X + W * 0.24, hy + 0.05]]); } c.fillStyle = '#c4d6f3'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 3);
           for (i = 0; i < 16; i++) { var q = Math.pow(i / 15, 1.8); limb(c, '#a9c1ea', [[(rnd(i) * 2 - 1) * W, hy + 0.12 + q * H * 1.1], [(rnd(i) * 2 - 1) * W + 0.3 + q, hy + 0.12 + q * H * 1.1]], 0.03 + q * 0.05); }
-          rows.forEach(function (r, n) {
-            var w = r[1] * s, y = hy + r[0] * H, lead = -W - w + (t - r[2]) / 1000 * r[3] * (W * 1.25 + 1.2), cnt = Math.ceil(W * 2 / (w * 0.62)) + 3;
-            if (shades) for (j = cnt; j >= 0; j--) { var x = lead - j * w * (0.62 + rnd(j + n * 9) * 0.16), hop = Math.abs(Math.sin(t / 70 + j * 1.9)) * 0.05 * w, yy = y - w * 0.18 + (rnd(j + n * 5) - 0.5) * 0.16 * w; if (x < -W - w || x > W + w) continue; put(c, shades[n], 8, (t / 40 + j * 2.7) % 8, x, yy - hop, w, Math.sin(t / 70 + j) * 0.04, 1, true); }
-            for (j = 0; j < 22; j++) { var u = (t / 420 + rnd(j + n * 22)) % 1, px = lead - w * 0.3 - rnd(j + 60) * (W * 2 + w) - u * 0.4; if (px < -W - 0.5 || px > W + 0.5) continue; dot(c, ['#dfe9fa', '#eef4fd', '#fff'][n], px, y + w * 0.1 - u * 0.25 * w, (0.08 + 0.16 * Math.sin(u * 3.14)) * w); }
+          from.forEach(function (at, n) {
+            var w = far * Math.pow(big / far, n / 5), y = mix(hy, m, (w - far) / (big - far)), lead = -W - w * 0.6 + (t - at) / 1000 * fast[n] * wide, cnt = Math.ceil(W * 2 / (w * 0.62)) + 3;
+            for (j = cnt; j >= 0; j--) one(n, j + n * 3, lead - j * w * (0.62 + rnd(j + n * 9) * 0.16), y + (rnd(j + n * 5) - 0.5) * 0.16 * w, w);
+            for (j = 0; j < 20; j++) { var u = (t / 420 + rnd(j + n * 22)) % 1, x = lead - w * 0.35 - rnd(j + 60) * (W * 2 + w) - u * 0.4; if (x > -W - w * 0.3 && x < W + w * 0.3) dot(c, n % 2 ? '#eef4fd' : '#dfe9fa', x, y + w * 0.33 - u * 0.12 * w, (0.05 + 0.1 * Math.sin(u * 3.14)) * w); }
           });
         }
-        // the last ones, a solid wall from the front runners to the stragglers
-        var h = H * 2 + 1, w3 = 2.9 * s, n3 = Math.max(4, Math.ceil(H * 2 / (0.85 * s)));
-        if (t > 640) { if (front > rear) { c.fillStyle = ink; c.fillRect(rear + 1.3 * s, m - H - 0.5, Math.max(0, front - rear - 1.6 * s), h); }
-          if (shades) for (i = 0; i < n3 * 2; i++) { var f = i < n3, y3 = m - H + (i % n3 + 0.5) / n3 * H * 2, off = rnd(i + 11) * 1.1 * s, x3 = f ? front + 0.3 * s - off : rear + 0.2 * s + off; if (x3 < -W - w3 || x3 > W + w3) continue; put(c, shades[3], 8, (t / 42 + i * 3) % 8, x3, y3 - Math.abs(Math.sin(t / 75 + i)) * 0.12 * s, w3, Math.sin(t / 75 + i) * 0.05, 1, true); }
-          if (shades) for (i = 0; i < 14; i++) { x3 = rear + 2.6 * s + i * 1.5 * s; if (x3 < front - 2.2 * s) put(c, shades[2], 8, (t / 42 + i * 3) % 8, x3, m + (rnd(i + 21) * 2 - 1) * H * 0.85 - Math.abs(Math.sin(t / 75 + i)) * 0.12 * s, 2.3 * s, Math.sin(t / 75 + i) * 0.05, 1, true); }
-          for (i = 0; i < 26; i++) { var v = (t / 380 + rnd(i)) % 1; dot(c, i % 3 ? '#fff' : '#cfdef6', (t < wall ? front - 1.6 * s : rear - 0.6 * s) - v * 1.4 * s + rnd(i + 5) * 0.8 * s, m + H * (0.35 + rnd(i + 8) * 0.75) - v * 0.5, (0.2 + rnd(i + 3) * 0.32) * s * Math.sin(v * 3.14)); } }
+        // the nearest pack: its first ones come in, its last ones go out, and in between there is nothing but buffalo
+        var front = mix(-W - big * 0.6, W + big, (t - 790) / (shut - 790)), rear = mix(-W - big, W + big * 0.65, on(t, shut, land));
+        if (t > 790) {
+          c.fillStyle = cols[5]; if (front - rear > big * 1.9) c.fillRect(rear + big * 0.95, m - H - 0.5, front - rear - big * 1.9, H * 2 + 1); dot(c, cols[5], front - big * 0.66, m, big * 0.36, big * 0.4); dot(c, cols[5], rear + big * 0.66, m, big * 0.36, big * 0.4);
+          pack.forEach(function (p, i) { one(5, i * 2, front - p[0] * big, m + p[1] * big, big); one(5, i * 2 + 1, rear + p[0] * big, m + p[1] * big, big); });
+          for (i = 0; i < 9; i++) { x = rear + big * (0.5 + i * 0.42); if (x < front - big * 0.5) one(4, i, x, m + (rnd(i + 21) - 0.5) * 0.4 * big, big * 0.62); }
+          for (i = 0; i < 30; i++) { u = (t / 420 + rnd(i)) % 1; x = (t < shut ? front : rear + big * 0.7) - big * (0.2 + rnd(i + 5) * 1.1) - u * 0.6; if (t < shut || x < rear + big * 0.7) dot(c, i % 3 ? '#fff' : '#cfdef6', x, m + H * (0.8 + rnd(i + 8) * 0.35) - u * 0.4, (0.16 + rnd(i + 3) * 0.3) * s * Math.sin(u * 3.14)); }
+        }
         wake(c, t, W, H, m);
       });
-      [260, 430, 590, 740, 870, 990, 1110, 1230].forEach(k.shake);
+      [240, 400, 560, 700, 830, 960, 1090, 1220, 1350, 1480].forEach(k.shake);
     },
     // black, and blue eyes open in it, one pair, then more and more, closer and closer; then the whole dark turns and runs: it was a pack of panthers, and the logo is behind them
     CAR: function (k) {
