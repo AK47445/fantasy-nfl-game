@@ -397,17 +397,17 @@
 
   // a pelican folds up and dives into the gulf; a moment of quiet, then the logo comes up out of the splash in a shower of beads
   add('NO', 1430, function (k) {
-    var land = 1430, W = innerWidth / 2 / k.unit, y, w = px(k, 2.2), h = w * 360 / 560, d = Math.atan2(3.4, -(W + 0.6)) * 57.3 - 180;
+    var land = 1430, W = innerWidth / 2 / k.unit, y, w = px(k, 3.6), h = w * 520 / 640;
     glow(k, 'rgba(200,168,107,.5)', 1500, [[0, -0.6, 0.5, 0, 0], [0, -0.5, 1, 0, 1, 0.3], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1500, 0);
     y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', 0, 1800);
     // it glides in, flapping, hangs for a beat, then goes straight down
-    k.near(k.seq('pelican', 2, w, h, [[0, 0], [1, 90], [0, 180], [1, 270], [0, 360], [1, 470]]), 0, [[W + 1.6, -1.2, 0.8, 4], [0.75, -1.55, 0.95, 6, 1, 0.5], [0.4, -1.6, 1, -8, 1, 0.66], [0.12, -0.9, 1, -72, 1, 0.8], [0, y + 1.3, 1, -84]], 820, 0, { under: true, ease: 'linear', gone: true });
+    k.near(k.seq('pelican', 6, w, h, times2(9, function (i) { return [i % 6, i * 62]; }).concat([[3, 560]])), 0, [[W + 1.8, -0.7, 0.85, 4], [0.75, -1.05, 1, 6, 1, 0.5], [0.4, -1.15, 1.05, -8, 1, 0.66], [0.12, -0.5, 1, -72, 1, 0.8], [0, y + 1.3, 1, -84]], 820, 0, { under: true, ease: 'linear', gone: true });
     k.swell([[0.25, 1.05, 0.95, true], [0.6, 1.1, 1.15, true]], 'hue-rotate(-8deg)', 40, 1800);
     k.spray(0, y, 1.7, 700); k.shake(770);
     times(3, function (i) { k.near(k.box(px(k, 1.2), px(k, 0.34), 'border-radius:50%;border:5px solid rgba(220,240,255,.8)'), 0, [[0, y + 0.1, 0.3, 0, 0], [0, y + 0.1, 0.9, 0, 0.9, 0.25], [0, y + 0.1, 3.4, 0, 0]], 560, 820 + i * 100, { ease: 'ease-out', gone: true }); });
-    k.spray(-0.35, y - 0.1, 2.1, land - 290); k.spray(0.35, y - 0.1, 2.1, land - 270); k.shake(land - 200); k.shake(land); k.ring(land, 12);
+    k.spray(-0.8, y + 0.1, 1.5, land - 290); k.spray(0.8, y + 0.1, 1.5, land - 270); k.shake(land - 200); k.shake(land); k.ring(land, 12);
     burst(k, 34, function (i) { var c = ['#6a2ca0', '#1f9a4a', '#f0c23c'][i % 3]; return k.box(24, 24, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,' + c + ' 45%,#111)'); }, 3, 790, land - 40, { drop: 1.4 });
-    k.logo([[0, 2.6, 0.5, -20, 0], [0, 1.9, 0.7, -16, 1, 0.12], [0, -0.42, 1.15, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 560, land - 330, OUT);
+    k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.15, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 560, land - 330, OUT);
   }, { lead: 1.5, hit: function () {}, fx: function (o, at, L) { X.flaps(o, at(0), 4, 0.12, 0.5); X.whoosh(o, at(0.33), L * 0.21, 0.5, 500, 2800); [0.54, 0.83].forEach(function (p, i) { X.noise(o, at(p), 0.5 + i * 0.3, 1.1, 'bandpass', 2400, 500, { a: 0.02 }); X.boom(o, at(p), 0.4); }); times(6, function (i) { X.note(o, at(0.6) + i * 0.045, 420 + i * 90, 0.06, 0.16, { to: 700 + i * 90 }); }); X.wave(o, at(0), L * 0.7, 0.35); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
   // a subway train roars into the station, brakes in a shower of sparks, and the doors open on the logo
