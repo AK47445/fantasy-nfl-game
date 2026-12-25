@@ -206,6 +206,7 @@
     name = clean(name);
     if (!NAME.test(name)) return Promise.reject(new Error('Use 3 to 16 letters, numbers or underscores.'));
     if (name === me) return Promise.resolve();
+    if (window.RND_PROFILE.bad(name)) return Promise.reject(new Error('That username isn\'t allowed. Try another.'));
     return A.fb().then(function (F) {
       var ref = F.db.collection('usernames').doc(name);
       return ref.get().then(function (d) {

@@ -9,7 +9,7 @@
   'use strict';
   var R = window.RND;
   if (!R || !R.app) return;
-  var H = R.hooks, A = R.app, esc = R.esc;
+  var H = R.hooks, A = R.app, P = window.RND_PROFILE, esc = R.esc;
   var $ = function (id) { return document.getElementById(id); };
 
   var room = null, code = null, myUid = null, online = false, unsubRoom = null, unsubMoves = null;
@@ -309,6 +309,7 @@
     var n = ($('roomName').value || '').trim().slice(0, 16);
     if (!n) { err('Add your name so everyone knows who\'s who.'); return null; }
     try { localStorage.setItem(NKEY, n); } catch (e) {}
+    if (P.bad(n)) { err('That name isn\'t allowed. Try another.'); return null; }
     return n;
   }
   function newCode() { var c = ''; for (var i = 0; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; return c; }
@@ -379,6 +380,7 @@
         if (was && was.status === 'lobby' && room.status === 'lobby') was.players.forEach(function (p) { // someone gave up their seat before the start
           if (!p.ai && p.uid !== kicked && room.uids.indexOf(p.uid) < 0) R.toast(p.name + ' left the room');
         });
+        room.players.forEach(function (p) { if (!p.ai) p.name = P.nice(p.name); }); // someone else's phone may not have checked it
         if (room.status === 'lobby') renderRoom();
         else if (room.round !== startedRound) begin(F, !was);
       }, function () { leave('Lost the connection to the room.'); });
