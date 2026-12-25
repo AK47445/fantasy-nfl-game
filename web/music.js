@@ -1,5 +1,5 @@
 /* All the game's music and sound. The browser plays it from the notes below, and the tunes were written for this
-   game. Only the animals, the Saints door, the Giants stomp and the Titans fist are recordings (animals.js). Times are in seconds, notes are piano key numbers (60 is middle C). */
+   game. Only the animals, the Giants stomp and the Titans fist are recordings (animals.js). Times are in seconds, notes are piano key numbers (60 is middle C). */
 (typeof window !== 'undefined' ? window : globalThis).FNG_MUSIC = (function () {
   'use strict';
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
