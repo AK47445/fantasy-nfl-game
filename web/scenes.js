@@ -4,12 +4,12 @@
    go() measures x and y in half-screens from the logo, near() and logo() in units of two thirds of the logo's width. All props are drawn facing left. */
 (typeof window !== 'undefined' ? window : globalThis).FNG_SCENES = (function () {
   'use strict';
-  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonfalcon', 'twister', 'whitestar', 'workboot'];
+  var PROPS = ['baldeagle', 'bighorn', 'blade', 'branch', 'breach', 'buffalo', 'charge', 'claws', 'cloth', 'cord', 'crow', 'eddy', 'falcon', 'fangs', 'fighter', 'fireball', 'flask', 'gate', 'gbrand', 'gjallar', 'glare', 'goldleaf', 'goldpan', 'grizzly', 'hoof', 'iron', 'jaguar', 'jettop', 'ladle', 'lasso', 'lava', 'leather', 'molten', 'moon', 'nugget', 'oldbell', 'oldglory', 'perch', 'plume', 'powder', 'puff', 'redbird', 'rift', 'rock', 'rubble', 'scope', 'shards', 'silverlion', 'sledge', 'storm', 'strike1', 'strike2', 'swell', 'tigerface', 'titanfire', 'titanfist', 'titanlit', 'toonbuffalo', 'tooncrow', 'toonfalcon', 'toonredbird', 'twister', 'whitestar', 'workboot'];
   var IN = 'cubic-bezier(.5,0,.9,.5)', OUT = 'cubic-bezier(.1,.7,.3,1)', POP = 'cubic-bezier(.2,1.6,.4,1)';
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1080, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1700, BAL: 860, BUF: 1290, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1440, IND: 1800, JAX: 1060, KC: 1530, LA: 1200, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -74,22 +74,30 @@
 
   /* ---------------- the teams ---------------- */
   var SCENES = {
-    // a whirlwind of red feathers with cardinals circling in it winds tight and bursts into the logo
+    // cardinals pour in from all sides and circle in a whirlwind of red feathers, the feathers close over the screen like a camera's shutter, turn, and open on the logo
     ARI: function (k) {
-      function plume(i) { var s = 100 + i % 4 * 26; return k.sprite('plume', 5, s * 0.275, s, 0, '', 0); }
-      k.near(k.box(1100, 1100, 'border-radius:50%;background:radial-gradient(closest-side,rgba(190,20,40,.75),rgba(90,6,20,.4) 50%,transparent)'), 0, [[0, 0, 0.8, 0, 0], [0, 0, 1.3, 0, 0.8, 0.4], [0, 0, 0.5, 0, 1, 0.9], [0, 0, 2, 0, 0]], 1050, 0, { under: true });
-      function spiral(prop, turns, from, far, ms, delay, bird) {
-        var f = [];
-        times(13, function (i, t) {
-          var a = from + t * turns * 6.283, r = far * (1 - t * t), x = Math.cos(a) * r * 1.35, y = Math.sin(a) * r;
-          f.push([x, y, 1.1 - t * 0.7, bird ? a * 57.3 : a * 57.3 + 60 + t * 200, i && i < 12 ? 1 : 0]);
-        });
-        k.near(prop, 0, f, ms, delay, { ease: 'linear' });
-      }
-      times(30, function (i) { spiral(plume(i), 1.5, i * 2.4, 1.3 + i % 6 * 0.45, 900, i % 9 * 25); });
-      times(9, function (i) { spiral(k.sprite('redbird', 6, 330, 330, 230 + i % 3 * 30), 1.3, i * 0.698, i % 2 ? 1.85 : 1.3, 920, i * 10, true); });
-      k.logo([[0, 0, 0, -540, 0], [0, 0, 1.3, 0, 1, 0.6], [0, 0]], 480, 760); k.ring(960, 12); k.shake(1010);
-      times(22, function (i) { var a = i * 0.2856, r = 1.8 + i % 4 * 0.5; k.near(plume(i), 0, [[0, 0, 0.3, 0, 0], [Math.cos(a) * r, Math.sin(a) * r * 0.75, 1, a * 90, 1, 0.4], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.75 + 1, 1, a * 90 + 200, 0]], 900, 960, { ease: OUT }); });
+      var land = 1560, shut = 1010, bird = img('toonredbird'), reds = ['#97233f', '#c8102e', '#e8384f'];
+      // a feather pointing left, its tip at 0, 0, l long and about a third of w wide
+      function plume(c, col, l, w) { c.save(); c.scale(l, w); path(c, '#2b0610', 'M-.03 0C.08 -.19 .5 -.235 1.1 -.19L1.1 .19C.5 .235 .08 .19 -.03 0Z'); path(c, col, 'M0 0C.1 -.16 .5 -.2 1.1 -.16L1.1 .16C.5 .2 .1 .16 0 0Z'); path(c, '#2b0610', 'M.12 -.008L1.1 -.014L1.1 .014L.12 .008Z'); path(c, '#2b0610', 'M.45 -.2L.5 -.05L.53 -.2ZM.68 .2L.64 .04L.75 .2Z'); c.restore(); }
+      // a loose one, pointed at both ends
+      function loose(c, col, l) { c.scale(l, l); path(c, '#2b0610', 'M-.05 0C.12 -.25 .62 -.27 .98 -.06L1.28 -.03L1.28 .03L.98 .06C.62 .27 .12 .25 -.05 0Z'); path(c, col, 'M.02 0C.17 -.19 .6 -.21 .93 -.02L.93 .02C.6 .21 .17 .19 .02 0Z'); path(c, '#2b0610', 'M.2 -.012L1.1 -.018L1.1 .018L.2 .012Z'); }
+      reveal(k, shut, land + 40, '#fff,#ffe1e4 32%,#ef5a6e 72%,#97233f', 0.86, 460, { at: shut + 110 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, j, a, r, p, D = Math.hypot(W, H + Math.abs(m)) + 0.3, s = Math.min(1, W / 2.4), g;
+        if (t < shut) {
+          full(c, W, H, m, '#ffc53d'); for (i = 0; i < 10; i++) { a = i * 0.6283 + t / 1300; poly(c, '#ffd66e', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.31) * 12, Math.sin(a + 0.31) * 12]]); }
+          // loose feathers in the wind, then the birds, all winding inwards
+          for (i = 0; i < 44; i++) { p = on(t, 20 + (i % 11) * 26, 820 + i % 7 * 30); if (!p) continue; a = i * 2.4 + p * 5.2; r = mix(D + 0.6, 0.35 + rnd(i) * 1.3, out(p)); c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r); c.rotate(a + 1.9 + p * 3); loose(c, reds[i % 3], (0.4 + rnd(i + 4) * 0.35) * s); c.restore(); }
+          for (i = 0; i < 11; i++) { p = on(t, 30 + i * 18, 900); if (!p) continue; a = i * 0.5712 + p * 4.4; r = mix(D + 1.6, i % 2 ? 1.15 : 1.75, out(p)) * mix(1, s, p); put(c, bird, 6, (t / 55 + i * 1.7) % 6, Math.cos(a) * r, Math.sin(a) * r, (i % 2 ? 1.15 : 1.5) * s, a + 1.75, 1, true); }
+        }
+        // the shutter: three rings of big feathers with their tips to the middle
+        g = t < shut ? mix(D + 0.8, -0.45, ease(on(t, 560, shut - 40))) : mix(-0.45, D + 0.8, Math.pow(on(t, shut + 30, land), 1.35));
+        if (t > 560 && g + 2.6 < D) { c.strokeStyle = '#97233f'; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, g + 6.6, 0, 7); c.stroke(); }
+        if (t > 560) for (j = 0; j < 3; j++) { r = g + j * 0.62; if (r > D) continue; for (i = 0; i < 14; i++) { a = (i + j * 0.36) * 0.4488 + t / 620; c.save(); c.rotate(a); c.translate(r, 0); c.rotate(0.22); plume(c, reds[(j + i % 2) % 3], j < 2 ? 2.6 : 9, Math.max(1.8, 1.8 * (r + 1.2))); c.restore(); } }
+
+        wake(c, t, W, H, m);
+      });
+      k.shake(shut - 30);
     },
     // a black falcon tears past one way, then the other, slashing the red screen open behind it, then its giant talons come down, dig in and pull the whole screen up and away, with the logo behind it
     ATL: function (k) {

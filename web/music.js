@@ -117,7 +117,7 @@
   // hit is played on every shake of the scene, so it stays on the beat if the scene changes. fx(o, at, land, hits, tune) adds what else is on screen; at(0.5) is halfway to the landing.
   var MAJ = [0, 4, 7, 12], MIN = [0, 3, 7, 12], SEV = [0, 4, 7, 10], FIVE = [0, 7, 12];
   var TEAMS = {
-    ARI: { key: 62, chord: MAJ, inst: 'flute', tag: '. 16 19', animal: ['cardinal', 0.23], fx: function (o, at, L) { whoosh(o, at(0), L, 0.5, 250, 2600); flaps(o, at(0.3), 6, 0.08, 0.18); } },
+    ARI: { key: 62, chord: MAJ, inst: 'flute', tag: '. 16 19', animal: ['cardinal', 0.2], fx: function (o, at) { function T(ms) { return at(ms / 1560); } whoosh(o, T(0), 1, 0.5, 250, 2600); flaps(o, T(200), 10, 0.07, 0.25); whoosh(o, T(1030), 0.5, 0.6, 2400, 500); } },
     ATL: { key: 41, chord: MIN, inst: 'sub', tag: '. 0 . 3', top: 'brass', animal: ['falcon', 0.05], fx: function (o, at) { function T(ms) { return at(ms / 1700); } [230, 560].forEach(function (t, i) { whoosh(o, T(t - 190), 0.4, 0.6, 400, 2200, i ? [0.8, -0.8] : [-0.8, 0.8]); slash(o, T(t), 0.9, i ? -0.7 : 0.7); noise(o, T(t + 20), 0.2, 0.7, 'bandpass', 2600, 900); }); boom(o, T(1010), 1); noise(o, T(1010), 0.25, 0.6, 'bandpass', 900, 250); flaps(o, T(1150), 5, 0.11, 0.55); } },
     BAL: { key: 48, chord: MIN, inst: 'organ', tag: '. 6 7', animal: ['raven', 0.45], fx: function (o, at) { flaps(o, at(1), 9, 0.075, 0.35); } },
     BUF: { key: 43, chord: MAJ, inst: 'low', tag: '. 7 12', hit: hoof, animal: ['buffalo', 0.45], fx: function (o, at, L) { rumble(o, at(0), L, 1.1); gallop(o, at(0.05), at(0.97), 0.075, 0.7); whoosh(o, at(0), L, 0.18, 700, 1500, [-0.8, 0.8]); } },
