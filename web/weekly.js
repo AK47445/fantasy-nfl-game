@@ -70,12 +70,11 @@
     var open = Object.keys(openTeams()).length;
     if (open < 6) { R.toast('Too many of this week\'s games have started. Come back for next week.'); return; }
     lobbySetup = R.setup;
-    var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
-    s.weekly = { id: week.id, label: week.label, season: week.season, rows: rows() }; s.daily = null; s.mode = 'now'; s.game = 'classic'; s.search = false; s.pts = true; s.hard = false;
-    R.setup = s;
-    if (R.cantStart(s.players.length)) { // late in the week there may be fewer kickers left than people
+    // on your own, like the daily challenge, whatever the main menu's settings are
+    R.setup = Object.assign({}, lobbySetup, { players: [{ name: 'You', ai: false }], weekly: { id: week.id, label: week.label, season: week.season, rows: rows() }, daily: null, mode: 'now', game: 'classic', search: false, timer: 30, pts: true, hint: false, hard: false });
+    if (R.cantStart(1)) { // late in the week
       R.setup = lobbySetup; lobbySetup = null;
-      R.toast('Not enough players left this week for ' + s.players.length + ' people. Remove some.'); return;
+      R.toast('Not enough players left this week. Come back for next week.'); return;
     }
     R.startGame();
   }
@@ -218,7 +217,8 @@
   function draw(l) {
     liveScores().then(function (live) {
       var w = live.week, inWeek = w.id === l.id;
-      var teams = l.teams.map(function (t) {
+      var people = l.teams.filter(function (t) { return !t.ai; }); // drafts from before it was just you can have CPUs in them
+      var teams = (people.length ? people : l.teams).map(function (t) {
         var rows = t.slots.map(function (s) {
           var team = s[3], g = inWeek ? gameFor(team, w) : null;
           var pts = !inWeek || !g || g.state === 'pre' ? null : s[2] === 'DST' ? (live.dst[team] || 0) : (live.players[String(s[4])] || 0);
@@ -229,7 +229,7 @@
       var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; }), done = w.games.every(function (g) { return g.state === 'post'; });
       $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final. Kickers are estimated from the box score.' : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at kickoff.';
       $('wkBody').innerHTML = teams.map(function (t, i) {
-        return '<div class="panel st wk-team"><div class="st-top"><span class="place">' + (i + 1) + '</span><b>' + esc(t.name) + (t.ai ? ' <small>CPU</small>' : '') + '</b><span class="tp">' + fmt(t.total) + '</span></div>' +
+        return '<div class="panel st wk-team"><div class="st-top">' + (teams.length > 1 ? '<span class="place">' + (i + 1) + '</span>' : '') + '<b>' + esc(t.name) + (t.ai ? ' <small>CPU</small>' : '') + '</b><span class="tp">' + fmt(t.total) + '</span></div>' +
           '<div class="wk-rows">' + t.rows.map(function (r) {
             return '<div class="wk-row"><span class="sl">' + R.sl(r.slot) + '</span><span class="who"><b>' + esc(r.name) + '</b><small>' + esc(when(r.g)) + '</small></span><span class="p">' + (r.pts == null ? '–' : fmt(r.pts)) + '</span></div>';
           }).join('') + '</div></div>';
