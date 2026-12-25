@@ -621,40 +621,49 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     k.shake(lit); reveal(k, burn, land + 60, '#fffbe0,#ffd45a 35%,#ff7a1c 70%,#c4141c', 0.86, 760, { ease: 'ease-out' });
   }, { hit: X.crash, lead: 1.2, fx: function (o, at, L) { X.noise(o, at(0.06), 0.34, 1.1, 'bandpass', 1400, 5200, { a: 0.05, q: 1.5, pan: [-0.9, 0.7] }); times(18, function (i) { X.noise(o, at(0.06) + i * 0.018, 0.012, 0.5, 'highpass', 3000); }); X.noise(o, at(0.325), 0.5, 1, 'lowpass', 3400, 260, { a: 0.03 }); X.boom(o, at(0.33), 0.45); X.sizzle(o, at(0.45), L * 0.5, 0.5); X.noise(o, at(0.45), L * 0.52, 0.7, 'bandpass', 240, 900, { a: L * 0.35 }); times(20, function (i, t) { X.noise(o, at(0.46 + t * 0.5 + rnd(i) * 0.02), 0.012, 0.5, 'highpass', 2400); }); } });
 
-  // Milwaukee's cream bricks: something rams the wall, harder every time, until the buck comes straight through it
-  add('MIL', 1500, function (k) {
-    var land = 1500, hits = [230, 540, 830], smash = 1110, L = k.size / k.unit, bw = 0.74, bh = 0.32, wall = document.createElement('canvas'), x = wall.getContext('2d'), i;
-    // eight kinds of brick
-    wall.width = 1480; wall.height = 80;
-    for (i = 0; i < 8; i++) { var v = [0, -14, 10, -26, 6, -8, 16, -34][i], X0 = i * 185; x.fillStyle = 'rgb(' + [232 + v, 213 + v, 168 + v] + ')'; x.fillRect(X0 + 3, 3, 179, 74); x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(X0 + 3, 3, 179, 7); x.fillStyle = 'rgba(80,50,10,.35)'; x.fillRect(X0 + 3, 69, 179, 8); x.fillRect(X0 + 175, 3, 7, 74); for (var j = 0; j < 40; j++) { x.fillStyle = j % 2 ? 'rgba(120,85,40,.28)' : 'rgba(255,250,225,.5)'; x.fillRect(X0 + 8 + rnd(i * 50 + j) * 165, 10 + rnd(i * 70 + j) * 56, 2 + rnd(j) * 9, 2 + rnd(j + 9) * 4); } }
-    film(k, land + 60, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H), i, j, g, a = 1 - on(t, land - 30, land + 60), force = 0, jolt = 0, broke = t - smash;
-      hits.forEach(function (h, n) { var u = t - h; if (u >= 0) { force = n + out(on(u, 0, 60)); jolt = Math.exp(-u / 70) * Math.sin(u / 11) * (n + 1); } });
-      // green light behind the wall
-      c.globalAlpha = a; g = c.createRadialGradient(0, 0, 0, 0, 0, D); g.addColorStop(0, broke > 0 ? '#eafff0' : '#6dff9d'); g.addColorStop(0.35, '#0f9a48'); g.addColorStop(1, '#00301a'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-      if (broke > 0) { c.fillStyle = 'rgba(238,255,225,.3)'; for (i = 0; i < 14; i++) { var q = i * 0.4488 + t / 900; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(q) * D * 1.3, Math.sin(q) * D * 1.3); c.lineTo(Math.cos(q + 0.2) * D * 1.3, Math.sin(q + 0.2) * D * 1.3); c.fill(); } }
-      var rows = Math.ceil((H + 0.4) / bh) + 1, cols = Math.ceil((W + 0.4) / bw) + 1, mid = Math.round(m / bh), fly = [];
-      for (j = mid - rows; j <= mid + rows; j++) for (i = -cols; i <= cols; i++) {
-        var bx = (i + (j & 1) / 2) * bw, by = j * bh, r = Math.hypot(bx, by), n = (i + 50) * 31 + (j + 90) * 17, way = Math.atan2(by, bx) + (rnd(n) - 0.5) * 0.5;
-        if (broke <= 0) {
-          // each hit pushes the middle out at you and shakes the rest loose
-          var push = force * Math.exp(-r * r / (0.5 + force * 0.9)), z = 1 + push * 0.075 + jolt * 0.012 * Math.exp(-r / 2), tilt = (rnd(n + 5) - 0.5) * push * 0.16; if (push > 0.06) fly.push([z, bx, by, n, tilt, push]); else brick(bx * z, by * z, 1, tilt, n, 0);
-        } else { var late = Math.max(0, r - 0.6) * 34, u = Math.max(0, broke - late) / 1000, sp = (3.4 + rnd(n + 2) * 5) / (0.7 + r * 0.22), zoom = 1 + u * (4 + rnd(n + 3) * 9) / (0.8 + r * 0.4); fly.push([zoom, bx + Math.cos(way) * sp * u * 1.7, by + Math.sin(way) * sp * u * 1.3 + 9 * u * u, n, (rnd(n + 5) - 0.5) * 22 * u, 0]); }
-      }
-      function brick(x, y, z, turn, n, shade) { if (Math.abs(x) > W + z || Math.abs(y - m) > H + z) return; c.save(); c.translate(x, y); if (turn) c.rotate(turn); c.scale(z, z); c.fillStyle = '#4a3b22'; if (!turn && z === 1) c.fillRect(-bw / 2 - 0.005, -bh / 2 - 0.005, bw + 0.01, bh + 0.01); c.drawImage(wall, n * 7 % 8 * 185, 0, 185, 80, -bw / 2, -bh / 2, bw, bh); if (shade) { c.fillStyle = 'rgba(255,250,220,' + Math.min(0.3, shade * 0.1) + ')'; c.fillRect(-bw / 2, -bh / 2, bw, bh); } c.restore(); }
-      function rubble() { fly.forEach(function (b) { if (broke <= 0) { c.fillStyle = 'rgba(40,28,8,.5)'; c.save(); c.translate(b[1] * b[0] + 0.04, b[2] * b[0] + 0.07); c.rotate(b[4]); c.fillRect(-bw * b[0] / 2, -bh * b[0] / 2, bw * b[0], bh * b[0]); c.restore(); } }); fly.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (b) { brick(b[1] * (broke > 0 ? 1 : b[0]), b[2] * (broke > 0 ? 1 : b[0]), b[0], b[4], b[3], b[5]); }); }
-      if (broke <= 0) rubble();
-      // cracks, longer with each hit, with light coming through
-      if (broke <= 0) hits.forEach(function (h, n) { var u = out(on(t, h, h + 80)); if (!u) return; for (i = 0; i < 6 + n * 3; i++) { var a = i * 6.283 / (6 + n * 3) + n + rnd(i + n * 9) * 0.5, l = (0.8 + n * 1.1) * (0.6 + rnd(i * 3 + n) * 0.8) * u; for (var p = 0; p < 2; p++) { c.strokeStyle = p ? '#8dffb4' : '#1c1204'; c.lineWidth = p ? 0.012 + n * 0.008 : 0.05 + n * 0.02; c.beginPath(); c.moveTo(0, 0); for (j = 1; j < 7; j++) { var b = a + (rnd(i * 13 + j + n * 40) - 0.5) * 0.7 / Math.sqrt(j); c.lineTo(Math.cos(b) * l * j / 6, Math.sin(b) * l * j / 6); } c.stroke(); } } });
-      // dust off every hit
-      hits.concat(smash).forEach(function (h, n) { var u = (t - h) / 420; if (u <= 0 || u >= 1) return; for (i = 0; i < 16; i++) { var a = i * 0.3927 + n, r = (0.4 + (0.8 + n * 0.5) * out(u)) * (0.7 + rnd(i + n * 5) * 0.6), s = (0.16 + n * 0.09) * (0.6 + u * 1.6), g = c.createRadialGradient(Math.cos(a) * r, Math.sin(a) * r, 0, Math.cos(a) * r, Math.sin(a) * r, s); g.addColorStop(0, 'rgba(245,232,200,' + 0.75 * (1 - u) + ')'); g.addColorStop(1, 'rgba(245,232,200,0)'); c.fillStyle = g; c.fillRect(Math.cos(a) * r - s, Math.sin(a) * r - s, s * 2, s * 2); } });
-      // the buck, and the bricks that fly in front of it
-      if (broke > 0) { var e = out(on(t, smash, smash + 230)); put(c, k.mark, 1, 0, 0, 0.35 * (1 - e) * L, L * (0.5 + 1.75 * e), 0, 1); rubble(); }
-      c.globalAlpha = 1 - on(t, 0, 120); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
+  // deer leap across a giant sunset, and the great buck rises over the ridge into the sun, which opens up and turns into the logo's light
+  add('MIL', 1230, function (k) {
+    var land = 1230, L = k.size / k.unit, dark;
+    // a leaping buck from the side as one flat shape, 3 units long. q: 0 taking off, 1 stretched out, 2 coming down
+    function buck(c, x, y, s, q, tilt) {
+      function limb(p) { for (var i = 0; i < p.length - 1; i++) { var a = p[i], b = p[i + 1], d = Math.atan2(b[1] - a[1], b[0] - a[0]) + 1.5708, u = Math.cos(d), v = Math.sin(d); c.beginPath(); c.arc(a[0], a[1], a[2], 0, 7); c.fill(); c.beginPath(); c.moveTo(a[0] + u * a[2], a[1] + v * a[2]); c.lineTo(b[0] + u * b[2], b[1] + v * b[2]); c.lineTo(b[0] - u * b[2], b[1] - v * b[2]); c.lineTo(a[0] - u * a[2], a[1] - v * a[2]); c.fill(); c.beginPath(); c.arc(b[0], b[1], b[2], 0, 7); c.fill(); } }
+      // each leg: where it joins, then the angle of its three bones in the three poses
+      function leg(x, y, r, len, poses) { var i = Math.min(1, Math.floor(q)), f = q - i, p = [[x, y, r[0]]]; f = f * f * (3 - 2 * f); for (var b = 0; b < 3; b++) { var a = poses[i][b] + (poses[i + 1][b] - poses[i][b]) * f; x += Math.cos(a) * len[b]; y += Math.sin(a) * len[b]; p.push([x, y, r[b + 1]]); } limb(p); }
+      c.save(); c.translate(x, y); c.rotate(tilt); c.scale(s, s); c.fillStyle = '#04140c';
+      var hind = [0.24, 0.1, 0.045, 0.04], fore = [0.17, 0.075, 0.04, 0.036];
+      leg(-0.68, 0.02, hind, [0.52, 0.5, 0.46], [[2.1, 2.5, 2.2], [2.75, 3.0, 2.75], [1.5, 2.6, 1.7]]); leg(-0.62, 0.04, hind, [0.52, 0.5, 0.46], [[1.9, 2.4, 2.0], [2.55, 2.95, 2.6], [1.1, 2.4, 1.4]]);
+      leg(0.5, 0.12, fore, [0.42, 0.42, 0.36], [[0.5, 2.3, 2.7], [0.15, 0.55, 0.9], [0.9, 1.1, 1.2]]); leg(0.44, 0.14, fore, [0.42, 0.42, 0.36], [[0.8, 2.6, 2.9], [0.45, 0.9, 1.4], [1.15, 1.35, 1.4]]);
+      c.beginPath(); c.moveTo(-0.92, -0.08); c.bezierCurveTo(-0.85, -0.34, -0.4, -0.3, -0.05, -0.24); c.bezierCurveTo(0.25, -0.22, 0.42, -0.34, 0.58, -0.6); c.lineTo(0.84, -0.98); c.lineTo(1.1, -0.8); c.bezierCurveTo(1.02, -0.5, 0.92, -0.2, 0.76, 0.1); c.bezierCurveTo(0.6, 0.38, 0.3, 0.36, 0, 0.27); c.bezierCurveTo(-0.3, 0.2, -0.5, 0.2, -0.7, 0.24); c.bezierCurveTo(-0.92, 0.2, -0.98, 0.1, -0.92, -0.08); c.fill();
+      limb([[0.95, -0.95, 0.15], [1.18, -0.86, 0.105], [1.4, -0.75, 0.065]]); // head
+      c.beginPath(); c.moveTo(0.86, -1.02); c.quadraticCurveTo(0.6, -1.24, 0.5, -1.12); c.quadraticCurveTo(0.6, -0.96, 0.84, -0.94); c.fill(); // ear
+      c.beginPath(); c.moveTo(-0.88, -0.12); c.quadraticCurveTo(-1.1, -0.42, -1.2, -0.38); c.quadraticCurveTo(-1.14, -0.12, -0.9, 0.06); c.fill(); // tail
+      // antlers: a beam that sweeps back and then forward, with points standing up from it
+      [[0, 1], [0.13, 0.94]].forEach(function (o) { var X = o[0], z = o[1]; function p(a, b, r) { return [0.93 + X + a * z, -1.05 + b * z, r]; } limb([p(0, 0, 0.045), p(-0.16, -0.26, 0.042), p(-0.2, -0.54, 0.038), p(-0.06, -0.8, 0.032), p(0.2, -0.96, 0.012)]); limb([p(-0.08, -0.13, 0.034), p(0.16, -0.32, 0.01)]); limb([p(-0.19, -0.44, 0.032), p(0.1, -0.66, 0.01)]); limb([p(-0.18, -0.58, 0.03), p(-0.28, -0.96, 0.01)]); limb([p(-0.06, -0.8, 0.026), p(-0.06, -1.1, 0.01)]); });
+      c.restore();
+    }
+    reveal(k, land - 60, land + 80, '#fffbe6,#ffe9ae 30%,#5fae62 72%,#00471b', 1, 150, { fade: true, ease: 'linear' });
+    film(k, land + 200, function (c, t, W, H, m) {
+      var D = Math.hypot(W, H) + 0.2, i, g, R = Math.min(1.9, W * 1.08), ground = Math.min(1.25, m + H * 0.62), open = on(t, land - 60, land + 190); c.globalAlpha = 1;
+      function hill(y, bend, col, trees) { c.fillStyle = col; c.beginPath(); c.moveTo(-W - 0.2, m + H + 0.3); for (var i = 0; i <= 60; i++) { var x = -W - 0.1 + i / 60 * (W * 2 + 0.2); c.lineTo(x, y + Math.sin(x * 0.9 + bend) * 0.14 + x * x * 0.02); } c.lineTo(W + 0.2, m + H + 0.3); c.fill(); if (trees) for (i = 0; i < 26; i++) { x = (rnd(i + bend) * 2 - 1) * (W + 0.3); if (Math.abs(x) < R * 0.75) continue; var h = 0.5 + rnd(i + 9) * 0.6, b = y + Math.sin(x * 0.9 + bend) * 0.14 + x * x * 0.02 + 0.08; c.beginPath(); for (var j = 0; j < 4; j++) { var w = h * (0.13 + j * 0.055), q = b - h + j * h * 0.22; c.moveTo(x, q); c.lineTo(x + w, q + h * 0.36); c.lineTo(x - w, q + h * 0.36); } c.fill(); } }
+      g = c.createLinearGradient(0, m - H, 0, ground + 0.3); g.addColorStop(0, '#062a1c'); g.addColorStop(0.35, '#1f6a3c'); g.addColorStop(0.68, '#f08a2c'); g.addColorStop(1, '#ffd36a'); c.fillStyle = g; c.fillRect(-W - 0.1, m - H - 0.2, W * 2 + 0.2, H * 2 + 0.4);
+      // the sun, and thin clouds across it
+      g = c.createRadialGradient(0, 0, R * 0.9, 0, 0, R * 2); g.addColorStop(0, 'rgba(255,225,130,.85)'); g.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = g; c.fillRect(-W, m - H, W * 2, H * 2); g = c.createLinearGradient(0, -R, 0, R); g.addColorStop(0, '#fffbe0'); g.addColorStop(1, '#ffcf62'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+      for (i = 0; i < 9; i++) { c.fillStyle = i % 2 ? 'rgba(255,205,130,.5)' : 'rgba(210,95,40,.4)'; c.beginPath(); c.ellipse((rnd(i) * 2 - 1) * W + t / 2600, m - H * 0.75 + i * H * 0.13, 0.7 + rnd(i + 3) * 0.9, 0.035 + rnd(i + 5) * 0.03, 0, 0, 7); c.fill(); }
+      hill(ground - 0.32, 2, '#7a4a1c', true);
+      // the small ones, far off
+      function leap(born, ms, s, base, high) { var u = (t - born) / ms; if (u <= 0 || u >= 1) return; buck(c, -W - 1.7 * s + (W * 2 + 3.4 * s) * u, base - Math.sin(u * 3.1416) * high, s, u * 2, -0.42 + u * 0.8); }
+      leap(30, 620, 0.5, ground - 0.45, 0.95); leap(170, 620, 0.44, ground - 0.42, 0.8); leap(300, 600, 0.5, ground - 0.45, 1);
+      // the great buck comes up behind the ridge, antlers first
+      var up = on(t, 640, land - 90), y = (1 - up * up * (3 - 2 * up)) * (ground + L * 0.62); if (!dark) dark = flat(k.mark); if (dark && up) put(c, dark, 1, 0, 0, y, L, 0, 1);
+      hill(ground, 0, '#062014', true);
+      for (i = 0; i < 80; i++) { g = (i / 79 * 2 - 1) * W; c.strokeStyle = '#062014'; c.lineWidth = 0.03; c.beginPath(); q = ground + Math.sin(g * 0.9) * 0.14 + g * g * 0.02; c.moveTo(g, q + 0.05); c.lineTo(g + 0.06 + 0.04 * Math.sin(t / 90 + i), q - 0.08 - rnd(i) * 0.16); c.stroke(); }
+      var q; leap(400, 560, Math.min(1.15, W * 0.55), ground + 0.4, 1.15);
+      // the sun opens up over everything
+      if (open) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.beginPath(); c.arc(0, 0, R + open * open * (D * 1.1 - R), 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; if (dark && t < land + 60) put(c, dark, 1, 0, 0, 0, L, 0, 1 - on(t, land + 30, land + 60)); }
+      c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
     }, { under: true });
-    hits.forEach(k.shake); k.shake(830 + 70); [0, 80, 160].forEach(function (d) { k.shake(smash + d); }); k.flash(smash - 60); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 2.25, 0, 0], [0, 0, 2.25, 0, 1, 0.05], [0, 0, 0.9, 0, 1, 0.7], [0, 0]], 300, land - 60, 'ease-in');
-  }, { hit: X.boom, animal: ['buffalo', 0.62], fx: function (o, at, L) { [230, 540, 830].forEach(function (t, i) { X.boom(o, at(t / 1500), 0.35 + i * 0.1); X.kick(o, at(t / 1500), 0.7); X.noise(o, at(t / 1500), 0.2, 0.5 + i * 0.15, 'bandpass', 900, 300); times(5 + i * 3, function (j) { X.tom(o, at(t / 1500) + 0.08 + j * 0.035, 0.12, 420 - j * 20); }); }); X.gallop(o, at(0.6), at(0.73), 0.05, 0.7); X.blast(o, at(1110 / 1500), 0.7); X.noise(o, at(1110 / 1500), 0.5, 0.7, 'lowpass', 2400, 300); times(12, function (j) { X.tom(o, at(1160 / 1500) + j * 0.028, 0.2, 380 - j * 18); }); } });
+    k.shake(960);
+  }, { hit: X.step, lead: 1.4, fx: function (o, at) { function T(ms) { return at(ms / 1230); } X.noise(o, T(0), 1, 0.25, 'bandpass', 500, 1100, { a: 0.3 }); [30, 170, 300, 400].forEach(function (t, i) { X.hoof(o, T(t + 20), 0.6 + (i === 3) * 0.5); X.hoof(o, T(t + 75), 0.6 + (i === 3) * 0.5); X.whoosh(o, T(t + 120), 0.35, 0.35 + (i === 3) * 0.4, 500, 1800, [-0.7, 0.7]); }); X.hoof(o, T(950), 1.2); X.hoof(o, T(1000), 1); X.note(o, T(700), 98, 0.6, 0.3, { type: 'sawtooth', a: 0.4, to: 196, lp: [300, 1800] }); X.sparkle(o, T(1170), 12, 0.5, 0.3); } });
 
   // one wolf howls at the moon, the pack's eyes open all over the dark, and they come running
   add('MIN', 1520, function (k) {
