@@ -4,6 +4,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function google() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    // Leaderboards only take a player's own name: the one they hold in usernames. Capitals don't make it a different name.
+    function ownsName(n) { return n is string && n.matches('^[A-Za-z0-9_]{3,16}$')
+      && get(/databases/$(database)/documents/usernames/$(n.lower())).data.uid == request.auth.uid; }
 
     // Each person's saved stats and weekly leagues: only they can see or change them.
     match /users/{uid} {
@@ -20,7 +23,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name', 'photo', 'points', 'grade', 'share', 'at'])
         && request.resource.data.points is number && request.resource.data.points >= -100 && request.resource.data.points <= 40000
         && request.resource.data.grade in ['S', 'A', 'B', 'C', 'D', 'F']
-        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+        && ownsName(request.resource.data.name);
       allow update, delete: if false;
     }
 
