@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1900, CAR: 1800, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1900, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -195,34 +195,38 @@
     },
     // a shadow panther runs up to the edge of a cliff in front of a huge blue moon and roars; the roar puts the moon out, an eclipse, a burning blue ring, which opens on the logo
     CAR: function (k) {
-      var land = 1800, edge = 440, roar = 620, total = 1110, open = 1270, cat = img('toonjaguar'), shade, ink = '#02060c';
-      // the panther standing, facing right, its paws at y = 0, about 1.9 long with its tail. r: how far its head is up and its mouth open
-      function panther(c, r, t, eye) {
-        limb(c, ink, times2(11, function (i, v) { return [-0.78 - v * 0.62, -0.68 + Math.sin(v * 3.1) * 0.34 - v * v * 0.36 + Math.sin(t / 110 + v * 3) * 0.04 * v]; }), 0.09);
-        [[[-0.5, -0.46], [-0.28, -0.27], [-0.42, -0.06]], [[0.52, -0.55], [0.7, -0.32], [0.68, -0.06]], [[0.36, -0.6], [0.4, -0.3], [0.38, -0.06]]].forEach(function (l) { limb(c, ink, l, 0.15); limb(c, ink, l.slice(0, 2), 0.22); dot(c, ink, l[2][0] + 0.055, -0.055, 0.125, 0.06); });
-        dot(c, ink, -0.6, -0.55, 0.27, 0.3); limb(c, ink, [[-0.56, -0.42], [-0.52, -0.3], [-0.74, -0.2], [-0.68, -0.06]], 0.14); dot(c, ink, -0.63, -0.055, 0.125, 0.06);
+      var land = 2000, edge = 660, roar = 860, total = 1400, open = 1480, ink = '#02060c';
+      // the panther facing right, its paws at y = 0, about 1.9 long with its tail. r: how far its head is up and its mouth open. v: 1 at full gallop, 0 standing; ph: where it is in its stride
+      function panther(c, r, t, eye, v, ph) {
+        c.translate(0, -Math.abs(Math.sin(ph / 2)) * 0.1 * v); c.rotate(Math.sin(ph) * 0.05 * v);
+        var run = v; limb(c, ink, times2(11, function (i, v) { return [-0.78 - v * 0.62, -0.68 + Math.sin(v * 3.1) * 0.34 * (1 - run * 0.7) - v * v * mix(0.36, 0.05, run) + Math.sin(t / 110 + v * 3) * 0.04 * v]; }), 0.09);
+        // hip, knee and paw of each leg standing, where it is in the stride, and whether it is a hind leg; galloping, the paw swings round under the hip
+        [[[-0.5, -0.46], [-0.28, -0.27], [-0.42, -0.06], 2.5, 1], [[0.54, -0.55], [0.7, -0.32], [0.68, -0.06], 0.7, 0], [[-0.56, -0.44], [-0.5, -0.29], [-0.68, -0.06], 3.1, 1], [[0.38, -0.6], [0.4, -0.3], [0.38, -0.06], 0, 0]].forEach(function (l) {
+          var a = ph + l[3], fx = mix(l[2][0], l[0][0] + 0.06 + Math.cos(a) * 0.42, v), fy = mix(l[2][1], -0.06 - Math.max(0, -Math.sin(a)) * 0.26, v), kx = mix(l[1][0], (l[0][0] + fx) / 2 + (l[4] ? 0.12 : 0.05), v), ky = mix(l[1][1], (l[0][1] + fy) / 2, v), P = [l[0], [kx, ky]];
+          if (l[4]) P.push([mix(kx, fx, 0.75) - 0.1, mix(ky, fy, 0.5)]); P.push([fx, fy]); limb(c, ink, P, 0.145); limb(c, ink, P.slice(0, 2), 0.22); dot(c, ink, fx + 0.055, fy + 0.005, 0.125, 0.06);
+        });
+        dot(c, ink, -0.6, -0.57, 0.27, 0.28);
         path(c, ink, 'M-.86 -.58C-.86 -.8 -.7 -.88 -.52 -.86C-.3 -.84 -.14 -.77 .06 -.79C.2 -.81 .3 -.92 .44 -.95L.74 -1.1L.92 -.76C.82 -.62 .72 -.5 .62 -.4C.4 -.33 .1 -.38 -.1 -.42C-.3 -.46 -.45 -.36 -.62 -.36Z');
-        c.save(); c.translate(0.78, -0.92); c.rotate(0.12 - r * 0.5); c.scale(1.12, 1.12);
+        c.save(); c.translate(mix(0.78, 0.86, v), mix(-0.92, -0.8, v)); c.rotate(0.12 - r * 0.5 + v * 0.1); c.scale(1.12, 1.12);
         c.save(); c.translate(0.04, 0.05); c.rotate(Math.max(0, r) * 0.72); path(c, ink, 'M-.16 -.06L.12 -.02L.27 -.02C.32 .01 .3 .08 .24 .1L.02 .14L-.14 .12Z'); path(c, ink, 'M.21 0L.25 -.08L.27 0Z'); c.restore();
         dot(c, ink, -0.03, -0.23, 0.075); path(c, ink, 'M-.18 .16C-.22 -.1 -.08 -.25 .08 -.25C.17 -.25 .23 -.2 .27 -.15L.38 -.11C.43 -.08 .43 0 .39 .03L.36 .04L.335 .14L.3 .04L.12 .06L0 .18Z');
         c.globalAlpha *= eye; path(c, '#5cc8ff', 'M.14 -.13L.25 -.1C.21 -.055 .16 -.07 .14 -.13Z'); c.restore();
       }
       reveal(k, total, land + 40, '#fff,#d6f1ff 32%,#46b8f0 72%,#0085ca', 0.86, 460, { at: open + 100 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, s = Math.min(1.1, W / 1.75), r = 1.36 * s, gy = 0.72 * s, cover = ease(on(t, 700, total)), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.8, R = g * D, burn = on(t, total, total + 110), z = 1.02 * s, mouth = ease(on(t, roar - 20, roar + 80)) * (1 - ease(on(t, total - 60, total + 60))); shade = shade || flat(cat, ink);
+        var i, s = Math.min(1.1, W / 1.75), r = 1.36 * s, gy = 0.72 * s, cover = ease(on(t, 960, total)), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.8, R = g * D, burn = ease(on(t, total - 40, total + 160)), z = 1.02 * s, mouth = ease(on(t, roar - 40, roar + 140)) * (1 - ease(on(t, total - 60, total + 60))); 
         sky(c, W, H, m, ['#021526', '#053c63', '#0a6ea6']); for (i = 0; i < 40; i++) dot(c, '#cfeeff', (rnd(i) * 2 - 1) * W, m + (rnd(i + 60) * 1.5 - 1) * H, 0.012 + rnd(i + 20) * 0.016);
         dot(c, 'rgba(120,205,255,.16)', 0, 0, r * 1.45); dot(c, 'rgba(150,220,255,.22)', 0, 0, r * 1.2); c.globalAlpha = Math.pow(cover, 2) * 0.86; full(c, W, H, m, ink); c.globalAlpha = 1;
         if (cover < 1) { dot(c, '#e4f6ff', 0, 0, r); [[-0.4, -0.35, 0.2], [0.55, 0.2, 0.2], [0.2, -0.6, 0.12], [-0.6, 0.2, 0.13]].forEach(function (q) { dot(c, '#c3e8fb', q[0] * r, q[1] * r, q[2] * r); });
           // the roar goes out over the moon, and the shadow comes after it
-          c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); if (mouth) for (i = 0; i < 4; i++) { var v = (t - roar) / 430 - i * 0.25; if (v < 0) continue; v %= 1; c.globalAlpha = (1 - v) * mouth; c.strokeStyle = '#0085ca'; c.lineWidth = 0.05 + v * 0.08; c.lineCap = 'round'; c.beginPath(); c.arc(0.95 * z, gy - 1.05 * z, (0.35 + v * 1.9) * s, -1.15, 0.2); c.stroke(); } c.globalAlpha = 1; dot(c, ink, (cover - 1) * r * 2.1, 0, r * 1.02); c.restore(); }
+          c.save(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip(); if (mouth) for (i = 0; i < 4; i++) { var v = (t - roar) / 520 - i * 0.25; if (v < 0) continue; v %= 1; c.globalAlpha = (1 - v) * mouth; c.strokeStyle = '#0085ca'; c.lineWidth = 0.05 + v * 0.08; c.lineCap = 'round'; c.beginPath(); c.arc(0.95 * z, gy - 1.05 * z, (0.35 + v * 1.9) * s, -1.15, 0.2); c.stroke(); } c.globalAlpha = 1; dot(c, ink, (cover - 1) * r * 2.1, 0, r * 1.02); c.restore(); }
         // the ring of fire round it
         if (burn) { [['#0085ca', 0.36, 0], ['#5cc8ff', 0.2, 1], ['#fff', 0.07, 2]].forEach(function (l) { var rr = Math.max(r, R), P = times2(72, function (i) { var a = i * 0.08727, q = rr + burn * (l[1] * (i % 2 ? 0.35 : 0.75 + 0.5 * Math.sin(i * 1.9 + t / 70 + l[2])) + 0.03) * (1 + g * 2); return [Math.cos(a) * q, Math.sin(a) * q]; }); poly(c, l[0], P); }); if (R < r) dot(c, ink, 0, 0, r); }
         // the cliff, and the panther: a run from the left, a stop right on the edge, a breath, and the roar
         if (R < r) {
           c.fillStyle = ink; c.beginPath(); c.moveTo(-W - 0.4, m + H + 1); c.lineTo(-W - 0.4, gy + 0.22 * s); c.quadraticCurveTo(-1.4 * s, gy + 0.16 * s, -0.7 * s, gy); c.lineTo(0.62 * s, gy); c.lineTo(0.5 * s, gy + 0.16 * s); c.lineTo(0.56 * s, gy + 0.34 * s); c.lineTo(0.28 * s, gy + 0.62 * s); c.lineTo(0.34 * s, gy + 0.95 * s); c.lineTo(0.08 * s, gy + 1.5 * s); c.lineTo(0.12 * s, m + H + 1); c.fill();
-          var run = on(t, 20, edge), x = mix(-W - 1.4 * s, -0.22 * s, 1 - Math.pow(1 - run, 1.35)), sit = on(t, edge - 50, edge + 20);
-          if (shade && sit < 1) put(c, shade, 8, t / 38 % 8, x - 0.06 * z, gy - 0.44 * z + (1 - run) * 0.14 * s, 1.95 * z, 0, 1 - sit, true);
-          if (sit) { c.save(); c.globalAlpha = sit; c.translate(x, gy + 0.01); c.scale(z, z * (1 - 0.05 * Math.sin(on(t, edge, roar - 20) * 3.14))); if (mouth) c.translate(Math.sin(t / 12) * 0.006 * mouth, 0); panther(c, mouth - 0.35 * Math.sin(on(t, edge + 20, roar) * 3.14), t, 1 - on(cover, 0.75, 0.95)); c.restore(); }
+          var run = on(t, 0, edge), x = mix(-W - 1.4 * s, -0.22 * s, 1 - Math.pow(1 - run, 1.9)), gallop = 1 - ease(on(run, 0.45, 1));
+          c.save(); c.translate(x, gy + 0.01 + (1 - run) * 0.14 * s); c.scale(z, z * (1 - 0.05 * Math.sin(on(t, edge - 60, roar - 20) * 3.14))); if (mouth) c.translate(Math.sin(t / 12) * 0.006 * mouth, 0); panther(c, mouth - 0.35 * Math.sin(on(t, edge - 60, roar) * 3.14), t, 1 - on(cover, 0.75, 0.95), gallop, (x + 0.22 * s) / z * 3.4); c.restore();
         }
         if (R) { if (R < r) dot(c, '#5cc8ff', 0, 0, Math.min(r, R + 0.08)); c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R); c.globalCompositeOperation = 'source-over'; }
         wake(c, t, W, H, m);
