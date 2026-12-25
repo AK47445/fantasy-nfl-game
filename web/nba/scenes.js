@@ -702,12 +702,21 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     X.noise(o, at(0), L, 0.12, 'bandpass', 500, 900, { a: L * 0.4 }); X.gallop(o, at(0.74), at(1), 0.06, 0.8); X.noise(o, at(0.86), 0.22, 0.6, 'bandpass', 420, 260, { a: 0.05, q: 2 });
   } });
 
-  // a whole flock of pelicans hits the gulf at full speed, two by two, and the logo comes up out of all that water in a shower of beads
+  // pairs of pelicans hit the gulf at full speed on both sides, then a huge one comes straight down the middle, and the logo rises out of its splash in a shower of beads
   add('NO', 1500, function (k) {
     var land = 1500, y, bird = img('pelican'), shadow, mist = img('powder');
     // they dive in pairs, the left one a mirror of the right: [how far out, as a part of half the screen, when]
-    var dives = []; [[0.85, 0], [0.42, 150], [0.64, 300], [0.85, 450], [0.42, 600], [0.64, 750]].forEach(function (p, n) { dives.push([1, p[0], p[1], n], [-1, -p[0], p[1], n]); });
+    var dives = []; [[0.85, 0], [0.42, 150], [0.64, 300], [0.85, 450], [0.42, 600]].forEach(function (p, n) { dives.push([1, p[0], p[1], n, 1], [-1, -p[0], p[1], n, 1]); });
+    dives.push([1, 0, 770, 6, 2.1]);
     var FLY = 330;
+    // the huge one from the front, bill first, the same on both sides. 0, 0 is the tip of its bill. fold: 0 wings out, 1 pulled in
+    function front(c, x, y, s, fold, alpha) {
+      c.save(); c.globalAlpha = alpha; c.translate(x, y); c.scale(s, s); c.fillStyle = c.strokeStyle = '#000'; c.lineWidth = 0.05; c.lineJoin = 'round'; c.beginPath();
+      [1, -1].forEach(function (e) {
+        var w = 1 - 0.38 * fold, h = 1 + 0.12 * fold; function P(a, b) { return [e * a, -b]; } function W(a, b) { return P(0.16 + (a - 0.16) * w, 1.2 + (b - 1.2) * h); }
+        c.moveTo(0, 0); [P(0.035, 0.05), P(0.1, 0.42), P(0.075, 0.74), P(0.13, 0.84), P(0.14, 0.97), P(0.085, 1.1), P(0.16, 1.24), W(0.45, 1.36), W(0.86, 1.28), W(1.02, 1.36), W(1.14, 1.7), W(1.3, 2.3), W(1.17, 2.12), W(1.18, 2.42), W(1.05, 2.14), W(1.02, 2.4), W(0.92, 2.06), W(0.85, 2.24), W(0.79, 1.94), W(0.68, 2.06), W(0.63, 1.86), W(0.5, 1.98), W(0.45, 1.82), P(0.27, 1.9), P(0.17, 2.1), P(0.2, 2.42), P(0.1, 2.36), P(0, 2.44)].forEach(function (p) { c.lineTo(p[0], p[1]); }); c.closePath();
+      }); c.fill(); if (alpha === 1) c.stroke(); c.restore();
+    }
     // a bright sky, so the black birds stand out
     glow(k, '#ffe9bd,#e0b468 45%,rgba(150,100,45,.75) 75%', Math.hypot(innerWidth, innerHeight) * 1.5 / k.zoom, [[0, -0.6, 0.8, 0, 0], [0, -0.5, 1, 0, 1, 0.09], [0, 0, 1.1, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1560, 0);
     y = k.swell([[-0.1, 1.02, 0.55]], 'hue-rotate(-8deg)', -330, 2200);
@@ -717,23 +726,23 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       dives.forEach(function (d, i) {
         var p = (t - d[2]) / FLY, x1 = d[1] * W, sea = y + 0.25, i2, q;
         for (var g = 3; g >= 0; g--) { // the bird, wings folded, with a streak of itself behind
-          q = p - g * 0.05; if (q < 0 || q > 1) continue;
+          q = p - g * 0.05; if (q < 0 || q > (d[4] > 1 ? 1.5 : 1)) continue;
+          if (d[4] > 1) { c.save(); c.beginPath(); c.rect(-W, top, W * 2, sea + 0.15 - top); c.clip(); front(c, 0, top + (sea - top) * (0.35 * q + 0.65 * q * q), Math.min(1.35, W * 0.8), out(Math.min(1, q)), g ? 0.2 : 1); c.restore(); continue; }
           var x = x1 + d[0] * (1 - q) * 1.5, yy = top + (sea - top) * (0.35 * q + 0.65 * q * q);
           put(c, shadow, 6, 3, x, yy, size, (d[0] > 0 ? -1 : 1) * 1.16, g ? 0.2 : 1, d[0] < 0);
         }
         var u = (t - d[2] - FLY) / 620; if (u < 0 || u > 1) return;
         // the splash: a white column, spray, and a ring
-        for (i2 = 0; i2 < 3; i2++) put(c, mist, 2, i2 % 2, x1 + d[0] * (i2 - 1) * 0.28 * u * 2, sea - out(u) * (1.5 - Math.abs(i2 - 1) * 0.6) + u * u * 0.9, (0.5 + out(u) * 1.1), d[0] * (i2 + u), 0.8 * (1 - u), d[0] < 0);
-        c.fillStyle = '#eaf8ff'; for (i2 = 0; i2 < 16; i2++) { var a = d[0] * (rnd(i2 + d[3] * 20) - 0.5) * 2.2, v = (2.2 + rnd(i2 + d[3] * 20 + 7) * 3); c.globalAlpha = 1 - u * u; c.beginPath(); c.ellipse(x1 + a * u * 1.3, sea - v * u + 3.4 * u * u, 0.028, 0.05, a * 0.5, 0, 7); c.fill(); }
-        c.strokeStyle = 'rgba(225,245,255,' + (1 - u) + ')'; c.lineWidth = 0.05 * (1 - u) + 0.01; c.globalAlpha = 1; c.beginPath(); c.ellipse(x1, sea + 0.12, 0.2 + u * 1.4, (0.2 + u * 1.4) * 0.22, 0, 0, 7); c.stroke();
+        for (i2 = 0; i2 < 3; i2++) put(c, mist, 2, i2 % 2, x1 + d[0] * (i2 - 1) * 0.28 * u * 2 * d[4], sea - out(u) * (1.5 - Math.abs(i2 - 1) * 0.6) * d[4] + u * u * 0.9, (0.5 + out(u) * 1.1) * d[4], d[0] * (i2 + u), 0.8 * (1 - u), d[0] < 0);
+        c.fillStyle = '#eaf8ff'; for (i2 = 0; i2 < 16; i2++) { var a = d[0] * (rnd(i2 + d[3] * 20) - 0.5) * 2.2, v = (2.2 + rnd(i2 + d[3] * 20 + 7) * 3) * Math.sqrt(d[4]); c.globalAlpha = 1 - u * u; c.beginPath(); c.ellipse(x1 + a * u * 1.3 * d[4], sea - v * u + 3.4 * u * u, 0.028, 0.05, a * 0.5, 0, 7); c.fill(); }
+        c.strokeStyle = 'rgba(225,245,255,' + (1 - u) + ')'; c.lineWidth = 0.05 * (1 - u) + 0.01; c.globalAlpha = 1; c.beginPath(); c.ellipse(x1, sea + 0.12, 0.2 + u * 1.4 * d[4], (0.2 + u * 1.4 * d[4]) * 0.22, 0, 0, 7); c.stroke();
       });
     }, { under: true });
     k.swell([[0.45, 1.05, 0.95, true], [0.8, 1.1, 1.15, true]], 'hue-rotate(-8deg)', -290, 2200);
-    dives.forEach(function (d, i) { if (i % 2) k.shake(d[2] + FLY); });
-    k.spray(-0.5, y, 1.9, 1100); k.spray(0.5, y, 1.9, 1120); k.shake(land); k.ring(land, 12);
-    burst(k, 34, function (i) { var c = ['#6a2ca0', '#1f9a4a', '#f0c23c'][i % 3]; return k.box(24, 24, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,' + c + ' 45%,#111)'); }, 3, 790, land - 40, { drop: 1.4 });
-    k.logo([[0, y + 0.8, 0.5, -20, 0], [0, y + 0.1, 0.7, -16, 1, 0.12], [0, -0.42, 1.2, 6, 1, 0.62], [0, 0.06, 0.98, 0, 1, 0.84], [0, 0]], 520, land - 360, OUT);
-  }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 150, 300, 450, 600, 750].forEach(function (d) { [-0.6, 0.6].forEach(function (p) { X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, p / 2]); }); X.noise(o, at((d + 330) / 1500), 0.32, 0.8, 'bandpass', 2300, 500, { a: 0.008 }); X.boom(o, at((d + 330) / 1500), 0.3); }); X.noise(o, at(0.76), 0.5, 0.7, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
+    dives.forEach(function (d, i) { if (i % 2) k.shake(d[2] + FLY); }); k.shake(1100); k.shake(1190);
+    burst(k, 34, function (i) { var c = ['#6a2ca0', '#1f9a4a', '#f0c23c'][i % 3]; return k.box(24, 24, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,' + c + ' 45%,#111)'); }, 3.4, 900, 1120, { y: y * 0.6, drop: 1.4 });
+    k.still(); k.logo([[0, y + 0.9, 0.45, 0, 0], [0, y + 0.7, 0.52, 0, 1, 0.06], [0, 0]], 560, 1190, 'cubic-bezier(.15,.75,.3,1)');
+  }, { lead: 1.5, hit: function () {}, fx: function (o, at) { [0, 150, 300, 450, 600].forEach(function (d) { [-0.6, 0.6].forEach(function (p) { X.whoosh(o, at(d / 1500), 0.32, 0.3, 3200, 700, [p, p / 2]); }); X.noise(o, at((d + 330) / 1500), 0.32, 0.8, 'bandpass', 2300, 500, { a: 0.008 }); X.boom(o, at((d + 330) / 1500), 0.3); }); X.whoosh(o, at(770 / 1500), 0.34, 0.9, 2600, 300); X.boom(o, at(1100 / 1500), 0.7); X.noise(o, at(1100 / 1500), 0.6, 1, 'bandpass', 1800, 500, { a: 0.03 }); X.sparkle(o, at(1), 12, 0.6, 0.5); } });
 
   // off the roof and straight down between the skyscrapers into a light that fills the screen, and the logo comes out of the white
   add('NY', 1400, function (k) {
