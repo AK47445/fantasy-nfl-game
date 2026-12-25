@@ -548,8 +548,8 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
   }, { hit: function () {}, lead: 2, fx: function (o, at, L) { times(26, function (i, t) { X.snare(o, at(0.02 + t * 0.76), 0.12 + t * 0.3); }); X.whoosh(o, at(0.12), 0.4, 0.3, 400, 1200, [-0.8, 0.8]); X.whoosh(o, at(0.45), 0.4, 0.3, 400, 1200, [0.8, -0.8]); X.noise(o, at(0.8), 0.3, 0.8, 'bandpass', 700, 2600, { a: 0.1 }); X.crash(o, at(0.8), 0.5); } });
 
   // stars rush in and join up into a giant bear, it rears up and roars, and comes down on the middle of the screen in a burst of light with the logo in it
-  add('MEM', 1060, function (k) {
-    var land = 1060, rise = 520, slam = 870, down = 970, body = document.createElement('canvas'), b = body.getContext('2d'); body.width = 900; body.height = 900;
+  add('MEM', 1880, function (k) {
+    var land = 1880, rise = 880, slam = 1650, down = 1790, body = document.createElement('canvas'), b = body.getContext('2d'); body.width = 900; body.height = 900;
     // The bear from the side, facing right, its back feet at 0, 0. up: 0 on all fours, 1 standing. roar opens its mouth. Returns where its stars go.
     function bear(c, up, roar) {
       function mix(a, b) { return a + (b - a) * up; }
@@ -567,7 +567,7 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
     }
     var lines = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [3, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [13, 16], [16, 17], [17, 18], [18, 19], [0, 20], [20, 21], [21, 22], [20, 17], [2, 16]];
     film(k, down + 330, function (c, t, W, H, m) {
-      var D = Math.hypot(W, H) + 0.2, i, g, x, y, up = on(t, rise, rise + 270), fall = Math.pow(on(t, slam, down), 1.8), burst = on(t, down, down + 260), come = out(on(t, 60, 420)), roar = on(t, rise + 170, rise + 290); up = up * up * (3 - 2 * up) * (1 - fall);
+      var D = Math.hypot(W, H) + 0.2, i, g, x, y, up = on(t, rise, rise + 400), fall = Math.pow(on(t, slam, down), 1.8), burst = on(t, down, down + 260), come = out(on(t, 60, 560)), roar = on(t, rise + 330, rise + 460); up = up * up * (3 - 2 * up) * (1 - fall);
       c.globalAlpha = 1; g = c.createRadialGradient(0, m * 0.6, 0, 0, m * 0.6, D); g.addColorStop(0, '#2a3f86'); g.addColorStop(0.5, '#121a4a'); g.addColorStop(1, '#04061a'); c.fillStyle = g; c.fillRect(-W - 0.1, m - H - 0.2, W * 2 + 0.2, H * 2 + 0.4);
       // the sky: it rushes past, then settles
       for (i = 0; i < 230; i++) { var an = i * 2.4, d = Math.sqrt(rnd(i)) * D * (0.35 + 0.65 * come), len = (1 - come) * d * 0.55; x = Math.cos(an) * d; y = m * 0.6 + Math.sin(an) * d; c.fillStyle = c.strokeStyle = i % 9 === 0 ? '#f5b112' : i % 3 ? '#cfe0ff' : '#7f9fe0'; var r = 0.012 + rnd(i + 5) * 0.022; if (len > 0.03) { c.lineWidth = r * 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(an) * len, y + Math.sin(an) * len); c.stroke(); } else { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
@@ -575,15 +575,15 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       var s = Math.min(1.12, W * 0.49, H * 0.5), z = s + (Math.min(1.15 * s, H * 0.45) - s) * up + 0.5 * s * fall, X0 = -1.25 * s, Y0 = m * 0.75 + 1.35 * s; Y0 += (Math.min(m + H * 0.92, m * 0.75 + 2 * s) - Y0) * up;
       // the body: its shape filled with soft light
       b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, 900, 900); b.setTransform(180, 0, 0, 180, 250, 820); b.globalCompositeOperation = 'source-over'; b.fillStyle = '#fff'; var B = bear(b, up, roar * (1 - fall)); X0 += (-B.paw[0] * z - X0) * fall; Y0 += (0.6 - B.paw[1] * z - Y0) * fall; b.globalCompositeOperation = 'source-in'; g = b.createLinearGradient(0, -3.6, 1.5, 0.3); g.addColorStop(0, '#c4d8ff'); g.addColorStop(0.45, '#6f8fd6'); g.addColorStop(1, '#2c418c'); b.fillStyle = g; b.fillRect(-2, -5, 6, 6);
-      var show = on(t, 300, 540); if (burst < 0.6) { c.globalAlpha = 0.85 * show * (1 - burst); c.drawImage(body, X0 - 250 / 180 * z, Y0 - 820 / 180 * z, 5 * z, 5 * z); } c.globalAlpha = 1 - on(burst, 0, 0.5);
+      var show = on(t, 480, 800); if (burst < 0.6) { c.globalAlpha = 0.85 * show * (1 - burst); c.drawImage(body, X0 - 250 / 180 * z, Y0 - 820 / 180 * z, 5 * z, 5 * z); } c.globalAlpha = 1 - on(burst, 0, 0.5);
       var stars = B.p.map(function (p) { return [X0 + p[0] * z, Y0 + p[1] * z]; });
       // its stars fly in from all over, and the lines run from one to the next
-      var spots = stars.map(function (p, n) { var q = out(on(t, 60 + n * 7, 330 + n * 7)), a = n * 2.4; return [p[0] + Math.cos(a) * D * (1 - q), p[1] + Math.sin(a) * D * (1 - q), q]; });
-      c.lineCap = 'round'; [[0.075, 'rgba(93,140,255,.4)'], [0.022, '#eaf2ff']].forEach(function (w) { c.lineWidth = w[0]; c.strokeStyle = w[1]; c.beginPath(); lines.forEach(function (l, n) { var q = on(t, 280 + n * 7, 390 + n * 7), a = spots[l[0]], e = spots[l[1]]; if (!q) return; c.moveTo(a[0], a[1]); c.lineTo(a[0] + (e[0] - a[0]) * q, a[1] + (e[1] - a[1]) * q); }); c.stroke(); });
+      var spots = stars.map(function (p, n) { var q = out(on(t, 60 + n * 10, 420 + n * 10)), a = n * 2.4; return [p[0] + Math.cos(a) * D * (1 - q), p[1] + Math.sin(a) * D * (1 - q), q]; });
+      c.lineCap = 'round'; [[0.075, 'rgba(93,140,255,.4)'], [0.022, '#eaf2ff']].forEach(function (w) { c.lineWidth = w[0]; c.strokeStyle = w[1]; c.beginPath(); lines.forEach(function (l, n) { var q = on(t, 400 + n * 13, 540 + n * 13), a = spots[l[0]], e = spots[l[1]]; if (!q) return; c.moveTo(a[0], a[1]); c.lineTo(a[0] + (e[0] - a[0]) * q, a[1] + (e[1] - a[1]) * q); }); c.stroke(); });
       spots.forEach(function (p, n) { if (!p[2]) return; var r = 0.2 + 0.05 * Math.sin(t / 50 + n); g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, '#fff'); g.addColorStop(0.2, 'rgba(215,230,255,.95)'); g.addColorStop(1, 'rgba(93,140,255,0)'); c.fillStyle = g; c.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); });
       if (show) { x = X0 + B.eye[0] * z; y = Y0 + B.eye[1] * z; r = 0.26 * z * (1 + roar * 0.6); g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(0.18, '#ffc83a'); g.addColorStop(1, 'rgba(245,150,18,0)'); c.save(); c.globalAlpha *= show; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
       // the roar, in rings
-      for (i = 0; i < 4; i++) { var u = (t - rise - 190 - i * 50) / 330; if (u <= 0 || u >= 1) continue; x = X0 + B.p[6][0] * z; y = Y0 + B.p[6][1] * z; c.strokeStyle = 'rgba(200,220,255,' + 0.75 * (1 - u) + ')'; c.lineWidth = 0.07 * (1 - u) + 0.01; c.beginPath(); c.arc(x, y, 0.2 + u * 3.4, 0, 7); c.stroke(); }
+      for (i = 0; i < 5; i++) { var u = (t - rise - 380 - i * 75) / 460; if (u <= 0 || u >= 1) continue; x = X0 + B.p[6][0] * z; y = Y0 + B.p[6][1] * z; c.strokeStyle = 'rgba(200,220,255,' + 0.75 * (1 - u) + ')'; c.lineWidth = 0.07 * (1 - u) + 0.01; c.beginPath(); c.arc(x, y, 0.2 + u * 3.4, 0, 7); c.stroke(); }
       // where it lands, the sky opens
       if (burst) {
         r = 0.1 + (0.35 * burst + 0.65 * burst * burst) * D * 1.5; c.globalAlpha = 1; g = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.35); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(170,200,255,.85)'); g.addColorStop(1, 'rgba(93,140,255,0)'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
@@ -593,7 +593,7 @@ var run = on(t, dash, dash + 190); run = run * run * (3 - 2 * run); man(c, W * (
       c.globalAlpha = 1 - on(t, 0, 130); if (c.globalAlpha) { c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); }
     });
     k.shake(down); k.shake(down + 90); reveal(k, down, land + 80, '#fff,#c3d6f8 30%,#5d76a9 70%,#1b2658', 0.55, 480);
-  }, { hit: X.boom, lead: 1.25, animal: ['bear', 0.62], fx: function (o, at) { function T(ms) { return at(ms / 1060); } X.whoosh(o, T(0), 0.4, 0.7, 3000, 500); times(12, function (i) { X.ping(o, T(80 + i * 26), 0.2); }); X.sparkle(o, T(290), 14, 0.35, 0.4); X.whoosh(o, T(870), 0.1, 0.8, 400, 2600); X.kick(o, T(970), 0.9); X.sparkle(o, T(985), 18, 0.6, 0.45); } });
+  }, { hit: X.boom, lead: 1.25, animal: ['bear', 0.56], fx: function (o, at) { function T(ms) { return at(ms / 1880); } X.whoosh(o, T(0), 0.55, 0.7, 3000, 500); times(12, function (i) { X.ping(o, T(130 + i * 34), 0.2); }); X.sparkle(o, T(410), 18, 0.45, 0.4); X.rumble(o, T(880), 0.5, 0.3); X.whoosh(o, T(1640), 0.15, 0.8, 400, 2600); X.kick(o, T(1790), 0.9); X.sparkle(o, T(1805), 18, 0.6, 0.45); } });
 
   // a giant match strikes across the matchbox, flares up, and the whole screen burns away like paper from in front of the logo
   add('MIA', 1310, function (k) {
