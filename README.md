@@ -67,7 +67,7 @@ Friend invites and streak reminders, even with the game closed. `web/notify.js` 
 
 ## Leaving a draft
 
-**Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). Daily, weekly and online drafts aren't saved.
+**Leave** in the draft bar asks once, then goes to the main menu. A normal draft is saved and waits there under Resume draft (`web/resume.js`). A weekly league draft is saved too, and tapping Weekly league goes back to it. Daily and online drafts aren't saved.
 
 In an online draft, the others hear about it when someone leaves, closes the game or loses their connection (`rooms/{code}/here`), and can let the CPU make that person's picks until they're back.
 
@@ -125,7 +125,7 @@ These live in their own files and only talk to the game through `window.RND` (th
 
 - **`web/app.js`** – Google sign-in (optional), your stats (drafts, wins, best score, best grade, daily streak) saved on the device and synced to your account, the daily leaderboard, the *Share result* text after every draft, the CPU skill setting, tap-a-player stat lines, and installing the game as an app.
 - **`web/online.js`** – online rooms. The host starts a room and sends the link or 4-letter code; everyone drafts on their own phone. The host's random seed makes every phone build the same game, so only each person's own roll, re-roll and pick are sent (`rooms/{code}/moves`). A refresh replays the moves so far. If someone wanders off for a minute, the host gets a button to pick for them; if it's the host who's gone, everyone else gets it. A room won't start with settings that can't seat everyone.
-- **`web/weekly.js`** – the weekly league: draft from the teams that haven't kicked off yet this week (numbers are points a game), then follow live scores from ESPN's public box scores.
+- **`web/weekly.js`** – the weekly league: draft from the teams that haven't kicked off yet this week (numbers are points a game), then follow live scores from ESPN's public box scores. You get one draft a week on each device, and one per account once you sign in: after it, Weekly league opens your team until ESPN moves to the next week. Teams that kick off while you're away from an unfinished draft can't be rolled when you come back, and if too few are left the CPU logic picks the rest.
 - **Engine** – one re-roll per person per game (none in the daily challenge), and CPU skill: easy sometimes settles for one of the next best, normal takes the top scorer, hard takes whoever is furthest above what's typically left at that position.
 - **`sw.js`** and `site.webmanifest` – the installable app; it always tries the network first, so updates show right away.
 - **`web/data/statlines.js`** – season stat lines, written by the daily pipeline next to `players.js`.
