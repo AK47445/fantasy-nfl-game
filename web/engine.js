@@ -93,6 +93,7 @@
 
   /* ---------- Engine ---------- */
   function GameEngine(participants, playersByTeam, opts) {
+    this.closed = {}; // teams that can't be rolled any more: in the weekly league, their game has started
     opts = opts || {};
     this.participants = participants;
     this.playersByTeam = playersByTeam;
@@ -119,7 +120,7 @@
   // Teams where nobody fits an open slot are skipped, which is the automatic re-roll.
   GameEngine.prototype.usableTeams = function () {
     var self = this;
-    return Object.keys(this.playersByTeam).filter(function (t) { return self.optionsFor(t).length > 0; });
+    return Object.keys(this.playersByTeam).filter(function (t) { return !self.closed[t] && self.optionsFor(t).length > 0; });
   };
   GameEngine.prototype.rollTeam = function () {
     if (this.isComplete()) throw new Error('The draft is complete');

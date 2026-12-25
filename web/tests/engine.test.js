@@ -404,6 +404,48 @@ test('coming back to a draft keeps a used re-roll used, however often you refres
   R.hooks.pick(R.G.log[R.G.log.length - 1], cur);
   assert.ok(open(true).G.draftedIds.has(p.id)); // and the finished pick still replays
 });
+test('a weekly draft you come back to keeps its picks, skips teams that kicked off, and is finished for you when too few are left', () => {
+  const store = {}, code = fs.readFileSync(__dirname + '/../resume.js', 'utf8');
+  let shut = null;
+  const open = back => {
+    const H = { shut: () => shut }, R = { hooks: H, addLog() {}, toast() {}, setup: { players: [1, 2], weekly: { id: 'w16' } } };
+    R.startGame = () => { R.G = new F.GameEngine(two(), load(), { rng: H.rng(), pickOrder: null }); H.start(R.G); };
+    const localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+    new Function('window', 'localStorage', 'RND_KEY', code)({ RND: R, RND_SPORT: 'nfl' }, localStorage, k => k);
+    if (back) R.resume.go(true); else R.startGame();
+    return R;
+  };
+  const human = R => { while (R.G.currentParticipant().isAi) R.G.makeAiPick(); };
+  const pick = R => {
+    human(R);
+    const cur = R.G.currentParticipant(), team = R.G.rollTeam().team;
+    R.hooks.roll(team, cur);
+    const p = R.G.optionsFor(team)[0];
+    R.G.makePick(p, cur.roster.eligibleSlotsFor(p)[0]);
+    R.hooks.pick(R.G.log[R.G.log.length - 1], cur);
+  };
+  const ids = R => R.G.log.map(e => e.player.id).join();
+  let R = open(false);
+  pick(R); pick(R); human(R);
+  assert.ok(store['rnd-weekly-draft-v1'] && !store['rnd-resume-v1']); // a normal saved draft is left alone
+  assert.strictEqual(R.resume.saved(true).week, 'w16');
+  const before = ids(R), teams = Object.keys(R.G.playersByTeam), gone = teams.slice(0, teams.length - 8);
+  shut = { teams: gone, late: false };
+  R = open(true); human(R);
+  assert.strictEqual(ids(R), before);
+  const n = R.G.log.length;
+  pick(R); pick(R); human(R);
+  R.G.log.slice(n).forEach(e => assert.ok(!gone.includes(e.team), e.team));
+  const later = ids(R);
+  R = open(true); human(R);
+  assert.strictEqual(ids(R), later); // picks made after teams dropped out replay too
+  shut = { teams, late: true };
+  R = open(true);
+  assert.ok(R.G.isComplete());
+  assert.ok(ids(R).startsWith(later));
+  R.hooks.finish(R.G.standings());
+  assert.ok(!store['rnd-weekly-draft-v1']);
+});
 test('every CPU level finishes a legal draft', () => {
   ['easy', 'normal', 'hard'].forEach(cpu => {
     const ps = [F.createParticipant('a', 'A', true), F.createParticipant('b', 'B', true), F.createParticipant('c', 'C', true)];

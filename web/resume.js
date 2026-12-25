@@ -1,13 +1,14 @@
 /* Roll & Draft: pick up a draft on this phone where you left off, after closing the tab or the app.
    Works like an online room's catch-up: the game starts from a saved seed, so every roll and CPU pick comes out the same,
    and only the people's own rolls, re-rolls and picks are saved. Coming back replays them quietly, up to your turn.
-   Not for online rooms (they catch up from the room), the daily challenge, or the weekly league.
+   The weekly league's draft is kept apart from a normal one, because you only get one a week.
+   Not for online rooms (they catch up from the room) or the daily challenge.
    Loaded after app.js and before online.js, so an online game's seed always wins. */
 (function () {
   'use strict';
   var R = window.RND;
   if (!R || !R.hooks) return;
-  var H = R.hooks, KEY = RND_KEY('rnd-resume-v1');
+  var H = R.hooks, KEY = RND_KEY('rnd-resume-v1'), WEEKLY = 'rnd-weekly-draft-v1';
   var seed = null, resuming = null, live = false, game = null;
 
   function mulberry(a) {
@@ -18,10 +19,11 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); return s && s.sport === window.RND_SPORT && s.moves ? s : null; } catch (e) { return null; } }
-  function save() { if (live && game) try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) {} }
-  function clear() { try { localStorage.removeItem(KEY); } catch (e) {} if (R.home) R.home(); }
-  function local() { var s = R.setup; return !(R.isOnline && R.isOnline()) && !s.daily && !s.weekly; }
+  function key() { return R.setup.weekly ? WEEKLY : KEY; }
+  function load(weekly) { try { var s = JSON.parse(localStorage.getItem(weekly ? WEEKLY : KEY)); return s && s.sport === window.RND_SPORT && s.moves ? s : null; } catch (e) { return null; } }
+  function save() { if (live && game) try { localStorage.setItem(key(), JSON.stringify(game)); } catch (e) {} }
+  function clear() { try { localStorage.removeItem(key()); } catch (e) {} if (R.home) R.home(); }
+  function local() { var s = R.setup; return !(R.isOnline && R.isOnline()) && !s.daily; }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
 
   var prevRng = H.rng;
@@ -47,12 +49,17 @@
     game = resuming; resuming = null; seed = null;
     var done = {};
     game.moves.forEach(function (m) { done[m.n] = m; });
-    var kept = [];
+    var kept = [], gone = game.gone = game.gone || {}, late = false; // gone: pick number -> teams that had kicked off when you came back to it
+    function close(ts) { ts.forEach(function (t) { G.closed[t] = true; }); }
     while (!G.isComplete()) {
       var cur = G.currentParticipant(), n = G.pickNumber;
+      if (gone[n]) close(gone[n]);
       if (cur.isAi) { G.makeAiPick(); continue; }
       var m = done[n];
       if (!m || !m.id) {
+        var shut = H.shut && H.shut();
+        if (shut && shut.late) { late = true; G.makeAiPick(); continue; } // not enough teams left to choose from
+        if (shut) { gone[n] = shut.teams; close(shut.teams); }
         // your own unfinished turn, with the re-roll already used: the next roll is the re-rolled team again
         if (m && m.reroll) { G.rollTeam(); G.reroll(); kept.push(m); }
         break;
@@ -67,7 +74,7 @@
     game.moves = kept; save();
     var log = G.log.slice(); G.log = [];
     log.forEach(function (e) { G.log.push(e); R.addLog(e); });
-    R.toast('Picked up where you left off');
+    R.toast(late ? 'Too many games have started, so the computer picked the rest.' : 'Picked up where you left off');
   };
 
   function move(n) {
@@ -99,17 +106,16 @@
 
   // For the main menu: is there a draft to go back to, and go back to it.
   R.resume = {
-    saved: function () {
-      var s = load();
+    saved: function (weekly) {
+      var s = load(weekly);
       if (!s) return null;
       var made = s.moves.filter(function (m) { return m.id; }).length;
-      return { picks: made, players: s.setup.players.length, at: s.at };
+      return { picks: made, players: s.setup.players.length, at: s.at, week: weekly && s.setup.weekly.id };
     },
-    go: function () {
-      var s = load(); if (!s) return;
+    go: function (weekly) {
+      var s = load(weekly); if (!s) return;
       resuming = s; R.setup = copy(s.setup);
       R.startGame();
-    },
-    drop: clear
+    }
   };
 })();
