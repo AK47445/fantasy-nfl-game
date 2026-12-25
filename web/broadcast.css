@@ -908,3 +908,30 @@ body:has(.playing) footer{visibility:hidden}
 /* someone left an online draft */
 #goneBar{margin:0 2px 10px;display:flex;flex-direction:column;gap:6px}#goneBar>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:6px;background:var(--panel2);box-shadow:inset 4px 0 0 #FFB020}
 #goneBar p{flex:1 1 190px;margin:0}#goneBar b{display:block;font:800 17px Archivo,sans-serif;color:var(--ink)}#goneBar small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:color-mix(in srgb,var(--ink) 78%,transparent)}#goneBar .ghost{flex:none;min-height:44px}
+
+/* ===== Profile: your card in your team's colors, icons, favorite team, titles ===== */
+.ava.ico{background:var(--panel2)!important;font-size:17px;line-height:1}.ico svg,.pf-icons svg{display:block;width:78%;height:78%}
+.acct.in .ico{font:400 20px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1.5px var(--turf)}
+.fan{width:26px;height:26px;border-radius:0!important;background:none!important;object-fit:contain;flex:none}
+.seats em{display:block;font:600 13px/1.2 Inter,system-ui,sans-serif;color:var(--mute)}
+.pf-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:6px;background:linear-gradient(120deg,var(--bg),var(--panel2));box-shadow:inset 5px 0 0 var(--turf);color:var(--ink)}
+.pf-card>div{flex:1;min-width:0}.pf-card h2{margin:0;overflow-wrap:anywhere;line-height:1.05}.pf-card small{display:block;color:var(--mute);font-size:14px}
+.pf-card>.ava,.pf-card>img:first-child{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--turf);color:#07130C;font:italic 900 30px Archivo,sans-serif}
+.pf-card>.ico{font:400 36px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 2px var(--turf)}
+.pf-title{display:block;margin-top:3px;color:var(--turf);font:800 14px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pf-card .fan{width:62px;height:62px;filter:drop-shadow(0 0 1px #fff)}
+.pf-edit{display:block;width:100%;min-height:44px;margin:10px 0 14px}
+#acctIn h3 span{margin-left:6px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute)}
+.modal ul.pf-team{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
+.pf-team li{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 9px;border-radius:4px;background:var(--panel2)}.pf-team small{flex:none;min-width:32px;font:800 12px Archivo,sans-serif;color:var(--turf)}.pf-team b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px Archivo,sans-serif}
+.pf-badges{display:flex;flex-wrap:wrap;gap:8px;font-size:26px;line-height:1.2}.pf-badges small{font-size:14px;color:var(--mute)}.pf-note{display:block;margin-top:12px;color:var(--mute)}
+.pf-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}
+.pf-icons button{display:grid;place-items:center;aspect-ratio:1;padding:4px;border:0;border-radius:6px;background:var(--panel2);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;touch-action:manipulation}
+.pf-icons img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.pf-logos img{border-radius:0;object-fit:contain}.pf-logos button{font:700 13px Archivo,sans-serif}
+.pf-icons [aria-pressed="true"],.pf-titles [aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--turf)}
+.pf-titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.pf-titles button{min-height:52px;padding:8px 12px;border:0;border-radius:6px;background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation}.pf-titles button:disabled{cursor:default;color:var(--mute)}
+.pf-titles b{display:block;font:800 16px Archivo,sans-serif}.pf-titles small{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
+.pf-save{position:sticky;bottom:-26px;margin:16px -26px -26px;padding:12px 26px;background:var(--panel)}.pf-save .btn{margin:0}
+.pf-note a{color:inherit}.acct.in span:not(.ava){max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seats .ico,.lboard .ico,.dl-top .ico,.st-top .ico{font:400 23px/1 system-ui,sans-serif}

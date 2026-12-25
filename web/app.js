@@ -8,6 +8,7 @@
   var H = R.hooks;
   var $ = function (id) { return document.getElementById(id); };
   var esc = R.esc, fmt = R.fmt;
+  var P = window.RND_PROFILE;
   function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
 
   /* ---------- Firebase (project roll-and-draft). This config is public on purpose: the database rules guard the data. ---------- */
@@ -42,7 +43,7 @@
   fb().then(function (F) {
     F.auth.getRedirectResult().catch(function () {});
     F.auth.onAuthStateChanged(function (u) {
-      user = u;
+      user = u; look = myLook();
       renderAcct();
       if (signedIn()) syncStats(F).then(submitPending);
       listeners.forEach(function (fn) { try { fn(u); } catch (e) { console.error(e); } });
@@ -75,28 +76,95 @@
   /* ---------- header button and account box ---------- */
   var acct = $('acctBtn');
   function myFace() { return R.friends && R.friends.mine() || user.photoURL; } // the picture they added, or their Google one
+  function faceOf(l) { return P.face(l.icon, l[SPORT]) || (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((nameOf(l) || '?')[0]) + '</i>'); }
   function renderAcct() {
     acct.hidden = false;
     if (signedIn()) {
       acct.classList.add('in');
-      var fn = firstName(user);
-      acct.innerHTML = (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((fn || '?')[0]) + '</i>') + '<span>' + esc(fn) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-      acct.title = 'Signed in as ' + (user.displayName || '');
+      acct.innerHTML = faceOf(look) + '<span>' + esc(nameOf(look)) + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      acct.title = 'Your profile';
     } else {
       acct.classList.remove('in');
       acct.innerHTML = '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><span>Sign in</span>';
       acct.title = 'Sign in with Google';
     }
   }
-  acct.addEventListener('click', function () {
-    if (!signedIn()) { signIn().catch(function () {}); return; }
-    var s = stats;
-    $('acctIn').innerHTML = '<div class="acct-top">' + (myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : '') +
-      '<div><h2 id="acctT">' + esc(user.displayName || 'Signed in') + '</h2><small>Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small></div></div>' +
-      statTiles(s) + '<button type="button" class="linkish" id="acctBell" data-bell="open" hidden>🔔 Notifications</button>' + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
+
+  /* ---------- your look: name, icon, favorite team in each sport, and title. On this device and in the account; the newest wins ---------- */
+  var LOOK = 'rnd-look', SPORT = window.RND_SPORT, look = {}, edit = null; // edit: the look being changed, until it's saved
+  function myLook() { try { var l = JSON.parse(localStorage.getItem(LOOK)); return signedIn() && l && l.uid === user.uid ? l : {}; } catch (e) { return {}; } }
+  function nameOf(l) { return l.name ? P.nice(l.name) : firstName(user); }
+  function keepLook(l, up) {
+    look = l;
+    try { localStorage.setItem(LOOK, JSON.stringify(l)); } catch (e) {}
+    renderAcct();
+    if (up) fb().then(function (F) { return F.db.collection('users').doc(l.uid).set({ look: l }, { merge: true }); }).catch(function (e) { console.warn(e); });
+  }
+  function syncLook(saved) {
+    if (saved && (saved.at || 0) > (look.at || 0)) keepLook(saved);
+    else if (look.at && look.at > (saved && saved.at || 0)) keepLook(look, true);
+  }
+  function hasTitle(id) { return id === 'rookie' || (id === 'legend' ? BADGES.every(function (b) { return badges[b[0]]; }) : !!badges[id]); }
+  function titleOf(l) { return P.title(l.title && hasTitle(l.title) ? l.title : 'rookie'); }
+  // What the others in an online room see next to your name.
+  function seatLook() { return signedIn() ? { icon: look.icon || '', team: P.team(look[SPORT]), title: hasTitle(look.title) ? look.title : 'rookie' } : {}; }
+
+  // The card at the top, in the favorite team's colors
+  function card(l) {
+    var t = P.team(l[SPORT]), c = t && FNG_TEAMS[t], vars = c ? FNG.teamTheme(c[3], c[4]) : {};
+    return '<div class="pf-card" style="' + Object.keys(vars).map(function (k) { return k + ':' + vars[k]; }).join(';') + '">' + faceOf(l) +
+      '<div><h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + (t ? '<small>' + esc(R.teamName(t)) + ' fan</small>' : '') + '</div>' + P.logo(t) + '</div>';
+  }
+  function bestTeam() {
+    var t = stats.top; if (!t) return stats.games ? '<p class="muted">Your best team shows here after your next draft.</p>' : '';
+    return '<h3>Best team <span>' + fmt(t.points) + ' pts · ' + esc(t.grade) + ' grade</span></h3><ul class="pf-team">' + t.picks.map(function (p) { return '<li><small>' + esc(p.s) + '</small><b>' + esc(p.n) + '</b></li>'; }).join('') + '</ul>';
+  }
+  function openProfile() {
+    var got = BADGES.filter(function (b) { return badges[b[0]]; });
+    edit = null;
+    $('acctIn').innerHTML = card(look) + '<button type="button" class="ghost pf-edit" id="pfEdit">Edit profile</button>' + statTiles(stats) + bestTeam() +
+      '<h3>Badges <span>' + got.length + ' of ' + BADGES.length + '</span></h3><p class="pf-badges">' + (got.map(function (b) { return '<span role="img" title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</span>'; }).join('') || '<small>Finish a draft to earn your first.</small>') + '</p>' +
+      '<small class="pf-note">Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small>' +
+      '<button type="button" class="linkish" id="acctBell" data-bell="open" hidden>🔔 Notifications</button>' + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
     if (R.bell) R.bell();
+  }
+  function choice(kind, id, on, html, label, off) { return '<button type="button" data-pf="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' : '') + (off ? ' disabled' : '') + '>' + html + '</button>'; }
+  function openEdit() {
+    edit = Object.assign({}, look);
+    var how = { rookie: 'Yours from the start', legend: 'Earn every badge' }; BADGES.forEach(function (b) { how[b[0]] = b[3]; });
+    var t = P.team(edit[SPORT]), now = hasTitle(edit.title) ? edit.title : 'rookie';
+    $('acctIn').innerHTML = '<div id="pfCard">' + card(edit) + '</div>' +
+      '<label class="field"><span>Player name</span><input id="pfName" maxlength="16" autocomplete="nickname" value="' + esc(edit.name || '') + '" placeholder="' + esc(firstName(user)) + '"></label><p class="fr-msg bad" id="pfErr" aria-live="polite"></p>' +
+      '<h3>Icon</h3><div class="pf-icons">' + choice('icon', '', !edit.icon, myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : esc(nameOf(edit)[0]), 'My picture') +
+        Object.keys(P.ICONS).map(function (k) { return choice('icon', k, edit.icon === k, P.icon(k, t), k); }).join('') + '</div>' +
+      '<h3>Favorite ' + (NBA ? 'NBA' : 'NFL') + ' team</h3><div class="pf-icons pf-logos">' + choice(SPORT, '', !t, 'None') +
+        Object.keys(FNG_TEAMS).map(function (k) { return choice(SPORT, k, t === k, '<img src="' + RND_LOGO(k) + '" alt="" loading="lazy">', R.teamName(k)); }).join('') + '</div>' +
+      '<h3>Title</h3><div class="pf-titles">' + Object.keys(P.TITLES).map(function (k) { var ok = hasTitle(k); return choice('title', k, now === k, '<b>' + P.TITLES[k] + '</b><small>' + (ok ? '' : '🔒 ') + how[k] + '</small>', '', !ok); }).join('') + '</div>' +
+      '<div class="again pf-save"><button class="ghost" type="button" id="pfBack">Cancel</button><button class="btn" type="button" id="pfSave">Save</button></div>';
+    $('acctBox').querySelector('.panel').scrollTop = 0;
+  }
+  function saveLook() {
+    var name = $('pfName').value.trim();
+    if (name && P.bad(name)) { $('pfErr').textContent = 'That name isn\'t allowed. Try another.'; $('pfName').focus(); return; }
+    edit.name = name; edit.uid = user.uid; edit.at = Date.now();
+    keepLook(edit, true); openProfile(); R.toast('Profile saved');
+  }
+  $('acctIn').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'pfEdit') openEdit();
+    else if (b.id === 'pfBack') openProfile();
+    else if (b.id === 'pfSave') saveLook();
+    else if (b.hasAttribute('data-pf')) {
+      edit[b.getAttribute('data-pf')] = b.getAttribute('data-v');
+      [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('pfCard').innerHTML = card(edit);
+      var h = $('acctIn').querySelector('[data-v="helmet"]'); if (h) h.innerHTML = P.icon('helmet', edit[SPORT]); // in the new team's colors
+    }
   });
+  $('acctIn').addEventListener('input', function (e) { if (e.target.id !== 'pfName') return; edit.name = e.target.value.trim(); $('pfErr').textContent = ''; $('pfCard').innerHTML = card(edit); });
+  $('acctIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pfName') saveLook(); });
+  acct.addEventListener('click', function () { if (signedIn()) openProfile(); else signIn().catch(function () {}); });
   document.addEventListener('click', function (e) {
     if (e.target.id === 'signOutBtn') { signOut().then(function () { $('acctBox').hidden = true; R.toast('Signed out'); }); return; }
     var m = e.target.closest('.modal');
@@ -133,6 +201,7 @@
       if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
       var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
+      syncLook(d.exists && d.data().look);
       Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
       keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
@@ -437,7 +506,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, extra: extra, openBoard: openBoard,
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: function () { return look.name ? P.nice(look.name) : ''; }, look: seatLook, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {
