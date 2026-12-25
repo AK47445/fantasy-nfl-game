@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'boulder', 'brick', 'bridge', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'moon', 'nugget', 'pelican', 'pickaxe', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shards', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'bridge', 'charge', 'checker', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'piston', 'plume', 'potgold', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'ship', 'shutter', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -164,26 +164,24 @@
     burst(k, 14, function (i) { var s = 40 + i % 4 * 18; return k.sprite('rock', 4, s, s, 0, '', i % 4); }, 2.4, 700, 1460);
   }, { hit: X.step, animal: ['bronco', 0.62], fx: function (o, at, L) { X.gallop(o, at(0), at(0.4), 0.05, 0.9); X.gallop(o, at(0.12), at(0.64), 0.062, 0.9); X.rumble(o, at(0), L * 0.6, 0.6); X.whoosh(o, at(0.86), L * 0.13, 0.7, 2400, 400); X.boom(o, at(0.97), 0.8); } });
 
-  // two miners swing in turn, the rock cracks open, and it is full of gold
-  add('DEN', 1180, function (k) {
-    var hits = [330, 610, 890], land = 1180, w = px(k, 0.95), h = w * 900 / 460, m = Math.min(1, innerWidth / 2 / k.unit / 2.1);
-    glow(k, 'rgba(255,150,20,.5)', 1300, [[0, 0, 0.3, 0, 0], [0, 0, 0.6, 0, 0.5, 0.3], [0, 0, 0.9, 0, 0.9, 0.7], [0, 0, 1.7, 0, 1, 0.92], [0, 0, 1.8, 0, 0]], 1300, 0);
-    k.near(k.pic('boulder', px(k, 2.1), px(k, 1.68)), 0, [[0, 0.1, 0.9, 0, 0], [0, 0.05, 1, 0, 1, 0.12]].concat([].concat.apply([], hits.map(function (t, i) { return [[0, 0.05, 1, 0, 1, t / land], [i % 2 ? -0.07 : 0.07, 0.1, 0.95, i % 2 ? -4 : 4, 1, (t + 40) / land], [0, 0.05, 1 + i * 0.03, 0, 1, (t + 130) / land]]; })), [[0, 0, 1.2, 0, 1]]), land, 0, { under: true, gone: true });
-    // gold light through the cracks, wider with every hit
-    hits.forEach(function (t, i) { times(4, function (j) { var a = [-150, -35, 40, 160][j] + i * 27; k.raw(k.box(px(k, 0.5 + i * 0.2), 10 + i * 6, 'margin:0;transform-origin:0 0;background:linear-gradient(90deg,#fff,#ffcf3f 60%,#ff9d00);clip-path:polygon(0 0,22% 55%,30% 20%,61% 80%,66% 42%,100% 60%,64% 66%,60% 100%,30% 45%,21% 80%)'), 0, 0.02, [{ transform: 'rotate(' + a + 'deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(' + a + 'deg) scaleX(1)', opacity: 1, offset: 0.2 }, { transform: 'rotate(' + a + 'deg) scaleX(1.05)', opacity: 1, offset: 0.99 }, { transform: 'scaleX(0)', opacity: 0 }], land - t, t, { under: true }); }); });
-    // each pick turns around the end of its handle
-    [-1, 1].forEach(function (s) {
-      var arm = k.box(0, 0, ''); arm.appendChild(k.pic('pickaxe', w, h)).style.cssText += ';position:absolute;margin:' + -h * k.zoom + 'px 0 0 ' + -w * k.zoom / 2 + 'px';
-      var mine = hits.filter(function (t, i) { return (i % 2 ? 1 : -1) === s || i === 2; }), f = [[s * 1.85 * m, 1.5, 1, s * 60 * m, 0]];
-      mine.forEach(function (t) { f.push([s * 1.75 * m, 1.15, 1, s * 48 * m, 1, (t - 130) / land], [s * 1.6 * m, 0.98, 1, s * -40 * m, 1, t / land], [s * 1.62 * m, 1, 1, s * -36 * m, 1, (t + 50) / land]); });
-      f.push([s * 1.8 * m, 1.2, 1, s * 40 * m, 1, 0.92], [s * 3.6, 2.8, 1, s * 120, 0]);
-      k.near(arm, 0, f, land, 0, { ease: 'linear' });
-    });
-    hits.forEach(function (t, i) { k.shake(t); burst(k, 9 + i * 3, function (j) { return j % 3 ? k.sprite('shards', 4, 44, 44, 0, '', j % 4) : spark(k, '#ffc62e', 24); }, 1.5 + i * 0.3, 520, t, { y: -0.2 }); });
-    k.flash(land - 130); k.shake(land); k.shake(land + 90); k.ring(land, 14);
-    burst(k, 20, function (i) { var s = 60 + i % 4 * 30; return i % 3 ? k.sprite('nugget', 4, s, s, 0, '', i % 4) : k.sprite('rock', 4, s * 1.3, s * 1.3, 0, '', i % 4); }, 2.9, 790, land - 10, { drop: 1.3 });
-    k.logo([[0, 0, 0.3, 0, 0], [0, 0, 1.35, 0, 1, 0.45], [0, 0, 0.94, 0, 1, 0.75], [0, 0]], 380, land - 40);
-  }, { hit: function (o, t, v) { X.clang(o, t, v * 0.9, 1050); X.boom(o, t, v * 0.6); X.noise(o, t, 0.12, v, 'bandpass', 1200); }, fx: function (o, at) { [0.2, 0.44, 0.67].forEach(function (p) { X.whoosh(o, at(p), 0.1, 0.4, 500, 2200); }); X.noise(o, at(1), 0.5, 0.8, 'lowpass', 1600, 200); X.sparkle(o, at(1), 14, 0.6, 0.6); } });
+  // a runaway mine cart full of gold comes down the tunnel straight at you, and it doesn't stop
+  add('DEN', 1400, function (k) {
+    var n = 13, cart = [];
+    glow(k, 'rgba(255,170,50,.55)', 1100, [[0, 0, 0.4, 0, 0], [0, 0, 0.7, 0, 1, 0.3], [0, 0, 1.5, 0, 1, 0.85], [0, 0, 1.8, 0, 0]], 1420, 0);
+    // timber frames rush past; the ones that start last are furthest away, so they go underneath
+    for (var i = n - 1; i >= 0; i--) (function (i) {
+      var at = -760 + i * 150, f = times2(14, function (j, t) { return [Math.sin(i) * 0.03, -0.02, 0.62 / (4 - 3.84 * t), 0, j && at + t * 900 < 1200 ? 1 : 0]; });
+      if (at + 900 > 0) k.near(k.pic('mineframe', px(k, 4.6), px(k, 4.6)), 0, f, 900, at, { ease: 'linear', gone: true });
+    })(i);
+    times(12, function (j, t) { var z = 7 - 6.3 * t; cart.push([(j % 2 ? 0.035 : -0.035) * (0.5 + t * 2), 0.1 + 0.32 / z, 0.95 / z, (j % 2 ? 1 : -1) * (1 + t * 3), 1, t * 0.8]); });
+    cart.push([0, 0.7, 2.1, 4, 1, 0.86], [0, 1.3, 5, 14, 0]);
+    k.near(k.pic('minecart', px(k, 2.5), px(k, 2.5)), 0, cart, 1440, 0, { ease: 'linear', gone: true });
+    glow(k, 'rgba(255,240,190,.9)', 500, [[0, 0.1, 0.05, 0, 0], [0, 0.12, 0.2, 0, 0.8, 0.3], [0, 0.2, 0.7, 0, 0.9, 0.8], [0, 0.4, 3.5, 0, 0]], 1300, 0);
+    [420, 700, 900, 1060, 1180].forEach(function (t) { k.shake(t); });
+    times(16, function (j, t, s) { k.near(spark(k, '#ffb12e', 34), 0, [[s * 0.4, 0.75, 0.4, s * 60, 0], [s * 0.7, 0.8, 1, s * 70, 1, 0.2], [s * (1.8 + t), 1.5, 0.8, s * 110, 0]], 260, 500 + j * 42, { ease: 'linear', gone: true }); });
+    k.logo([[0, 0, 0.2, 0, 0], [0, 0, 0.4, 0, 1, 0.1], [0, 0, 1.3, 0, 1, 0.5], [0, 0, 0.93, 0, 1, 0.75], [0, 0]], 420, 1240); k.flash(1200); k.shake(1300); k.shake(1400); k.ring(1400, 14);
+    burst(k, 34, function (i) { var s = 60 + i % 5 * 26; return k.sprite('nugget', 4, s, s, 0, '', i % 4); }, 2.9, 950, 1230, { drop: 1.1 });
+  }, { lead: 1.2, hit: X.clang, fx: function (o, at, L) { X.rumble(o, at(0), L * 0.95, 1); times(15, function (i, t) { X.clang(o, at(Math.pow(t, 0.7) * 0.86), 0.12 + t * 0.3, 380 + i % 2 * 90); }); X.noise(o, at(0.35), L * 0.5, 0.35, 'bandpass', 3800, 5200, { q: 5, a: 0.3 }); X.crash(o, at(0.92), 0.4); X.boom(o, at(0.92), 0.9); X.sparkle(o, at(0.95), 14, 0.7, 0.5); } });
 
   // an engine turns over: five pistons fire one after another, faster and faster, then all at once
   add('DET', 1330, function (k) {
