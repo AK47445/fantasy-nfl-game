@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1460, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -807,33 +807,43 @@
       });
       k.shake(fire + 40); k.shake(fire + 160);
     },
-    // the great gates of a New Orleans garden shake three times and burst open, and the light behind them is the logo
+    // a white stairway climbs through golden clouds to the gates of heaven; the clouds part, you rise up the stairs, the gates swing open and the light behind them is the logo
     NO: function (k) {
-      var land = 1420, open = 640, ink = '#0b0a08', gold = '#d3bc8d', lit = '#f3e3bd', dim = '#9c8350';
+      var land = 1760, open = 820, gold = '#d3bc8d', lit = '#f3e3bd', dim = '#a88c52', ink = '#1b150a', f = 1.35, puffs = [];
+      times(26, function (i) { var e = i % 2 ? 1 : -1; puffs.push([e * (1.7 + rnd(i) * 1.5), 0.1 + rnd(i + 9) * 1.5, 0.6 + i * 0.32, 0.55 + rnd(i + 4) * 0.35]); });
       // a fleur-de-lis, about 1 tall, its middle at 0, 0
       function lily(c, col) { path(c, col, 'M0 -.55C.16 -.34 .2 -.18 .1 .06L.05 .14L-.05 .14L-.1 .06C-.2 -.18 -.16 -.34 0 -.55Z'); path(c, col, 'M.1 .12C.12 -.1 .28 -.26 .42 -.16C.54 -.06 .46 .12 .33 .08C.4 .02 .34 -.06 .27 0C.2 .06 .2 .1 .19 .14ZM-.1 .12C-.12 -.1 -.28 -.26 -.42 -.16C-.54 -.06 -.46 .12 -.33 .08C-.4 .02 -.34 -.06 -.27 0C-.2 .06 -.2 .1 -.19 .14Z'); path(c, col, 'M-.25 .14L.25 .14L.25 .22L-.25 .22ZM-.06 .22L.06 .22L.12 .4L0 .5L-.12 .4ZM.1 .22C.12 .34 .24 .36 .28 .28L.2 .22ZM-.1 .22C-.12 .34 -.24 .36 -.28 .28L-.2 .22Z'); }
-      reveal(k, 300, land + 60, '#fff,#fff6df 30%,#ecd59c 70%,#c2a25e', 0.72, 620, { at: open + 40, ease: 'cubic-bezier(.3,.1,.3,1)' });
-      film(k, land + 80, function (c, t, W, H, m) {
-        var i, j, bang = 0, g = on(t, open, land - 40), sw = g * g * (3 - 2 * g), n = Math.max(3, Math.round(W / 0.62)), gap = W / n;
-        [60, 255, 450].forEach(function (b, q) { var a = on(t, b, b + 185); if (a && a < 1) bang += Math.sin(a * 22) * (1 - a) * (0.03 + q * 0.012); });
-        [-1, 1].forEach(function (d) {
-          // each gate turns on its hinge at the side of the screen
-          c.save(); c.translate(d * (W + 0.05), 0); c.transform(Math.max(0.001, Math.cos(sw * 1.5)), d * sw * -0.12, 0, 1 + sw * 0.28, 0, 0); c.translate(-d * (W + 0.05), 0); c.translate(d * Math.abs(bang), bang * 0.4);
-          var L = d > 0 ? 0 : -W - 0.6; c.fillStyle = '#1c1830'; c.fillRect(L, m - H - 1, W + 0.6, H * 2 + 2);
-          // night behind the bars: a moonlit garden
-          c.save(); c.beginPath(); c.rect(L, m - H - 1, W + 0.6, H * 2 + 2); c.clip(); c.fillStyle = '#2a2447'; for (i = 0; i < 7; i++) dot(c, '#2a2447', (rnd(i + (d > 0 ? 9 : 0)) * W) * d, m + H * (0.55 + rnd(i) * 0.3), 0.8); c.restore();
-          function bar(x, y, w, h) { c.fillStyle = '#000'; c.fillRect(x - w / 2 - 0.035, y - 0.035, w + 0.07, h + 0.07); c.fillStyle = gold; c.fillRect(x - w / 2, y, w, h); c.fillStyle = lit; c.fillRect(x - w / 2 + w * 0.12, y, w * 0.25, h); }
-          for (i = 0; i <= n; i++) { var x = d * (i * gap + 0.09), top = m - H * (0.62 + 0.26 * Math.pow(1 - i / n, 1.6)); if (i) { bar(x, top, 0.085, H * 3); c.save(); c.translate(x, top - 0.16); c.scale(0.62, 0.62); lily(c, '#000'); c.scale(0.86, 0.86); lily(c, gold); c.restore(); } }
-          // the rails, and a ring with a lily in it
-          [[-0.38, 0.13], [0.36, 0.13], [0.5, 0.08], [0.92, 0.16]].forEach(function (r) { c.fillStyle = '#000'; c.fillRect(L, m + H * r[0] - 0.035, W + 0.6, r[1] + 0.07); c.fillStyle = gold; c.fillRect(L, m + H * r[0], W + 0.6, r[1]); c.fillStyle = dim; c.fillRect(L, m + H * r[0] + r[1] * 0.65, W + 0.6, r[1] * 0.35); });
-          var X = d * W * 0.5, r = Math.min(0.62, W * 0.4); dot(c, '#000', X, m, r + 0.13); dot(c, gold, X, m, r + 0.09); dot(c, '#000', X, m, r - 0.03); dot(c, '#1c1830', X, m, r - 0.07); c.save(); c.translate(X, m); c.scale(r * 1.7, r * 1.7); lily(c, '#000'); c.scale(0.9, 0.9); lily(c, gold); c.restore();
-          bar(d * 0.1, m - H * 1.2, 0.17, H * 3); c.restore();
+      // a cloud: its flat bottom at y
+      function cloud(c, x, y, r) { [['#e6cd94', 0.1], ['#fffaf0', 0]].forEach(function (l) { [[-0.9, 0, 0.55], [-0.35, -0.3, 0.72], [0.4, -0.18, 0.66], [0.95, 0.06, 0.5], [0, 0.12, 0.7]].forEach(function (q) { dot(c, l[0], x + q[0] * r, y + (q[1] + l[1]) * r, q[2] * r); }); }); }
+      reveal(k, 300, land + 40, '#fff,#fffaf0 34%,#f6e6bd 72%,#e0c587', 0.8, 700, { at: open + 60, ease: 'cubic-bezier(.3,.1,.3,1)' });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, n, end = f / (1.25 * Math.max(W / 0.95, H + Math.abs(m))), p = on(t, 0, land), d = 7.6 * Math.pow(end / 7.6, Math.pow(p, 1.25)), S = f / d, sw = ease(on(t, open, open + 520)), part = out(on(t, 60, 620));
+        sky(c, W, H, m, ['#6f5522', '#d3b571', '#f8ebc8']);
+        for (i = 0; i < 14; i++) { var a = i * 0.4488 + t / 4200; poly(c, 'rgba(255,248,224,.38)', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.2) * 12, Math.sin(a + 0.2) * 12]]); }
+        dot(c, 'rgba(255,250,235,.6)', 0, -0.2 * S, 2.3 * S); cloud(c, -2 * S, 1 * S, 1.1 * S); cloud(c, 2 * S, 1 * S, 1.1 * S);
+        // the gate, its middle at 0, 0: behind it the light, then two leaves on their hinges, then the pillars
+        c.save(); c.scale(S, S);
+        function arch() { c.beginPath(); c.moveTo(-1, 1.02); c.lineTo(-1, -0.75); c.bezierCurveTo(-1, -1.75, 1, -1.75, 1, -0.75); c.lineTo(1, 1.02); c.closePath(); }
+        c.globalCompositeOperation = 'destination-out'; arch(); c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - on(sw, 0, 0.3); if (sw < 0.3) { c.fillStyle = '#fff8e6'; arch(); c.fill(); } c.globalAlpha = 1;
+        c.save(); arch(); if (sw < 0.4) c.clip();
+        if (sw < 1) [-1, 1].forEach(function (e) {
+          c.save(); c.translate(e, 0); c.transform(Math.max(0.001, Math.cos(sw * 1.5)), e * sw * -0.1, 0, 1 + sw * 0.16, 0, 0); c.translate(-e, 0);
+          function bar(x, y, w, h) { c.fillStyle = ink; c.fillRect(x - 0.02, y - 0.02, w + 0.04, h + 0.04); c.fillStyle = gold; c.fillRect(x, y, w, h); }
+          for (i = 0; i < 6; i++) { bar(e * (0.04 + i * 0.19) - 0.025, -1.6 + i * i * 0.022, 0.05, 2.7); }
+          [-0.6, 0.45, 0.92].forEach(function (y) { bar(e > 0 ? 0 : -1, y, 1, 0.08); });
+          dot(c, ink, e * 0.5, -0.05, 0.36); dot(c, gold, e * 0.5, -0.05, 0.335); dot(c, '#fff8e6', e * 0.5, -0.05, 0.27); c.save(); c.translate(e * 0.5, -0.05); c.scale(0.46, 0.46); lily(c, ink); c.restore(); c.restore();
         });
-        // the lock, until it breaks
-        if (t < open + 260) { var f = on(t, open - 20, open + 260); c.save(); c.translate(bang * 2 + f * 0.6, m + 0.08 + f * f * (H + 1.5) - Math.sin(f * 3.14) * 0.3); c.rotate(f * 2.4 + bang * 3); c.strokeStyle = '#000'; c.lineWidth = 0.17; c.beginPath(); c.arc(0, -0.2, 0.17, 3.14, 0); c.stroke(); c.strokeStyle = lit; c.lineWidth = 0.09; c.stroke(); poly(c, '#000', [[-0.33, -0.23], [0.33, -0.23], [0.33, 0.33], [-0.33, 0.33]]); poly(c, gold, [[-0.28, -0.18], [0.28, -0.18], [0.28, 0.28], [-0.28, 0.28]]); poly(c, dim, [[-0.28, 0.16], [0.28, 0.16], [0.28, 0.28], [-0.28, 0.28]]); dot(c, '#000', 0, -0.02, 0.07); poly(c, '#000', [[-0.035, 0], [0.035, 0], [0.055, 0.16], [-0.055, 0.16]]); c.restore(); }
+        c.restore(); c.strokeStyle = ink; c.lineWidth = 0.2; arch(); c.stroke(); c.strokeStyle = gold; c.lineWidth = 0.14; c.stroke(); c.strokeStyle = lit; c.lineWidth = 0.04; c.stroke();
+        [-1, 1].forEach(function (e) { poly(c, ink, [[e * 1.02, -0.95], [e * 1.46, -0.95], [e * 1.46, 1.1], [e * 1.02, 1.1]]); poly(c, '#fffaf0', [[e * 1.06, -0.9], [e * 1.42, -0.9], [e * 1.42, 1.1], [e * 1.06, 1.1]]); poly(c, '#e6cd94', [[e * 1.3, -0.9], [e * 1.42, -0.9], [e * 1.42, 1.1], [e * 1.3, 1.1]]); poly(c, ink, [[e * 0.96, -1.1], [e * 1.52, -1.1], [e * 1.52, -0.9], [e * 0.96, -0.9]]); poly(c, gold, [[e * 1, -1.06], [e * 1.48, -1.06], [e * 1.48, -0.94], [e * 1, -0.94]]); c.save(); c.translate(e * 1.24, -1.42); c.scale(0.66, 0.66); lily(c, ink); c.scale(0.86, 0.86); lily(c, gold); c.restore(); });
+        c.save(); c.translate(0, -1.86); lily(c, ink); c.scale(0.88, 0.88); lily(c, gold); c.restore(); c.restore();
+        // the stairs, from the gate down to you
+        for (n = 0; n < 24; n++) { var z = d - n * 0.36, z2 = z + 0.36, y = 1.02 + n * 0.17, q = f / z, q2 = f / z2; if (z < 0.12) break; if (n) poly(c, n % 2 ? '#fffdf6' : '#fff6e0', [[-1.5 * q2, y * q2], [1.5 * q2, y * q2], [1.5 * q, y * q], [-1.5 * q, y * q]]); poly(c, '#e3c98c', [[-1.5 * q, y * q], [1.5 * q, y * q], [1.5 * q, (y + 0.17) * q], [-1.5 * q, (y + 0.17) * q]]); poly(c, dim, [[-1.5 * q, (y + 0.14) * q], [1.5 * q, (y + 0.14) * q], [1.5 * q, (y + 0.17) * q], [-1.5 * q, (y + 0.17) * q]]); }
+        // clouds along the stairs, far ones first; they start in the middle and part
+        var away = Math.pow(on(t, open + 60, land - 120), 1.5);
+        puffs.slice().reverse().forEach(function (u) { var z = u[2] - (7.6 - d); if (z < 0.25 || away === 1) return; var q = f / z; cloud(c, (u[0] * mix(0.15, 1, part) + (u[0] < 0 ? -4 : 4) * away) * q, (1 + (d - z) * 0.47 + u[1] * 0.5 - (1 - part) * 0.7) * q, u[3] * q * mix(1.5, 1, part)); });
+        [-1, 1].forEach(function (e) { for (i = 0; i < 3; i++) cloud(c, e * mix(0.5 + i * 0.9, W + 1.6 + i * 0.4, part) + e * away * 3, m + (i - 1) * H * 0.75, 1.5); });
         wake(c, t, W, H, m);
       });
-      [60, 255, 450, open].forEach(k.shake);
     },
     // a giant walks through from left to right: only the legs fit on screen, every step shakes it, and the logo drops in behind
     NYG: function (k) {
