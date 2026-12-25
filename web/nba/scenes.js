@@ -555,22 +555,20 @@
   }, { hit: X.boom, lead: 1.5, fx: function (o, at, L) { X.whoosh(o, at(0.1), L * 0.28, 0.5, 2400, 500); X.clang(o, at(0.386), 0.7, 900); [[45, 0.3], [57, 0.22], [64, 0.16]].forEach(function (n) { X.note(o, at(0.42), X.hz(n[0]) * 0.5, 0.18, n[1], { type: 'sawtooth', to: X.hz(n[0]), lp: [500, 4000], hold: 1 }); X.note(o, at(0.42) + 0.18, X.hz(n[0]), L * 0.44, n[1], { type: 'sawtooth', hold: 1, vib: [9, 0.006], lp: [3500, 1500] }); }); X.noise(o, at(0.42), L * 0.55, 0.25, 'highpass', 3000, 6000, { a: 0.1 }); } });
 
   // a spur's rowel rolls out throwing sparks, saws straight across a steel door, and the halves drop away from the logo
-  add('SA', 1380, function (k) {
-    var land = 1380, W = innerWidth / 2 / k.unit, cut = 420, T = 560, tall = innerHeight / k.zoom, mid = (innerHeight / 2 - k.top) / k.unit, high = k.top / k.zoom, r = px(k, 1.7), plate = 'background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(100deg,#23272c,#5a626b 30%,#30353b 52%,#6b747e 75%,#22262b);border:0 solid #c4ced4;';
+  add('SA', 1160, function (k) {
+    var land = 1160, W = innerWidth / 2 / k.unit, cut = 200, T = 560, tall = innerHeight / k.zoom, mid = (innerHeight / 2 - k.top) / k.unit, high = k.top / k.zoom, r = px(k, 1.7), plate = 'background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(100deg,#23272c,#5a626b 30%,#30353b 52%,#6b747e 75%,#22262b);border:0 solid #c4ced4;';
     [-1, 1].forEach(function (s) {
       var h = s < 0 ? high : tall - high, d = k.box(innerWidth * 1.04 / k.zoom, h, plate + 'border-' + (s < 0 ? 'bottom' : 'top') + '-width:4px'), y = s * h * k.zoom / 2 / k.unit;
-      k.near(d, 0, [[0, y, 1, 0, 0], [0, y, 1, 0, 1, 0.14], [0, y, 1, 0, 1, 0.61], [0, y + s * 0.07, 1, s * 0.5, 1, 0.67], [0, y + s * (h * k.zoom / k.unit + 1.2), 1, s * 11]], 1620, 0, { under: true, ease: 'linear', gone: true });
+      k.near(d, 0, [[0, y, 1, 0, 0], [0, y, 1, 0, 1, 0.1], [0, y, 1, 0, 1, 0.55], [0, y + s * 0.07, 1, s * 0.5, 1, 0.62], [0, y + s * (h * k.zoom / k.unit + 1.2), 1, s * 11]], 1400, 0, { under: true, ease: 'linear', gone: true });
     });
     // the cut glows from edge to edge right behind the wheel
     k.raw(k.box(innerWidth * 1.04 / k.zoom, 11, 'transform-origin:0 50%;background:linear-gradient(#ff8a2a,#fff 50%,#ff8a2a);box-shadow:0 0 24px 6px rgba(255,130,40,.85)'), 0, 0, [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.62 }, { transform: 'scaleX(1) scaleY(2)', opacity: 1, offset: 0.9 }, { transform: 'scaleX(1) scaleY(0)', opacity: 0 }], T + 260, cut, { under: true });
-    // first a warm-up pass low and far off, then the cut
-    k.near(k.pic('rowel', r, r), 0, [[W + 1, 1.1, 0.45, 0], [-W - 1, 1.1, 0.45, -900]], 420, 0, { ease: 'linear', gone: true });
     k.near(k.pic('rowel', r, r), 0, [[-W - 1.1, 0, 1, 0], [W + 1.1, 0, 1.1, 1300]], T, cut - 20, { ease: 'linear', gone: true });
     times(44, function (i, t) { var x = -W + t * W * 2, a = -3 + i % 6 * 0.24, d = 0.8 + i % 4 * 0.35; k.near(spark(k, i % 3 ? '#ff9a2e' : '#ffd36b', 30), 0, [[x, 0, 1, a * 57.3 + 90], [x + Math.cos(a) * d, Math.sin(a) * d * 0.9 - 0.1, 0.9, a * 57.3 + 90, 1, 0.5], [x + Math.cos(a) * d * 1.4, 0.5, 0.3, a * 57.3 + 30, 0]], 330, cut + 45 + t * (T - 110), { ease: OUT, gone: true }); });
-    [cut + 60, cut + 240, cut + 420, 1085].forEach(k.shake); k.shake(land); k.ring(land, 14);
+    [cut + 60, cut + 240, cut + 420, 865].forEach(k.shake); k.shake(land); k.ring(land, 14);
     k.near(k.pic('rowel', r, r), 0, [[0, 0, 0.4, 0, 0], [0, 0, 1.5, 200, 0.9, 0.35], [0, 0, 3.4, 420, 0]], 560, land - 110, { under: true, ease: OUT });
     k.logo([[0, 0, 0.5, -300, 0], [0, 0, 0.7, -200, 1, 0.15], [0, 0, 1.3, 14, 1, 0.65], [0, 0, 0.95, 0, 1, 0.84], [0, 0]], 480, land - 220);
-  }, { hit: function () {}, lead: 1.6, fx: function (o, at, L) { times(6, function (i) { X.clang(o, at(0.02 + i * 0.045), 0.16, 2300 + i % 3 * 260); }); X.note(o, at(0.32), 1450, L * 0.4, 0.16, { type: 'sawtooth', a: 0.05, to: 2300, vib: [55, 0.05], hold: 1 }); X.noise(o, at(0.32), L * 0.4, 0.6, 'bandpass', 3800, 5600, { q: 3, a: 0.05, pan: [-0.9, 0.9] }); X.sizzle(o, at(0.34), L * 0.5, 0.3); X.clang(o, at(0.78), 0.7, 240); X.boom(o, at(0.79), 0.8); } });
+  }, { hit: function () {}, lead: 1.6, fx: function (o, at, L) { X.note(o, at(0.18), 1450, L * 0.48, 0.16, { type: 'sawtooth', a: 0.05, to: 2300, vib: [55, 0.05], hold: 1 }); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 3800, 5600, { q: 3, a: 0.05, pan: [-0.9, 0.9] }); X.sizzle(o, at(0.2), L * 0.6, 0.3); X.clang(o, at(0.745), 0.7, 240); X.boom(o, at(0.755), 0.8); } });
 
   // the ground shakes in ripples, step by step; an eye snaps open; and three claws tear the dark apart
   add('TOR', 1500, function (k) {
