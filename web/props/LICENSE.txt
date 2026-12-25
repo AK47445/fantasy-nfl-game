@@ -3,5 +3,5 @@ fighter, fireball, flask, gate, gbrand, gjallar, glare, goldleaf, goldpan, grizz
 ladle, lasso, lava, leather, molten, moon, nugget, oldbell, oldglory, perch, plume, powder, puff, redbird, rift,
 rock, rubble, scope, shards, silverlion, sledge, storm, strike1, strike2, swell, tigerface, titanfire, titanfist,
 titanlit, twister, whitestar and workboot were drawn for this game.
-So were the NBA ones: arrow, bull, card, checker, coin, crown, curtain, desert, hawk, howl, minecart, mineframe, paw,
+So were the NBA ones: arrow, bull, card, checker, coin, crown, curtain, desert, hawk, howl, minecart, mineframe,
 pelican, racecar, rapier, raptoreye, rocket, rowel, runes, shield, shoe, slot, sunrays and wheel.

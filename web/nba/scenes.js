@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shield', 'shoe', 'slot', 'sunrays', 'wheel', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'bull', 'card', 'checker', 'coin', 'crown', 'curtain', 'desert', 'hawk', 'howl', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'shield', 'shoe', 'slot', 'sunrays', 'wheel', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -490,34 +490,41 @@
     k.logo([[0, 0, 0.2, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 190);
   }, { hit: function () {}, lead: 2, fx: function (o, at, L) { times(26, function (i, t) { X.snare(o, at(0.02 + t * 0.76), 0.12 + t * 0.3); }); X.whoosh(o, at(0.12), 0.4, 0.3, 400, 1200, [-0.8, 0.8]); X.whoosh(o, at(0.45), 0.4, 0.3, 400, 1200, [0.8, -0.8]); X.noise(o, at(0.8), 0.3, 0.8, 'bandpass', 700, 2600, { a: 0.1 }); X.crash(o, at(0.8), 0.5); } });
 
-  // something is on the other side of the glass: a grizzly's paw slams it, again, and again, and the last one blacks out the screen
-  add('MEM', 1520, function (k) {
-    var land = 1520, paw = img('paw'), slams = [[-0.42, -0.36, 160, 0.42, -0.35], [0.46, 0.1, 430, 0.5, 0.3], [-0.3, 0.42, 690, 0.56, -0.2]], last = 960, drag = 1200;
-    film(k, land + 60, function (c, t, W, H, m) {
-      var up = out(on(t, 0, 120)), i, j, a, g = c.createRadialGradient(0, m, 0, 0, m, Math.hypot(W, H)), span = Math.min(W * 2, H * 1.7);
-      g.addColorStop(0, '#a9c4ea'); g.addColorStop(0.5, '#4c69a6'); g.addColorStop(1, '#0f1b40'); c.globalAlpha = up * (1 - on(t, land - 40, land + 60)); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
-      // fog, and black pines behind it
-      c.fillStyle = 'rgba(12,20,48,.55)'; for (i = 0; i < 15; i++) { a = -W * 1.05 + i * W * 0.15; var th = H * (0.8 + rnd(i) * 0.9), tw = th * 0.2; c.beginPath(); c.moveTo(a, m + H - th); for (j = 1; j <= 5; j++) { c.lineTo(a + tw * j / 5, m + H - th * (1 - j / 5.2)); c.lineTo(a + tw * (j / 5 - 0.09), m + H - th * (1 - j / 5.2)); } c.lineTo(a - tw * 0.91, m + H + 0.2); for (j = 5; j >= 1; j--) { c.lineTo(a - tw * (j / 5 - 0.09), m + H - th * (1 - j / 5.2)); c.lineTo(a - tw * j / 5, m + H - th * (1 - j / 5.2)); } c.fill(); }
-      if (t < last) slams.concat([[0, 0, last, 1.4, 0]]).forEach(function (s, n) {
-        var x = s[0] * W, y = m + s[1] * H, z = span * s[3], q = on(t, s[2] - 130, s[2]), age = t - s[2]; if (!q) return;
-        // cracks run out from where it hit
-        if (age > 0) for (i = 0; i < 12; i++) { a = i * 0.5236 + rnd(i + n * 20) * 0.4; var len = z * (0.65 + rnd(i * 3 + n) * 0.9) * out(on(age, 0, 90)); for (var pass = 0; pass < 2; pass++) { c.strokeStyle = pass ? 'rgba(255,255,255,.95)' : 'rgba(10,20,50,.5)'; c.lineWidth = pass ? 0.022 : 0.05; c.beginPath(); c.moveTo(x + Math.cos(a) * z * 0.3, y + Math.sin(a) * z * 0.3); for (j = 1; j <= 5; j++) { var b = a + (rnd(i * 9 + j + n * 31) - 0.5) * 0.35; c.lineTo(x + Math.cos(b) * (z * 0.3 + len * j / 5), y + Math.sin(b) * (z * 0.3 + len * j / 5)); } c.stroke(); } }
-        if (n === 3) return;
-        var off = on(age, 170, 330), scale = (0.25 + 0.75 * q * q) * (1 + 0.1 * Math.sin(on(age, 0, 120) * 3.14)) * (1 - off * 0.45), fog = q === 1 ? 1 - off : q; put(c, paw, 1, 0, x, y, z * scale * 1.25, s[4], fog);
-        if (off) { c.save(); c.globalAlpha *= 0.33 * off; put(c, paw, 1, 0, x, y, z * 1.15, s[4], 1); c.restore(); } // the print it leaves
-      });
-      // the last slam, bigger than the screen, then it drags its claws down and off
-      var q = on(t, last - 150, last); if (!q) return; var full = Math.max(W * 2 * 1.65, H * 2 * 1.25), slide = Math.pow(on(t, drag, land - 30), 2), sag = on(t, last, drag) * 0.12;
-      var y0 = m + H * 0.05 + sag + slide * H * 3.4, sc = (0.2 + 0.8 * q * q) * (1 + 0.07 * Math.sin(on(t, last, last + 130) * 3.14));
-      if (t > last) { c.fillStyle = '#05060c'; c.fillRect(-W, m - H - 0.3, W * 2, H * 2 + 0.6); }
-      // light comes in through the gouges
-      if (slide) for (i = 0; i < 5; i++) { a = (i - 2) * full * 0.149; var top = m - H * 1.1, bot = y0 - full * 0.36; if (bot > top) { g = c.createLinearGradient(a - 0.2, 0, a + 0.2, 0); g.addColorStop(0, 'rgba(93,118,169,0)'); g.addColorStop(0.35, '#7fa3e6'); g.addColorStop(0.5, '#fff'); g.addColorStop(0.65, '#7fa3e6'); g.addColorStop(1, 'rgba(93,118,169,0)'); c.fillStyle = g; var wd = 0.09 + slide * 0.4; c.beginPath(); c.moveTo(a - wd * 0.6, top); c.lineTo(a + wd, top); c.lineTo(a + wd * 1.1, bot); c.lineTo(a, bot + 0.6); c.lineTo(a - wd, bot); c.fill(); } }
-      put(c, paw, 1, 0, 0, y0, full * sc, Math.sin(t / 30) * 0.008, 1);
+  // a black grizzly charges at you through a blizzard, jumps, and its face is the logo
+  add('MEM', 1600, function (k) {
+    var land = 1600, jump = 1230, L = k.size / k.unit, end = 4.8, head;
+    film(k, land + 80, function (c, t, W, H, m) {
+      if (!head) head = flat(k.mark); if (!head) return;
+      var D = Math.hypot(W, H), i, j, g, hz = m - H * 0.16, a = 1 - on(t, land - 20, land + 80), q = on(t, 0, jump), leap = on(t, jump, land - 90);
+      // z: how far away it is. It comes in bounds.
+      var beat = 205, step = t / beat, hop = Math.abs(Math.sin(step * 3.14)), z = 4.6 * Math.pow(1 - q, 1.15) + 1 - 0.12 * hop * (1 - q), s = 1.55 / z * Math.min(1, W / 1.7) * L, low = hz + (m + H * 0.86 - hz) / z, dark = '#151d2e';
+      c.globalAlpha = on(t, 0, 110) * a; g = c.createLinearGradient(0, m - H, 0, m + H); g.addColorStop(0, '#6f8fbd'); g.addColorStop(0.42, '#dbe7f7'); g.addColorStop(0.45, '#b9cce8'); g.addColorStop(1, '#5d7bb0'); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // a wood on either side, streaming past
+      for (i = 13; i >= 0; i--) { var far = (i * 0.62 + 14 - t / 210) % 8.7 + 0.45, side = i % 2 ? 1 : -1, x = side * (2.5 + rnd(i) * 2) / far, h = 7.5 / far, y = hz + H * 0.95 / far, pale = Math.min(0.85, far * 0.13); if (Math.abs(x) > W + h * 0.3) continue; c.fillStyle = 'rgb(' + [20 + pale * 170, 34 + pale * 175, 62 + pale * 165].map(Math.round) + ')'; for (j = 0; j < 4; j++) { c.beginPath(); c.moveTo(x, y - h * (1 - j * 0.16)); c.lineTo(x + h * (0.09 + j * 0.05), y - h * (0.62 - j * 0.17)); c.lineTo(x - h * (0.09 + j * 0.05), y - h * (0.62 - j * 0.17)); c.fill(); } c.fillRect(x - h * 0.025, y - h * 0.15, h * 0.05, h * 0.17); }
+      function snow(n, seed, big) { c.fillStyle = '#fff'; for (var i = 0; i < n; i++) { var p = (rnd(i + seed) + t / (420 + rnd(i) * 300)) % 1, a = i * 2.4 + seed, r = 0.15 + p * p * D * 1.25, x = Math.cos(a) * r - p * 0.8, y = Math.sin(a) * r, w = big * (0.3 + p * 1.5); c.save(); c.globalAlpha *= Math.min(1, p * 4) * 0.9; c.translate(x, y); c.rotate(Math.atan2(y, x - 0.6)); c.beginPath(); c.ellipse(0, 0, w * 2.6, w, 0, 0, 7); c.fill(); c.restore(); } }
+      snow(70, 3, 0.022);
+      if (!leap) {
+        // the bear: legs reaching in turn, the hump of its back, and its head low in front
+        var cy = low - s * (1.02 + 0.2 * hop), sway = Math.sin(step * 3.14) * s * 0.05; c.fillStyle = 'rgba(20,35,75,.35)'; c.beginPath(); c.ellipse(0, low, s * 0.95, s * 0.14, 0, 0, 7); c.fill();
+        // snow thrown up by each step
+        for (i = 0; i < 3; i++) { var n = Math.floor(step) - i, age = step - n - 0.5; if (n < 0 || age < 0) continue; for (j = 0; j < 12; j++) { var u = age / 1.6; if (u > 1) continue; g = (n % 2 ? 1 : -1) * s * 0.42; c.fillStyle = 'rgba(255,255,255,' + 0.85 * (1 - u) + ')'; c.beginPath(); c.arc(g + (rnd(j + n) - 0.5) * s * 2.6 * u + g * u, low - Math.sin(u * 3.14) * s * (0.3 + rnd(j * 3 + n) * 0.7), s * (0.05 + 0.12 * u), 0, 7); c.fill(); } }
+        c.fillStyle = '#26334d'; c.beginPath(); c.ellipse(sway, cy - s * 0.14, s * 0.66, s * 0.62, 0, 0, 7); c.fill();
+        [-1, 1].forEach(function (d) {
+          var lift = Math.max(0, Math.sin(step * 3.14 + (d > 0 ? 0 : 1.2))) * 0.42, fx = d * s * (0.42 + lift * 0.16), fy = low - lift * s * 0.75, big = s * (0.2 + lift * 0.1);
+          c.fillStyle = dark; c.beginPath(); c.moveTo(d * s * 0.62, cy - s * 0.05); c.quadraticCurveTo(d * s * 0.74, (cy + fy) / 2, fx + d * big * 0.95, fy - big * 0.3); c.lineTo(fx - d * big * 0.95, fy - big * 0.3); c.quadraticCurveTo(d * s * 0.2, (cy + fy) / 2, d * s * 0.1, cy); c.fill(); c.beginPath(); c.ellipse(fx, fy - big * 0.4, big * 1.05, big * 0.72, 0, 0, 7); c.fill();
+          c.fillStyle = '#e9eef8'; for (j = -2; j < 3; j++) { c.beginPath(); c.moveTo(fx + j * big * 0.36 - big * 0.08, fy - big * 0.12); c.lineTo(fx + j * big * 0.36 + big * 0.08, fy - big * 0.12); c.lineTo(fx + j * big * 0.38, fy + big * 0.28); c.fill(); }
+        });
+        c.save(); c.translate(sway, cy + s * 0.1 + hop * s * 0.05); c.rotate(Math.sin(step * 3.14) * 0.06); c.drawImage(head, -s * 0.62, -s * 0.62, s * 1.24, s * 1.24); eyes(s * 1.24); c.restore();
+      }
+      function eyes(w) { [-1, 1].forEach(function (d) { var g = c.createRadialGradient(d * w * 0.112, -w * 0.098, 0, d * w * 0.112, -w * 0.098, w * 0.13); g.addColorStop(0, 'rgba(255,190,40,.75)'); g.addColorStop(1, 'rgba(255,150,0,0)'); c.fillStyle = g; c.fillRect(-w * 0.3, -w * 0.25, w * 0.6, w * 0.3); c.fillStyle = '#ffcf3a'; c.beginPath(); c.moveTo(d * w * 0.06, -w * 0.078); c.lineTo(d * w * 0.165, -w * 0.12); c.quadraticCurveTo(d * w * 0.15, -w * 0.068, d * w * 0.06, -w * 0.078); c.fill(); }); }
+      snow(60, 90, 0.034);
+      // the jump: nothing but its head, until the screen is black
+      if (leap) { var e = Math.pow(leap, 1.7), s0 = 1.55 * Math.min(1, W / 1.7) * L * 1.24, w = s0 + (end * L - s0) * e, y0 = low - s * 0.92; c.save(); c.translate(0, y0 * (1 - out(leap))); c.rotate(Math.sin(leap * 6) * 0.05); c.drawImage(head, -w / 2, -w / 2, w, w); eyes(w); c.restore(); var shut = on(t, land - 210, land - 110); if (shut) { c.globalAlpha = shut * a; c.fillStyle = '#000'; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4); eyes(w); } }
     }, { under: true });
-    slams.forEach(function (s) { k.shake(s[2]); }); [last, last + 90, drag + 60, drag + 160].forEach(k.shake); k.flash(land - 150); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.6, 0, 1, 0.1], [0, 0, 1.45, 0, 1, 0.55], [0, 0, 0.93, 0, 1, 0.8], [0, 0]], 380, land - 170);
-    burst(k, 26, function (i) { var s = 18 + i % 4 * 13; return k.box(s, s * 1.4, 'clip-path:polygon(' + (i % 2 ? '40% 0,100% 60%,0 100%' : '0 10%,100% 0,60% 100%') + ');background:linear-gradient(130deg,#fff,rgba(160,195,255,.6) 50%,#12173f)'); }, 3, 740, land - 60);
-  }, { hit: function () {}, animal: ['grizzly', 0.6], fx: function (o, at, L) { X.noise(o, at(0), L, 0.14, 'bandpass', 300, 200); [160, 430, 690].forEach(function (t, i) { X.boom(o, at(t / 1520), 0.6 + i * 0.12); X.kick(o, at(t / 1520), 1); X.glass(o, at(t / 1520), 0.35 + i * 0.12); }); X.blast(o, at(960 / 1520), 0.9); X.boom(o, at(960 / 1520), 1); X.glass(o, at(960 / 1520), 0.6); times(3, function (i) { X.slash(o, at((1215 + i * 45) / 1520), 0.7, i * 0.4 - 0.4); }); X.boom(o, at(1), 0.6); } });
+    [310, 510, 720, 920, 1120, 1230].forEach(k.shake); k.flash(land - 130); k.shake(land); k.shake(land + 90); k.ring(land, 14);
+    k.logo([[0, 0, end, 0, 0], [0, 0, end, 0, 1, 0.22], [0, 0, 0.9, 0, 1, 0.72], [0, 0]], 340, land - 120);
+    burst(k, 26, function (i) { var s = 12 + i % 4 * 9; return k.box(s, s, 'border-radius:50%;background:' + ['#fff', '#cfe0ff', '#5d76a9'][i % 3]); }, 3, 740, land);
+  }, { hit: X.boom, animal: ['grizzly', 0.72], fx: function (o, at, L) { X.noise(o, at(0), L, 0.4, 'bandpass', 500, 1500, { a: L * 0.3 }); times(6, function (i) { var p = (103 + i * 205) / 1600; X.boom(o, at(p), 0.22 + i * 0.1); X.step(o, at(p), 0.3 + i * 0.1); X.noise(o, at(p), 0.12, 0.2 + i * 0.07, 'highpass', 1800); }); X.whoosh(o, at(0.77), L * 0.18, 0.8, 1600, 200); } });
 
   // a Miami night drive: straight down a neon road between the palms, into a huge sunset that burns up the whole screen
   add('MIA', 1520, function (k) {
