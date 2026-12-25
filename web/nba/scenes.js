@@ -790,8 +790,8 @@
   }, { hit: function () {}, lead: 1.6, fx: function (o, at, L) { X.note(o, at(0.18), 1450, L * 0.48, 0.16, { type: 'sawtooth', a: 0.05, to: 2300, vib: [55, 0.05], hold: 1 }); X.noise(o, at(0.18), L * 0.48, 0.6, 'bandpass', 3800, 5600, { q: 3, a: 0.05, pan: [-0.9, 0.9] }); X.sizzle(o, at(0.2), L * 0.6, 0.3); X.clang(o, at(0.745), 0.7, 240); X.boom(o, at(0.755), 0.8); } });
 
   // the ground shakes in ripples, step by step; an eye snaps open and comes closer until it is the whole screen; and three claws tear through it
-  add('TOR', 1660, function (k) {
-    var land = 1660, steps = [60, 260, 460], open = 580, near = 900, rip = 1330, B = px(k, 7), low = (innerHeight - k.top) / k.unit, y = Math.min(low * 0.5, 1.1), W = innerWidth / 2 / k.unit, H = innerHeight / 2 / k.unit, m = (innerHeight / 2 - k.top) / k.unit;
+  add('TOR', 1800, function (k) {
+    var land = 1800, steps = [60, 260, 460], open = 580, near = 900, rip = 1300, B = px(k, 7), low = (innerHeight - k.top) / k.unit, y = Math.min(low * 0.5, 1.1), W = innerWidth / 2 / k.unit, H = innerHeight / 2 / k.unit, m = (innerHeight / 2 - k.top) / k.unit;
     glow(k, 'rgba(206,17,65,.55)', 1400, [[0, 0, 0.5, 0, 0], [0, 0, 0.7, 0, 0.6, 0.4], [0, 0, 1.2, 0, 1, 0.8], [0, 0, 1.5, 0, 0]], 1690, 0);
     // rings in a puddle, bigger with each step
     steps.forEach(function (t, n) { k.shake(t); times(3, function (i) { k.near(k.box(px(k, 1.7), px(k, 0.5), 'border-radius:50%;border:' + (4 + n * 2) + 'px solid rgba(255,190,190,.85)'), 0, [[0, y, 0.15, 0, 0], [0, y, 0.6 + n * 0.25, 0, 0.9, 0.25], [0, y, 2.2 + n * 0.9, 0, 0]], 430, t + i * 70, { ease: 'ease-out', gone: true }); }); });
@@ -801,18 +801,21 @@
     e.animate([[0, 0], [1.08, u(open + 90)], [1, u(open + 130)], [1, u(near - 90)], [0.1, u(near - 45)], [1, u(near)], [1, 1]].map(function (p) { return { transform: 'scaleY(' + p[0] + ')', offset: p[1] }; }), { duration: ms, delay: open, fill: 'both' });
     k.near(eye, 0, [[0, 0, 1 / z, 0, 0], [0, 0, 1 / z, 0, 1, 0.01], [0.12, 0, 1.03 / z, 0, 1, u(open + 180)], [-0.12, 0, 1.06 / z, 0, 1, u(near - 60)], [0, 0, 1.15 / z, 0, 1, u(near)], [0, m * 0.6, 0.72, -3, 1, u(near + 170)], [0, m, 1, 0, 1, u(near + 270)], [0.05, m, 1.04, 0, 1, u(rip)], [0, m, 1.12, 0, 1, 0.99], [0, m, 1.12, 0, 0]], ms, open, { ease: 'linear', gone: true });
     k.shake(near + 180); k.shake(near + 270);
-    // three tears, wide in the middle, drawn top right to bottom left, then pulled open
+    // three slashes through the eye, and the logo is right there behind them. Then the skin gives way.
+    var ms2 = land + 160 - rip;
     [1, 0].forEach(function (edge) {
       times(3, function (i) {
-        function tear(to, w) { var a = [], b = []; times(13, function (j, t) { var q = Math.min(t, to), x = 72 - q * 44 + (i - 1) * 13 + Math.sin(q * 3.14) * 5, v = 16 + q * 66 + Math.abs(i - 1) * (0.5 - q) * 8, s = w * Math.pow(Math.sin(Math.min(q + 0.02, 1) * 3.1), 0.8) * (j % 2 ? 1 : 0.84); a.push((x - s).toFixed(2) + '% ' + (v - s * 0.4).toFixed(2) + '%'); b.unshift((x + s).toFixed(2) + '% ' + (v + s * 0.4).toFixed(2) + '%'); }); return 'polygon(' + a.concat(b).join() + ')'; }
-        var w = edge ? 3.7 : 3, at = rip + i * 26, ms = land - at, d = k.box(B, B, 'background:' + (edge ? '#fff' : '#0b0206'));
-        k.raw(d, 0, 0, [{ clipPath: tear(0, w), opacity: 1 }, { clipPath: tear(1, w), opacity: 1, offset: 130 / ms }, { clipPath: tear(1, w * 1.15), opacity: 1, offset: 0.8 }, { clipPath: tear(1, w * 2.6), opacity: 1, offset: 0.985 }, { clipPath: tear(1, w * 2.6), opacity: 0 }], ms, at);
+        function tear(to, w) { var a = [], b = []; times(13, function (j, t) { var q = Math.min(t, to), x = 63 - q * 26 + (i - 1) * 9.5 + Math.sin(q * 3.14) * 3, v = 14 + q * 72 + Math.abs(i - 1) * (0.5 - q) * 8, s = w * Math.pow(Math.sin(Math.min(q + 0.02, 1) * 3.1), 0.8) * (j % 2 ? 1 : 0.86); a.push((x - s).toFixed(2) + '% ' + (v - s * 0.3).toFixed(2) + '%'); b.unshift((x + s).toFixed(2) + '% ' + (v + s * 0.3).toFixed(2) + '%'); }); return 'polygon(' + a.concat(b).join() + ')'; }
+        var w = edge ? 4 : 3.5, at = i * 60, d = k.box(B, B, 'background:' + (edge ? '#fff' : 'radial-gradient(circle,#3a0412,#0b0206 40%)'));
+        if (!edge) { // the same logo, exactly where the real one takes over
+          var L = k.mark.cloneNode(); L.removeAttribute('id'); L.style.cssText = 'position:absolute;left:50%;top:50%;width:' + k.size * 2.2 * k.zoom + 'px;height:' + k.size * 2.2 * k.zoom + 'px;transform:translate(-50%,-50%);object-fit:contain;opacity:1;animation:none'; d.appendChild(L); L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: land, fill: 'both' }); }
+        k.raw(d, 0, 0, [{ clipPath: tear(0, w), opacity: 1 }, { clipPath: tear(0, w), opacity: 1, offset: (at + 1) / ms2 }, { clipPath: tear(1, w), opacity: 1, offset: (at + 110) / ms2 }, { clipPath: tear(1, w * 1.18), opacity: 1, offset: 0.62 }, { clipPath: tear(1, 60), opacity: 1, offset: 0.76 }, { clipPath: tear(1, 60), opacity: edge ? 0 : 1, offset: 0.78 }, { clipPath: tear(1, 60), opacity: 0 }], ms2, rip);
       });
     });
-    k.shake(rip + 60); k.shake(rip + 160); k.flash(land - 130); k.shake(land); k.ring(land, 14);
+    [40, 100, 160].forEach(function (d) { k.shake(rip + d); }); k.shake(land); k.ring(land, 14);
     burst(k, 24, function (i) { var s = 18 + i % 4 * 9; return k.box(s, s * 1.4, 'clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%);background:' + ['#ce1141', '#ff9a2e', '#d5d7d9'][i % 3]); }, 2.7, 760, land - 40);
-    k.logo([[0, 0, 1.6, 0, 0], [0, 0, 1.5, 0, 1, 0.25], [0, 0, 0.9, 0, 1, 0.65], [0, 0]], 380, land - 50);
-  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.35), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.36), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, at(0.54), 0.3, 0.9, 200, 1800); X.boom(o, at(0.7), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, at((1330 + i * 34) / 1660), 0.8, 0.6 - i * 0.3); }); } });
+    k.logo([[0, 0, 2.2, 0, 0], [0, 0, 2.2, 0, 1, 0.05], [0, 0, 0.9, 0, 1, 0.7], [0, 0]], 300, land - 20);
+  }, { hit: X.step, animal: ['jaguar', 0.6], fx: function (o, at) { X.noise(o, at(0.322), 0.07, 0.7, 'bandpass', 1500, 600); X.note(o, at(0.332), 1500, 0.28, 0.13, { type: 'sawtooth', a: 0.03, to: 620, vib: [38, 0.14], lp: [3000, 1500] }); X.whoosh(o, at(0.5), 0.3, 0.9, 200, 1800); X.boom(o, at(0.65), 0.6); [0, 1, 2].forEach(function (i) { X.slash(o, at((1300 + i * 60) / 1800), 0.8, 0.6 - i * 0.3); }); } });
 
   // a saxophone solo in the spotlight: every note jumps out of the bell, and the last big one is the logo
   add('UTAH', 1480, function (k) {
