@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1700, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1440, CAR: 1500, CHI: 1740, CIN: 1560, CLE: 1520, DAL: 1560, DEN: 1700, DET: 1620, GB: 1500, HOU: 1460, IND: 1800, JAX: 1620, KC: 1620, LA: 1560, LAC: 1300, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1760, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -618,27 +618,31 @@
       });
       k.shake(hit); k.shake(hit + 90); k.shake(hit + 180);
     },
-    // a black storm closes in, lightning walks across it, and the biggest strike of all burns the bolt into the sky
+    // flat clouds roll in, two fat yellow bolts strike left and right, and the third comes down the middle and keeps widening until it is the whole screen, with the logo in it
     LAC: function (k) {
-      var top = -k.top / k.unit, H = innerHeight / k.unit, W = innerWidth / k.unit, wide = Math.max(innerWidth * 1.15, 900) / k.zoom;
-      // lit from inside
-      [[-0.28, 330], [0.3, 620], [0, 930]].forEach(function (g) { k.near(k.box(1000, 560, 'border-radius:50%;background:radial-gradient(closest-side,rgba(150,195,255,.85),rgba(60,110,230,.35) 50%,transparent)'), 0, [[g[0] * W, top + 0.7, 0.8, 0, 0], [g[0] * W, top + 0.7, 1, 0, 1, 0.12], [g[0] * W, top + 0.7, 1, 0, 0.25, 0.3], [g[0] * W, top + 0.7, 1.1, 0, 0.8, 0.42], [g[0] * W, top + 0.7, 1, 0, 0]], 460, g[1] - 30, { under: true }); });
-      [[-1, 0.62, 1.15, 0.5, 0, true], [1, 0.5, 1, 0.75, 60, true], [-1, 0.12, 1.05, 1, 140, false], [1, -0.02, 1.2, 1, 90, false]].forEach(function (c) {
-        var d = k.paint('storm', c[3] < 1 ? 'brightness(' + c[3] + ')' : 'none'), h = wide * 0.4; d.style.cssText += ';width:' + wide * k.zoom + 'px;height:' + h * k.zoom + 'px;margin:' + -h * k.zoom / 2 + 'px ' + -wide * k.zoom / 2 + 'px';
-        k.near(d, 0, [[c[0] * W * 1.15, top + c[1], c[2], 0], [c[0] * W * 0.24, top + c[1] + 0.12, c[2], 0, 1, 0.4], [c[0] * W * 0.12, top + c[1] + 0.12, c[2] * 1.05, 0, 1, 0.78], [c[0] * W * 1.2, top + c[1] - 0.4, c[2] * 1.1, 0, 0]], 1720, c[4], { under: c[5], ease: 'ease-out' });
+      var land = 1300, last = 740, gold = '#ffc20e';
+      function zig(H, m, n, amp, seed) { var P = []; for (var i = 0; i <= n; i++) P.push([(i % 2 ? 1 : -1) * amp * (0.6 + rnd(i + seed) * 0.6), m - H - 0.4 + i * (H * 2 + 0.8) / n]); return P; }
+      reveal(k, last, land + 40, '#fff,#e3f4fd 32%,#55b8ea 72%,#0080c6', 0.86, 460, { at: last + 150 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1, W / 2.3), g = on(t, last + 70, land - 20), n = 7;
+        sky(c, W, H, m, ['#04142e', '#0b3a78', '#1c74b8']);
+        // the sky lights up softly behind each strike
+        [[190, -0.55], [450, 0.55]].forEach(function (q) { var p = on(t, q[0], q[0] + 60) * (1 - on(t, q[0] + 120, q[0] + 420)); if (p) dot(c, 'rgba(120,200,255,' + p * 0.3 + ')', q[1] * W, m, 1.9 * s); });
+        for (i = 0; i < 40; i++) { var u = (t / 420 + rnd(i)) % 1, X = (rnd(i + 50) * 2.2 - 1.1) * W, Y = m - H + u * H * 2; limb(c, 'rgba(160,215,250,.55)', [[X, Y], [X - 0.09, Y + 0.3]], 0.025); }
+        // a bolt, tapering to a point: q how much of it is there, w how fat
+        function bolt(x, q, w, side) { var P = [[-0.35, 0], [0.45, 0], [0.12, 0.34], [0.42, 0.34], [-0.02, 0.68], [0.22, 0.68], [-0.42, 1.12], [-0.2, 0.78], [-0.44, 0.78], [-0.12, 0.42], [-0.42, 0.42]], h = (H * 2 - 0.1); [['#03204a', 0.09], [gold, 0], ['#fff6cf', -1]].forEach(function (l) { c.save(); c.beginPath(); c.rect(x - 3, m - H - 0.5, 6, q * (h + 1)); c.clip(); c.translate(x, m - H - 0.1); c.beginPath(); P.forEach(function (v, i) { c[i ? 'lineTo' : 'moveTo'](v[0] * side * w * (l[1] < 0 ? 0.45 : 1), v[1] * h * 0.88 * (l[1] < 0 ? 0.94 : 1)); }); c.closePath(); c.fillStyle = l[0]; c.fill(); if (l[1] > 0) { c.strokeStyle = l[0]; c.lineWidth = 0.18; c.lineJoin = 'round'; c.stroke(); } c.restore(); }); }
+        [[190, -0.55, 1], [450, 0.55, -1]].forEach(function (q) { var p = on(t, q[0], q[0] + 80), z = 1 - Math.pow(on(t, q[0] + 210, q[0] + 400), 2); if (p && z > 0) bolt(q[1] * W, p, 1.7 * s * z, q[2]); });
+        // the last one goes from top to bottom, and opens
+        if (t > last) {
+          var P = zig(H, m, n, 0.42 * s, 3), w = (0.3 + 0.1 * Math.sin(t / 30) * (1 - g)) * s + Math.pow(g, 1.7) * (W + 1.4), q = on(t, last, last + 80);
+          c.save(); c.beginPath(); c.rect(-W - 1, m - H - 1, W * 2 + 2, q * (H * 2 + 2)); c.clip();
+          [['#03204a', 0.24], [gold, 0.15], ['#fff6cf', 0.03], [0, 0]].forEach(function (l) { var e = l[1] * (1 + g * 2), A = P.map(function (v) { return [v[0] - w - e, v[1] - 0.1]; }), B = P.map(function (v) { return [v[0] + w + e, v[1] + 0.1]; }).reverse(); if (!l[0]) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, last + 40, last + 160); } poly(c, l[0] || '#000', A.concat(B)); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }); c.restore();
+        }
+        // clouds along the top, rolling in from both sides, pushed away by the last bolt
+        [['#0a2c5c', 0.95, 0.62], ['#0f3d7d', 0.62, 0.55], ['#e8f4fc', 0.28, 0.5]].forEach(function (l, r) { for (i = 0; i < 12; i++) { var f = i / 11 * 2 - 1, e = f < 0 ? -1 : 1, X = f * (W + 0.2) + e * ((1 - out(on(t, r * 60, 300 + r * 60))) * (W + 1) + Math.pow(g, 1.7) * (W + 1.8)) + Math.sin(t / 400 + i + r) * 0.05; dot(c, l[0], X, m - H + l[1] * 0.75 - 0.3, l[2] * (0.8 + rnd(i + r * 12) * 0.45)); } });
+        wake(c, t, W, H, m);
       });
-      times(40, function (i) { var x = -1.2 + (i * 0.618) % 2.5; k.go(k.box(3, 90 + i % 3 * 40, 'border-radius:9px;background:linear-gradient(transparent,rgba(170,205,255,.6))'), 0, [[x, -1.4, 1, 14], [x - 0.22, 1.4, 1, 14]], 380 + i % 4 * 50, 250 + (i * 53) % 900, { ease: 'linear', under: i % 3 > 0, gone: true }); });
-      function bolt(n, x, size, delay, flip) {
-        var d = k.paint('strike' + n), h = size * 1.406; d.style.cssText += ';width:' + size * k.zoom + 'px;height:' + h * k.zoom + 'px;margin:0 ' + -size * k.zoom / 2 + 'px;transform-origin:50% 0';
-        var m = 'scaleX(' + (flip ? -1 : 1) + ')';
-        k.raw(d, x, top + 0.5, [{ clipPath: 'inset(0 0 100% 0)', opacity: 1, transform: m }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: m, offset: 0.16 }, { clipPath: 'inset(0 0 0 0)', opacity: 0.25, transform: m, offset: 0.32 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: m, offset: 0.42 }, { clipPath: 'inset(0 0 0 0)', opacity: 0, transform: m }], 430, delay); k.shake(delay + 70);
-      }
-      var tall = innerHeight * 0.95 / k.zoom / 1.406, reach = (k.top - 0.5 * k.unit) / k.zoom / 1.406;
-      bolt(1, -0.3 * W, tall, 330); bolt(2, 0.31 * W, tall * 0.95, 620); bolt(1, -0.06, reach, 930, true); bolt(2, 0.03, reach * 1.05, 1000);
-      k.flash(970); k.shake(1080);
-      k.near(k.box(640, 640, 'border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(120,190,255,.75) 35%,transparent)'), 0, [[0, 0, 0.1, 0, 0], [0, 0, 1, 0, 1, 0.3], [0, 0, 1.7, 0, 0]], 520, 990, { under: true });
-      k.near(k.paint('../logos/LAC', 'brightness(0) invert(1) drop-shadow(0 0 22px #8fd0ff)'), k.size / k.zoom, [[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.2], [0, 0, 1.2, 0, 1, 0.5], [0, 0, 1, 0, 0]], 520, 1000);
-      k.logo([[0, 0, 0.9, 0, 0], [0, 0, 1.25, 0, 1, 0.3], [0, 0]], 500, 1010); k.ring(1060, 12);
+      k.shake(200); k.shake(460); k.shake(last); k.shake(last + 90);
     },
     // raiders leap in fast from every angle, and every slash cuts another piece off the black sail, until the last one splits what is left and the logo is all there is
     LV: function (k) {
