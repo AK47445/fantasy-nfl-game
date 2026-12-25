@@ -610,18 +610,18 @@
       });
       [400, 600, 840, 1180, 1340, 1460, all + 40].forEach(k.shake);
     },
-    // two shadow rams with huge golden horns charge in and clash, back off and clash again harder; the screen splits down the middle and the horns roll away to both sides with it
+    // two shadow rams with huge golden horns charge in and clash, back off and clash again harder; the screen splits down the middle and each takes its half away with it
     LA: function (k) {
       var land = 1560, first = 330, hit = 760, split = 880, navy = '#00133b', gold = '#ffd100', horn = [];
       times(40, function (i, t) { var a = -0.95 - t * 5.5, r = 0.98 - 0.66 * t, w = 0.36 * Math.pow(1 - t, 0.7) + 0.015; horn.push([-0.62 + Math.cos(a) * r, 0 + Math.sin(a) * r * 1.02, Math.cos(a), Math.sin(a), w]); });
-      // a ram facing right as one dark shape, its forehead at 0, 0. bow tips its head down, roll turns the horn like a wheel
-      function ram(c, bow, roll) {
+      // a ram facing right as one dark shape, its forehead at 0, 0. bow tips its head down
+      function ram(c, bow) {
         c.save(); c.translate(-0.35, 0.4); path(c, navy, 'M-.2 -.75C-1.2 -1.35 -2.6 -1.45 -7 -1.35L-7 6L-1.6 6C-1.3 3.4 -.6 2 .1 .75Z'); c.rotate(bow);
         path(c, navy, 'M-.66 -.4C-.4 -.92 .2 -.86 .46 -.48L1.16 .4C1.32 .62 1.26 .9 1 .95C.76 1 .62 .86 .46 .78C.2 .84 0 .9 -.2 1L-.7 .9Z'); path(c, '#fff', 'M.24 -.12L.62 .1C.52 .24 .32 .18 .24 -.12Z');
-        c.save(); c.translate(-0.62, 0); c.rotate(roll); c.translate(0.62, 0); [[navy, 0.09], [gold, 0]].forEach(function (l) { var A = [], B = []; horn.forEach(function (h) { A.push([h[0] + h[2] * (h[4] + l[1]), h[1] + h[3] * (h[4] + l[1])]); B.unshift([h[0] - h[2] * (h[4] + l[1]), h[1] - h[3] * (h[4] + l[1])]); }); poly(c, l[0], A.concat(B)); });
+        [[navy, 0.09], [gold, 0]].forEach(function (l) { var A = [], B = []; horn.forEach(function (h) { A.push([h[0] + h[2] * (h[4] + l[1]), h[1] + h[3] * (h[4] + l[1])]); B.unshift([h[0] - h[2] * (h[4] + l[1]), h[1] - h[3] * (h[4] + l[1])]); }); poly(c, l[0], A.concat(B)); });
         // ridges, and the wool of the forehead over the root of the horn, so that it grows out of the head
-        horn.forEach(function (h, i) { if (i % 4 === 2 && i < 34) limb(c, '#c99a00', [[h[0] + h[2] * h[4] * 0.8, h[1] + h[3] * h[4] * 0.8], [h[0] - h[2] * h[4] * 0.8, h[1] - h[3] * h[4] * 0.8]], 0.045); }); c.restore();
-        if (!roll) [[-0.16, -0.98, 0.15], [0.02, -0.84, 0.2], [0.16, -0.6, 0.19], [0.13, -0.42, 0.18], [0.02, -0.32, 0.13]].forEach(function (q) { dot(c, navy, q[0], q[1], q[2]); });
+        horn.forEach(function (h, i) { if (i % 4 === 2 && i < 34) limb(c, '#c99a00', [[h[0] + h[2] * h[4] * 0.8, h[1] + h[3] * h[4] * 0.8], [h[0] - h[2] * h[4] * 0.8, h[1] - h[3] * h[4] * 0.8]], 0.045); });
+        [[-0.16, -0.98, 0.15], [0.02, -0.84, 0.2], [0.16, -0.6, 0.19], [0.13, -0.42, 0.18], [0.02, -0.32, 0.13]].forEach(function (q) { dot(c, navy, q[0], q[1], q[2]); });
         c.restore();
       }
       reveal(k, hit - 20, land + 40, '#fff,#fff6cf 30%,#6f9bf0 72%,#003594', 0.86, 460, { at: split });
@@ -633,7 +633,7 @@
         [-1, 1].forEach(function (d) {
           c.save(); c.translate(d * g * (W + 1.6), 0); c.rotate(d * g * 0.12);
           c.beginPath(); c.moveTo(d * (W + 1), m - H - 0.8); zig.forEach(function (q) { c.lineTo(t < hit ? 0 : q[0] * on(t, hit, hit + 60), q[1]); }); c.lineTo(d * (W + 1), m + H + 0.8); c.closePath(); c.save(); c.clip(); full(c, W + 1, H + 1, m, '#2f6fe4'); dot(c, '#5b93f5', 0, cy, Math.min(1.9, W * 1.1)); c.restore();
-          c.save(); c.beginPath(); c.rect(d > 0 ? -0.4 : -W - 1.4, m - H - 1, W + 1.8, H * 2 + 2); c.clip(); c.translate(d * (x + (t > hit && t < split ? Math.abs(Math.sin(t / 16)) * 0.05 : 0)), cy + (t < hit ? Math.sin(t / 55) * 0.05 : 0)); c.scale(-d * s, s); ram(c, (t < first ? 0.5 : mix(0.5, 0.58, on(t, 600, hit)) - Math.sin(on(t, first + 30, 640) * 3.14) * 0.6) - g * 0.5, g * -7); c.restore(); c.restore();
+          c.save(); c.beginPath(); c.rect(d > 0 ? -0.4 : -W - 1.4, m - H - 1, W + 1.8, H * 2 + 2); c.clip(); c.translate(d * (x + (t > hit && t < split ? Math.abs(Math.sin(t / 16)) * 0.05 : 0)), cy + (t < hit ? Math.sin(t / 55) * 0.05 : 0)); c.scale(-d * s, s); ram(c, (t < first ? 0.5 : mix(0.5, 0.58, on(t, 600, hit)) - Math.sin(on(t, first + 30, 640) * 3.14) * 0.6) - g * 0.5); c.restore(); c.restore();
         });
         // the crashes
         [first, hit].forEach(function (h) { var p = on(t, h - 10, h + 170), P = []; if (!p || p === 1) return; for (i = 0; i < 20; i++) { var r = (0.4 + out(p) * (h === hit ? 1.9 : 1.2)) * (i % 2 ? 1 : 0.55) * (1 - p * p); P.push([Math.cos(i * 0.3142) * r, cy + Math.sin(i * 0.3142) * r]); } poly(c, '#fff', P); for (i = 0; i < 14; i++) { var a = i * 0.449 + 0.2, d = out(p) * (1.3 + rnd(i) * 1.6); limb(c, gold, [[Math.cos(a) * d, cy + Math.sin(a) * d], [Math.cos(a) * (d + 0.3 * (1 - p)), cy + Math.sin(a) * (d + 0.3 * (1 - p))]], 0.08); } });
