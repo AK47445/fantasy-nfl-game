@@ -118,7 +118,7 @@
   var MAJ = [0, 4, 7, 12], MIN = [0, 3, 7, 12], SEV = [0, 4, 7, 10], FIVE = [0, 7, 12];
   var TEAMS = {
     ARI: { key: 62, chord: MAJ, inst: 'flute', tag: '. 16 19', animal: ['cardinal', 0.23], fx: function (o, at, L) { whoosh(o, at(0), L, 0.5, 250, 2600); flaps(o, at(0.3), 6, 0.08, 0.18); } },
-    ATL: { key: 41, chord: MIN, inst: 'sub', tag: '. 0 . 3', top: 'brass', animal: ['falcon', 0.55], fx: function (o, at, L, hits) { whoosh(o, at(0.3), L * 0.7, 0.4, 400, 3000); } },
+    ATL: { key: 41, chord: MIN, inst: 'sub', tag: '. 0 . 3', top: 'brass', animal: ['falcon', 0.2], fx: function (o, at) { function T(ms) { return at(ms / 1700); } whoosh(o, T(90), 0.45, 0.45, 400, 2200, [0.8, -0.8]); whoosh(o, T(620), 0.3, 0.7, 2600, 500); boom(o, T(880), 1); noise(o, T(880), 0.25, 0.6, 'bandpass', 900, 250); flaps(o, T(1060), 5, 0.13, 0.55); } },
     BAL: { key: 48, chord: MIN, inst: 'organ', tag: '. 6 7', animal: ['raven', 0.45], fx: function (o, at) { flaps(o, at(1), 9, 0.075, 0.35); } },
     BUF: { key: 43, chord: MAJ, inst: 'low', tag: '. 7 12', hit: hoof, animal: ['buffalo', 0.45], fx: function (o, at, L) { rumble(o, at(0), L, 1.1); gallop(o, at(0.05), at(0.97), 0.075, 0.7); whoosh(o, at(0), L, 0.18, 700, 1500, [-0.8, 0.8]); } },
     CAR: { key: 45, chord: MIN, inst: 'synth', tag: '. 10 12', animal: ['panther', 0.23], fx: function (o, at, L, hits) { hits.slice(0, 2).forEach(function (h, i) { slash(o, h - 0.08, 1, i ? -0.7 : 0.7); }); } },
