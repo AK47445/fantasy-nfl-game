@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'arrow', 'basketball', 'buck', 'bull', 'card', 'checker', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'paw', 'pelican', 'plume', 'powder', 'puff', 'racecar', 'rapier', 'raptoreye', 'rocket', 'rowel', 'runes', 'sax', 'shield', 'shoe', 'skyline', 'slot', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'wheel', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -474,24 +474,34 @@
     k.logo([[0, 0, 0.2, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 190);
   }, { hit: function () {}, lead: 2, fx: function (o, at, L) { times(26, function (i, t) { X.snare(o, at(0.02 + t * 0.76), 0.12 + t * 0.3); }); X.whoosh(o, at(0.12), 0.4, 0.3, 400, 1200, [-0.8, 0.8]); X.whoosh(o, at(0.45), 0.4, 0.3, 400, 1200, [0.8, -0.8]); X.noise(o, at(0.8), 0.3, 0.8, 'bandpass', 700, 2600, { a: 0.1 }); X.crash(o, at(0.8), 0.5); } });
 
-  // salmon leap up a river one after another, until a grizzly comes up from under them, jaws wide open
-  add('MEM', 1500, function (k) {
-    var W = innerWidth / 2 / k.unit, y, w = px(k, 4.6), tint = 'hue-rotate(6deg) saturate(.8)';
-    glow(k, 'rgba(93,118,169,.75)', 1500, [[0, 0, 0.4, 0, 0], [0, 0, 0.9, 0, 0.9, 0.25], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
-    y = Math.min(k.swell([[-0.2, 1, 0.6]], tint, -260, 2150), 1.9);
-    function fish(x, dir, high, size, at, ms, end) { // a leap, nose following the arc
-      var f = [], s = px(k, size); times(13, function (i, t) { t *= end || 1; var vx = dir * 1.5, vy = -(high) * 4 * (1 - 2 * t), a = aim(vx, vy); f.push([x + dir * (t - 0.5) * 1.5, y + 0.4 - high * 4 * t * (1 - t), 1, a.turn]); });
-      k.near(k.sprite('salmon', 2, s, s * 240 / 520, 150), 0, f, ms * (end || 1), at, { ease: 'linear', flip: dir > 0, gone: true }); k.spray(x - dir * 0.7, y, size * 0.45, at + 10);
-    }
-    fish(-W * 0.45, 1, 1.5, 1.1, 40, 470); fish(W * 0.5, -1, 1.7, 1.2, 220, 480); fish(-W * 0.1, 1, 2, 1.35, 400, 480); fish(0.1, -1, 2.4, 1.8, 600, 620, 0.62);
-    // up it comes, mouth opening, and shut
-    k.near(k.seq('bearhead', 3, w, w, [[0, 0], [1, 880], [2, 940], [1, 1190], [0, 1215], [1, 1290], [2, 1330]]), 0, [[0, y + 2.6, 0.7, 0], [0, y - 0.6, 0.85, -4, 1, 0.3], [0, y - 1.05, 1.05, 3, 1, 0.52], [0, y - 0.9, 1.1, 0, 1, 0.58], [0, y - 0.95, 1.15, -3, 1, 0.68], [0, 0.5, 1.9, 3, 1, 0.9], [0, 0.9, 3.1, 0, 0]], 740, 780, { ease: 'linear', gone: true });
-    k.swell([[0.4, 1.08, 0.95, true]], tint, -220, 2150);
-    k.spray(-1, y + 0.1, 1.5, 800); k.spray(1, y + 0.1, 1.5, 810); k.shake(820); k.shake(1210); [1330, 1390, 1450].forEach(k.shake);
-    times(3, function (i) { k.near(k.box(px(k, 1), px(k, 1), 'border-radius:50%;border:8px solid rgba(255,255,255,.55)'), 0, [[0, 0.4, 0.2, 0, 0], [0, 0.4, 1, 0, 1, 0.2], [0, 0.3, 6, 0, 0]], 460, 1310 + i * 70, { ease: 'ease-out', gone: true }); });
-    k.logo([[0, 0.3, 0.2, 0, 0], [0, 0.3, 0.3, 0, 1, 0.08], [0, 0, 1.3, 0, 1, 0.55], [0, 0, 0.92, 0, 1, 0.78], [0, 0]], 340, 1390); k.shake(1500); k.ring(1500, 14);
-    burst(k, 20, function (i) { var s = 9 + i % 4 * 7; return k.box(s, s * 1.4, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(170,225,245,.75) 45%,rgba(40,110,150,.5))'); }, 2.8, 720, 1480);
-  }, { animal: ['bear', 0.8], hit: X.step, fx: function (o, at, L) { X.wave(o, at(0), L * 0.7, 0.45); [0.03, 0.15, 0.27, 0.4, 0.33, 0.45].forEach(function (p) { X.noise(o, at(p), 0.22, 0.5, 'bandpass', 2600, 700, { a: 0.02 }); }); X.noise(o, at(0.53), 0.7, 1.1, 'lowpass', 5200, 300); X.boom(o, at(0.53), 0.8); X.clap(o, at(0.805), 0.8); X.tom(o, at(0.805), 0.7, 90); } });
+  // something is on the other side of the glass: a grizzly's paw slams it, again, and again, and the last one blacks out the screen
+  add('MEM', 1520, function (k) {
+    var land = 1520, paw = img('paw'), slams = [[-0.42, -0.36, 160, 0.42, -0.35], [0.46, 0.1, 430, 0.5, 0.3], [-0.3, 0.42, 690, 0.56, -0.2]], last = 960, drag = 1200;
+    film(k, land + 60, function (c, t, W, H, m) {
+      var up = out(on(t, 0, 120)), i, j, a, g = c.createRadialGradient(0, m, 0, 0, m, Math.hypot(W, H)), span = Math.min(W * 2, H * 1.7);
+      g.addColorStop(0, '#a9c4ea'); g.addColorStop(0.5, '#4c69a6'); g.addColorStop(1, '#0f1b40'); c.globalAlpha = up * (1 - on(t, land - 40, land + 60)); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      // fog, and black pines behind it
+      c.fillStyle = 'rgba(12,20,48,.55)'; for (i = 0; i < 15; i++) { a = -W * 1.05 + i * W * 0.15; var th = H * (0.8 + rnd(i) * 0.9), tw = th * 0.2; c.beginPath(); c.moveTo(a, m + H - th); for (j = 1; j <= 5; j++) { c.lineTo(a + tw * j / 5, m + H - th * (1 - j / 5.2)); c.lineTo(a + tw * (j / 5 - 0.09), m + H - th * (1 - j / 5.2)); } c.lineTo(a - tw * 0.91, m + H + 0.2); for (j = 5; j >= 1; j--) { c.lineTo(a - tw * (j / 5 - 0.09), m + H - th * (1 - j / 5.2)); c.lineTo(a - tw * j / 5, m + H - th * (1 - j / 5.2)); } c.fill(); }
+      if (t < last) slams.concat([[0, 0, last, 1.4, 0]]).forEach(function (s, n) {
+        var x = s[0] * W, y = m + s[1] * H, z = span * s[3], q = on(t, s[2] - 130, s[2]), age = t - s[2]; if (!q) return;
+        // cracks run out from where it hit
+        if (age > 0) for (i = 0; i < 12; i++) { a = i * 0.5236 + rnd(i + n * 20) * 0.4; var len = z * (0.65 + rnd(i * 3 + n) * 0.9) * out(on(age, 0, 90)); for (var pass = 0; pass < 2; pass++) { c.strokeStyle = pass ? 'rgba(255,255,255,.95)' : 'rgba(10,20,50,.5)'; c.lineWidth = pass ? 0.022 : 0.05; c.beginPath(); c.moveTo(x + Math.cos(a) * z * 0.3, y + Math.sin(a) * z * 0.3); for (j = 1; j <= 5; j++) { var b = a + (rnd(i * 9 + j + n * 31) - 0.5) * 0.35; c.lineTo(x + Math.cos(b) * (z * 0.3 + len * j / 5), y + Math.sin(b) * (z * 0.3 + len * j / 5)); } c.stroke(); } }
+        if (n === 3) return;
+        var off = on(age, 170, 330), scale = (0.25 + 0.75 * q * q) * (1 + 0.1 * Math.sin(on(age, 0, 120) * 3.14)) * (1 - off * 0.45), fog = q === 1 ? 1 - off : q; put(c, paw, 1, 0, x, y, z * scale * 1.25, s[4], fog);
+        if (off) { c.save(); c.globalAlpha *= 0.33 * off; put(c, paw, 1, 0, x, y, z * 1.15, s[4], 1); c.restore(); } // the print it leaves
+      });
+      // the last slam, bigger than the screen, then it drags its claws down and off
+      var q = on(t, last - 150, last); if (!q) return; var full = Math.max(W * 2 * 1.65, H * 2 * 1.25), slide = Math.pow(on(t, drag, land - 30), 2), sag = on(t, last, drag) * 0.12;
+      var y0 = m + H * 0.05 + sag + slide * H * 3.4, sc = (0.2 + 0.8 * q * q) * (1 + 0.07 * Math.sin(on(t, last, last + 130) * 3.14));
+      if (t > last) { c.fillStyle = '#05060c'; c.fillRect(-W, m - H - 0.3, W * 2, H * 2 + 0.6); }
+      // light comes in through the gouges
+      if (slide) for (i = 0; i < 5; i++) { a = (i - 2) * full * 0.149; var top = m - H * 1.1, bot = y0 - full * 0.36; if (bot > top) { g = c.createLinearGradient(a - 0.2, 0, a + 0.2, 0); g.addColorStop(0, 'rgba(93,118,169,0)'); g.addColorStop(0.35, '#7fa3e6'); g.addColorStop(0.5, '#fff'); g.addColorStop(0.65, '#7fa3e6'); g.addColorStop(1, 'rgba(93,118,169,0)'); c.fillStyle = g; var wd = 0.09 + slide * 0.4; c.beginPath(); c.moveTo(a - wd * 0.6, top); c.lineTo(a + wd, top); c.lineTo(a + wd * 1.1, bot); c.lineTo(a, bot + 0.6); c.lineTo(a - wd, bot); c.fill(); } }
+      put(c, paw, 1, 0, 0, y0, full * sc, Math.sin(t / 30) * 0.008, 1);
+    }, { under: true });
+    slams.forEach(function (s) { k.shake(s[2]); }); [last, last + 90, drag + 60, drag + 160].forEach(k.shake); k.flash(land - 150); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.5, 0, 0], [0, 0, 0.6, 0, 1, 0.1], [0, 0, 1.45, 0, 1, 0.55], [0, 0, 0.93, 0, 1, 0.8], [0, 0]], 380, land - 170);
+    burst(k, 26, function (i) { var s = 18 + i % 4 * 13; return k.box(s, s * 1.4, 'clip-path:polygon(' + (i % 2 ? '40% 0,100% 60%,0 100%' : '0 10%,100% 0,60% 100%') + ');background:linear-gradient(130deg,#fff,rgba(160,195,255,.6) 50%,#12173f)'); }, 3, 740, land - 60);
+  }, { hit: function () {}, animal: ['grizzly', 0.6], fx: function (o, at, L) { X.noise(o, at(0), L, 0.14, 'bandpass', 300, 200); [160, 430, 690].forEach(function (t, i) { X.boom(o, at(t / 1520), 0.6 + i * 0.12); X.kick(o, at(t / 1520), 1); X.glass(o, at(t / 1520), 0.35 + i * 0.12); }); X.blast(o, at(960 / 1520), 0.9); X.boom(o, at(960 / 1520), 1); X.glass(o, at(960 / 1520), 0.6); times(3, function (i) { X.slash(o, at((1215 + i * 45) / 1520), 0.7, i * 0.4 - 0.4); }); X.boom(o, at(1), 0.6); } });
 
   // the ball heats up with every bounce until it is a ball of fire, then it dunks itself and the whole floor goes up
   add('MIA', 1480, function (k) {
