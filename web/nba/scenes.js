@@ -47,15 +47,24 @@
   function img(name) { var i = IMG[name]; if (!i) { i = IMG[name] = new Image(); i.src = 'web/props/' + name + '.webp'; } return i; }
   // Draws frame f of n from a picture, w units wide, turned in radians. flip mirrors it.
   function put(c, i, n, f, x, y, w, turn, alpha, flip) {
-    if (!i.naturalWidth || alpha <= 0) return;
-    var fw = i.naturalWidth / n, h = w * i.naturalHeight / fw;
+    var iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height; if (!iw || alpha <= 0) return; // i can be a canvas too
+    var fw = iw / n, h = w * ih / fw;
     c.save(); c.translate(x, y); if (turn) c.rotate(turn); if (flip) c.scale(-1, 1); if (alpha < 1) c.globalAlpha *= alpha;
-    c.drawImage(i, fw * Math.floor(f), 0, fw, i.naturalHeight, -w / 2, -h / 2, w, h); c.restore();
+    c.drawImage(i, fw * Math.floor(f), 0, fw, ih, -w / 2, -h / 2, w, h); c.restore();
   }
   function flat(i) { // the same picture as one solid black shape
     if (!i.naturalWidth) return null;
     var d = document.createElement('canvas'), x = d.getContext('2d'); d.width = i.naturalWidth; d.height = i.naturalHeight;
     x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillRect(0, 0, d.width, d.height); return d;
+  }
+  // One single reveal. A bright screen waits behind the scene with the logo on it, and melts into the team's page from "melt" on.
+  // The logo makes one move, from "scale" to its real size, so nothing lands a second time.
+  function reveal(k, from, melt, colors, scale, ms, o) {
+    var el = document.createElement('div'), end = melt + 380; o = o || {};
+    el.style.cssText = 'left:' + -innerWidth / 2 + 'px;top:' + (-k.top - 12) + 'px;width:' + innerWidth + 'px;height:' + (innerHeight + 24) + 'px;background:radial-gradient(circle farthest-corner at 50% ' + (k.top + 12) + 'px,' + colors + ')';
+    k.still(); k.stage(el, true);
+    el.animate([{ opacity: 0 }, { opacity: 0, offset: from / end }, { opacity: 1, offset: from / end }, { opacity: 1, offset: melt / end }, { opacity: 0 }], { duration: end, fill: 'both' });
+    k.logo([[0, 0, scale, 0, 0], [0, 0, scale, 0, o.fade ? 0 : 1, 0.001], [0, 0, 1, 0, 1]], ms, o.at || from, o.ease || 'cubic-bezier(.15,.75,.3,1)');
   }
   function on(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); } // how far t is from a to b, 0 to 1
   function out(p) { return 1 - Math.pow(1 - p, 3); }

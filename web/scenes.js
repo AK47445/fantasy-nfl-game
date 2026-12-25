@@ -777,6 +777,8 @@
         o = o || {}; el.style.left = x * U + 'px'; el.style.top = y * U + 'px'; (o.under ? under : stage).appendChild(el);
         el.animate(list, { duration: ms, delay: delay, easing: o.ease || 'linear', fill: 'both' });
       },
+      // For scenes that end with the logo already in place: the team's page is simply there behind them, with no circle opening onto it.
+      still: function () { var end = land + 760, there = { transform: 'none', opacity: 1 }, not = { transform: 'none', opacity: 0 }; iris.style.borderRadius = 0; iris.style.boxShadow = 'none'; iris.animate([not, Object.assign({ offset: land / end }, not), Object.assign({ offset: land / end }, there), Object.assign({ offset: (land + 460) / end }, there), not], { duration: end, fill: 'both' }); },
       stage: function (el, low) { (low ? under : stage).appendChild(el); }, // puts it in as it is, over the logo or under it
       mark: logo, unit: U, zoom: zoom, size: L, top: box.top + L / 2, // top: how far the logo's middle is from the top of the screen
       logo: function (list, ms, delay, ease) { logo.animate(frames(list, U, U, {}), { duration: ms, delay: delay, easing: ease || 'ease-in-out', fill: 'both' }); },
