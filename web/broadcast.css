@@ -787,3 +787,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .modal .panel:focus{outline:0}
 /* most messages are good news ("Link copied"), so they aren't red like an error */
 .toast{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--turf);box-shadow:0 8px 30px rgba(0,0,0,.5);width:max-content;max-width:min(420px,calc(100vw - 32px));padding:11px 16px}
+/* Who's the king, on the Friends screen */
+.modal ol.lboard{padding:0}h3.king{overflow-wrap:anywhere}
+#friendsBox .lboard small{color:var(--mute);font-size:13px;white-space:nowrap}#friendsBox .lboard .pt.none{font:600 14px Inter,system-ui,sans-serif;color:var(--mute)}

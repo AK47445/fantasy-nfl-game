@@ -6,6 +6,7 @@
      friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts.
                            {w0, w1, ties, last}       their record: wins for uids[0], for uids[1], ties, and the last game counted
        /games/{game}       {winner, sport, hard}      one per online draft they both played, so no draft counts twice
+     standings/{uid}       {w, l, t, pair, last}      everyone's wins, losses and ties against all their friends, for who's the king
      invites/{from_to}     {from, to, room, sport}    one per pair, so inviting again replaces the last one
    Until those rules are published the reads are refused, and everything here stays hidden. */
 (function () {
@@ -15,7 +16,7 @@
   var A = R.app, O = R.online, esc = R.esc;
   var $ = function (id) { return document.getElementById(id); };
   var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
-  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null;
+  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '';
   // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
 
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
@@ -62,6 +63,7 @@
         var tap = $('tap'); if (tap) tap.click();
         open();
       }
+      F.db.collection('config').doc('king').get().then(function () { kingOn = true; crownKey = ''; loadCrowns(); }, function () { /* those rules came later: no king until they're published */ });
       A.onUser(function () { follow(F); });
       follow(F);
       refresh();
@@ -72,7 +74,7 @@
     var id = A.signedIn() ? A.user.uid : null;
     if (id === uid) { refresh(); return; }
     off.forEach(function (fn) { fn(); }); off = [];
-    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {};
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = '';
     refresh();
     if (!uid) return;
     function keep(into) {
@@ -80,6 +82,7 @@
         if (uid !== id) return;
         q.docChanges().forEach(function (c) { if (c.type === 'removed') delete into[c.doc.id]; else into[c.doc.id] = c.doc.data(); });
         learn(Object.keys(into).map(function (k) { return into === pairs ? other(into[k]) : into[k].from; }), into === invites);
+        if (into === pairs) loadCrowns();
         refresh();
       };
     }
@@ -87,6 +90,41 @@
     off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
     off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
+  }
+
+  /* ---------- who's the king: you and your friends, by wins against friends ---------- */
+  // Read again when a friend is added or a draft gets counted, and each time the Friends screen opens.
+  function loadCrowns(fresh) {
+    if (!kingOn || !uid) return;
+    var id = uid, all = [uid].concat(friends().slice(0, 50)), key = Object.keys(pairs).sort().map(function (k) { return k + pairs[k].status + pairs[k].last; }).join();
+    if (!fresh && key === crownKey) return;
+    crownKey = key;
+    A.fb().then(function (F) {
+      return Promise.all(all.map(function (u) { return F.db.collection('standings').doc(u).get().then(function (d) { if (uid === id) crowns[u] = d.exists ? d.data() : {}; }, function () {}); }));
+    }).then(refresh);
+  }
+  function table() {
+    var rows = [uid].concat(friends()).filter(function (u) { return crowns[u] && names[u]; }).map(function (u) {
+      var c = crowns[u], w = c.w || 0, l = c.l || 0, t = c.t || 0, n = w + l + t;
+      return { u: u, w: w, n: n, rate: n ? w / n : 0, text: n ? w + '–' + l + (t ? '–' + t : '') : 'No games' };
+    });
+    function better(a, b) { return b.w - a.w || b.rate - a.rate || b.n - a.n; }
+    rows.sort(function (a, b) { return better(a, b) || names[a.u].localeCompare(names[b.u]); });
+    rows.forEach(function (r, i) { r.place = i && !better(rows[i - 1], r) ? rows[i - 1].place : i + 1; });
+    rows.top = rows.filter(function (r) { return r.place === 1 && r.w; });
+    return rows;
+  }
+  function kingLine(rows) {
+    var top = rows.top;
+    return !top.length ? 'The crown is up for grabs' : top.length > 1 ? 'Tied for the crown' : top[0].u === uid ? 'You\'re the king' : at(top[0].u) + ' is the king';
+  }
+  function kingHTML() {
+    if (!kingOn || !friends().length) return '';
+    var rows = table();
+    if (rows.length < 2) return '';
+    return '<h3 class="king">👑 ' + kingLine(rows) + '</h3><ol class="lboard">' + rows.map(function (r) {
+      return '<li' + (r.u === uid ? ' class="me"' : '') + '><span class="rk">' + (rows.top.indexOf(r) >= 0 ? '👑' : r.place) + '</span><b>' + at(r.u) + '</b>' + (r.n ? '<small>' + Math.round(r.rate * 100) + '% wins</small>' : '') + '<span class="pt' + (r.n ? '' : ' none') + '">' + r.text + '</span></li>';
+    }).join('') + '</ol><p class="fr-note">' + (rows.top.length ? 'Most wins in online drafts against friends. Win rate breaks a tie.' : 'Beat a friend in an online draft to take it.') + '</p>';
   }
 
   /* ---------- the things you can do ---------- */
@@ -158,7 +196,7 @@
   box.className = 'modal'; box.id = 'friendsBox'; box.hidden = true;
   box.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="friendsT"><button type="button" class="x fr-x" data-fr="close" aria-label="Close">×</button><h2 id="friendsT">Friends</h2><div id="friendsIn"></div></div>';
   document.body.appendChild(box);
-  function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); } refresh(); }
+  function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
   function row(u, buttons) { return '<li><span class="ava">' + esc((names[u] || '?')[0].toUpperCase()) + '</span><b>' + at(u) + (recordText(u) ? '<small>' + recordText(u) + '</small>' : '') + '</b>' + buttons + '</li>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
@@ -186,6 +224,7 @@
     if (now !== 'main') return;
     var pals = friends(), met = played().filter(function (u) { return u !== uid && names[u] && !known(u); });
     var html = group('Wants to be friends', asking(), function (u) { return btn('accept', u, 'Accept', 'btn', 'Accept @' + names[u]) + btn('drop', u, '×', 'x', 'Decline @' + names[u]); }) +
+      kingHTML() +
       group('Your friends', pals, function (u) { return sure === u ? btn('drop', u, 'Remove?', 'ghost pal-sure') : inviteBtn(u) + btn('sure', u, '×', 'x', 'Remove @' + names[u]); }) +
       (pals.length ? '' : '<p class="fr-empty">No friends yet. Type a username above, or tap <b>Share my link</b> and send it to someone.</p>') +
       group('Played with', met, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
@@ -239,6 +278,8 @@
     if (!on) return;
     var n = friends().length, a = asking().length;
     var sub = uid && me ? (n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap to invite one to a draft.' : 'You\'re @' + me + '. Add friends and invite them in one tap.') : 'Pick a username, add friends, and invite them in one tap.';
+    var rows = uid && me && kingOn && n ? table() : null;
+    if (rows && rows.top.length === 1) sub = rows.top[0].u === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[rows.top[0].u] + ' is the king. Invite them and take the crown.';
     var tag = a ? a + ' new' : '';
     if ($('mPalsSub').textContent !== sub) $('mPalsSub').textContent = sub;
     if ($('mPalsTag').textContent !== tag) $('mPalsTag').textContent = tag;
@@ -254,6 +295,10 @@
       up[win === 'tie' ? 'ties' : win === p.uids[0] ? 'w0' : 'w1'] = F.FieldValue.increment(1);
       b.set(ref.collection('games').doc(game.id), { winner: win, sport: game.sport, hard: game.hard, at: F.FieldValue.serverTimestamp() });
       b.update(ref, up);
+      if (kingOn) p.uids.forEach(function (x) {
+        var inc = function (yes) { return F.FieldValue.increment(yes ? 1 : 0); };
+        b.set(F.db.collection('standings').doc(x), { w: inc(win === x), l: inc(win !== x && win !== 'tie'), t: inc(win === 'tie'), pair: id, last: game.id }, { merge: true });
+      });
       return b.commit();
     }).catch(function () { /* the other phone counted it first */ });
   }
@@ -263,7 +308,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'h2h'; }
     var share = $('winner').querySelector('.sharebar'); // it's added after this first runs
     if (!el.parentNode || (share && el.nextElementSibling !== share && !(el.nextElementSibling || {}).id)) $('winner').insertBefore(el, share);
-    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join(''));
+    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join('') + (kingOn && table().top.length === 1 ? '<p><span>👑 ' + kingLine(table()) + '</span></p>' : ''));
   }
 
   function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); renderRecord(); }

@@ -26,8 +26,8 @@ service cloud.firestore {
 
     // ---------- Friends (web/friends.js) ----------
     // Nothing is stored here. Being able to read it tells the game these rules are published, so it can show Friends.
-    match /config/friends {
-      allow get: if true;
+    match /config/{name} {
+      allow get: if name in ['friends', 'king'];
     }
 
     // Usernames: one owner per name, one name per person. A name and its owner's profile always change together.
@@ -92,6 +92,24 @@ service cloud.firestore {
           && id == room().code + '-' + string(room().round) + '-' + string(room().seed)
           && getAfter(/databases/$(database)/documents/friendships/$(pair)).data.last == id;
       }
+    }
+
+    // Who's the king: everyone's wins, losses and ties against friends. Only they and their friends can see them, and they
+    // only change together with a new result between two friends (friendships/{pair}/games above), by exactly that result.
+    match /standings/{uid} {
+      function pairWith(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      function was(k) { return resource == null ? 0 : resource.data.get(k, 0); }
+      function result() { return /databases/$(database)/documents/friendships/$(request.resource.data.pair)/games/$(request.resource.data.last); }
+      function players() { return get(/databases/$(database)/documents/friendships/$(request.resource.data.pair)).data.uids; }
+      allow get: if signedIn() && (request.auth.uid == uid
+        || get(/databases/$(database)/documents/friendships/$(pairWith(request.auth.uid, uid))).data.status == 'friends');
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['w', 'l', 't', 'pair', 'last'])
+        && request.resource.data.pair is string && request.resource.data.last is string
+        && uid in players() && request.auth.uid in players() && !exists(result())
+        && request.resource.data.w == was('w') + (getAfter(result()).data.winner == uid ? 1 : 0)
+        && request.resource.data.t == was('t') + (getAfter(result()).data.winner == 'tie' ? 1 : 0)
+        && request.resource.data.l == was('l') + (getAfter(result()).data.winner in [uid, 'tie'] ? 0 : 1);
     }
 
     // Invites to a room: only between friends, and one at a time from each friend.
