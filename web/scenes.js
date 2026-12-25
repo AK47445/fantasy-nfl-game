@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1700, DEN: 1720, DET: 1620, GB: 1780, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1640, BUF: 1700, CAR: 1620, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1620, GB: 1780, HOU: 1560, IND: 1800, JAX: 1620, KC: 1800, LA: 1600, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1700, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1620, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -293,9 +293,9 @@
       });
       hits.forEach(k.shake); k.shake(last + 70); k.shake(last + 150);
     },
-    // a white star runs for it; the lasso catches it and hauls it back to the middle, and a white swirl spins it open into the Cowboys star
+    // a white star runs for it; the lasso catches it and hauls it back to the middle, and white rings swirl in round it until it spins open into the Cowboys star
     DAL: function (k) {
-      var land = 1700, T = 1190, C = 0.56, open = 1290, ink = '#020d22', edge = innerWidth / 2 / k.unit, f = Math.min(edge - 0.5, 2.6);
+      var land = 1760, T = 1190, C = 0.56, open = 1400, ink = '#020d22', edge = innerWidth / 2 / k.unit, f = Math.min(edge - 0.5, 2.6);
       var way = [[edge + 0.8, -0.9], [f * 0.5, 0.5], [-f * 0.1, 0.95], [-f * 0.75, 0.3], [-f * 0.5, -0.9], [f * 0.35, -0.95], [f * 0.5, 0.1], [-f * 0.35, 0.75], [-f * 0.95, 0.15]];
       function at(t) { // a smooth line through the points above
         var s = Math.max(0, Math.min(0.9999, t)) * (way.length - 1), i = Math.floor(s), q = s - i, p = [i - 1, i, i + 1, i + 2].map(function (n) { return way[Math.max(0, Math.min(way.length - 1, n))]; });
@@ -310,22 +310,24 @@
       function loop(t) { if (t >= C) return star(t).concat(Math.max(0.62, 1 - (t - C) * 9)); var q = t / C, p = at(q - 0.2 * Math.pow(1 - q, 0.6)), h = Math.pow(1 - q, 0.7); return [p[0], p[1] - 0.75 * h, 1.25 + 0.35 * h]; }
       function points(x, y, r, turn) { return times2(10, function (i) { var a = turn + i * 0.62832, q = i % 2 ? r * 0.4 : r; return [x + Math.sin(a) * q, y - Math.cos(a) * q]; }); }
       function shape(c, col, x, y, r, turn, line) { poly(c, col, points(x, y, r, turn)); if (line) { c.strokeStyle = line; c.lineWidth = Math.min(0.09, r * 0.16); c.lineJoin = 'round'; c.stroke(); } }
-      reveal(k, open - 20, land + 40, '#fff,#eef2f8 32%,#8aa3cc 72%,#003594', 0.86, 460, { at: open + 40 });
+      reveal(k, open - 20, land + 40, '#fff,#eef2f8 32%,#8aa3cc 72%,#003594', 0.86, 460, { at: open + 50 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, u = on(t, 40, 40 + T), p = star(u), l = loop(u), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.5, tilt = u < C ? Math.sin(u * 60) * 0.16 : -0.1, rx = l[2] * 1.05, ry = l[2] * 0.42, ly = l[1] + 0.1, th = 0.085, spin = u < C ? -u * 19 : -10.7 + Math.sin(u * 70) * 0.28 * (1 - on(u, 0.9, 0.96)), whirl = on(t, 1120, open), size = 0.62 + whirl * 0.2;
+        var i, j, u = on(t, 40, 40 + T), p = star(u), l = loop(u), g = Math.pow(on(t, open, land), 1.6), D = Math.hypot(W, H + Math.abs(m)) + 0.5, tilt = u < C ? Math.sin(u * 60) * 0.16 : -0.1, rx = l[2] * 1.05, ry = l[2] * 0.42, ly = l[1] + 0.1, th = 0.085, spin = u < C ? -u * 19 : -10.7 + Math.sin(u * 70) * 0.28 * (1 - on(u, 0.9, 0.96)), whirl = on(t, 1150, land - 60), turn = -10.7 * (1 - on(t, 1150, 1240)) + Math.pow(whirl, 1.3) * 12.566, size = 0.62 + on(t, 1150, open) * 0.2;
         sky(c, W, H, m, ['#041e42', '#0b3a86', '#2f6bc4']); [2.6, 1.75].forEach(function (r, i) { shape(c, i ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.05)', 0, 0, r * Math.min(1.2, W / 2.2), 0); });
         // one half of the loop: 0 the back, 1 the front, so that the star is inside it
         function rope(half) { [[ink, 1.9], ['#d9b97a', 1]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = th * q[1]; c.lineCap = 'round'; c.beginPath(); c.ellipse(l[0], ly, rx, ry, tilt, half ? 0 : 3.1416, half ? 3.1416 : 6.2832); c.stroke(); }); c.setLineDash([th, th * 1.5]); c.lineCap = 'butt'; c.strokeStyle = '#a8844a'; c.lineWidth = th * 0.5; c.beginPath(); c.ellipse(l[0], ly, rx, ry, tilt, half ? 0 : 3.1416, half ? 3.1416 : 6.2832); c.stroke(); c.setLineDash([]); }
-        var held = t < open - 60; if (held) rope(0);
+        var held = t < 1230; if (held) rope(0);
         // flat streaks behind it, then the star
         if (u > 0.01 && u < C) for (i = 5; i > 0; i--) { var q = star(Math.max(0, u - i * 0.013)); dot(c, ['#fff', '#cfe0ff', '#9dbcf0', '#6d97de', '#467bcf'][i - 1], q[0], q[1], 0.3 - i * 0.045); }
-        if (t < open) shape(c, '#fff', p[0], p[1], size, spin * (1 - whirl), ink);
+        if (t < open) shape(c, '#fff', p[0], p[1], size, t < 1150 ? spin : turn, ink);
         if (held) { // the front of the loop, its knot, and the rope off to the right: slack while it chases, tight once it has caught
           rope(1); var kx = l[0] + Math.cos(tilt) * rx, ky = ly + Math.sin(tilt) * rx, ex = W + 0.7, ey = 1.1, slack = u < C ? 0.7 + Math.sin(u * 30) * 0.3 : 0; [[ink, 1.9], ['#d9b97a', 1]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = th * q[1]; c.lineCap = 'round'; c.beginPath(); c.moveTo(kx, ky); c.quadraticCurveTo((kx + ex) / 2, (ky + ey) / 2 + slack, ex, ey); c.stroke(); }); dot(c, ink, kx, ky, th * 1.7); dot(c, '#d9b97a', kx, ky, th * 1.15);
         }
-        // the swirl: fat white arms that wind in on the star, then it opens as a star-shaped window
-        if (whirl && t < open + 90) { c.save(); c.rotate(whirl * 4 + g * 2); var out1 = mix(D, 0.7, ease(whirl)); for (i = 0; i < 5; i++) { var A = [], B = []; for (var j = 0; j <= 16; j++) { var v = j / 16, a = i * 1.2566 + v * 2.4, r = mix(0.55, out1 + 0.4, v), w = 0.34 * Math.sin(v * 3.14) * (0.4 + r * 0.35); A.push([Math.cos(a) * (r + w), Math.sin(a) * (r + w)]); B.unshift([Math.cos(a) * (r - w), Math.sin(a) * (r - w)]); } poly(c, i % 2 ? '#cfe0ff' : '#fff', A.concat(B)); } c.restore(); }
-        if (t >= open) { var R = size + g * D * 2.7; [[ink, 0.42], ['#fff', 0.28]].forEach(function (q) { shape(c, q[0], 0, 0, R + q[1] * (0.3 + g * 3), 0); }); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, open, open + 110); shape(c, '#000', 0, 0, R, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        // the star spins open as a window onto the logo
+        if (t >= open) { var R = size + g * D * 2.7; [[ink, 0.42], ['#fff', 0.28]].forEach(function (q) { shape(c, q[0], 0, 0, R + q[1] * (0.3 + g * 3), turn); }); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = on(t, open, open + 110); shape(c, '#000', 0, 0, R, turn); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        // the swirl: nine white rings, each a long tail that grows into a fat head, wind down round it, with dashes pulled in between them
+        for (i = 0; i < 9; i++) { var v = on(t, 1130 + i * 20, 1690 + i * 12), r = (2.9 - i * 0.235) * (v < 0.3 ? mix(1.35, 1.15, v / 0.3) : v < 0.75 ? mix(1.15, 0.72, (v - 0.3) / 0.45) : mix(0.72, 0.1, (v - 0.75) / 0.25)), a = i * 1.693 + Math.pow(v, 1.5) * 20.6, A = [], B = []; if (!v || v === 1) continue; c.globalAlpha = Math.min(1, v * 5, (1 - v) * 5); for (j = 0; j <= 44; j++) { var e = j / 44, b = a + e * 3.9, w = r * 0.034 * Math.pow(e, 1.3) * (j === 44 ? 0.4 : 1) + 0.004; A.push([Math.cos(b) * (r + w), Math.sin(b) * (r + w)]); B.unshift([Math.cos(b) * (r - w), Math.sin(b) * (r - w)]); } poly(c, '#fff', A.concat(B)); }
+        for (i = 0; i < 26; i++) { v = on(t, 1170 + i * 11, 1600 + i * 7); if (!v || v === 1) continue; a = i * 0.77 + v * 3; r = (2 + i % 4 * 0.4) * (1 - v * v); c.globalAlpha = Math.sin(v * 3.14); limb(c, '#fff', [[Math.cos(a) * r, Math.sin(a) * r * 0.8], [Math.cos(a - 0.13) * (r + 0.05), Math.sin(a - 0.13) * (r + 0.05) * 0.8]], 0.035); } c.globalAlpha = 1;
         wake(c, t, W, H, m);
       });
       [C, C + 0.13, C + 0.27].forEach(function (q) { k.shake(40 + T * q); });
