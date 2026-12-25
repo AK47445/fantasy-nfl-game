@@ -132,7 +132,7 @@
       });
       cuts.forEach(function (u) { k.shake(u[0] + 60); }); k.shake(grab); k.shake(grab + 80);
     },
-    // one big raven rises from the bottom into the middle, opens its eyes and glares purple at you; ravens pour in from every side until only the eyes are left in the dark, and then the swarm bursts apart on the logo
+    // a raven rises from the bottom into the middle, opens its eyes and glares purple at you; ravens pour in from every side until only the eyes are left in the dark, and then the swarm bursts apart on the logo
     BAL: function (k) {
       var land = 1980, glare = 500, dark = 1190, burst = 1340, bird = img('tooncrow'), shade, lit, ink = '#07030f', edge = '#3b2388', flock = times2(170, function (i) { var u = i / 169; return { a: i * 2.39996, r: Math.sqrt(rnd(i + 3)), s: 0.42 + Math.pow(rnd(i + 200), 2) * 1.1 + u * 0.35, at: 640 + Math.pow(u, 0.6) * 330, f: rnd(i + 90) * 6 }; });
       // one wing: its shoulder at 0, 0, reaching out to the right, l long; its feathers hang down. fold 1 is shut, 0 is spread
@@ -141,14 +141,14 @@
       }
       reveal(k, dark, land + 40, '#fff,#ebe2ff 32%,#8a6bd6 72%,#241773', 0.86, 460, { at: burst + 90 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var D = Math.hypot(W, H + Math.abs(m)) + 0.3, s = Math.min(1.15, W / 1.9), g = Math.pow(on(t, burst, land), 1.5), R = g * (D + 1.2), up = out(on(t, 30, glare)), open = out(on(t, glare, glare + 90)), lean = ease(on(t, glare, glare + 160)), z = s * (1 + 0.16 * lean), y = mix(m + H + 1.9 * s, 0.55 * s, up); shade = shade || flat(bird, ink); lit = lit || flat(bird, '#1d0f45');
+        var D = Math.hypot(W, H + Math.abs(m)) + 0.3, s = Math.min(1.15, W / 1.9), g = Math.pow(on(t, burst, land), 1.5), R = g * (D + 1.2), up = out(on(t, 30, glare)), open = out(on(t, glare, glare + 90)), lean = ease(on(t, glare, glare + 160)), z = 0.62 * s * (1 + 0.12 * lean), y = mix(m + H + 1.3 * s, 0.24 * s, up); shade = shade || flat(bird, ink); lit = lit || flat(bird, '#1d0f45');
         if (t < dark + 20) {
           sky(c, W, H, m, ['#1a0d40', '#4a2fa0', '#b99cf0']); dot(c, 'rgba(240,230,255,.25)', 0, 0, 1.75 * s); dot(c, '#f3ecff', 0, 0, 1.45 * s);
-          // the big one: three beats of its wings on the way up, then it holds them spread
+          // the first one: three beats of its wings on the way up, then it holds them spread
           c.save(); c.translate(0, y - Math.sin(on(t, 30, glare) * 18.85) * 0.05); c.scale(z, z);
           [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.2, -0.38); wing(c, 1.75, 0.12, Math.sin(on(t, 30, glare) * 18.85) * 0.5 * (1 - up * 0.6) + Math.sin(t / 130) * 0.03); c.restore(); });
           path(c, ink, 'M-.3 -.45C-.42 0 -.34 .5 0 .72C.34 .5 .42 0 .3 -.45Z'); for (var i = -2; i < 3; i++) poly(c, ink, [[i * 0.07 - 0.07, 0.5], [i * 0.07 + 0.07, 0.5], [i * 0.17 + 0.04, 1.15], [i * 0.17 - 0.04, 1.15]]);
-          path(c, ink, 'M-.32 -.3L-.36 -.52L-.27 -.5C-.3 -.86 -.16 -1 0 -1C.16 -1 .3 -.86 .27 -.5L.36 -.52L.32 -.3Z'); path(c, edge, 'M-.1 -.72C-.06 -.8 .06 -.8 .1 -.72L.02 -.32L-.02 -.32Z'); path(c, ink, 'M-.012 -.76L.012 -.76L.01 -.36L-.01 -.36Z'); c.restore();
+          c.translate(0, -0.42); c.scale(1.5, 1.5); c.translate(0, 0.42); path(c, ink, 'M-.32 -.3L-.36 -.52L-.27 -.5C-.3 -.86 -.16 -1 0 -1C.16 -1 .3 -.86 .27 -.5L.36 -.52L.32 -.3Z'); path(c, edge, 'M-.1 -.72C-.06 -.8 .06 -.8 .1 -.72L.02 -.32L-.02 -.32Z'); path(c, ink, 'M-.012 -.76L.012 -.76L.01 -.36L-.01 -.36Z'); c.restore();
           c.globalAlpha = on(t, dark - 170, dark); full(c, W, H, m, ink); c.globalAlpha = 1;
         } else full(c, W, H, m, ink);
         if (t >= burst) { c.globalCompositeOperation = 'destination-out'; dot(c, '#000', 0, 0, R + 0.5 * Math.min(1, g * 8)); c.globalCompositeOperation = 'source-over'; }
@@ -158,7 +158,7 @@
           x = Math.cos(a) * r; y = Math.sin(a) * r; if (Math.abs(x) > W + 1 || Math.abs(y - m) > H + 1) return; var left = Math.cos(h) < 0; put(c, i % 3 ? shade : lit, 6, (t / 38 + b.f) % 6, x, y, b.s * s * (1.35 + g * 1.2), left ? h - 3.1416 : h, 1, !left);
         });
         // its eyes, over everything: they snap open, narrow and slanted, and stay when the rest has gone dark
-        var shut = 1 - on(t, burst, burst + 60); if (open && shut) { c.save(); c.translate(0, y - 0.8 * z); c.scale(z, z); [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.125, 0.055); c.rotate(0.04); c.scale(1.05, 1.05 * Math.max(0.02, open * shut)); path(c, '#a02dff', 'M-.09 .045C-.04 -.05 .08 -.13 .15 -.13C.15 -.01 .04 .08 -.09 .045Z'); path(c, '#ecd2ff', 'M-.04 .025C0 -.03 .06 -.07 .1 -.07C.09 0 .03 .04 -.04 .025Z'); c.restore(); }); c.restore(); }
+        var shut = 1 - on(t, burst, burst + 60); if (open && shut) { c.save(); c.translate(0, y - (0.42 + 0.31 * 1.5) * z); c.scale(z * 1.5, z * 1.5); [-1, 1].forEach(function (d) { c.save(); c.scale(d, 1); c.translate(0.115, 0.02); c.rotate(0.1); c.scale(0.72, 0.8 * Math.max(0.02, open * shut)); path(c, '#a02dff', 'M-.09 .045C-.04 -.05 .08 -.13 .15 -.13C.15 -.01 .04 .08 -.09 .045Z'); path(c, '#ecd2ff', 'M-.04 .025C0 -.03 .06 -.07 .1 -.07C.09 0 .03 .04 -.04 .025Z'); c.restore(); }); c.restore(); }
         wake(c, t, W, H, m);
       });
       k.shake(glare + 30); k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
