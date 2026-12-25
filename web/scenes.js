@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1550, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1700, BAL: 1640, BUF: 1700, CAR: 1640, CHI: 1740, CIN: 1560, CLE: 1510, DAL: 1700, DEN: 1700, DET: 1620, GB: 1450, HOU: 1640, IND: 1800, JAX: 1620, KC: 1530, LA: 1560, LAC: 1090, LV: 1600, MIA: 1700, MIN: 1500, NE: 1740, NO: 1420, NYG: 1320, NYJ: 1170, PHI: 1240, PIT: 1330, SEA: 1360, SF: 1500, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -698,20 +698,33 @@
       });
       k.shake(1100);
     },
-    // the sun comes up out of a rising sea and a pod of dolphins breaches across it
+    // cartoon dolphins leap in mirrored pairs across a giant orange sun, each pair bigger, and the splash of the last one covers the screen and runs down off the logo
     MIA: function (k) {
-      k.near(k.box(1500, 1500, 'border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,60,.75),rgba(252,76,2,.3) 45%,transparent)'), 0, [[0, 3.4, 0.7, 0, 0], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.05, 0, 1, 0.72], [0, 0, 1.5, 0, 0]], 2150, 0, { under: true });
-      k.near(k.box(1300, 1300, 'background:repeating-conic-gradient(transparent 0deg,rgba(255,170,70,.42) 6deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)'), 0, [[0, 4, 0.5, 0, 0], [0, 0, 1, 20, 0.9, 0.42], [0, 0, 1, 34, 0.9, 0.72], [0, 0, 1.2, 46, 0]], 2150, 0, { under: true });
-      k.near(k.box(430, 430, 'border-radius:50%;background:radial-gradient(#fff6cf,#FFD873 40%,#FF9A3D 72%,#f4600f);box-shadow:0 0 90px 24px rgba(255,140,50,.75)'), 0, [[0, 4, 0.7, 0, 0.9], [0, 0, 1, 0, 1, 0.42], [0, 0, 1.02, 0, 1, 0.72], [0, 0, 1.6, 0, 0]], 2150, 0, { under: true });
-      var y = k.swell([[0.35, 1, 0.9, false], [0.62, 1.4, 1.25, true], [1.1, 1.9, 1.6, true]], 'hue-rotate(-32deg) saturate(1.7)', 60, 2150);
-      // which way, when, how big, how high, how far back
-      [[-1, 260, 440, 0.72, 0.15], [1, 470, 680, 1, 0], [1, 640, 480, 0.78, -0.2], [-1, 790, 760, 0.95, 0.05]].forEach(function (d) {
-        var s = d[0], f = [];
-        times(15, function (i, t) { f.push([s * (0.8 - t * 1.6) + d[4] * s, 1.15 - Math.sin(t * 3.14) * 1.75 * d[3], 1, s * (52 - t * 104), i === 0 || i === 14 ? 0 : 1]); });
-        k.go(k.sprite('breach', 5, d[2], d[2] * 0.658, 1000, '', d[1]), 0, f, 1000, d[1], { flip: s < 0, ease: 'linear' });
-        [[0.72, 60], [-0.72, 880]].forEach(function (w) { k.spray((s * w[0] + d[4] * s) * innerWidth / 2 / k.unit, y + 0.15, d[2] / 560, d[1] + w[1]); });
+      var land = 1700, cover = 1190, fish = img('toondolphin'), pairs = [[60, 640, 1.5, 0.95, 0.3, 0], [300, 660, 1.9, 1.25, 0.34, 0], [540, 660, 2.4, 1.6, 0.42, 1], [760, 640, 3.6, 2.1, 0.5, 2]]; // when, for how long, how long the dolphin is, how high, where it meets the sea, behind which wave
+      reveal(k, cover, land + 40, '#fff,#d9f6f6 32%,#5cc8cc 72%,#008e97', 0.86, 480, { at: cover + 120 });
+      film(k, land + 60, function (c, t, W, H, m) {
+        var i, s = Math.min(1, W / 2.7), sea = m + H * 0.4, R = Math.min(1.55, W * 0.95), p;
+        function waves(y, col, amp, len, speed, foam) { [0, 1].forEach(function (q) { if (q && !foam) return; c.fillStyle = q ? col : foam || col; c.beginPath(); c.moveTo(-W - 0.4, m + H + 0.6); for (i = 0; i <= 44; i++) { var X = -W - 0.4 + i * (W * 2 + 0.8) / 44; c.lineTo(X, y + (q ? 0.09 : 0) - amp * Math.pow(Math.abs(Math.sin(X * len + t / speed)), 1.4)); } c.lineTo(W + 0.4, m + H + 0.6); c.fill(); }); }
+        function leap(q) {
+          p = on(t, q[0], q[0] + q[1]); if (!p || p === 1) return; var base = m + H * q[4] + 0.5 * s, w = q[2] * s;
+          [-1, 1].forEach(function (d) {
+            var x = d * mix(-Math.min(W * 0.95, 2.6 * s), Math.min(W * 0.95, 2.6 * s), p), y = base - Math.sin(p * 3.1416) * (q[3] * s + H * 0.32), v = Math.cos(p * 3.1416) * 1.05;
+            put(c, fish, 5, Math.min(4, p * 5), x, y, w, d * -v, 1, d > 0);
+            // drops
+            for (i = 0; i < 7; i++) { var u = on(p, 0.02 + i * 0.02, 0.4 + i * 0.05); if (u && u < 1) dot(c, i % 2 ? '#fff' : '#bfeef0', d * (-Math.min(W * 0.95, 2.6 * s) + (rnd(i) - 0.35) * 1.3 * u * s), base - 0.4 - Math.sin(u * 3.14) * (0.5 + rnd(i + 3) * 0.9) * s, 0.06 * s * (1 + rnd(i + 6))); }
+          });
+        }
+        if (t < cover) {
+          sky(c, W, H, m, ['#fc4c02', '#ff8a3c', '#ffd08a']); for (i = 0; i < 18; i++) { var a = i * 0.349 + t / 2600; poly(c, 'rgba(255,214,140,.35)', [[0, 0], [Math.cos(a) * 12, Math.sin(a) * 12], [Math.cos(a + 0.17) * 12, Math.sin(a + 0.17) * 12]]); }
+          var up = (1 - out(on(t, 0, 500))) * 1.2; dot(c, '#ffb14a', 0, up, R * 1.14); dot(c, '#fff0c2', 0, up, R);
+          waves(sea, '#5cc8cc', 0.12, 2.1, 330); pairs.forEach(function (q) { if (!q[5]) leap(q); }); waves(m + H * 0.52, '#1fa9b0', 0.16, 1.7, -290, '#c9f2f2'); pairs.forEach(function (q) { if (q[5] === 1) leap(q); }); waves(m + H * 0.7, '#008e97', 0.2, 1.3, 260, '#c9f2f2'); pairs.forEach(function (q) { if (q[5] === 2) leap(q); });
+        }
+        // the wave comes up over everything, then runs down
+        if (t > 760) { var g = Math.pow(on(t, cover + 30, land), 1.35), rise = ease(on(t, 860, cover)); p = t < cover ? mix(m + H * 0.9, m - H - 0.6, rise) : mix(m - H - 0.6, m + H + 0.8, g); waves(p + 0.0, '#006a73', 0.3 + 0.2 * Math.sin(Math.max(rise * (t < cover), g) * 3.14), 1.15, -170, '#f2fdfd'); waves(p + 0.34, '#005058', 0.24, 1.5, 200, '#7fd8db'); waves(p + 0.75, '#003f48', 0.24, 1.2, -240, '#1fa9b0'); for (var b = 1; b < 9; b++) waves(p + 0.75 + b * 0.62, b % 2 ? '#005058' : '#003f48', 0.22, 1.1 + (b % 3) * 0.25, b % 2 ? 210 : -230, b % 2 ? '#1fa9b0' : '#0c7a82');
+          for (i = 0; i < 26; i++) { var X = (rnd(i) * 2 - 1) * W; dot(c, i % 3 ? '#f2fdfd' : '#7fd8db', X, p - 0.15 - rnd(i + 9) * 0.6 * Math.abs(Math.sin(t / 130 + i)), 0.05 + rnd(i + 5) * 0.09); } }
+        wake(c, t, W, H, m);
       });
-      k.logo([[0, 3.6, 0.7, 0], [0, 3.6, 0.7, 0, 1, 0.3], [0, -0.35, 1.1, -10, 1, 0.68], [0, 0.08, 1, 3, 1, 0.86], [0, 0]], 1900, 200);
+      k.shake(cover - 60);
     },
     // a cartoon Gjallarhorn swings up, fills up with breath and sounds, and its rings of gold and purple roll out over the whole screen, the last one with the logo inside
     MIN: function (k) {
