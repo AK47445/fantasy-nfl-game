@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'buck', 'bull', 'card', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'skyline', 'slot', 'splash', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -201,23 +201,42 @@
     burst(k, 24, function (i) { return spark(k, i % 2 ? '#00b7c3' : '#ffc62e', 28); }, 2.8, 700, land);
   }, { hit: X.boom, lead: 1.3, fx: function (o, at, L) { [0, 7, 12].forEach(function (n, i) { X.note(o, at(0), 148 * Math.pow(2, n / 12), L * 0.98, 0.16, { type: 'sawtooth', a: L * 0.5, to: 205 * Math.pow(2, n / 12), vib: [27 + i * 4, 0.07], lp: [900, 2600] }); }); times(10, function (i, t) { X.note(o, at(t * 0.5), 260 + i % 4 * 45, 0.24, 0.1, { type: 'sawtooth', a: 0.08, to: 190, vib: [30, 0.06], lp: [1800, 900], pan: i % 2 ? 0.8 : -0.8 }); }); X.whoosh(o, at(0.8), L * 0.19, 0.9, 400, 4200); X.slash(o, at(0.95), 0.7, 0); } });
 
-  // something hits a brick wall from behind: once, twice, and the third time a bull comes through it
+  // two herds of black bulls charge from both sides of a red screen, and the two leaders smash into each other
   add('CHI', 1450, function (k) {
-    var cols = innerWidth > innerHeight ? 8 : 4, side = Math.ceil(innerWidth * 1.04 / cols), rows = Math.ceil(innerHeight * 1.04 / side), mid = (innerHeight / 2 - k.top) / k.unit, u = side / k.unit, ms = 1650, go = 1020;
-    glow(k, 'rgba(206,17,40,.95)', 1700, [[0, 0, 0.6, 0, 0], [0, 0, 1, 0, 1, 0.4], [0, 0, 1.3, 0, 1, 0.8], [0, 0, 1.6, 0, 0]], 900, 620);
-    var run = []; times(9, function (i, t) { run.push([Math.sin(i * 1.57) * 0.05, 0.1 + t * t * 0.5, 0.75 + Math.pow(t, 2.2) * 3, Math.sin(i * 1.57) * 2, i < 8 ? 1 : 0]); });
-    k.near(k.sprite('charge', 8, 520, 572, 340, 'filter:brightness(1.05) saturate(1.2)'), 0, run, 520, go - 40, { ease: 'linear', gone: true });
-    // the wall, in squares so it can break; the middle is hit hardest
-    times(cols * rows, function (i) {
-      var c = i % cols, r = Math.floor(i / cols), x = (c - (cols - 1) / 2) * u, y = (r - (rows - 1) / 2) * u + mid, d = Math.hypot(x, y), near = Math.max(0, 1 - d / 2.4), s = i % 2 ? 1 : -1, f = function (t) { return Math.min(1, t / ms); }, out = Math.min(0.9, (go + d * 28) / ms);
-      function knock(at, by) { return [[x, y, 1, 0, 1, f(at)], [x * (1 + 0.06 * by * near), y, 1 + 0.1 * by * near, s * 5 * by * near, 1, f(at + 45)], [x, y, 1 + 0.02 * by * near, s * 1.5 * by * near, 1, f(at + 120)]]; }
-      var a = Math.atan2(y, x) + s * 0.25, far = 2 + near * 3.5, e = k.box(side / k.zoom + 1, side / k.zoom + 1, 'background:url(web/props/brick.webp) ' + (c % 3 * 50) + '% ' + (r % 3 * 50) + '%/300% 300%');
-      k.near(e, 0, [[x, y, 1]].concat(knock(300, 1), knock(650, 2.2), [[x, y, 1 + near * 0.04, s * 3 * near, 1, out], [x + Math.cos(a) * far, y + Math.sin(a) * far + 1.2, 0.5 + near * 1.1, s * (120 + i % 4 * 50), 1, Math.min(0.99, out + 0.27)], [x + Math.cos(a) * far * 1.3, y + Math.sin(a) * far + 6, 0.5 + near, s * 260]]), ms, 0, { ease: 'linear', gone: true });
-    });
-    [300, 650].forEach(function (t, i) { times(6 + i * 3, function (j, q, s) { k.near(k.paint('puff', 'sepia(1) hue-rotate(-30deg) saturate(1.7) brightness(.75)'), 230, [[s * q * 0.8, -0.6 + j % 3 * 0.6, 0.3, j * 40, 0], [s * (0.3 + q * 1.3), -0.6 + j % 3 * 0.7, 1, j * 40 + 30, 0.8, 0.35], [s * (0.5 + q * 1.8), 0.1 + j % 3 * 0.7, 1.5, j * 40 + 60, 0]], 420, t, { ease: OUT, gone: true }); }); });
-    [300, 650, 690, 1020, 1080, 1200, 1320].forEach(function (t) { k.shake(t); }); dust(k, 10, 0.5, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', 1020);
-    k.logo([[0, 0, 3.4, 0, 0], [0, 0, 2.7, 0, 1, 0.22], [0, 0, 0.88, 0, 1, 0.62], [0, 0]], 420, 1300, 'ease-in'); k.shake(1460); k.ring(1450, 14); dust(k, 8, 0.6, 'sepia(1) hue-rotate(-30deg) saturate(1.5) brightness(.7)', 1445);
-  }, { lead: 1.2, hit: X.step, animal: ['bull', 0.66], fx: function (o, at) { [[0.2, 0.7], [0.44, 1]].forEach(function (p) { X.kick(o, at(p[0]), p[1]); X.boom(o, at(p[0]), p[1] * 0.6); X.noise(o, at(p[0] + 0.02), 0.3, 0.4 * p[1], 'bandpass', 1400, 500); }); X.crash(o, at(0.7), 0.4); X.boom(o, at(0.7), 0.8); times(9, function (i, t) { X.noise(o, at(0.72 + t * 0.3), 0.06, 0.7, 'bandpass', 700 + i * 370 % 1500); }); X.gallop(o, at(0.72), at(0.98), 0.07, 0.8); } });
+    var land = 1450, clash = 1130, bull = img('bull'), puff = img('powder');
+    if (!bull.black) bull.decode().then(function () { bull.black = flat(bull); }, function () {});
+    film(k, land + 60, function (c, t, W, H, m) {
+      var up = out(on(t, 0, 160)), i, r, g = c.createLinearGradient(0, m - H, 0, m + H); g.addColorStop(0, '#5a0315'); g.addColorStop(0.55, '#e0143f'); g.addColorStop(0.75, '#ff4a4a'); g.addColorStop(1, '#8a0a20');
+      c.globalAlpha = up * (1 - on(t, land - 40, land + 60)); c.fillStyle = g; c.fillRect(-W, m - H - 0.2, W * 2, H * 2 + 0.4);
+      var hit = on(t, clash, clash + 120), jolt = t > clash ? Math.sin(t / 9) * 0.09 * (1 - on(t, clash, clash + 260)) : 0; c.translate(jolt, jolt * 0.6);
+      // rows of them, the farthest first
+      for (r = 0; r < 6; r++) {
+        var lead = r === 5, deep = Math.min(1, r / 4), size = Math.min(W * 1.5, 3.4) * (lead ? 1.5 : 0.36 + deep * 0.5), ground = lead ? m * 0.5 + size * 0.36 : m + H * (-0.42 + deep * 1.2), n = lead ? 1 : 5, run = lead ? Math.pow(on(t, 520, clash), 1.6) : Math.pow(on(t, 0, clash), 1.05);
+        if (lead && !run) continue;
+        [-1, 1].forEach(function (d) {
+          for (i = 0; i < n; i++) {
+            var gap = size * (0.62 + rnd(r * 9 + i) * 0.25), edge = W + size * (lead ? 0.6 : 0.25 + r % 2 * 0.2), x = d * (edge + i * gap - (edge - size * (lead ? 0.42 : 0.36)) * run), f = (t / 62 + i * 2.3 + r + (d > 0 ? 0 : 3)) % 6, y = ground - size * 0.33 - Math.abs(Math.sin(t / 60 + i + r)) * size * 0.05;
+            if (Math.abs(x) > W + size * 0.7) continue;
+            x += d * out(hit) * size * 0.16;
+            put(c, puff, 2, i % 2, x + d * size * 0.45, ground - size * 0.05, size * 0.6, i + t / 500, lead ? 0.6 : 0.35);
+            c.save(); c.translate(x, y); c.scale(d > 0 ? 1 : -1, 1); if (hit && i === 0) c.rotate(Math.sin(hit * 3.14) * 0.18);
+            var bw = size, bh = size * 440 / 640; if (bull.black) c.drawImage(bull.black, Math.floor(f) * bull.black.width / 6, 0, bull.black.width / 6, bull.black.height, -bw / 2, -bh / 2, bw, bh);
+            c.fillStyle = '#ff2a1a'; c.beginPath(); c.arc(-bw * 0.226, 0, bw * 0.012, 0, 7); c.fill(); c.fillStyle = 'rgba(255,60,30,.35)'; c.beginPath(); c.arc(-bw * 0.226, 0, bw * 0.035, 0, 7); c.fill(); c.restore();
+          }
+        });
+        c.fillStyle = 'rgba(224,20,63,.12)'; c.fillRect(-W - 1, m - H - 1, W * 2 + 2, H * 2 + 2); // dust in the air, so far rows are paler
+      }
+      // the clash cracks the whole screen
+      if (hit) for (i = 0; i < 13; i++) {
+        var a = i * 0.483 + rnd(i) * 0.3, x0 = 0, y0 = 0, len = Math.hypot(W, H) * 1.4 * out(on(t, clash, clash + 110)); c.strokeStyle = '#fff'; c.lineWidth = 0.02 + 0.06 * rnd(i + 3) * on(t, clash, land); c.beginPath(); c.moveTo(x0, y0);
+        for (r = 1; r <= 7; r++) { var s = len * r / 7, wob = (rnd(i * 11 + r) - 0.5) * 0.45; c.lineTo(Math.cos(a + wob / (r * 0.6)) * s, Math.sin(a + wob / (r * 0.6)) * s); } c.stroke();
+      }
+      if (hit) { g = c.createRadialGradient(0, 0, 0, 0, 0, 0.4 + out(hit) * 2.4); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,220,170,.8)'); g.addColorStop(1, 'rgba(255,120,60,0)'); c.globalAlpha *= 1 - on(t, clash + 60, land); c.fillStyle = g; c.fillRect(-W, m - H, W * 2, H * 2); }
+    }, { under: true });
+    [260, 420, 560, 690, 810, 920, 1020].forEach(k.shake); k.shake(clash); k.shake(clash + 90); k.flash(clash - 60); k.shake(land); k.ring(land, 14);
+    k.logo([[0, 0, 0.1, 0, 0], [0, 0, 0.3, 0, 1, 0.1], [0, 0, 1.6, 0, 1, 0.5], [0, 0, 0.92, 0, 1, 0.8], [0, 0]], 360, clash + 40);
+    burst(k, 26, function (i) { var s = 20 + i % 4 * 12; return k.box(s, s * 1.3, 'clip-path:polygon(10% 0,100% 30%,70% 100%,0 60%);background:' + ['#ce1141', '#000', '#fff'][i % 3]); }, 2.9, 700, clash + 60);
+  }, { hit: X.hoof, animal: ['buffalo', 0.05], fx: function (o, at, L) { X.gallop(o, at(0), at(0.76), 0.055, 0.7); X.gallop(o, at(0.1), at(0.77), 0.071, 0.7); X.rumble(o, at(0), L * 0.8, 0.8); X.blast(o, at(0.779), 0.9); X.clang(o, at(0.78), 0.5, 180); X.glass(o, at(0.79), 0.6); } });
 
   // a cavalier's rapier carves a burning C into the dark, then thrusts, and the C is the logo
   add('CLE', 1300, function (k) {
