@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1960, CAR: 1800, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1620, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1960, CAR: 1800, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1760, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 1900, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -544,40 +544,38 @@
       });
       [420, 640, 820, 970, 1100, 1210].forEach(k.shake);
     },
-    // sharp angry eyes open all over a dark jungle, jaguars bolt across, and the spots spread out behind the biggest one until its pattern is the whole screen; then every spot opens up on the logo
+    // yellow eyes open in a dark jungle and shadow jaguars bolt across the moon; the biggest one drags its spots over the whole screen, and another runs back and takes them off the logo
     JAX: function (k) {
-      var land = 1620, from = 600, past = 960, open = 1130, cat = img('toonjaguar'), eyes = [[-0.76, -0.62, 1.2], [-0.28, -0.4, 0.8], [0.34, -0.7, 1], [0.78, -0.3, 1.35], [-0.62, 0.1, 0.9], [0.1, -0.06, 0.75], [0.5, 0.34, 1], [-0.84, 0.62, 1.1], [-0.2, 0.5, 1.2], [0.82, 0.72, 0.9]], spots = [];
-      for (var i = -6; i < 7; i++) for (var j = -6; j < 7; j++) spots.push([(i + (j % 2 ? 0.5 : 0)) * 0.92 + (rnd(i * 13 + j + 90) - 0.5) * 0.22, j * 0.8 + (rnd(i + j * 17 + 200) - 0.5) * 0.2, 0.3 + rnd(i * 3 + j + 50) * 0.08, i * 7 + j * 3 + 100]);
-      function blob(c, x, y, r, n) { for (var q = 0; q < 9; q++) { var a = q * 0.698, e = r * (0.86 + rnd(n + q) * 0.28), A = (q + 0.5) * 0.698, e2 = r * 1.06; if (!q) c.moveTo(x + Math.cos(a - 0.349) * r, y + Math.sin(a - 0.349) * r); c.quadraticCurveTo(x + Math.cos(a) * e * 1.12, y + Math.sin(a) * e * 1.12, x + Math.cos(A) * e2 * 0.95, y + Math.sin(A) * e2 * 0.95); } }
-      reveal(k, open - 60, land + 40, '#fff,#d8f3f2 32%,#3fa9ae 72%,#006778', 0.86, 460, { at: open + 80 });
+      var land = 1700, from = 620, past = 1000, back = 1160, cat = img('toonjaguar'), shade, ink = '#00161a', eyes = [[-0.8, -0.6, 1], [0.76, -0.66, 0.9], [0.86, 0.3, 1.2], [-0.62, 0.62, 1.1], [0.3, 0.72, 0.9], [-0.9, 0.12, 0.8]], spots = [];
+      for (var i = -7; i < 8; i++) for (var j = -7; j < 8; j++) spots.push([(i + (j % 2 ? 0.5 : 0)) * 0.86 + (rnd(i * 13 + j + 90) - 0.5) * 0.26, j * 0.7 + (rnd(i + j * 17 + 200) - 0.5) * 0.22, 0.29 + rnd(i * 3 + j + 50) * 0.09, i * 7 + j * 3 + 100]);
+      reveal(k, back - 60, land + 40, '#fff,#d8f3f2 32%,#3fa9ae 72%,#006778', 0.86, 460, { at: back + 120 });
       film(k, land + 60, function (c, t, W, H, m) {
-        var i, p, x, y, s = Math.min(1, W / 2.5), g = on(t, open, land), hole = Math.pow(g, 1.25) * 1.02, w = 3.8 * s, lead = mix(-W - w * 0.6, W + w * 0.7, on(t, from, past));
-        if (t < open) {
-          sky(c, W, H, m, ['#00171c', '#003840', '#005b66']);
-          // jungle: three layers of big leaves
-          [['#00444d', 0.95, 11, 3], ['#002c33', 0.75, 9, 21], ['#00161a', 0.6, 8, 47]].forEach(function (l, n) { for (i = 0; i < l[2] * 2; i++) { var top = i % 2, X = -W + (i / (l[2] * 2 - 1)) * W * 2, a = (top ? 3.14 : 0) + (rnd(i + l[3]) - 0.5) * 1.1 + Math.sin(t / 500 + i) * 0.03, h = l[1] * H * (0.55 + rnd(i + l[3] + 9) * 0.6); c.save(); c.translate(X, top ? m - H - 0.1 - n * 0.1 : m + H + 0.1 + n * 0.1); c.rotate(a); c.scale(h * 0.62, h); path(c, l[0], 'M0 0C-.34 -.3 -.3 -.75 0 -1C.3 -.75 .34 -.3 0 0Z'); c.restore(); } });
+        var i, p, x, y, s = Math.min(1, W / 2.5), w = 3.9 * s, lead = mix(-W - w * 0.6, W + w * 0.9, on(t, from, past)), home = mix(W + w * 0.7, -W - w * 1.5, on(t, back, land)), r = 1.4 * Math.min(1, W / 1.7); shade = shade || flat(cat, ink);
+        if (t < back) {
+          sky(c, W, H, m, ['#003a42', '#00808c', '#3fc0bd']); dot(c, 'rgba(255,240,190,.2)', 0, 0, r * 1.22); dot(c, '#fff3cf', 0, 0, r);
+          // jungle: three layers of big leaves from the top and the bottom
+          [['#00616b', 0.95, 11, 3], ['#003f48', 0.75, 9, 21], [ink, 0.6, 8, 47]].forEach(function (l, n) {
+            for (i = 0; i < l[2] * 2; i++) { var top = i % 2, X = -W + (i / (l[2] * 2 - 1)) * W * 2, a = (top ? 3.14 : 0) + (rnd(i + l[3]) - 0.5) * 1.1 + Math.sin(t / 400 + i) * 0.04, h = l[1] * H * (0.5 + rnd(i + l[3] + 9) * 0.5); c.save(); c.translate(X, top ? m - H - 0.1 - n * 0.1 : m + H + 0.1 + n * 0.1); c.rotate(a); c.scale(h * 0.62, h); path(c, l[0], 'M0 0C-.34 -.3 -.3 -.75 0 -1C.3 -.75 .34 -.3 0 0Z'); c.restore(); }
+            // between the layers they run past the moon, each one nearer than the last
+            [[150, 520, 1.5, 0.1], [240, 640, 1.8, 0.2], [330, 700, 2.6, 0.34]].forEach(function (q, e) { if (e !== n) return; p = on(t, q[0], q[1]); var d = e === 1 ? 1 : -1; if (shade && p && p < 1) put(c, shade, 8, (t / 40 + q[0]) % 8, d * mix(-W - q[2] * 0.6, W + q[2] * 0.6, p), H * q[3], q[2] * s, 0, 1, d > 0); });
+          });
           // the eyes: slits that slant down to the middle, sharp at both ends
-          eyes.forEach(function (e, n) { p = out(on(t, 60 + n * 42, 170 + n * 42)); if (!p) return; var r = 0.23 * e[2] * s; x = e[0] * W; y = m + e[1] * H; [-1, 1].forEach(function (d) { c.save(); c.translate(x + d * r * 1.25, y); c.scale(d * r, r * p); path(c, '#ffd23f', 'M-1 .42L1.1 -.62C1.02 .1 .5 .62 -.1 .6C-.5 .6 -.8 .52 -1 .42Z'); path(c, '#00161a', 'M.16 -.16L.34 -.25C.4 .1 .34 .4 .24 .58C.12 .4 .1 .1 .16 -.16Z'); c.restore(); }); });
-          // two run across further off, one each way
-          [[210, 560, -1, 1.9, 0.12], [360, 740, -1, 2.5, 0.46]].forEach(function (q) { p = on(t, q[0], q[1]); if (p && p < 1) put(c, cat, 8, (t / 42 + q[0]) % 8, q[2] * mix(-W - q[3] * 0.6, W + q[3] * 0.6, p), m + H * q[4], q[3] * s, 0, 1, q[2] > 0); });
+          eyes.forEach(function (e, n) { p = out(on(t, 40 + n * 50, 150 + n * 50)); if (!p) return; var r = 0.2 * e[2] * s; x = e[0] * W; y = m + e[1] * H; dot(c, ink, x, y + r * 0.2, r * 2.7, r * 2.2 * p); [-1, 1].forEach(function (d) { dot(c, ink, x + d * r * 1.9, y - r * 1.55 * p, r * 0.5, r * 0.5 * p); c.save(); c.translate(x + d * r * 1.25, y); c.scale(d * r, r * p); path(c, '#ffd23f', 'M-1 .42L1.1 -.62C1.02 .1 .5 .62 -.1 .6C-.5 .6 -.8 .52 -1 .42Z'); path(c, ink, 'M.16 -.16L.34 -.25C.4 .1 .34 .4 .24 .58C.12 .4 .1 .1 .16 -.16Z'); c.restore(); }); });
         }
-        // the coat spreads from where the big one has just been: each spot grows with a patch of gold around it
+        // the coat: it grows out behind the one that runs to the right, and shrinks away behind the one that runs back
         if (t > from) {
-          var grow = spots.map(function (q) { return t >= open ? 1 : out(on(lead - w * 0.15 - q[0] - Math.abs(q[1] - m) * 0.35, 0, 2.2)); }), all = t >= open;
-          if (all && hole < 0.95) full(c, W, H, m, '#f2a71b');
+          var grow = spots.map(function (q) { return t < back ? out(on(lead - w * 0.1 - q[0] - Math.abs(q[1]) * 0.35, 0, 1.7)) : 1 - ease(on(q[0] - home - w * 0.05 - Math.abs(q[1]) * 0.35, 0, 1.9)); });
           function each(col, fn) { c.fillStyle = col; c.beginPath(); spots.forEach(function (q, n) { if (grow[n] && Math.abs(q[0]) < W + 0.9 && Math.abs(q[1] - m) < H + 0.9) fn(q, grow[n]); }); c.fill(); }
-          if (!all) each('#f2a71b', function (q, u) { blob(c, q[0], q[1], u * 0.74, q[3]); });
-          if (hole < 0.95) each('#1a1206', function (q, u) { blob(c, q[0], q[1], u * q[2] * 1.25 + hole * 1.05, q[3]); });
-          if (g < 0.02) {
-            each('#c97a10', function (q, u) { blob(c, q[0], q[1], u * q[2] * 0.62, q[3]); }); each('#1a1206', function (q, u) { blob(c, q[0] + 0.03, q[1] - 0.02, u * 0.055, q[3] + 2); });
-            c.strokeStyle = '#f2a71b'; c.lineWidth = 0.09; c.beginPath(); spots.forEach(function (q, n) { var u = grow[n]; if (u) [0, 2.3, 4].forEach(function (o) { var a = o + rnd(q[3]) * 6; c.moveTo(q[0] + Math.cos(a) * q[2] * 0.6 * u, q[1] + Math.sin(a) * q[2] * 0.6 * u); c.lineTo(q[0] + Math.cos(a) * q[2] * 1.4 * u, q[1] + Math.sin(a) * q[2] * 1.4 * u); }); }); c.stroke();
-          }
-          if (g) { c.globalCompositeOperation = 'destination-out'; each('#000', function (q) { blob(c, q[0], q[1], 0.02 + hole * 1.25, q[3]); }); c.globalCompositeOperation = 'source-over'; }
-          if (t < past) put(c, cat, 8, t / 42 % 8, lead, m + H * 0.04, w, 0, 1, true);
+          function spot(x, y, a, b, turn) { c.moveTo(x + Math.cos(turn) * a, y + Math.sin(turn) * a); c.ellipse(x, y, Math.max(0.001, a), Math.max(0.001, b), turn, 0, 6.2832); }
+          each('#f2a71b', function (q, u) { spot(q[0], q[1], u * 0.72, u * 0.66, 0); });
+          each('#cf7d10', function (q, u) { spot(q[0], q[1], u * q[2] * 0.8, u * q[2] * 0.72, rnd(q[3]) * 3); });
+          // each rosette: four or five uneven black patches in a broken ring, and a dot in some
+          each('#1a1206', function (q, u) { var n = 4 + (rnd(q[3] + 1) > 0.5 ? 1 : 0), z = q[2] * u; for (var e = 0; e < n; e++) { var a = rnd(q[3]) * 6 + e * 6.2832 / n + (rnd(q[3] + e) - 0.5) * 0.35; spot(q[0] + Math.cos(a) * z * 0.92, q[1] + Math.sin(a) * z * 0.84, z * (0.42 + rnd(q[3] + e * 3) * 0.16), z * (0.22 + rnd(q[3] + e * 5) * 0.1), a + 1.571); } if (rnd(q[3] + 7) > 0.45) spot(q[0] + z * 0.1, q[1], z * 0.15, z * 0.12, 0); });
+          if (t < past) put(c, cat, 8, t / 42 % 8, lead, m * 0.3 + 0.05, w, 0, 1, true); else if (t > back) put(c, cat, 8, t / 42 % 8, home, m * 0.3 + 0.05, w, 0, 1);
         }
         wake(c, t, W, H, m);
       });
-      k.shake(700); k.shake(840);
+      [400, 740, 880, 1290, 1440].forEach(k.shake);
     },
     // a cartoon twister in ribbons of red and gold spins down out of the clouds, zips right and left across a Kansas sunset, then comes at you until it is wider than the screen; there every ribbon of it parts in the middle, the same on both sides
     KC: function (k) {
