@@ -62,7 +62,7 @@ There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're k
 
 ## Profiles
 
-Sign in and tap your name at the top to see your card, stats, best team and badges. **Edit profile** changes your player name, icon, favorite team (one for each sport) and title. Each badge unlocks a title. The look is saved on the device and in `users/{uid}.look`, and the newer one wins.
+Sign in and tap your name at the top to see your card, stats, best team and badges. **Edit profile** changes your player name, icon, favorite team (one for each sport) and title. The player name is the username from Friends (`usernames/{name}`), so no two players can have the same one, whatever the capitals. Everyone who signs in is asked to pick one, and daily scores wait on the phone until they do. Guests in online rooms can't use a name a player holds, or one already in that room. Each badge unlocks a title. The look is saved on the device and in `users/{uid}.look`, and the newer one wins.
 
 Others see it in online rooms, on the results and on the daily leaderboard. When someone walks into a room, their favorite team's animation plays for everyone there; a tap skips it. A leaderboard row has no field for an icon or team, so they travel in its `photo` text (`pack` and `row` in `web/profile.js`), which needs no change to the database rules. A score can't be changed once posted, so a new look shows from the next daily on.
 
