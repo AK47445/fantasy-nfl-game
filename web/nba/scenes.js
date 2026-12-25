@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'brick', 'charge', 'checker', 'clipper', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'grizzly', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
+  S.PROPS.splice(0, S.PROPS.length, 'antler', 'axe', 'basketball', 'bearhead', 'brick', 'charge', 'checker', 'clipper', 'coin', 'crown', 'curtain', 'desert', 'fireball', 'hawk', 'hive', 'hornet', 'horse', 'howl', 'jazznote', 'minecart', 'mineframe', 'moon', 'nugget', 'pelican', 'pine', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'rift', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'shutter', 'splash', 'spraycan', 'staff', 'storm', 'subdoor', 'subway', 'sunrays', 'titanfire', 'tophat', 'trunk', 'wand', 'whitestar');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -308,25 +308,24 @@
     k.logo([[0, 0, 0.2, 0, 0], [0, 0, 1.4, 0, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 190);
   }, { hit: function () {}, lead: 2, fx: function (o, at, L) { times(26, function (i, t) { X.snare(o, at(0.02 + t * 0.76), 0.12 + t * 0.3); }); X.whoosh(o, at(0.12), 0.4, 0.3, 400, 1200, [-0.8, 0.8]); X.whoosh(o, at(0.45), 0.4, 0.3, 400, 1200, [0.8, -0.8]); X.noise(o, at(0.8), 0.3, 0.8, 'bandpass', 700, 2600, { a: 0.1 }); X.crash(o, at(0.8), 0.5); } });
 
-  // something big is coming through the woods: the trees go down one by one, closer and closer, until the grizzly roars
-  add('MEM', 1450, function (k) {
-    var land = 1450, W = innerWidth / 2 / k.unit, night = 'hue-rotate(60deg) brightness(', blue = 'filter:hue-rotate(195deg) saturate(.65) brightness(1.05)', rows = [[0.42, 8, 0.55, 0.4], [0.68, 6, 0.75, 0.62], [1, 4, 1, 0.8]];
-    glow(k, 'rgba(93,118,169,.75)', 1300, [[0, -0.2, 0.5, 0, 0], [0, -0.2, 0.9, 0, 0.8, 0.25], [0, 0, 1.3, 0, 1, 0.85], [0, 0, 1.4, 0, 0]], 1500, 0);
-    k.near(k.sprite('grizzly', 4, px(k, 2.3), px(k, 2.4), 0, blue, 0), 0, [[0, 0.2, 0.3, 0, 0], [0.04, 0.15, 0.36, 2, 1, 0.15], [-0.05, 0.2, 0.5, -3, 1, 0.4], [0.05, 0.15, 0.7, 3, 1, 0.68], [0, 0.1, 0.95, 0, 1, 0.99], [0, 0.1, 0.95, 0, 0]], 1000, 0, { under: true });
-    var roar = k.seq('grizzly', 4, px(k, 2.3), px(k, 2.4), [[0, 0], [1, 1010], [2, 1060], [3, 1110]]); roar.firstChild.style.cssText += ';' + blue;
-    k.near(roar, 0, [[0, 0.1, 0.95, 0, 0], [0, 0.1, 0.95, 0, 1, 0.01], [0, 0, 1.25, -2, 1, 0.3], [0.02, 0.05, 1.45, 2, 1, 0.6], [0, 0.3, 2.6, 0, 1, 0.95], [0, 0.4, 3, 0, 0]], 480, 1000, { gone: true });
-    // each row of trees falls outward from where it stands
-    rows.forEach(function (r, n) {
-      times(r[1], function (i, t, s) {
-        var x = -W * 0.95 + t * W * 1.9, size = px(k, 1.9 * r[0]), h = size * 900 / 420, tree = k.box(0, 0, ''), at = 330 + n * 260 + Math.abs(i - (r[1] - 1) / 2) * 34, side = x < 0 ? -1 : 1, base = 0.75 + n * 0.45, pic = k.pic('pine', size, h);
-        pic.style.cssText += ';position:absolute;margin:' + -h * k.zoom + 'px 0 0 ' + -size * k.zoom / 2 + 'px;filter:' + night + r[2] + ')'; tree.appendChild(pic);
-        k.near(tree, 0, [[x, base, 1, 0, 0], [x, base, 1, 0, 1, 0.1], [x, base, 1, side * -3, 1, (at - 60) / 1400], [x, base, 1, 0, 1, at / 1400], [x + side * 0.4, base + 0.1, 1, side * 84, 1, (at + 230) / 1400], [x + side * 0.9, base + 1.2, 1.1, side * 95, 0, (at + 420) / 1400], [x + side, base + 2, 1, side * 95, 0]], 1400, 0, { ease: 'ease-in' });
-      });
-      k.shake(430 + n * 260); dust(k, 4, 0.8 + n * 0.3, 'brightness(.7) sepia(1) hue-rotate(170deg)', 480 + n * 260);
-    });
-    k.shake(1080); k.shake(1200); k.shake(land); k.ring(land, 14);
-    k.logo([[0, 0.1, 3, 0, 0], [0, 0.1, 2.4, 0, 1, 0.25], [0, 0, 0.88, 0, 1, 0.65], [0, 0]], 420, land - 170, 'ease-in'); dust(k, 6, 0.6, 'none', land);
-  }, { hit: X.step, animal: ['bear', 0.66], fx: function (o, at) { [430, 690, 950].forEach(function (b, i) { var t = at(b / 1450); times(4, function (j) { X.noise(o, t - 0.09 + j * 0.03, 0.03, 0.8, 'bandpass', 1500 + j * 300); }); X.noise(o, t + 0.03, 0.3, 0.5 + i * 0.15, 'lowpass', 1200, 200); }); X.rumble(o, at(0), 1, 0.6); } });
+  // salmon leap up a river one after another, until a grizzly comes up from under them, jaws wide open
+  add('MEM', 1500, function (k) {
+    var W = innerWidth / 2 / k.unit, y, w = px(k, 4.6), tint = 'hue-rotate(6deg) saturate(.8)';
+    glow(k, 'rgba(93,118,169,.75)', 1500, [[0, 0, 0.4, 0, 0], [0, 0, 0.9, 0, 0.9, 0.25], [0, 0, 1.4, 0, 1, 0.85], [0, 0, 1.6, 0, 0]], 1520, 0);
+    y = Math.min(k.swell([[-0.2, 1, 0.6]], tint, -260, 2150), 1.9);
+    function fish(x, dir, high, size, at, ms, end) { // a leap, nose following the arc
+      var f = [], s = px(k, size); times(13, function (i, t) { t *= end || 1; var vx = dir * 1.5, vy = -(high) * 4 * (1 - 2 * t), a = aim(vx, vy); f.push([x + dir * (t - 0.5) * 1.5, y + 0.4 - high * 4 * t * (1 - t), 1, a.turn]); });
+      k.near(k.sprite('salmon', 2, s, s * 240 / 520, 150), 0, f, ms * (end || 1), at, { ease: 'linear', flip: dir > 0, gone: true }); k.spray(x - dir * 0.7, y, size * 0.45, at + 10);
+    }
+    fish(-W * 0.45, 1, 1.5, 1.1, 40, 470); fish(W * 0.5, -1, 1.7, 1.2, 220, 480); fish(-W * 0.1, 1, 2, 1.35, 400, 480); fish(0.1, -1, 2.4, 1.8, 600, 620, 0.62);
+    // up it comes, mouth opening, and shut
+    k.near(k.seq('bearhead', 3, w, w, [[0, 0], [1, 880], [2, 940], [1, 1190], [0, 1215], [1, 1290], [2, 1330]]), 0, [[0, y + 2.6, 0.7, 0], [0, y - 0.6, 0.85, -4, 1, 0.3], [0, y - 1.05, 1.05, 3, 1, 0.52], [0, y - 0.9, 1.1, 0, 1, 0.58], [0, y - 0.95, 1.15, -3, 1, 0.68], [0, 0.5, 1.9, 3, 1, 0.9], [0, 0.9, 3.1, 0, 0]], 740, 780, { ease: 'linear', gone: true });
+    k.swell([[0.4, 1.08, 0.95, true]], tint, -220, 2150);
+    k.spray(-1, y + 0.1, 1.5, 800); k.spray(1, y + 0.1, 1.5, 810); k.shake(820); k.shake(1210); [1330, 1390, 1450].forEach(k.shake);
+    times(3, function (i) { k.near(k.box(px(k, 1), px(k, 1), 'border-radius:50%;border:8px solid rgba(255,255,255,.55)'), 0, [[0, 0.4, 0.2, 0, 0], [0, 0.4, 1, 0, 1, 0.2], [0, 0.3, 6, 0, 0]], 460, 1310 + i * 70, { ease: 'ease-out', gone: true }); });
+    k.logo([[0, 0.3, 0.2, 0, 0], [0, 0.3, 0.3, 0, 1, 0.08], [0, 0, 1.3, 0, 1, 0.55], [0, 0, 0.92, 0, 1, 0.78], [0, 0]], 340, 1390); k.shake(1500); k.ring(1500, 14);
+    burst(k, 20, function (i) { var s = 9 + i % 4 * 7; return k.box(s, s * 1.4, 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(170,225,245,.75) 45%,rgba(40,110,150,.5))'); }, 2.8, 720, 1480);
+  }, { animal: ['bear', 0.8], hit: X.step, fx: function (o, at, L) { X.wave(o, at(0), L * 0.7, 0.45); [0.03, 0.15, 0.27, 0.4, 0.33, 0.45].forEach(function (p) { X.noise(o, at(p), 0.22, 0.5, 'bandpass', 2600, 700, { a: 0.02 }); }); X.noise(o, at(0.53), 0.7, 1.1, 'lowpass', 5200, 300); X.boom(o, at(0.53), 0.8); X.clap(o, at(0.805), 0.8); X.tom(o, at(0.805), 0.7, 90); } });
 
   // a ring of fire lights up, and a burning ball flies through it straight at the screen
   add('MIA', 1280, function (k) {
