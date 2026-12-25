@@ -4,6 +4,7 @@
   'use strict';
   var W = 1080, H = 1350, PAD = 60, INK = '#EEF3EF', GOLD = '#F5C451';
 
+  // A weekly team has no grade, so there's no grade box and its name gets the room.
   // t: { name, place, points, grade, season, colors (from FNG.teamTheme), rows: [{ slot, name, logo (a loaded image), points, best }] }
   function draw(t) {
     var c = document.createElement('canvas'), x = c.getContext('2d'), k = t.colors, accent = k['--turf'];
@@ -31,13 +32,16 @@
     text(t.season, W - PAD, 90, SMALL, 28, mute, 520, 'right');
 
     var gold = t.grade === 'S' ? GOLD : accent;
-    box(W - PAD - 250, 130, 250, 250, 32, k['--panel'], gold);
-    text(t.grade, W - PAD - 125, 302, BIG, 190, gold, 230, 'center');
-    text('DRAFT GRADE', W - PAD - 125, 352, MID, 24, INK, 230, 'center');
+    if (t.grade) {
+      box(W - PAD - 250, 130, 250, 250, 32, k['--panel'], gold);
+      text(t.grade, W - PAD - 125, 302, BIG, 190, gold, 230, 'center');
+      text('DRAFT GRADE', W - PAD - 125, 352, MID, 24, INK, 230, 'center');
+    }
+    var room = t.grade ? 660 : W - PAD * 2;
 
-    text(t.name, PAD, 215, BIG, 84, INK, 660);
-    text(t.points + ' points', PAD, 300, BIG, 60, accent, 660);
-    text(t.place, PAD, 356, SMALL, 32, mute, 660);
+    text(t.name, PAD, 215, BIG, 84, INK, room);
+    text(t.points + ' points', PAD, 300, BIG, 60, accent, room);
+    text(t.place, PAD, 356, SMALL, 32, mute, room);
 
     t.rows.forEach(function (r, i) {
       var top = 416 + i * 92, mid = top + 41;

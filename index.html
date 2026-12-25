@@ -698,7 +698,7 @@ try{
 <script src="web/animals.js?v=9"></script>
 <script src="web/music.js?v=47"></script>
 <script>if(RND_SPORT==='nba')document.write('<script src="web/nba/scenes.js?v=10"><\/script>');</script>
-<script src="web/share.js?v=1"></script>
+<script src="web/share.js?v=2"></script>
 <script>
 (function(){
   var F=window.FNG,TEAMS=window.FNG_TEAMS,SEASONS=window.FNG_SEASONS,ALL=[],LIVE=(window.FNG_DATA||{}).season;
@@ -1244,7 +1244,7 @@ try{
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
-    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
+    esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy||away(G.currentParticipant()))return;
@@ -1452,20 +1452,25 @@ try{
   $('stand').addEventListener('click',openTeam);
   $('stand').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('.st-top')){e.preventDefault();openTeam(e);}});
   /* The picture shows first, so there's something to look at and Share has the file ready: phones only allow sharing straight from a tap. */
-  var shareFile=null,shareFrom=null;
+  var shareFile=null,shareFrom=null,shareText='';
   function openShare(id){
     var years=yearText(setup.years);if(years.length>28)years=setup.years.length+' different years'; // too long to read in the corner
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
-    window.FNG_SHARE.draw({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily||st.length<2?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
+    showPic({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily||st.length<2?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
       season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):weekOf?'Weekly league, '+weekOf:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
-    }).toBlob(function(blob){
+    },name+': draft grade '+r.grade+', '+fmt(row.points)+' points');
+  }
+  // text goes out with the picture when it's sent. weekly.js uses this too.
+  function showPic(card,alt,from,text){
+    if(from)shareFrom=from;shareText=text||'';
+    window.FNG_SHARE.draw(card).toBlob(function(blob){
       if(!blob){toast('Could not make the picture.');return;}
       shareFile=new File([blob],'roll-and-draft-team.png',{type:'image/png'});
       URL.revokeObjectURL($('sharePic').src);
       $('sharePic').src=$('shareSave').href=URL.createObjectURL(blob);$('shareSave').download=shareFile.name;
-      $('sharePic').alt=name+': draft grade '+r.grade+', '+fmt(row.points)+' points';
+      $('sharePic').alt=alt;
       var can=!!(navigator.canShare&&navigator.canShare({files:[shareFile]})); // some computers can only save it
       $('shareSend').hidden=!can;$('shareSave').className=can?'ghost':'btn';
       $('shareBox').hidden=false;$(can?'shareSend':'shareSave').focus();
@@ -1473,7 +1478,7 @@ try{
   }
   function closeShare(){if($('shareBox').hidden)return;$('shareBox').hidden=true;if(shareFrom)shareFrom.focus();}
   $('results').addEventListener('click',function(e){var b=e.target.closest('[data-share]');if(b){shareFrom=b;openShare(b.getAttribute('data-share'));}});
-  $('shareSend').addEventListener('click',function(){navigator.share({files:[shareFile]}).catch(function(e){if(e.name!=='AbortError')toast('Sharing didn\'t work. Save the picture instead.');});}); // AbortError: they closed the share menu
+  $('shareSend').addEventListener('click',function(){navigator.share(shareText?{files:[shareFile],text:shareText}:{files:[shareFile]}).catch(function(e){if(e.name!=='AbortError')toast('Sharing didn\'t work. Save the picture instead.');});}); // AbortError: they closed the share menu
   $('shareBox').addEventListener('click',function(e){if(e.target===$('shareBox')||e.target.hasAttribute('data-close'))closeShare();});
   $('againBtn').addEventListener('click',startGame);
   $('lobbyBtn').addEventListener('click',function(){theme(null);renderLobby();show('lobby');});
@@ -1554,7 +1559,7 @@ try{
 <script src="web/app.js?v=16"></script>
 <script src="web/resume.js?v=4"></script>
 <script src="web/online.js?v=16"></script>
-<script src="web/weekly.js?v=10"></script>
+<script src="web/weekly.js?v=11"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=6"></script>
 <script src="web/home.js?v=13"></script>

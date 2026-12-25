@@ -282,12 +282,24 @@
     if (!l) return;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1>' + esc(l.label) + ' live</h1><p class="muted" id="wkNote">Loading this week\'s box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="btn" type="button" id="wkRefresh">Refresh</button></div></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1>' + esc(l.label) + ' live</h1><p class="muted" id="wkNote">Loading this week\'s box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="ghost" type="button" id="wkRefresh">Refresh</button><button class="btn" type="button" id="wkShare" disabled>Share</button></div></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
+    $('wkShare').addEventListener('click', function () { share(l, drawn); });
     clearInterval(timer);
     draw(l);
     timer = setInterval(function () { if (!$('weekly').hidden) draw(l); else clearInterval(timer); }, 60000);
+  }
+  var drawn = null; // the team on screen, with its points
+  function share(l, t) {
+    var best = t.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), c = window.FNG_TEAMS[(best || t.rows[0]).team];
+    var left = t.rows.filter(function (r) { return !r.g || r.g.state !== 'post'; }).length, pts = fmt(t.total), url = location.origin + location.pathname.replace(/index\.html$/, '') + '?sport=' + window.RND_SPORT;
+    var name = (A.signedIn() && A.name()) || (/^you$/i.test(t.name) ? 'My team' : t.name);
+    R.showPic({
+      name: name, points: pts, place: !left ? 'Final score' : left === t.rows.length ? 'Nobody has finished playing yet' : 'So far, with ' + left + ' of ' + t.rows.length + ' still to finish',
+      season: 'Weekly league, ' + l.label, colors: window.FNG.teamTheme(c[3], c[4]),
+      rows: t.rows.map(function (r) { return { slot: R.sl(r.slot), name: r.name, logo: R.logos[r.team], points: r.pts == null ? '–' : fmt(r.pts), best: r === best }; })
+    }, name + ': ' + pts + ' points in the weekly league, ' + l.label, $('wkShare'), 'My ' + (NBA ? 'NBA' : 'NFL') + ' fantasy team for ' + l.label + ' has ' + pts + ' points' + (left ? ' so far' : '') + '. Draft yours: ' + url);
   }
   function draw(l) {
     loadWeek().then(function (w) { return scoresFor(w, [].concat.apply([], l.teams.map(function (t) { return t.slots; }))); }).then(function (live) {
@@ -301,6 +313,7 @@
         });
         return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
+      drawn = teams[0]; $('wkShare').disabled = !inWeek;
       var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; }), done = w.games.every(function (g) { return g.state === 'post'; });
       $('wkNote').textContent = !inWeek ? 'That week is over. These were the teams.' : done ? 'Every game is final.' + (NBA ? '' : ' Kickers are estimated from the box score.') : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at ' + (NBA ? 'tip-off.' : 'kickoff.');
       $('wkBody').innerHTML = teams.map(function (t, i) {
