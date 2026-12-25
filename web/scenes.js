@@ -9,7 +9,7 @@
   // When each logo lands, in milliseconds. Every scene plays on a black screen until then; the team's color opens out from
   // the logo, the name follows NAME later, and the scene ends AFTER later.
   var NAME = 150, AFTER = 800;
-  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 1900, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 2060, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
+  var LAND = { ARI: 1560, ATL: 1500, BAL: 1980, BUF: 2100, CAR: 2000, CHI: 1740, CIN: 1560, CLE: 1560, DAL: 1760, DEN: 1720, DET: 1820, GB: 1780, HOU: 1340, IND: 1800, JAX: 1700, KC: 2060, LA: 1560, LAC: 1760, LV: 1600, MIA: 1700, MIN: 1560, NE: 1740, NO: 2060, NYG: 1760, NYJ: 1480, PHI: 1640, PIT: 1600, SEA: 1760, SF: 1760, TB: 1800, TEN: 2400, WAS: 1200 };
   // Turn and mirror a left-facing prop so it points along a direction.
   function aim(dx, dy) { var a = Math.atan2(dy, dx) * 57.3; return dx > 0 ? { turn: a, flip: true } : { turn: a - (a > 0 ? 180 : -180), flip: false }; }
   function times2(n, fn) { var a = []; times(n, function (i, t) { a.push(fn(i, t)); }); return a; }
@@ -163,17 +163,19 @@
       });
       k.shake(glare + 30); k.shake(dark - 40); k.shake(burst + 30); k.shake(burst + 130);
     },
-    // a stampede: the ground shakes and a herd of shadow buffalo thunders across, every row closer, bigger and darker than the one behind it, and the nearest drag a cloud of snow behind them that wipes the screen; when it blows away, the logo is there
+    // a stampede: the ground shakes and a herd of shadow buffalo thunders across, every row closer, bigger and darker than the one behind it, and then the biggest buffalo of all charges into the side of the picture and shoves the whole thing off the screen; the logo is behind it
     BUF: function (k) {
-      var land = 1900, bull = img('toonbuffalo'), shades, cols = ['#3a66b8', '#2752a2', '#18408c', '#0d2f72', '#072255', '#00153a'], from = [40, 200, 370, 530, 680], fast = [7, 8.4, 10.5, 13.5, 16];
+      var land = 2100, ram = 1290, bull = img('toonbuffalo'), shades, cols = ['#3a66b8', '#2752a2', '#18408c', '#0d2f72', '#072255', '#00153a'], from = [40, 200, 370, 530, 680], fast = [7, 8.4, 10.5, 13.5, 16];
       // the nearest run as a pack: how far each is behind the first, in widths, and how far down the screen
       var pack = [[0, 0.02], [0.42, 0.3], [0.5, -0.2], [0.95, 0.12], [1.12, 0.42], [1.2, -0.14], [1.6, 0.24]];
-      reveal(k, 1000, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: 1330 });
+      reveal(k, ram - 40, land + 40, '#fff,#e3ecfb 32%,#6f9be6 72%,#00338d', 0.86, 460, { at: ram + 260 });
       film(k, land + 60, function (c, t, W, H, m) {
         var i, j, u, x, s = Math.min(1, W / 2), hy = m - H * 0.12, far = 0.75 * s, big = Math.max(2.7 * s, H * 1.25), wide = (W * 2 + 2) / 7.5; shades = shades || (bull.naturalWidth && cols.map(function (q) { return flat(bull, q); }));
-        var lead = -W - big * 0.55 + (t - 700) / (land - 40 - 700) * (W * 2 + big * 2.75), edge = lead - big * 1.25;
+        var lead = -W - big * 0.55 + (t - 700) / (1500 - 700) * (W * 2 + big * 2.75), huge = Math.max(3.9 * s, H * 1.75), push = t < ram ? 0 : 0.16 * out(on(t, ram, ram + 130)) + Math.pow(on(t, ram + 60, land - 20), 1.75) * (W * 2 + huge * 1.05), bx = -W + push - huge * 0.4 - Math.pow(1 - on(t, ram - 260, ram), 1) * (huge + 0.4);
+        // everything up to here is one picture, and it slides when it is pushed
+        c.save(); c.translate(push, 0); if (push) { c.beginPath(); c.rect(-W, m - H - 1, W * 2 + 1, H * 2 + 2); c.clip(); }
         function one(n, i, x, y, w) { if (shades && x > -W - w * 0.6 && x < W + w * 0.6) put(c, shades[n], 8, (t / 41 + i * 2.7) % 8, x, y - Math.abs(Math.sin(t / 72 + i * 1.9)) * 0.045 * w, w, Math.sin(t / 72 + i) * 0.04, 1, true); }
-        if (edge < W + 1) {
+        if (push < W * 2) {
           sky(c, W, H, m, ['#1d4fb0', '#7fa9ea', '#f3dcc4']); dot(c, 'rgba(255,250,240,.35)', W * 0.35, hy - 0.5, 0.95 * s); dot(c, '#fffaf0', W * 0.35, hy - 0.5, 0.75 * s);
           for (i = 0; i < 9; i++) { var X = (i / 8 * 2 - 1) * W; poly(c, '#6f97da', [[X - W * 0.24, hy + 0.05], [X + (rnd(i) - 0.5) * 0.3, hy - 0.25 - rnd(i + 4) * 0.4], [X + W * 0.24, hy + 0.05]]); } c.fillStyle = '#c4d6f3'; c.fillRect(-W - 0.3, hy, W * 2 + 0.6, H * 3);
           for (i = 0; i < 16; i++) { var q = Math.pow(i / 15, 1.8); limb(c, '#a9c1ea', [[(rnd(i) * 2 - 1) * W, hy + 0.12 + q * H * 1.1], [(rnd(i) * 2 - 1) * W + 0.3 + q, hy + 0.12 + q * H * 1.1]], 0.03 + q * 0.05); }
@@ -183,15 +185,18 @@
             for (j = 0; j < 20; j++) { var u = (t / 420 + rnd(j + n * 22)) % 1, x = first - w * 0.35 - rnd(j + 60) * (W * 2 + w) - u * 0.4; if (x > -W - w * 0.3 && x < W + w * 0.3) dot(c, n % 2 ? '#eef4fd' : '#dfe9fa', x, y + w * 0.33 - u * 0.12 * w, (0.05 + 0.1 * Math.sin(u * 3.14)) * w); }
           });
         }
-        // the cloud of snow behind them: left of its edge the logo is already there, and the cloud thins out as it blows away
-        if (t > 700) {
-          if (edge > -W - 1) { c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; c.fillRect(-W - 1, m - H - 1, edge + W + 1, H * 2 + 2); c.globalCompositeOperation = 'source-over'; }
-          for (i = 0; i < 90; i++) { var back = rnd(i + 5), y = m - H - 0.1 + (i % 15 + rnd(i)) / 15 * (H * 2 + 0.3); u = 0.5 + 0.5 * Math.sin(t / 130 + i); x = edge + 0.12 * big - (i < 30 ? back * 0.16 : 0.1 + back * back * 0.9) * big; dot(c, i % 3 ? '#fff' : '#cfdef6', x, y - back * 0.15, (i < 30 ? 0.13 : 0.12 * (1 - back)) * big * (0.85 + u * 0.3)); }
+        if (t > 700 && t < 1560) {
           pack.slice().sort(function (a, b) { return a[1] - b[1]; }).forEach(function (p, i) { var w = big * (0.92 + p[1] * 0.45), x = lead - p[0] * big, y = m + p[1] * H * 1.15; one(5, i * 3, x, y, w); for (j = 0; j < 7; j++) { u = (t / 300 + rnd(j + i * 7)) % 1; dot(c, j % 2 ? '#fff' : '#cfdef6', x - w * (0.1 + u * 0.5), y + w * 0.31 - u * 0.1 * w, w * 0.075 * Math.sin(u * 3.14)); } });
         }
+        c.restore();
+        // the giant, its head against the edge, and the snow it ploughs up
+        if (t > ram - 270) { var w = -W + push; if (push) limb(c, '#fff', times2(15, function (i, v) { return [w + (rnd(i) - 0.5) * 0.12, m - H - 0.2 + v * (H * 2 + 0.4)]; }), 0.1);
+          if (shades) put(c, shades[5], 8, (t / 46) % 8, bx, m + 0.12 * H - Math.abs(Math.sin(t / 80)) * 0.05 * huge, huge, 0.07 * on(t, ram - 60, ram + 60), 1, true);
+          for (i = 0; i < 34; i++) { u = (t / 340 + rnd(i)) % 1; dot(c, i % 3 ? '#fff' : '#cfdef6', bx + huge * (0.45 - rnd(i + 4) * 0.75 - u * 0.25), m + H * 0.12 + huge * (0.36 - u * 0.16 * rnd(i + 9)), huge * 0.07 * Math.sin(u * 3.14) * (0.6 + rnd(i + 2) * 0.7)); }
+          u = on(t, ram, ram + 280); if (u && u < 1) for (i = 0; i < 16; i++) dot(c, '#fff', w + (0.2 + rnd(i) * 1.1) * u, m + (rnd(i + 5) * 2 - 1) * H * 0.7 - Math.sin(u * 3) * 0.2, 0.13 * (1 - u)); }
         wake(c, t, W, H, m);
       });
-      [240, 400, 560, 700, 830, 960, 1090, 1220, 1350, 1480].forEach(k.shake);
+      [240, 400, 560, 700, 830, 960, 1090, ram, ram + 60, ram + 130, ram + 300].forEach(k.shake);
     },
     // a shadow panther runs up to the edge of a cliff in front of a huge blue moon and roars; the roar puts the moon out, an eclipse, a burning blue ring, which opens on the logo
     CAR: function (k) {
