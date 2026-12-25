@@ -55,7 +55,7 @@ Every human pick has 30 seconds, counted from when the roll animation ends. The 
 
 ## Main menu
 
-`web/home.js` builds it. A team rolls by itself at the top and shows its three best players; tap the logo to roll again. Under it: Draft your team (CPU level and Hard mode are behind Options), friends, the daily challenge with its countdown, your streak and today's top score, and the weekly league. `web/live.js` shows the best real games going on right now, the latest ones, or what's next, from ESPN's public scoreboard, and hides itself when there's nothing.
+`web/home.js` builds it. A team rolls by itself at the top and shows its three best players; tap the logo to roll again. Under it: Draft your team (CPU level and Hard mode are behind Options), friends, the daily challenge with its countdown, your streak and today's top score, and the weekly league. `web/live.js` shows the day's real games with logos to swipe through, the full schedule in a pop-up when one is tapped, and the top performers while games are on. It comes from ESPN's public scoreboard and hides itself when there's nothing.
 
 There are 10 badges, shared by both sports (`BADGES` in `web/app.js`). They're kept on the device and in the player's own account (`users/{uid}.badges`), and people who played before badges existed get the ones their stats already prove.
 
