@@ -5,7 +5,7 @@
   var G = typeof window !== 'undefined' ? window : globalThis, S = G.FNG_SCENES, X = G.FNG_MUSIC.FX, times = S.times, aim = S.aim;
   var OUT = 'cubic-bezier(.1,.7,.3,1)', FALL = 'cubic-bezier(.5,0,.9,.5)';
   Object.keys(S.SCENES).forEach(function (t) { delete S.SCENES[t]; delete S.LAND[t]; });
-  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'splash', 'spraycan', 'staff', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
+  S.PROPS.splice(0, S.PROPS.length, 'basketball', 'bearhead', 'brick', 'buck', 'card', 'charge', 'checker', 'clipper', 'coin', 'crown', 'crystalball', 'curtain', 'desert', 'fir', 'fireball', 'goldnote', 'hawk', 'hive', 'hornet', 'horse', 'minecart', 'mineframe', 'moon', 'mthood', 'nugget', 'pelican', 'plume', 'potgold', 'powder', 'press', 'puff', 'racecar', 'rapier', 'raptoreye', 'raptorhead', 'rock', 'rocket', 'rowel', 'runes', 'salmon', 'sax', 'shutter', 'skyline', 'splash', 'spraycan', 'strike1', 'strike2', 'sunrays', 'supercell', 'titanfire', 'whitestar', 'wolfhead', 'wolfhowl');
   var SOUNDS = G.FNG_NBA_SOUNDS = {};
   // land: when the logo lands, in milliseconds. sound: what web/music.js calls a team's hit, lead, animal and fx.
   function add(team, land, scene, sound) { S.LAND[team] = land; S.SCENES[team] = scene; SOUNDS[team] = sound; }
@@ -624,15 +624,14 @@
     k.logo([[bx, by, 0.1, -20, 0], [bx, by - 0.2, 0.45, -14, 1, 0.12], [0, -0.75, 1.3, 8, 1, 0.55], [0, 0.05, 0.95, -2, 1, 0.82], [0, 0]], 420, 1290); k.shake(land); k.ring(land, 14); k.ring(land + 110, 6);
   }, { lead: 2, inst: 'keys', hit: X.crash, fx: function (o, at, L) { function sax(t, m, d, v, up) { [1, 1.004].forEach(function (f) { X.note(o, t, X.hz(m) * f * (up || 0.94), d, v, { type: 'sawtooth', a: 0.02, to: X.hz(m) * f, vib: [6, 0.012], lp: [2600, 1300] }); }); X.noise(o, t, d * 0.5, v * 0.3, 'bandpass', 2400, 1800); } [58, 61, 63, 64, 65, 68, 65, 70].forEach(function (m, i) { sax(at([250, 400, 500, 650, 750, 850, 950, 1050][i] / 1480), m, 0.17, 0.17); }); sax(at(1290 / 1480), 74, 0.75, 0.22, 0.7); times(6, function (i) { X.hat(o, at(0.17 + i * 0.135), 0.2); X.hat(o, at(0.17 + i * 0.135 + 0.09), 0.12); }); [250, 650, 950].forEach(function (t) { X.kick(o, at(t / 1480), 0.5); }); } });
 
-  // a wizard's staff slams down, a spell circle burns itself into the air, and the orbs it calls crash together
-  add('WSH', 1450, function (k) {
-    var land = 1450, hit = 330, W = innerWidth / 2 / k.unit, top = -k.top / k.unit, sw = px(k, 0.78), sh = sw * 1100 / 260, R = Math.min(2.05, W * 1.05);
-    glow(k, 'rgba(0,70,160,.85)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.5, 0, 0.6, 0.2], [0, 0, 1.2, 0, 1, 0.34], [0, 0, 1.3, 0, 1, 0.88], [0, 0, 1.6, 0, 0]], 1520, 0);
+  // a spell circle burns itself into the air, and the orbs it calls crash together
+  add('WSH', 1200, function (k) {
+    var land = 1200, hit = 80, W = innerWidth / 2 / k.unit, R = Math.min(2.05, W * 1.05);
+    glow(k, 'rgba(0,70,160,.85)', 1500, [[0, 0, 0.3, 0, 0], [0, 0, 0.5, 0, 0.6, 0.2], [0, 0, 1.2, 0, 1, 0.34], [0, 0, 1.3, 0, 1, 0.88], [0, 0, 1.6, 0, 0]], 1270, 0);
     var ring = k.pic('runes', px(k, R * 2), px(k, R * 2));
     k.near(ring, 0, [[0, 0, 0.1, -220, 0], [0, 0, 1.12, -60, 1, 0.2], [0, 0, 1, -40, 1, 0.3], [0, 0, 1, 50, 1, 0.72], [0, 0, 1.1, 120, 1, 0.86], [0, 0, 0.12, 420, 0]], land - hit + 20, hit, { under: true, ease: 'linear' });
-    k.near(k.pic('staff', sw, sh), 0, [[0, top - 2.4, 1, 14], [0, 0.75, 1, 0, 1, hit / 1180], [0, 0.6, 1, 0, 1, (hit + 70) / 1180], [0, 0.75, 1, 0, 1, (hit + 140) / 1180], [0, 0.72, 1, 0, 1, 0.8], [0, top - 3, 1, -8]], 1180, 0, { ease: 'linear', gone: true });
-    // sparks off the ground, then five orbs that circle in faster and faster, each with a tail
-    burst(k, 14, function (i) { return spark(k, i % 2 ? '#ff4d62' : '#7fb6ff', 28); }, 1.9, 480, hit, { y: 1.3, drop: -0.2 });
+    // sparks as it lights, then five orbs that circle in faster and faster, each with a tail
+    burst(k, 14, function (i) { return spark(k, i % 2 ? '#ff4d62' : '#7fb6ff', 28); }, 1.9, 480, hit, { drop: -0.2 });
     times(5, function (i) {
       times(4, function (j) {
         var f = [], s = px(k, 0.34 - j * 0.06), red = i % 2;
@@ -640,9 +639,9 @@
         k.near(k.box(s, s, 'border-radius:50%;background:radial-gradient(#fff,' + (red ? '#ff4d62 45%,rgba(200,16,46,.2)' : '#8fc0ff 45%,rgba(20,80,200,.2)') + ' 75%,transparent)'), 0, f, land - hit - 160, hit + 150 + j * 16, { ease: 'linear', gone: true });
       });
     });
-    [[640, 1], [860, 2], [1060, 1]].forEach(function (b, i) { var s = i % 2 ? 1 : -1; k.near(k.pic('strike' + b[1], px(k, 1.2), px(k, 1.7)), 0, [[s * R * 0.55, -0.5, 1, s * 40, 0], [s * R * 0.55, -0.5, 1, s * 40, 1, 0.12], [s * R * 0.55, -0.5, 1, s * 40, 0.3, 0.4], [s * R * 0.55, -0.5, 1, s * 40, 0.9, 0.55], [s * R * 0.55, -0.5, 1, s * 40, 0]], 220, b[0], { gone: true }); });
+    [[390, 1], [610, 2], [810, 1]].forEach(function (b, i) { var s = i % 2 ? 1 : -1; k.near(k.pic('strike' + b[1], px(k, 1.2), px(k, 1.7)), 0, [[s * R * 0.55, -0.5, 1, s * 40, 0], [s * R * 0.55, -0.5, 1, s * 40, 1, 0.12], [s * R * 0.55, -0.5, 1, s * 40, 0.3, 0.4], [s * R * 0.55, -0.5, 1, s * 40, 0.9, 0.55], [s * R * 0.55, -0.5, 1, s * 40, 0]], 220, b[0], { gone: true }); });
     k.shake(hit); k.shake(hit + 100); k.flash(land - 130); k.shake(land); k.shake(land + 80); k.ring(land, 14);
     burst(k, 26, function (i) { return i % 3 ? spark(k, i % 2 ? '#ff4d62' : '#7fb6ff', 30) : k.pic('whitestar', 44, 44); }, 2.8, 700, land - 10, { drop: 0.3 });
     k.logo([[0, 0, 0.1, 360, 0], [0, 0, 1.35, 10, 1, 0.5], [0, 0, 0.94, 0, 1, 0.78], [0, 0]], 420, land - 80);
-  }, { hit: X.boom, lead: 1.6, fx: function (o, at, L) { X.whoosh(o, at(0.03), L * 0.2, 0.5, 1800, 400); X.bell(o, at(0.228), 0.6, 196); times(9, function (i) { X.note(o, at(0.3 + i * 0.05), 392 * Math.pow(2, [0, 3, 7, 10, 12, 15, 19, 22, 24][i] / 12), 0.35, 0.16, { type: 'triangle' }); }); [640, 860, 1060].forEach(function (t) { X.noise(o, at(t / 1450), 0.14, 0.6, 'highpass', 2600); }); X.noise(o, at(0.35), L * 0.64, 0.5, 'bandpass', 400, 3000, { a: L * 0.55, q: 1.5 }); X.blast(o, at(1), 0.7); X.sparkle(o, at(1), 12, 0.6, 0.4); } });
+  }, { hit: X.boom, lead: 1.6, fx: function (o, at, L) { X.bell(o, at(0.067), 0.6, 196); times(9, function (i) { X.note(o, at(0.15 + i * 0.06), 392 * Math.pow(2, [0, 3, 7, 10, 12, 15, 19, 22, 24][i] / 12), 0.35, 0.16, { type: 'triangle' }); }); [390, 610, 810].forEach(function (t) { X.noise(o, at(t / 1200), 0.14, 0.6, 'highpass', 2600); }); X.noise(o, at(0.2), L * 0.78, 0.5, 'bandpass', 400, 3000, { a: L * 0.55, q: 1.5 }); X.blast(o, at(1), 0.7); X.sparkle(o, at(1), 12, 0.6, 0.4); } });
 })();
