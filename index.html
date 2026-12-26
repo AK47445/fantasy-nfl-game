@@ -460,7 +460,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=42">
+<link rel="stylesheet" href="web/broadcast.css?v=43">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -484,7 +484,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 </script>
 <script src="web/sport.js?v=9"></script>
 <script>RND_LOAD('teams');</script>
-<script src="web/engine.js?v=17"></script>
+<script src="web/engine.js?v=18"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -778,6 +778,8 @@ try{
     $('dailyBtn').textContent=s?'Try again':'Play';
   }
   function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
+  // A one-off draft (beat.js, themes.js) with its own settings. The main menu puts the normal ones back.
+  function once(s){if(!lobby)lobby=setup;setup=Object.assign({},lobby,{daily:null,weekly:null},s,{once:true});startGame();}
   $('dailyBtn').addEventListener('click',function(){
     lobby=setup;setup=Object.assign({},setup,{players:[{name:'You',ai:false}],search:true,timer:30,pts:true,hint:false,hard:false,mode:'years',years:[today().year],game:'classic',daily:today()});
     startGame();
@@ -832,7 +834,7 @@ try{
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     weekOf=setup.weekly&&setup.weekly.label;unleave();
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:setup.daily&&setup.daily.rolls,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily?0:1});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:1});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
@@ -844,7 +846,7 @@ try{
   $('leaveBtn').addEventListener('click',function(){
     var b=$('leaveBtn'),live=window.RND.isOnline&&window.RND.isOnline();
     if(!b.classList.contains('sure')){
-      b.classList.add('sure');b.textContent=live?'Leave the room?':setup.daily?'Leave and lose it?':'Save and leave?';
+      b.classList.add('sure');b.textContent=live?'Leave the room?':setup.daily||setup.once?'Leave and lose it?':'Save and leave?';
       leaveTimer=setTimeout(unleave,4000);return;
     }
     if(live)window.RND.online.leave();
@@ -1094,7 +1096,7 @@ try{
     else if(!busy&&letters($('findBox').value)>=3)wrong('No such player',$('findNote').textContent); // suggest() has said why
   }
   function turn(){
-    if(G.isComplete()){finish();return;}
+    if(G.isComplete()){hook('over',G);finish();return;}
     renderBar();renderTabs();renderRoster();
     var cur=G.currentParticipant();
     $('draft').classList.remove('choosing','listing');$('optsList').innerHTML='';renderSlots(cur);
@@ -1242,7 +1244,7 @@ try{
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
-    startGame:startGame,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    startGame:startGame,once:once,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
     esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
@@ -1336,7 +1338,7 @@ try{
   function talkHTML(st){
     var all=st.map(function(r){return {who:r.participant,r:G.review(r.participant)};});
     var s=all.reduce(function(a,b){return b.r.steal.diff>a.r.steal.diff?b:a;}),m=all.filter(function(x){return x.r.missed;}).sort(function(a,b){return b.r.missed.cost-a.r.missed.cost;})[0];
-    var hit=s.r.steal.player,round=Math.ceil(G.log.filter(function(e){return e.player.id===hit.id;})[0].pick/st.length),gone=m&&m.r.missed;
+    var hit=s.r.steal.player,round=G.log.filter(function(e){return e.player.id===hit.id&&e.participant===s.who;})[0].round,gone=m&&m.r.missed;
     return '<div class="panel"><h2>Picks to remember</h2><div class="rev">'+decidedHTML(st)
       +tile('Steal of the draft',hit,esc(s.who.name)+' got '+fmt(hit.points)+' points in round '+round+', '+fmt(Math.abs(s.r.steal.diff))+(s.r.steal.diff<0?' below':' above')+' a typical '+sl(hit.position)+'.')
       +(gone?tile('Biggest miss',gone.player,esc(m.who.name)+' passed up '+fmt(gone.player.points)+' points and ended up with '+esc(full(gone.got))+' at '+sl(gone.slot)+', '+fmt(gone.cost)+' fewer.'):'')+'</div></div>';
@@ -1355,6 +1357,17 @@ try{
         return '<tr><th>'+sl(s)+'</th>'+st.map(function(r){var p=r.participant.roster.slots[s];return '<td'+(st.length>1&&p.points===most?' class="top"':'')+' title="'+esc(full(p))+', '+p.team+'">'+esc(brief(p))+'<b>'+fmt(p.points)+'</b></td>';}).join('')+'</tr>';}).join('')
       +'</tbody><tfoot><tr><td>Total</td>'+cells('td',function(r){return fmt(r.points);})+'</tr></tfoot></table></div></div>';
   }
+  // One line on the pick that could have changed it all. About you, or about whoever came closest if you won.
+  function whatIfHTML(st,you,called){
+    var first=st[0],lost=st.filter(function(r){return r.place>1;}),mine=you&&st.filter(function(r){return r.participant===you;})[0],won=mine&&mine.place===1&&!st.tie&&st.length>1;
+    var r=mine&&!won?mine:st.tie?first:st.length<2?first:lost[0],p=r.participant,w=G.whatIf(p),gap=first.points-r.points,self=called(p)==='you',who=called(p,true),t='';
+    function swap(){return '<b>'+esc(full(w.player))+'</b> over '+esc(full(w.got))+' in round '+w.round;}
+    if(!w)t=st.length<2?'You couldn\'t have made a better pick on any of these rolls.':st.tie?'':self?'No single pick would have changed it. The teams just didn\'t fall your way.':who+' made the best of every roll'+(won?', and you still won.':'.');
+    else if(st.length<2)t=(self?'You take ':who+' takes ')+swap()+' and that\'s <b>'+fmt(w.gain)+' more points</b>.';
+    else if(w.gain>gap)t=(self?'You take ':who+' takes ')+swap()+' and '+(won?'<b>you lose by '+fmt(w.gain-gap)+'</b>.':'<b>'+(self?'you win':who+' wins')+' by '+fmt(w.gain-gap)+'</b>.');
+    else t=(self?'Your costliest pick was passing on ':who+'\'s costliest pick was passing on ')+'<b>'+esc(full(w.player))+'</b> in round '+w.round+'. That\'s '+fmt(w.gain)+' points, and it still wouldn\'t have been enough.';
+    return t?'<div class="whatif"><i aria-hidden="true">🤔</i><p><b class="wi-t">What if…</b>'+t+'</p></div>':'';
+  }
   function finish(){
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
@@ -1367,11 +1380,11 @@ try{
     var line=setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return called(r.participant);}))
       :st.length<2?'points':mine&&!youWon?(mine.place===2?'points. You lost by <b>'+fmt(top[0].points-mine.points)+'</b>':'points. You finished <b>'+nth(mine.place)+'</b>, '+fmt(top[0].points-mine.points)+' behind')
       :'points, won by <b>'+fmt(gap)+'</b> over '+called(st[1].participant);
-    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':weekOf&&st.length<2?weekOf+' team':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>';
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':weekOf&&st.length<2?weekOf+' team':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>'+whatIfHTML(st,you,called);
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
-    $('againBtn').innerHTML=setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
-    $('lobbyBtn').textContent=setup.daily?'Main menu':'Change players';
+    $('againBtn').innerHTML=setup.beat?'Try again<small>First score counts</small>':setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
+    $('lobbyBtn').textContent=setup.daily||setup.once?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(v.best,v.steal.player,v.worst.player,v.missed?v.missed.player:[]);},[]));
     $('results').querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
@@ -1556,8 +1569,8 @@ try{
 </script>
 <script>RND_LOAD('lines',true);</script>
 <script src="web/profile.js?v=1"></script>
-<script src="web/app.js?v=16"></script>
-<script src="web/resume.js?v=4"></script>
+<script src="web/app.js?v=17"></script>
+<script src="web/resume.js?v=5"></script>
 <script src="web/online.js?v=16"></script>
 <script src="web/weekly.js?v=11"></script>
 <script src="web/nba/nba.js?v=4"></script>
@@ -1566,6 +1579,7 @@ try{
 <script src="web/friends.js?v=8"></script>
 <script src="web/live.js?v=3"></script>
 <script src="web/notify.js?v=1"></script>
+<script src="web/beat.js?v=1"></script>
 <script src="web/reactions.js?v=2"></script>
 <script src="web/focus.js?v=1"></script>
 </body>

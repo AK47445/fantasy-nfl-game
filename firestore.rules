@@ -44,7 +44,7 @@ service cloud.firestore {
     // ---------- Friends (web/friends.js) ----------
     // Nothing is stored here. Being able to read it tells the game these rules are published, so it can show Friends.
     match /config/{name} {
-      allow get: if name in ['friends', 'king', 'pics', 'push'];
+      allow get: if name in ['friends', 'king', 'pics', 'push', 'beat'];
     }
 
     // Usernames: one owner per name, one name per person. A name and its owner's profile always change together.
@@ -112,10 +112,12 @@ service cloud.firestore {
 
       // One per online draft both of them were in. Its name comes from the room, so it can't be made up or counted twice.
       match /games/{id} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/friendships/$(pair)).data.uids;
         function both() { return get(/databases/$(database)/documents/friendships/$(pair)).data; }
         function room() { return get(/databases/$(database)/documents/rooms/$(id[0:4])).data; }
         allow create: if signedIn() && request.auth.uid in both().uids && both().status == 'friends'
-          && request.resource.data.keys().hasOnly(['winner', 'sport', 'hard', 'at'])
+          && request.resource.data.keys().hasOnly(['winner', 'sport', 'hard', 'at', 'more']) // more: both scores and teams, as text, for the rivalry page
+          && request.resource.data.get('more', '') is string && request.resource.data.get('more', '').size() <= 3000
           && (request.resource.data.winner in both().uids || request.resource.data.winner == 'tie')
           && room().uids.hasAll(both().uids) && room().status in ['playing', 'done']
           && id == room().code + '-' + string(room().round) + '-' + string(room().seed)
@@ -178,6 +180,25 @@ service cloud.firestore {
       allow create, update: if google() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['tz', 'nfl', 'nba', 'sent']);
       allow update: if robot() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sent']);
       allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Beat my draft (web/beat.js): one person's rolls and team, for anyone they send the link to. It can't be changed later.
+    match /challenges/{id} {
+      allow get: if true;
+      allow create: if signedIn() && id.matches('^[A-Za-z0-9]{10}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'sport', 'points', 'data', 'at'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.name is string && request.resource.data.name.size() <= 18
+        && request.resource.data.sport in ['nfl', 'nba'] && request.resource.data.points is number
+        && request.resource.data.data is string && request.resource.data.data.size() <= 9000 && request.resource.data.at == request.time;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      // Everyone's first score against it.
+      match /tries/{uid} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == uid
+          && get(/databases/$(database)/documents/challenges/$(id)).data.uid != uid
+          && request.resource.data.keys().hasOnly(['name', 'points', 'at']) && request.resource.data.name is string && request.resource.data.name.size() <= 18
+          && request.resource.data.points is number && request.resource.data.at == request.time;
+      }
     }
 
     // Online rooms. Anyone signed in (a guest account is fine) can look up a room by its code.

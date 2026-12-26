@@ -109,7 +109,10 @@
     this.rerollsUsed = {};
     this.skipTeam = null; // the team a re-roll just threw back
     this.log = [];
+    this.gone = opts.gone || []; // beating someone's draft: ids the others had already taken from them, one list per pick
+    this.takeGone();
   }
+  GameEngine.prototype.takeGone = function () { var self = this; (this.gone[this.pickNumber] || []).forEach(function (id) { self.draftedIds.add(id); }); };
   GameEngine.prototype.currentParticipant = function () { return this.pickOrder[this.pickNumber]; };
   GameEngine.prototype.round = function () { return Math.floor(this.pickNumber / this.participants.length) + 1; };
   GameEngine.prototype.optionsFor = function (team) {
@@ -220,7 +223,7 @@
   };
   GameEngine.prototype.advanceTurn = function () {
     this.rolledTeam = null;
-    if (!this.isComplete()) this.pickNumber += 1;
+    if (!this.isComplete()) { this.pickNumber += 1; this.takeGone(); }
   };
   GameEngine.prototype.isComplete = function () {
     return this.participants.every(function (p) { return p.roster.isFull(); });
@@ -251,6 +254,8 @@
     }
     var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
     this.log.forEach(function (e) {
+      if (e.participant !== who && (e.participant.apart || who.apart)) return; // two drafts from the same rolls, played at different times
+      (self.gone[e.pick - 1] || []).forEach(function (id) { taken.add(id); gone.add(id); });
       if (e.participant !== who) { taken.add(e.player.id); gone.add(e.player.id); return; }
       var beat = tops(e.player.position).filter(function (x) { return x < e.player.points; }).length;
       if (!weak || beat < weak.beat) weak = { player: e.player, beat: beat, need: Math.ceil(teams.length * S_BEAT), of: teams.length };
@@ -275,9 +280,27 @@
       if (!worst || diff < worst.diff) worst = { player: p, diff: diff };
       if (!steal || diff > steal.diff) steal = { player: p, diff: diff };
     });
-    var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? points / best : 1;
+    var points = who.roster.totalPoints(), best = bestTotal(rolls), share = best > 0 ? Math.min(1, points / best) : 1;
     var grade = share >= S_SHARE && weak.beat >= weak.need ? [0, 'S'] : GRADES.filter(function (g) { return share >= g[0]; })[0];
     return { best: picks[0], worst: worst, steal: steal, weak: weak, missed: missed, bestTotal: best, share: share, grade: grade ? grade[1] : 'F' };
+  };
+  // The one pick that would have changed the most: someone nobody drafted, on a roll of theirs, who could have been
+  // taken instead with everything else the same. {player, got, gain, round}, or null if no swap helps.
+  GameEngine.prototype.whatIf = function (who) {
+    var self = this, taken = new Set(), before = new Roster(), best = null, n = {};
+    STARTING_SLOTS.forEach(function (s) { var p = who.roster.slots[s]; if (p) n[p.position] = (n[p.position] || 0) + 1; });
+    this.log.forEach(function (e) {
+      if (e.participant !== who) return;
+      (self.gone[e.pick - 1] || []).forEach(function (id) { taken.add(id); });
+      (self.playersByTeam[e.team] || []).forEach(function (p) {
+        var gain = Math.round((p.points - e.player.points) * 10) / 10, m = Object.assign({}, n);
+        if (gain <= (best ? best.gain : 0) || self.draftedIds.has(p.id) || taken.has(p.id) || !before.eligibleSlotsFor(p).length) return;
+        m[e.player.position]--; m[p.position] = (m[p.position] || 0) + 1;
+        if (fits(m)) best = { player: p, got: e.player, gain: gain, round: e.round };
+      });
+      before.assign(e.player, e.slot);
+    });
+    return best;
   };
   // The most points these rolls could have made: one player per roll, filling the whole roster.
   // Rolls of the same team go latest first. Fewer players are left by then, so taking the best one still unused is always right.

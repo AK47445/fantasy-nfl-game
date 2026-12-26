@@ -326,7 +326,7 @@
       if (rev.grade === 'S') badge('s');
       if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
       if (won && R.setup.hard) badge('hardmode');
-      if (won && R.isOnline && R.isOnline() && humans > 1) badge('friend');
+      if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
       if (fresh.length) {
         var b = document.createElement('div'); b.className = 'new-badges';
         b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + '</small></span></p>'; }).join('');
@@ -351,7 +351,7 @@
       : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (R.setup.hard ? ' on hard mode' : '') + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
-    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again"><button class="btn" type="button" id="shareText">Share result</button><button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
+    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again">' + (!daily && !R.setup.weekly && R.beat ? '<button class="btn" type="button" data-beat="send">Challenge a friend</button><button class="ghost"' : '<button class="btn"') + ' type="button" id="shareText">Share result</button><button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
     $('winner').appendChild(bar);
     $('shareText').addEventListener('click', function () {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }

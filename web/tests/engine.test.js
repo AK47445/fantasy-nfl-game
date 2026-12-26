@@ -483,4 +483,26 @@ test('the NBA week runs Monday to Sunday, ends after the last West Coast game, a
     last = id;
   }
 });
+test('what if: a real single swap, worth what it says', () => {
+  let found = 0;
+  for (let i = 0; i < 40; i++) {
+    let seed = i + 1; const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const [a, b] = two(), g = new F.GameEngine([a, b], load(), { rng, cpu: 'easy' });
+    while (!g.isComplete()) g.makeAiPick();
+    const w = g.whatIf(a); if (!w) continue; found++;
+    const left = Object.values(a.roster.slots).filter(p => p !== w.got).concat(w.player);
+    const r = new F.Roster(), order = { FLEX: 1 };
+    left.sort((x, y) => F.ELIGIBLE_SLOTS[x.position].length - F.ELIGIBLE_SLOTS[y.position].length).forEach(p => r.assign(p, r.eligibleSlotsFor(p)[0]));
+    assert.ok(r.isFull()); assert.ok(Math.abs(r.totalPoints() - a.roster.totalPoints() - w.gain) < 0.11); assert.ok(!g.draftedIds.has(w.player.id));
+  }
+  assert.ok(found > 20, 'found ' + found);
+});
+test('beat my draft: same teams, and nobody the others already had', () => {
+  const [a, b] = two(), g = new F.GameEngine([a, b], load(), {}); while (!g.isComplete()) g.makeAiPick();
+  const mine = g.log.filter(e => e.participant === a), rolls = mine.map(e => e.team), gone = mine.map((e, i) => g.log.filter(x => x.participant === b && x.pick < e.pick && (!i || x.pick > mine[i - 1].pick)).map(x => x.player.id));
+  const c = F.createParticipant('c', 'C', false), h = new F.GameEngine([c], load(), { rolls, gone, rerolls: 0 });
+  mine.forEach(e => { h.rollTeam(); assert.strictEqual(h.rolledTeam, e.team); h.makePick(h.optionsFor(e.team).find(p => p.id === e.player.id), e.slot); });
+  assert.strictEqual(c.roster.totalPoints(), a.roster.totalPoints());
+  assert.strictEqual(h.review(c).bestTotal, g.review(a).bestTotal); assert.strictEqual(h.review(c).grade, g.review(a).grade);
+});
 console.log(`\n${passed} passed`);

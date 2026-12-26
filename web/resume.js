@@ -23,7 +23,7 @@
   function load(weekly) { try { var s = JSON.parse(localStorage.getItem(weekly ? WEEKLY : KEY)); return s && s.sport === window.RND_SPORT && s.moves ? s : null; } catch (e) { return null; } }
   function save() { if (live && game) try { localStorage.setItem(key(), JSON.stringify(game)); } catch (e) {} }
   function clear() { try { localStorage.removeItem(key()); } catch (e) {} if (R.home) R.home(); }
-  function local() { var s = R.setup; return !(R.isOnline && R.isOnline()) && !s.daily; }
+  function local() { var s = R.setup; return !(R.isOnline && R.isOnline()) && !s.daily && !s.once; }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
 
   var prevRng = H.rng;
