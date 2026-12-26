@@ -1,4 +1,4 @@
-/* "Your streak ends tonight". A GitHub Action (.github/workflows/reminders.yml) calls this every half hour, and it messages the
+/* "Your streak ends tonight". Vercel calls this once an hour (crons in vercel.json), and it messages the
    people whose local time is 9 PM or later, who have a streak of 2 or more days, and who haven't played today. Once a day each.
    It's safe for anyone to call: who gets a message, and that it's only one, is decided by what's saved in the database.
    It signs in as a throwaway guest that proves it knows a key made from PUSH_SECRET (robots/{uid} in firestore.rules). */

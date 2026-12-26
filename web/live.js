@@ -69,6 +69,7 @@
   }
   function logo(t) { return t.logo ? '<img src="' + t.logo + '" alt="">' : '<i class="gm-no">' + esc(t.ab) + '</i>'; }
   function when(ev) {
+    if (state(ev) === 'in' && /^0?:?0\.0 - (4th|OT|\dOT)|^0:00 - (4th|OT)/.test(ev.status.type.shortDetail || '') && +sides(ev)[0].score !== +sides(ev)[1].score) return 'Ending'; // the clock is out but it isn't official yet
     if (state(ev) !== 'pre') return ev.status.type.shortDetail || (state(ev) === 'in' ? 'Live' : 'Final');
     return ev.competitions[0].timeValid === false ? 'Time TBD' : new Date(ev.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }

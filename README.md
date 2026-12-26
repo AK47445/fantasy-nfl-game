@@ -70,7 +70,7 @@ Others see it in online rooms, on the results and on the daily leaderboard. When
 
 ## Notifications
 
-Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called twice an hour by `.github/workflows/reminders.yml`. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too, with and without a `=` at the end:
+Friend invites and streak reminders, even with the game closed. `web/notify.js` is the switch, `api/push.js` sends invites and `api/remind.js` sends reminders, called once an hour by Vercel (`crons` in `vercel.json`: one entry per hour, because the free plan runs each entry once a day). GitHub's schedule was tried first but skipped most runs. They need one setting in Vercel: `PUSH_SECRET`, 32 or more random characters, for Production. Until it's there the button stays hidden. If it ever changes, update the fingerprint under `robots` in `firestore.rules` too, with and without a `=` at the end:
 
 `PUSH_SECRET=... node -e 'const k=require("./api/_push.js").keys();console.log(require("crypto").createHash("sha256").update(k.robot).digest("base64url"))'`
 
