@@ -92,6 +92,15 @@ Hides every stat until the draft is over: points, games played, stat lines, hint
 
 A lobby switch that hides the player list. It works like the answer box in Football Krillion. After a roll you type at least 3 letters of a first or last name and up to five matching names appear. Tapping one, or pressing Enter for the marked one, enters it right away. The names come from every team in the chosen years, so you still have to know who played where. A right player is drafted at once, at their best season that's left and in the first open spot they fit, with FLEX last. A wrong one shakes, says why, clears the box and costs nothing but time. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
 
+## Beat my draft, steals, themes, rivalries and clips
+
+- **Beat my draft** (`web/beat.js`): `challenges/{id}` keeps one person's rolls, team, settings and who was already taken. A friend plays the same rolls; the other team joins at the end for the showdown. First scores go in `challenges/{id}/tries`.
+- **What if**: `whatIf` in `web/engine.js` finds the one swap on someone's own rolls that would have gained the most.
+- **Steals**: `canSteal` and `stealPick` in the engine, online drafts only, on unless the host turns them off. A stolen pick stays in the log marked `void`.
+- **Themed days** (`web/themes.js`): one per weekday, worked out from the date.
+- **Rivalry page** (`web/rivals.js`): built from `friendships/{pair}/games`.
+- **Clips** (`web/clip.js`): drawn on a canvas and recorded on the phone. Nothing is uploaded.
+
 ## Game modes
 
 The lobby has four, and each works with any choice of years:

@@ -91,7 +91,7 @@
   var prevPick = H.pick;
   H.pick = function (e, cur) {
     if (prevPick) prevPick(e, cur);
-    if (online && !cur.isAi && !H.away(cur)) send(e.pick - 1, 9, { type: 'pick', id: e.player.id, slot: e.slot });
+    if (online && !cur.isAi && !H.away(cur)) send(e.pick - 1, 9, { type: e.stole ? 'steal' : 'pick', id: e.player.id, slot: e.slot });
     waitingFor = -1; landed = false; hideNudge();
   };
   var prevWaiting = H.waiting;
@@ -112,6 +112,7 @@
         if (!H.away(cur) && moves[key(n, 1)]) { G.rollTeam(); G.reroll(); }
         break;
       }
+      if (pk.type === 'steal') { try { G.stealPick(pk.slot); } catch (e) { console.warn(e); break; } continue; }
       G.rollTeam();
       if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) { G.reroll(); G.rollTeam(); }
       var p = findPlayer(G, pk.id);
@@ -126,7 +127,7 @@
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
     if (online && !isHost()) $('againBtn').innerHTML = 'Rematch<small>The host starts it</small>';
-    if (online && R.friends) R.friends.finished(room, st.map(function (r) { var s = seat(r.participant); return { uid: s.uid, points: r.points }; }));
+    if (online && R.friends) R.friends.finished(room, st.map(function (r) { var s = seat(r.participant); return { uid: s.uid, points: r.points, picks: window.FNG.STARTING_SLOTS.map(function (x) { return r.participant.roster.slots[x].name; }) }; }));
     if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
   };
 
@@ -163,6 +164,12 @@
     if (!H.away(cur) || waitingFor !== n) return;
     autoTurn(cur);
     if (!G.rolledTeam) {
+      var st = moves[key(n, 9)];
+      if (st && st.type === 'steal') {
+        var got = false; try { got = R.remoteSteal(st.slot); } catch (e) { console.warn(e); }
+        if (!got) { behind = true; catchUp(); }
+        return;
+      }
       if (!moves[key(n, 0)]) { maybeNudge(cur); return; }
       play(R.remoteRoll);
       return;
@@ -425,8 +432,8 @@
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
       }).join('') + '</ul><div id="roomFriends"></div>' +
-      (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>No stats for anyone until the draft is over.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div>'
-        : room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> No stats for anyone until the draft is over.</p>' : '') +
+      (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>No stats for anyone until the draft is over.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div><div class="opt room-hard"><div><b>Steals</b><small>Once a draft, each person can take the player who was just picked.</small></div><button class="switch" type="button" role="switch" data-room="steal" aria-checked="' + (room.steal !== false) + '" aria-label="Steals"></button></div>'
+        : (room.steal !== false ? '<p class="room-hard on"><b>Steals are on.</b> Once a draft, you can take the player who was just picked.</p>' : '') + (room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> No stats for anyone until the draft is over.</p>' : '')) +
       (host ? '<button class="add" type="button" data-room="cpu"' + (ps.length >= 12 ? ' disabled' : '') + '>Add a CPU</button><p class="muted">The draft uses your game settings. Start when everyone\'s in.</p>' : '<p class="muted">Waiting for the host to start the draft…</p>') +
       '<div class="again"><button class="ghost" type="button" data-room="leave">Leave</button>' + (host ? '<button class="btn" type="button" data-room="go"' + (ps.length < 2 ? ' disabled' : '') + '>Start draft</button>' : '') + '</div>');
     if (R.friends) R.friends.room();
@@ -439,6 +446,7 @@
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
     keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; }
+    keep.steal = room.steal !== false;
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
     update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, pool: JSON.stringify(window.FNG_PLAYERS || []), live: (window.FNG_DATA || {}).season || 0, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
   }
@@ -510,6 +518,7 @@
       R.setup.hard = !room.hard; R.saveSetup(); if (R.home) R.home();
       update({ hard: R.setup.hard }).catch(function () { R.toast('Couldn\'t change that. Try again.'); });
     }
+    else if (what === 'steal') update({ steal: room.steal === false }).catch(function () { R.toast('Couldn\'t change that. Try again.'); });
     else if (what === 'cpu') {
       var n = room.players.filter(function (p) { return p.ai; }).length + 1;
       update({ players: room.players.concat({ uid: 'cpu' + Date.now(), name: 'CPU ' + n, ai: true }) });

@@ -109,12 +109,38 @@
     this.rerollsUsed = {};
     this.skipTeam = null; // the team a re-roll just threw back
     this.log = [];
+    this.steals = !!opts.steals; this.stealsUsed = {};
     this.gone = opts.gone || []; // beating someone's draft: ids the others had already taken from them, one list per pick
     this.takeGone();
   }
   GameEngine.prototype.takeGone = function () { var self = this; (this.gone[this.pickNumber] || []).forEach(function (id) { self.draftedIds.add(id); }); };
   GameEngine.prototype.currentParticipant = function () { return this.pickOrder[this.pickNumber]; };
-  GameEngine.prototype.round = function () { return Math.floor(this.pickNumber / this.participants.length) + 1; };
+  // Steals (online drafts): once a draft, instead of rolling, take the player who was just drafted. Whoever lost him goes next.
+  // A stolen player is safe after that. canSteal gives the pick that can be taken now, or null.
+  GameEngine.prototype.canSteal = function () {
+    if (!this.steals || this.rolledTeam || this.isComplete()) return null;
+    var e = this.log[this.log.length - 1], who = this.currentParticipant();
+    if (!e || e.pick !== this.pickNumber || e.stole || e.participant === who || this.stealsUsed[who.id] || !who.roster.eligibleSlotsFor(e.player).length) return null;
+    if (this.oneTeam && STARTING_SLOTS.some(function (s) { return who.roster.slots[s] && who.roster.slots[s].team === e.player.team; })) return null;
+    return e;
+  };
+  GameEngine.prototype.stealPick = function (slot) {
+    var e = this.canSteal(), who = this.currentParticipant();
+    if (!e) throw new Error('Nobody to steal');
+    if (who.roster.eligibleSlotsFor(e.player).indexOf(slot) < 0) throw new Error(e.player.name + ' is not eligible for slot ' + slot);
+    e.participant.roster.slots[e.slot] = null; e.void = true; // that pick no longer counts for the one who made it
+    who.roster.assign(e.player, slot); this.stealsUsed[who.id] = true;
+    this.log.push({ pick: this.pickNumber + 1, round: this.round(), participant: who, player: e.player, slot: slot, team: e.team, next: null, stole: e.participant });
+    this.pickOrder.splice(this.pickNumber + 1, 0, e.participant);
+    this.advanceTurn();
+  };
+  GameEngine.prototype.round = function () {
+    if (this.steals) { // a stolen pick adds a turn, so count this person's own picks
+      var who = this.currentParticipant();
+      return Math.min(STARTING_SLOTS.length, this.log.filter(function (e) { return e.participant === who && !e.void; }).length + 1);
+    }
+    return Math.floor(this.pickNumber / this.participants.length) + 1;
+  };
   GameEngine.prototype.optionsFor = function (team) {
     var roster = this.currentParticipant().roster, drafted = this.draftedIds;
     if (this.oneTeam && STARTING_SLOTS.some(function (s) { return roster.slots[s] && roster.slots[s].team === team; })) return [];
@@ -252,8 +278,9 @@
     function tops(position) { // each team's best at a position, leaving out anyone in gone
       return teams.map(function (t) { return self.playersByTeam[t].reduce(function (m, x) { return x.position === position && !gone.has(x.id) ? Math.max(m, x.points) : m; }, -Infinity); });
     }
-    var mine = new Set(this.log.filter(function (e) { return e.participant === who; }).map(function (e) { return e.player.id; }));
+    var mine = new Set(this.log.filter(function (e) { return e.participant === who && !e.void; }).map(function (e) { return e.player.id; }));
     this.log.forEach(function (e) {
+      if (e.void) return; // stolen: it's in the thief's picks
       if (e.participant !== who && (e.participant.apart || who.apart)) return; // two drafts from the same rolls, played at different times
       (self.gone[e.pick - 1] || []).forEach(function (id) { taken.add(id); gone.add(id); });
       if (e.participant !== who) { taken.add(e.player.id); gone.add(e.player.id); return; }
@@ -290,7 +317,7 @@
     var self = this, taken = new Set(), before = new Roster(), best = null, n = {};
     STARTING_SLOTS.forEach(function (s) { var p = who.roster.slots[s]; if (p) n[p.position] = (n[p.position] || 0) + 1; });
     this.log.forEach(function (e) {
-      if (e.participant !== who) return;
+      if (e.participant !== who || e.void) return;
       (self.gone[e.pick - 1] || []).forEach(function (id) { taken.add(id); });
       (self.playersByTeam[e.team] || []).forEach(function (p) {
         var gain = Math.round((p.points - e.player.points) * 10) / 10, m = Object.assign({}, n);

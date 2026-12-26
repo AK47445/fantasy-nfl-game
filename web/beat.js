@@ -32,7 +32,7 @@
     var mine = G.log.filter(function (e) { return e.participant === who && !e.void; }), rolls = mine.map(function (e) { return e.team; }), gone = mine.map(function () { return []; }), at = 0, own = R.setup.beat;
     G.log.forEach(function (e) {
       if (e.participant === who) { if (!e.void) at++; return; }
-      if (!e.participant.apart && at < rolls.length && rolls.indexOf(e.player.team, at) >= 0) gone[at].push(e.player.id);
+      if (!e.participant.apart && !e.void && at < rolls.length && rolls.indexOf(e.player.team, at) >= 0) gone[at].push(e.player.id);
     });
     if (own && own.gone) own.gone.forEach(function (g, i) { if (gone[i]) gone[i] = gone[i].concat(g); });
     var s = {}; KEEP.forEach(function (k) { if (R.setup[k] !== undefined && R.setup[k] !== null) s[k] = R.setup[k]; });

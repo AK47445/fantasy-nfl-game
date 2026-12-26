@@ -338,7 +338,7 @@
 
   // squares for the share text: green = the best pick that roll offered, yellow = close, red = a miss
   function squares(G, who) {
-    return G.log.filter(function (e) { return e.participant === who; }).map(function (e) {
+    return G.log.filter(function (e) { return e.participant === who && !e.void; }).map(function (e) {
       if (!e.next || e.player.points >= e.next.points) return '🟩';
       return e.player.points >= e.next.points * 0.8 ? '🟨' : '🟥';
     }).join('');
@@ -351,7 +351,7 @@
       : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (R.setup.hard ? ' on hard mode' : '') + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
-    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again">' + (!daily && !R.setup.weekly && R.beat ? '<button class="btn" type="button" data-beat="send">Challenge a friend</button><button class="ghost"' : '<button class="btn"') + ' type="button" id="shareText">Share result</button><button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
+    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again">' + (!daily && !R.setup.weekly && R.beat ? '<button class="btn" type="button" data-beat="send">Challenge a friend</button><button class="ghost"' : '<button class="btn"') + ' type="button" id="shareText">Share result</button>' + (R.clip ? '<button class="ghost" type="button" id="clipBtn">Make a clip</button>' : '') + '<button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
     $('winner').appendChild(bar);
     $('shareText').addEventListener('click', function () {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }

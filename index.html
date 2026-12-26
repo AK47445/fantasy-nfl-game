@@ -460,7 +460,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .sound{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.45)}.sound[hidden]{display:none}.sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sound .off,.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:inline}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
-<link rel="stylesheet" href="web/broadcast.css?v=43">
+<link rel="stylesheet" href="web/broadcast.css?v=44">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -484,7 +484,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 </script>
 <script src="web/sport.js?v=9"></script>
 <script>RND_LOAD('teams');</script>
-<script src="web/engine.js?v=18"></script>
+<script src="web/engine.js?v=19"></script>
 <script>
 /* Runs before the page is drawn, so it opens in a random team's colors. theme() below carries on from here. */
 try{
@@ -655,6 +655,9 @@ try{
     <li><b>Seasons.</b> Draft from this season, any years back to 1999, or all time. With past years, every season is its own pick: 1999 Kurt Warner and 2000 Kurt Warner are two different players, each with that year's team and points. Teams that moved or changed names use today's name, so the 1999 St. Louis Rams are the Los Angeles Rams.</li>
     <li><b>Game mode.</b> Rookie gamble is first-year players only, All stars is each season's top scorers, and with One per team you never roll the same team twice.</li>
     <li><b>Snake order.</b> The order is random and set at the start. Snake reverses it every round, so whoever is at either end picks twice in a row.</li>
+    <li><b>Steals.</b> In an online draft, once each, you can take the player who was just picked instead of rolling. Whoever lost him goes next and rolls again. A stolen player can't be stolen back. The host can turn it off in the room.</li>
+    <li><b>Beat my draft.</b> After any draft against the computer or friends, tap Challenge a friend. Your friend gets the same teams in the same order and tries to beat your score, any time they like.</li>
+    <li><b>Themed days.</b> Each day of the week has its own draft, like the worst teams ever or only rookies.</li>
     <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and players are listed by position and name instead of best first. You pick from what you know. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
     <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
@@ -682,6 +685,7 @@ try{
   <div class="turnlogo" id="turnLogo"></div>
   <h2 id="turnT" aria-live="polite"></h2>
   <button class="btn" id="turnRoll" type="button">Roll a team</button>
+  <button class="ghost steal" id="stealBtn" type="button" hidden></button>
   <p>Click outside this box to look at the board first.</p>
 </div><div class="scene" id="scene"></div><div id="peek"></div></div>
 
@@ -834,7 +838,7 @@ try{
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     weekOf=setup.weekly&&setup.weekly.label;unleave();
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:1});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:1});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
@@ -904,7 +908,7 @@ try{
   function addLog(entry){
     var l=$('log');if(G.log.length===1)l.innerHTML='';
     var d=document.createElement('div');d.style.setProperty('--c',color(entry.participant));
-    d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> took '+esc(full(entry.player))+' ('+entry.team+') at '+sl(entry.slot)+(pts()?' · '+fmt(entry.player.points):'')+'</div>';
+    d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> '+(entry.stole?'stole':'took')+' '+esc(full(entry.player))+(entry.stole?' from '+esc(entry.stole.name):'')+' ('+entry.team+') at '+sl(entry.slot)+(pts()?' · '+fmt(entry.player.points):'')+'</div>';
     l.prepend(d);
   }
   // Everyone but a CPU gets setup.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
@@ -976,6 +980,7 @@ try{
   // Drafting by name leaves the other player's name out: this team can come up again.
   function nextHTML(e,p){
     var n=e.next,d=n?p.points-n.points:0,slot=sl(e.slot),name=n&&!setup.search?esc(full(n)):'';
+    if(e.stole)return '<p><b>'+esc(e.stole.name)+'</b> has to roll again.</p>';
     if(e.participant.isAi)return e.why?'<p class="why"><span>CPU&rsquo;s thinking</span>'+esc(e.why)+'</p>':'';
     return '<p>'+(!n?'Nobody else on this team fit '+slot+'.':
       Math.abs(d)<.05?'The same as '+(name||'the next best')+' for '+slot+'.':
@@ -984,7 +989,7 @@ try{
   }
   function pickHTML(e,p){
     var after=e.participant.roster.totalPoints();
-    return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
+    return '<span class="eyebrow'+(e.stole?' stole':'')+'">'+esc(e.participant.name)+(e.stole?' 🥷 stole from '+esc(e.stole.name):' drafted')+'</span>'+picHTML(p,'star-pic'+(Array.isArray(p.photo)?' framed':''),photoSrc(p))+'<h2>'+esc(full(p))+'</h2>'+
       '<div class="pick-team"><span class="pos '+p.position+'">'+sl(p.position)+'</span><img src="'+RND_LOGO(p.team)+'" alt="">'+esc(teamName(p.team))+'</div>'+
       '<div class="pick-pts">'+(pts()?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'+
       (pts()?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
@@ -1122,10 +1127,21 @@ try{
     renderPeek(cur);
     var again=G.participants.length>1&&G.pickNumber>0&&G.pickOrder[G.pickNumber-1]===cur;
     $('turnBox').className='modal turnbox';$('turnBox').style.setProperty('--who',color(cur));
-    $('turnSub').textContent=again?'Second pick in a row':'';
+    var lost=G.log[G.log.length-1];if(lost&&lost.stole!==cur)lost=null;
+    $('turnSub').textContent=lost?lost.participant.name+' stole '+full(lost.player)+' from you. Go again':again?'Second pick in a row':'';
+    var e=G.canSteal(),sb=$('stealBtn');sb.hidden=!e;sb.classList.remove('sure');if(e)sb.innerHTML='<span>🥷 Steal '+esc(full(e.player))+'</span><small>From '+esc(e.participant.name)+'. You can do it once.</small>';
     $('turnT').textContent=/^you$/i.test(cur.name)?'It\'s your turn':'It\'s '+cur.name+'\'s turn';
     $('turnBox').hidden=false;$('turnRoll').focus();
   }
+  // Steal: the first tap asks, the second takes him.
+  $('stealBtn').addEventListener('click',function(ev){
+    ev.stopPropagation();var b=$('stealBtn'),e=!busy&&G&&G.canSteal(),cur=G&&G.currentParticipant();
+    if(!e||cur.isAi||away(cur))return;
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.innerHTML='<span>Tap again to steal him</span><small>You use your turn, and '+esc(e.participant.name)+' rolls again.</small>';return;}
+    var slot=cur.roster.eligibleSlotsFor(e.player)[0];
+    G.stealPick(slot);$('turnBox').hidden=true;picked(cur,slot);
+  });
+  function remoteSteal(slot){var cur=G.currentParticipant();if(!away(cur)||!G.canSteal())return false;G.stealPick(slot);picked(cur,slot);return true;}
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
@@ -1245,7 +1261,7 @@ try{
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,once:once,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
-    remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,
+    remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,
     esc:esc,fmt:fmt,full:full,sl:sl,teamName:teamName,mug:mug,photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
@@ -1338,7 +1354,7 @@ try{
   function talkHTML(st){
     var all=st.map(function(r){return {who:r.participant,r:G.review(r.participant)};});
     var s=all.reduce(function(a,b){return b.r.steal.diff>a.r.steal.diff?b:a;}),m=all.filter(function(x){return x.r.missed;}).sort(function(a,b){return b.r.missed.cost-a.r.missed.cost;})[0];
-    var hit=s.r.steal.player,round=G.log.filter(function(e){return e.player.id===hit.id&&e.participant===s.who;})[0].round,gone=m&&m.r.missed;
+    var hit=s.r.steal.player,round=G.log.filter(function(e){return e.player.id===hit.id&&e.participant===s.who&&!e.void;})[0].round,gone=m&&m.r.missed;
     return '<div class="panel"><h2>Picks to remember</h2><div class="rev">'+decidedHTML(st)
       +tile('Steal of the draft',hit,esc(s.who.name)+' got '+fmt(hit.points)+' points in round '+round+', '+fmt(Math.abs(s.r.steal.diff))+(s.r.steal.diff<0?' below':' above')+' a typical '+sl(hit.position)+'.')
       +(gone?tile('Biggest miss',gone.player,esc(m.who.name)+' passed up '+fmt(gone.player.points)+' points and ended up with '+esc(full(gone.got))+' at '+sl(gone.slot)+', '+fmt(gone.cost)+' fewer.'):'')+'</div></div>';
@@ -1471,7 +1487,7 @@ try{
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
     showPic({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily||st.length<2?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
-      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):weekOf?'Weekly league, '+weekOf:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
+      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):setup.theme&&window.RND.themes?window.RND.themes.name(setup.theme):weekOf?'Weekly league, '+weekOf:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
     },name+': draft grade '+r.grade+', '+fmt(row.points)+' points');
   }
@@ -1569,17 +1585,20 @@ try{
 </script>
 <script>RND_LOAD('lines',true);</script>
 <script src="web/profile.js?v=1"></script>
-<script src="web/app.js?v=17"></script>
+<script src="web/app.js?v=18"></script>
 <script src="web/resume.js?v=5"></script>
-<script src="web/online.js?v=16"></script>
+<script src="web/online.js?v=17"></script>
 <script src="web/weekly.js?v=11"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=6"></script>
 <script src="web/home.js?v=13"></script>
-<script src="web/friends.js?v=8"></script>
+<script src="web/friends.js?v=9"></script>
 <script src="web/live.js?v=3"></script>
 <script src="web/notify.js?v=1"></script>
-<script src="web/beat.js?v=1"></script>
+<script src="web/themes.js?v=1"></script>
+<script src="web/beat.js?v=2"></script>
+<script src="web/rivals.js?v=1"></script>
+<script src="web/clip.js?v=1"></script>
 <script src="web/reactions.js?v=2"></script>
 <script src="web/focus.js?v=1"></script>
 </body>

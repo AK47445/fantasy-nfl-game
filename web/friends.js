@@ -283,7 +283,7 @@
   document.body.appendChild(box);
   function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li>' + face(u) + '<b>' + at(u) + (recordText(u) ? '<small>' + recordText(u) + '</small>' : '') + '</b>' + buttons + '</li>'; }
+  function row(u, buttons) { return '<li>' + face(u) + '<b>' + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
@@ -398,7 +398,7 @@
     A.fb().then(function (F) {
       var ref = F.db.collection('friendships').doc(id), b = F.db.batch(), up = { last: game.id };
       up[win === 'tie' ? 'ties' : win === p.uids[0] ? 'w0' : 'w1'] = F.FieldValue.increment(1);
-      b.set(ref.collection('games').doc(game.id), { winner: win, sport: game.sport, hard: game.hard, at: F.FieldValue.serverTimestamp() });
+      b.set(ref.collection('games').doc(game.id), { winner: win, sport: game.sport, hard: game.hard, more: JSON.stringify({ p: p.uids.map(function (x) { return game.points[x]; }), t: p.uids.map(function (x) { return game.picks[x]; }) }).slice(0, 3000), at: F.FieldValue.serverTimestamp() });
       b.update(ref, up);
       if (kingOn) p.uids.forEach(function (x) {
         var inc = function (yes) { return F.FieldValue.increment(yes ? 1 : 0); };
@@ -413,7 +413,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'h2h'; }
     var share = $('winner').querySelector('.sharebar'); // it's added after this first runs
     if (!el.parentNode || (share && el.nextElementSibling !== share && !(el.nextElementSibling || {}).id)) $('winner').insertBefore(el, share);
-    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><b>' + recordText(u) + '</b></p>'; }).join('') + (kingOn && table().top.length === 1 ? '<p><span>👑 ' + kingLine(table()) + '</span></p>' : ''));
+    draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button></p>'; }).join('') + (kingOn && table().top.length === 1 ? '<p><span>👑 ' + kingLine(table()) + '</span></p>' : ''));
   }
 
   function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); renderRecord(); }
@@ -471,14 +471,15 @@
     return small(p) || '<span class="ava">' + esc((p.name || '?')[0].toUpperCase()) + '</span>';
   };
   R.friends = {
+    rival: function (u) { return uid && known(u) ? { me: uid, pair: pairId(uid, u), uids: pairs[pairId(uid, u)].uids, name: names[u] || '…', mine: me, text: recordText(u), record: record(u), face: face(u), myFace: face(uid) } : null; },
     me: function () { return uid ? me : undefined; }, // undefined: not known yet, null: no name picked
     saveName: saveName,
     accept: function (from) { accepting = from; takeInvite(); accepting = null; },
     finished: function (room, rows) {
       ended = null;
       if (!on || !uid || !me || room.uids.indexOf(uid) < 0) return;
-      var game = { id: room.code + '-' + room.round + '-' + room.seed, sport: window.RND_SPORT, hard: !!R.setup.hard, points: {} };
-      rows.forEach(function (r) { game.points[r.uid] = r.points; });
+      var game = { id: room.code + '-' + room.round + '-' + room.seed, sport: window.RND_SPORT, hard: !!R.setup.hard, points: {}, picks: {} };
+      rows.forEach(function (r) { game.points[r.uid] = r.points; game.picks[r.uid] = r.picks; });
       ended = { uids: room.uids.filter(function (u) { return u !== uid; }) };
       // Both phones know the result. One counts it right away; the other waits, and only steps in if that didn't happen.
       friends().filter(function (u) { return ended.uids.indexOf(u) >= 0; }).forEach(function (u) { if (uid < u) count(u, game); else setTimeout(function () { count(u, game); }, 5000); });
