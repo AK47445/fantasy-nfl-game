@@ -263,10 +263,79 @@
     if (bar === 7 || bar === 15) [13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.16, 170 - i * 28); });
   }, 2];
 
+  // Marching band: a drumline, a tuba and trumpets
+  var BAND_TUNE = {
+    F: [[0, 65, 3], [3, 69, 1], [4, 72, 4], [8, 77, 5], [14, 74, 2]], D: [[0, 74, 3], [3, 72, 1], [4, 69, 4], [8, 74, 5], [14, 72, 2]],
+    B: [[0, 70, 3], [3, 74, 1], [4, 77, 4], [8, 74, 6]], C: [[0, 72, 3], [3, 74, 1], [4, 76, 4], [8, 79, 4], [12, 76, 3]]
+  };
+  SONGS.band = [16, function (o, bar) {
+    var name = 'FBFCFDBCDDBCFDBC'[bar], ch = HOOP_CHORDS[name], part = bar >> 2, line = part === 2, up = ch.slice(1), left = side(o, -0.4), right = side(o, 0.4), s16 = 2.125 / 16;
+    function at(s) { return s * s16; }
+    times(16, function (i) { var loud = [0, 3, 6, 8, 11, 14].indexOf(i) >= 0; if (loud || line || bar % 2 && i > 11) snare(right, at(i), loud ? 0.13 : 0.045); });
+    (line ? [0, 3, 8, 11] : [0, 8, 10]).forEach(function (s) { kick(o, at(s), 0.32); });
+    if (line) [4, 6, 12, 13, 14].forEach(function (s, i) { tom(left, at(s), 0.18, [190, 150, 190, 170, 140][i]); });
+    if (bar % 8 === 4) crash(o, 0, 0.05);
+    [[0, 0], [4, 7], [8, 0], [12, 7]].forEach(function (b) { INST.low(o, at(b[0]), ch[0] + b[1], 2.4 * s16, line ? 0.13 : 0.2); INST.round(o, at(b[0]), ch[0] + b[1], 2.4 * s16, 0.12); });
+    if (!line) [2, 6, 10, 14].forEach(function (s) { up.forEach(function (m) { INST.brass(left, at(s), m, 0.09, 0.07); }); });
+    if (part % 2) BAND_TUNE[name].forEach(function (n) { INST.trumpet(o, at(n[0]), n[1], n[2] * s16 * 0.8, 0.15); if (part === 3) INST.brass(right, at(n[0]), n[1] - 12, n[2] * s16 * 0.8, 0.12); });
+  }, 2.125, 1.15];
+
+  // Night game: an eighties synth song, with a steady kick and quick notes running up and down the chord
+  var NIGHT_TUNE = {
+    D: [[[0, 69, 6], [6, 72, 2], [8, 74, 7]], [[4, 72, 4], [8, 69, 7]]], B: [[[0, 70, 6], [6, 74, 2], [8, 77, 7]], [[4, 74, 4], [8, 70, 7]]],
+    F: [[[0, 72, 6], [6, 69, 2], [8, 77, 7]], [[4, 74, 4], [8, 72, 7]]], C: [[[0, 76, 6], [6, 74, 2], [8, 72, 7]], [[4, 74, 4], [8, 67, 7]]]
+  };
+  SONGS.night = [24, function (o, bar) {
+    var name = 'DDBBFFCC'[bar % 8], ch = HOOP_CHORDS[name], part = bar >> 3, up = ch.slice(1), left = side(o, -0.5), right = side(o, 0.5), s16 = 2.25 / 16;
+    function at(s) { return s * s16; }
+    if (bar > 3) { [0, 4, 8, 12].forEach(function (s) { kick(o, at(s), 0.3); }); [4, 12].forEach(function (s) { snare(o, at(s), 0.13); clap(o, at(s), 0.1); }); }
+    [2, 6, 10, 14].forEach(function (s) { hat(o, at(s), 0.05); });
+    times(8, function (i) { INST.round(o, at(i * 2), ch[0] + (i % 2 ? 12 : 0), 1.6 * s16, 0.2); });
+    up.forEach(function (m) { INST.pad(o, 0, m, 15.5 * s16, 0.1); });
+    times(16, function (i) { INST.epiano(i % 2 ? right : left, at(i), up[[0, 1, 2, 1][i % 4]] + (i % 8 > 3 ? 24 : 12), 0.25, part === 1 ? 0.07 : 0.12); });
+    if (part) NIGHT_TUNE[name][bar % 2].forEach(function (n) { INST.lead(o, at(n[0]), n[1], n[2] * s16, 0.34); if (part === 2) INST.lead(right, at(n[0]), n[1] - 12, n[2] * s16, 0.16); });
+    if (bar === 15 || bar === 23) [12, 13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.15, 200 - i * 28); });
+  }, 2.25];
+
+  // Film room: slow and sleepy, with a little record crackle
+  var FILM_TUNE = {
+    G: [[2, 74, 2], [4, 77, 3], [8, 74, 6]], C: [[0, 76, 3], [4, 74, 2], [6, 72, 8]], F: [[2, 69, 2], [4, 72, 3], [8, 76, 5]],
+    B: [[0, 74, 3], [4, 72, 2], [6, 69, 8]], D: [[2, 69, 2], [4, 72, 2], [6, 74, 8]], A: [[0, 73, 3], [4, 76, 4], [10, 69, 4]]
+  };
+  SONGS.film = [16, function (o, bar) {
+    var name = 'GCFBGADDGCFBGADD'[bar], ch = CHORDS[name], up = ch.slice(1), left = side(o, -0.4), right = side(o, 0.4), s16 = 3 / 16;
+    function at(s) { return s * s16 + (s % 2 ? 0.045 : 0); }
+    (bar % 2 ? [0, 7, 10] : [0, 10]).forEach(function (s) { kick(o, at(s), 0.28); });
+    [4, 12].forEach(function (s) { snare(o, at(s) + 0.015, 0.11); });
+    times(8, function (i) { hat(right, at(i * 2) + (i % 2 ? 0.03 : 0), i % 2 ? 0.045 : 0.025); });
+    times(9, function (i) { noise(i % 2 ? left : right, 0.1 + (i * 0.733 + bar * 0.41) % 2.8, 0.008, 0.05, 'highpass', 3500); });
+    [[0, 0, 6], [7, 0, 1], [10, 0, 4]].forEach(function (b) { INST.round(o, at(b[0]), ch[0] + b[1], b[2] * s16 * 0.9, 0.22); });
+    [0, 10].forEach(function (s, k) { up.forEach(function (m, i) { INST.epiano(left, at(s) + i * 0.03, m, k ? 1 : 1.8, k ? 0.17 : 0.25); }); });
+    up.forEach(function (m) { INST.pad(o, 0, m, 15.5 * s16, 0.04); });
+    if (bar >> 2 & 1) FILM_TUNE[name].forEach(function (n) { INST.lead(right, at(n[0]), n[1], n[2] * s16, 0.3); });
+    else if (bar > 7) [3, 6, 11, 14].forEach(function (s, i) { INST.mallet(right, at(s), up[(i + bar) % 3] + 12, 0.4, 0.09); });
+  }, 3, 1.2];
+
+  // Street court: a head-nodding beat, a deep bass and a flute, with a ball bouncing in the break
+  var STREET_TUNE = {
+    D: [[0, 74, 1.5], [2, 77, 1.5], [4, 79, 2], [7, 77, 1], [8, 74, 3], [12, 72, 1.5], [14, 74, 2]], B: [[0, 74, 2], [3, 77, 2], [6, 74, 2], [10, 70, 4]],
+    C: [[0, 72, 2], [3, 76, 2], [6, 79, 3], [10, 76, 2], [12, 72, 3]]
+  };
+  SONGS.street = [16, function (o, bar) {
+    var name = 'DDBCDDBCDGBCDDBC'[bar], ch = HOOP_CHORDS[name], part = bar >> 2, calm = part === 2, up = ch.slice(1), left = side(o, -0.4), right = side(o, 0.4), s16 = 2.5 / 16;
+    function at(s) { return s * s16 + (s % 2 ? 0.025 : 0); }
+    if (calm) [0, 4, 8, 11, 12].forEach(function (s, i) { dribble(o, at(s), i === 3 ? 0.22 : 0.34); });
+    else { (bar % 2 ? [0, 3, 10] : [0, 7, 10]).forEach(function (s) { kick(o, at(s), 0.36); }); [4, 12].forEach(function (s) { clap(o, at(s), 0.2); snare(o, at(s), 0.12); }); }
+    times(8, function (i) { hat(right, at(i * 2), calm ? 0.025 : 0.05); }); if (bar % 4 === 3) [13, 14.5, 15].forEach(function (s) { hat(right, s * s16, 0.04); });
+    [[0, 0, 4], [7, 0, 1.5], [10, 7, 3]].forEach(function (b) { INST.round(o, at(b[0]), ch[0] + b[1], b[2] * s16, 0.24); });
+    (calm ? [0] : [0, 3, 6]).forEach(function (s, k) { up.forEach(function (m) { INST.keys(left, at(s), m + 12, calm ? 1.6 : 0.3, k ? 0.1 : 0.14); }); });
+    if (part % 2) STREET_TUNE[name].forEach(function (n) { INST.flute(o, at(n[0]), n[1], n[2] * s16 * 0.8, 0.17); if (part === 3) INST.mallet(right, at(n[0]), n[1] - 12, 0.4, 0.13); });
+  }, 2.5, 1.2];
+
   // What the player can choose from: [id, name, what it sounds like]. The picker is web/songs.js.
   var LIST = [
-    ['groove', 'Sunday groove', 'Laid-back electric piano'], ['organ', 'Arena organ', 'Bouncy organ and claps'],
-    ['none', 'No music', 'Only the sound effects']
+    ['groove', 'Sunday groove', 'Laid-back electric piano'], ['organ', 'Arena organ', 'Bouncy organ and claps'], ['band', 'Marching band', 'Drumline and trumpets'],
+    ['night', 'Night game', 'Eighties synths'], ['film', 'Film room', 'Slow and sleepy'], ['street', 'Street court', 'Deep beat and a flute'], ['none', 'No music', 'Only the sound effects']
   ];
   var HOME = G.RND_SPORT === 'nba' ? 'organ' : 'groove'; // the sport's own theme
 
