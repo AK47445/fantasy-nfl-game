@@ -87,9 +87,9 @@
     var from = Date.UTC(year, 0, 1) + (k - 1) * 7 * DAY;
     return from + (11 - new Date(from).getUTCDay()) % 7 * DAY - 3 * DAY;
   }
-  function openTeams() { // teams that play this week and haven't kicked off yet
+  function openTeams(w) { // teams that play this week and haven't kicked off yet
     var t = {};
-    week.games.forEach(function (g) { if (g.state === 'pre') g.teams.forEach(function (x) { t[x] = true; }); });
+    (w || week).games.forEach(function (g) { if (g.state === 'pre') g.teams.forEach(function (x) { t[x] = true; }); });
     return t;
   }
 
@@ -98,8 +98,8 @@
   H.pool = function () {
     return R.setup.weekly ? R.setup.weekly.rows : prevPool && prevPool();
   };
-  function rows() { // fixed when the draft starts, so coming back to it replays the same rolls
-    var open = openTeams();
+  function rows(w) { // fixed when the draft starts, so coming back to it replays the same rolls
+    var open = openTeams(w);
     return (window.FNG_PLAYERS || []).filter(function (r) { return open[r[2]] && r[4] > 0; }).map(function (r) {
       var x = r.slice(); x[3] = Math.round(r[3] / r[4] * 10) / 10; return x; // average a game
     });
@@ -140,6 +140,7 @@
     if (b && !b.dataset.wk) { b.dataset.wk = 1; b.lastChild && b.lastChild.nodeType === 3 && (b.lastChild.textContent = 'points a game this season'); }
   }).observe($('pickBox'), { childList: true, subtree: true });
 
+  function slotsOf(p, w) { return Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team, w) : []); }); }
   var prevFinish = H.finish;
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
@@ -148,7 +149,7 @@
       sport: window.RND_SPORT, id: R.setup.weekly.id, label: R.setup.weekly.label, made: Date.now(),
       teams: st.map(function (r) {
         var p = r.participant;
-        return { name: p.name, ai: p.isAi, slots: Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team) : []); }) };
+        return { name: p.name, ai: p.isAi, slots: slotsOf(p) };
       })
     };
     saveLeague(league);
@@ -156,8 +157,8 @@
     showLocked(league, st[0].participant.roster.slots);
   };
   // The end of a weekly draft: nobody has scored yet, so there's no total, grade or winner. It says when each of your players plays, first one first.
-  function showLocked(l, picks) {
-    var list = l.teams[0].slots.map(function (s) { return { s: s, g: gameFor(s, week), p: picks[s[0]] }; });
+  function showLocked(l, picks, w) { // w: only for a sample team, the week it plays in
+    var list = l.teams[0].slots.map(function (s) { return { s: s, g: gameFor(s, w || week), p: picks[s[0]] }; });
     list.sort(function (a, b) { return (a.g ? Date.parse(a.g.date) : Infinity) - (b.g ? Date.parse(b.g.date) : Infinity) || 0; }); // Infinity - Infinity isn't a number
     var next = list[0], same = next.g ? list.filter(function (x) { return x.g && x.g.date === next.g.date; }).length - 1 : 0;
     clearInterval(timer); view = null;
@@ -168,11 +169,21 @@
       '<section class="wk-team"><div class="wk-sec"><h2>When they play</h2></div><div class="wk-cards">' + list.map(function (x, k) {
         return '<div class="wk-card" style="--d:' + k + '">' + R.card({ name: x.s[1], position: x.s[2], team: x.s[3], photo: x.s[4] }, 'mini deal') + '<b>' + (x.g ? esc(kickoff(x.g)) : 'No game') + '</b><small>' + (x.g ? 'vs ' + x.g.teams.filter(function (t) { return t !== x.s[3]; })[0] + '<br>' : '') + 'Averages ' + fmt(x.p.points) + '</small></div>';
       }).join('') + '</div></section>';
-    $('wkFollow').addEventListener('click', function () { openLive(l); });
+    $('wkFollow').addEventListener('click', function () { if (w) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
     $('wkBack').addEventListener('click', function () { R.show('lobby'); R.renderLobby(); });
     askNote();
     if (window.FNG_MUSIC) window.FNG_MUSIC.play('win');
     R.confetti();
+  }
+  // index.html?ending (&sport=nba): that page with a made-up team, to look at. Nothing is saved or posted, and your own weekly draft isn't touched.
+  function sampleEnding() {
+    var next = Object.keys(openTeams()).length >= 6 ? Promise.resolve(week) : NBA ? nbaGames(nbaWeek(Date.now() + 7 * DAY)) // too few games left: next week's
+      : pastWeek([week.season, week.type, week.week + 1].join('-')).then(function (w) { return Object.assign({}, w, { label: 'Week ' + (week.week + 1) }); });
+    return next.then(function (w) {
+      var F = window.FNG, me = F.createParticipant('sample', 'You', true), G = new F.GameEngine([me], F.loadPlayersByTeam(rows(w)), {});
+      while (!G.isComplete()) G.makeAiPick();
+      showLocked({ label: w.label + ' · Sample', teams: [{ slots: slotsOf(me, w) }] }, me.roster.slots, w);
+    }).catch(function (e) { console.warn(e); R.toast('Couldn\'t load the sample. Check your connection and try again.'); });
   }
   function kickoff(g) { return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
   // Joining the leaderboard late leaves out the players who have already played, so it's worth saying now.
@@ -306,8 +317,8 @@
   }
   function gameFor(s, w) { return w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0 && (!NBA || g.id === s[5]); })[0]; }
   // The NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
-  function nextGame(team) {
-    var all = week.games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
+  function nextGame(team, w) {
+    var all = (w || week).games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
     return (all.filter(function (g) { return g.state === 'pre' && Date.parse(g.date) > Date.now(); })[0] || all[all.length - 1] || {}).id || '';
   }
   function when(g) {
@@ -605,6 +616,6 @@
     if (b.innerHTML !== html) b.innerHTML = html;
   }
   R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
-  loadWeek().then(function () { renderTile(); takeDare(); }).catch(function () {});
+  loadWeek().then(function () { renderTile(); takeDare(); if (/[?&]ending\b/.test(location.search)) sampleEnding(); }).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();

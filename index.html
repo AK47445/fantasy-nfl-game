@@ -1587,7 +1587,7 @@ try{
   function enter(){document.querySelector('.wrap').inert=false;$('tap').classList.add('go');setTimeout(function(){$('tap').remove();},800);}
   $('tap').disabled=false;$('tap').focus();
   $('tap').addEventListener('click',enter,{once:true});if(window.RND_SKIP_INTRO)$('tap').click();
-  if(/[?&](animations|colors)\b/.test(location.search))enter();
+  if(/[?&](animations|colors|ending)\b/.test(location.search))enter();
 
   /* ---------------- how-to modal ---------------- */
   ['howBtn','rulesBtn'].forEach(function(b){$(b).addEventListener('click',function(){$('how').hidden=false;});});
@@ -1644,7 +1644,7 @@ try{
 <script src="web/app.js?v=22"></script>
 <script src="web/resume.js?v=6"></script>
 <script src="web/online.js?v=18"></script>
-<script src="web/weekly.js?v=17"></script>
+<script src="web/weekly.js?v=18"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>
 <script src="web/home.js?v=16"></script>
