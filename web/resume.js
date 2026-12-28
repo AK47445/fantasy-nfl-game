@@ -20,7 +20,9 @@
     };
   }
   function key() { return R.setup.weekly ? WEEKLY : KEY; }
-  function load(weekly) { try { var s = JSON.parse(localStorage.getItem(weekly ? WEEKLY : KEY)); return s && s.sport === window.RND_SPORT && s.moves ? s : null; } catch (e) { return null; } }
+  function load(weekly) { try { var s = JSON.parse(localStorage.getItem(weekly ? WEEKLY : KEY)); return s && s.sport === window.RND_SPORT && s.moves && fits(s.setup, weekly) ? s : null; } catch (e) { return null; } }
+  // A weekly draft is you on your own. One started before December 25, 2026 has CPUs in it and sat with the normal drafts: that can't be picked up any more.
+  function fits(setup, weekly) { return weekly ? !!setup.weekly && setup.players.length === 1 && !setup.players[0].ai : !setup.weekly; }
   function save() { if (live && game) try { localStorage.setItem(key(), JSON.stringify(game)); } catch (e) {} }
   function clear() { try { localStorage.removeItem(key()); } catch (e) {} if (R.home) R.home(); }
   function local() { var s = R.setup; return !(R.isOnline && R.isOnline()) && !s.daily && !s.once; }

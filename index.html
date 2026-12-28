@@ -750,6 +750,7 @@ try{
   var setup=Object.assign({players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],years:[]},NORMAL);
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
+  delete setup.weekly; // an old weekly draft could end up saved with the normal settings, and then every draft was a weekly one against CPUs
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
   if([0,30,60].indexOf(setup.timer)<0)setup.timer=30;
   if(setup.hint)setup.pts=true; // saved when these were two switches: hints come with the points now
@@ -1639,9 +1640,9 @@ try{
 <script>RND_LOAD('lines',true);</script>
 <script src="web/profile.js?v=2"></script>
 <script src="web/app.js?v=21"></script>
-<script src="web/resume.js?v=5"></script>
+<script src="web/resume.js?v=6"></script>
 <script src="web/online.js?v=18"></script>
-<script src="web/weekly.js?v=13"></script>
+<script src="web/weekly.js?v=14"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=6"></script>
 <script src="web/home.js?v=16"></script>
