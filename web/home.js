@@ -145,7 +145,7 @@
     render();
   });
 
-  $('qHard').addEventListener('click', function () { $('optHard').click(); render(); });
+  $('qHard').addEventListener('click', function () { R.setup.hard = !R.setup.hard; R.saveSetup(); R.renderLobby(); render(); });
 
   /* ---------- sound, next to the sport switch ---------- */
   var M = window.FNG_MUSIC;
@@ -195,24 +195,23 @@
   var head = document.createElement('div');
   head.className = 'sheet-head';
   head.innerHTML = '<span class="grab" aria-hidden="true"></span><button type="button" class="x" id="sheetX" aria-label="Close">×</button>';
+  head.insertBefore($('setupT'), head.lastChild);
   setupPanel.insertBefore(head, setupPanel.firstChild);
   var scrim = document.createElement('div');
   scrim.className = 'scrim';
   document.body.appendChild(scrim);
-  function phone() { return true; } // the sheet slides up on phones and in from the side on computers
   var opener = null; // the button that opened the sheet gets the focus back
   function openSheet(settings) {
-    opener = document.activeElement;
+    if (!document.body.classList.contains('sheet-open')) opener = document.activeElement;
     setTimeout(function () { $('sheetX').focus({ preventScroll: true }); }, 60);
-    var more = $('more');
-    if (more) more.open = !!settings;
-    if (!phone()) { setupPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    setupPanel.classList.toggle('game', !!settings); setupPanel.classList.toggle('players', !settings); // one or the other, never both
+    $('setupT').textContent = settings ? 'Settings' : 'Who\'s playing?';
     document.body.classList.add('sheet-open');
     setupPanel.scrollTop = 0;
-    if (settings && more) setTimeout(function () { more.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
   }
   function closeSheet() { document.body.classList.remove('sheet-open'); render(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
   $('sheetX').addEventListener('click', closeSheet);
+  $('moreBtn').addEventListener('click', function () { openSheet(true); });
   scrim.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet(); });
   // starting from the sheet closes it first

@@ -62,7 +62,8 @@ header{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px
 .seg button[aria-pressed="true"]{background:var(--turf);color:#07130C}
 .add,.more{border-radius:4px;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .switch{border-radius:3px}.switch::after{border-radius:2px}
-.settings summary,.opt b,.pool>b{font:800 16px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.settings h3{font:italic 900 21px/1.1 Archivo,sans-serif;text-transform:uppercase}
+.morebtn b,.opt b,.pool>b{font:800 16px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .pool button,.yearbox,.decade,.pool .years button{border-radius:3px}
 .pool button{font:800 15px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase}
 .pool button[aria-pressed="true"]{background:var(--turf);color:#07130C}
@@ -380,9 +381,9 @@ body.sheet-open .sound{display:none}
   body.has-home .lobby{gap:16px}
   body.has-home .lobby>.setup{position:fixed;left:0;right:0;bottom:0;z-index:46;max-height:90svh;overflow:auto;overscroll-behavior:contain;margin:0;padding:6px 18px calc(18px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;transform:translateY(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;box-shadow:inset 0 3px 0 var(--turf),0 -20px 60px rgba(0,0,0,.6)}
   body.sheet-open .lobby>.setup{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-  body.has-home .sheet-head{display:flex;align-items:center;justify-content:center;position:sticky;top:-6px;z-index:2;margin:0 -18px 4px;padding:8px 10px 2px;background:var(--panel)}
-  .sheet-head .grab{width:44px;height:5px;border-radius:3px;background:var(--line)}
-  .sheet-head .x{position:absolute;right:8px;top:4px;width:38px;height:38px;font-size:26px}
+  body.has-home .sheet-head{display:flex;align-items:center;justify-content:center;position:sticky;top:-6px;z-index:2;margin:0 -18px 10px;padding:20px 56px 10px 18px;background:var(--panel)}
+  .sheet-head .grab{position:absolute;top:9px;left:calc(50% - 22px);width:44px;height:5px;border-radius:3px;background:var(--line)}
+  .sheet-head .x{position:absolute;right:8px;top:12px;width:38px;height:38px;font-size:26px}
   body.has-home .scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(2,4,5,.6);opacity:0;pointer-events:none;transition:opacity .25s}
   body.sheet-open .scrim{opacity:1;pointer-events:auto}
   :root:has(body.sheet-open){overflow:hidden}
@@ -580,14 +581,14 @@ body:has(#lobby:not([hidden])) .sound{display:none}
   body.has-home .lobby>.mystats{grid-column:2;grid-row:3;max-width:none}
   body.has-home .lobby>.setup{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:46;width:min(520px,92vw);max-height:none;overflow:auto;overscroll-behavior:contain;margin:0;padding:10px 24px 24px;border-radius:0;transform:translateX(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
   body.sheet-open .lobby>.setup{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-  body.has-home .sheet-head{display:flex;justify-content:flex-end;position:sticky;top:-10px;z-index:2;margin:0 -24px 4px;padding:8px 12px 2px;background:var(--panel)}
+  body.has-home .sheet-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;z-index:2;margin:0 -24px 10px;padding:12px 12px 8px 24px;background:var(--panel)}
   .sheet-head .grab{display:none}
   .sheet-head .x{width:40px;height:40px;font-size:28px}
   body.has-home .scrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(2,4,5,.6);opacity:0;pointer-events:none;transition:opacity .25s}
   body.sheet-open .scrim{opacity:1;pointer-events:auto}
   :root:has(body.sheet-open){overflow:hidden}
 }
-.sheet-head .x{background:none;border:0;color:var(--ink);cursor:pointer;line-height:1}
+.sheet-head .x{background:none;border:0;color:var(--ink);cursor:pointer;line-height:1}.sheet-head h2{flex:1;margin:0}
 @media(max-width:900px){
   body.has-home .lobby>.home{order:0}body.has-home .lobby>.tryroll{order:1}body.has-home .lobby>.note{order:2}
   body.has-home .lobby>.nums{order:3}body.has-home .lobby>.mystats{order:4}

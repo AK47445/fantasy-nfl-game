@@ -58,7 +58,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .intro button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .setup{padding:24px}
 .setup h2{font-size:22px;margin-bottom:12px}
-.setup>p{color:var(--mute);font-size:13.5px;margin-top:10px}
+.setup p{color:var(--mute);font-size:13.5px;margin-top:10px}
 .plist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .prow{display:flex;align-items:center;gap:8px;padding:9px 10px}
 .prow+.prow{border-top:1px solid var(--line)}
@@ -72,10 +72,14 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .x:hover{background:var(--line);color:var(--ink)}
 .add{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600}
 .add:hover{border-color:var(--mute)}
-.settings{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-.settings summary{cursor:pointer;font-weight:600;font-size:14.5px}
-.settings summary small{display:block;padding-left:16px;color:var(--mute);font-weight:500;font-size:13.5px}
-.opts{margin-top:18px}
+.settings h3{margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--turf);font-size:18px}
+.settings .opts .opt:first-child{border-top:0}
+.setup.players .settings,.setup.game .who{display:none}
+.morebtn{display:block;width:100%;margin-top:18px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.morebtn b{font-size:14.5px}.morebtn b::after{content:" ›"}.morebtn small{display:block;color:var(--mute);font-size:13.5px}
+#startWhy:empty{display:none}.settings>h3:first-child{margin-top:4px}
+#resetBtn:disabled{opacity:.45;cursor:default}
+.pool+.opts{margin-top:10px;border-top:1px solid var(--line)}
 .opt{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
 .opt>div:first-child{flex:1}
 .opt b{display:block;font-size:14.5px}
@@ -525,14 +529,19 @@ try{
       <div class="daily"><div><b id="dailyT"></b><small id="dailyS"></small></div><button class="ghost" id="dailyBtn" type="button" aria-describedby="dailyT dailyS">Play</button><button class="ghost board-link" id="boardBtn" type="button">Leaderboard</button></div>
       <div class="extras" id="extras"></div>
       <div class="panel setup">
-        <h2>Who's playing?</h2>
+        <h2 id="setupT">Who's playing?</h2>
+        <div class="who">
         <div class="plist" id="plist"></div>
         <button class="add" id="addP" type="button">Add player</button>
         <p>Tap a name to change it. Everyone here takes turns on this phone. To play on separate phones, use <b>Play with friends</b>.</p>
         <button class="btn start" id="startBtn" type="button">Start draft</button>
-        <details class="settings" id="more"><summary>Game settings<small id="moreNow"></small></summary>
+        <p id="startWhy" aria-live="polite"></p>
+        <button class="morebtn" id="moreBtn" type="button"><b>Game settings</b><small id="moreNow"></small></button>
+        </div>
+        <div class="settings" id="more">
+        <h3>Who you can draft</h3>
         <div class="pool" role="group" aria-labelledby="poolT">
-          <b id="poolT">Which seasons to draft from</b>
+          <b id="poolT">Seasons</b>
           <div class="modes" id="modes"></div>
           <div class="yearbox" id="yearbox" hidden></div>
           <small id="poolHelp" aria-live="polite"></small>
@@ -540,17 +549,27 @@ try{
           <div class="modes four" id="gameModes" role="group" aria-labelledby="gameT"></div>
           <small id="gameHelp" aria-live="polite"></small>
         </div>
-        <div class="opts">
-          <div class="opt"><div><b>Snake order</b><small>Order reverses every round. Off keeps it the same each round.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
-          <div class="opt"><div><b>Draft by name</b><small>No list of names. Type who played for the team you rolled.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
-          <div class="opt"><div><b>Hard mode</b><small>No points, stats or hints until the draft is over. Pick from what you know.</small></div><button class="switch" id="optHard" role="switch" aria-checked="false" aria-label="Hard mode"></button></div>
-          <div class="opt"><div><b>Show points while drafting</b><small>Off makes it about your NFL knowledge. Points show at the end.</small></div><button class="switch" id="optPts" role="switch" aria-checked="true" aria-label="Show points"></button></div>
-          <div class="opt"><div><b>Show hints</b><small>Marks the best player for each open spot. Not with Draft by name.</small></div><button class="switch" id="optHint" role="switch" aria-checked="false" aria-label="Show hints"></button></div>
-          <div class="opt"><div><b>Pick timer</b><small>At zero you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
-          <div class="opt"><div><b>CPU skill</b><small>Easy grabs big names. Normal and Hard plan: they weigh each pick against what that spot usually gets later. Normal sometimes goes with its gut.</small></div><div class="seg" id="optCpu" role="group" aria-label="CPU skill"><button type="button" data-cpu="easy">Easy</button><button type="button" data-cpu="normal">Normal</button><button type="button" data-cpu="hard">Hard</button></div></div>
-          <div class="opt"><div><b>Fast CPUs</b><small>Only show the team and player each CPU picks.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
+        <h3>How hard it is</h3>
+        <div class="pool">
+          <b id="helpT">What you see while drafting</b>
+          <div class="modes four" id="helpModes" role="group" aria-labelledby="helpT"></div>
+          <small id="helpHelp" aria-live="polite"></small>
         </div>
-        </details>
+        <div class="opts">
+          <div class="opt"><div><b>Draft by name</b><small>Type a player's name instead of picking from a list.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
+        </div>
+        <h3>Turns</h3>
+        <div class="opts">
+          <div class="opt"><div><b>Pick timer</b><small>If it runs out, you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
+          <div class="opt"><div><b>Snake order</b><small>Whoever picks last in a round picks first in the next.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
+        </div>
+        <h3>Computer players</h3>
+        <div class="opts">
+          <div class="opt"><div><b>CPU level</b><small id="cpuHelp" aria-live="polite"></small></div><div class="seg" id="optCpu" role="group" aria-label="CPU level"><button type="button" data-cpu="easy">Easy</button><button type="button" data-cpu="normal">Normal</button><button type="button" data-cpu="hard">Hard</button></div></div>
+          <div class="opt"><div><b>Fast CPUs</b><small>Skip their roll and just show who they pick.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
+        </div>
+        <button class="add" id="resetBtn" type="button">Back to normal settings</button>
+        </div>
       </div>
       <p class="note">I used to play this with a TikTok filter and add up the points by hand. I made this so it's easier to play, and so more people can enjoy it. – Arjit</p>
       <section class="nums" aria-labelledby="numsT">
@@ -662,6 +681,7 @@ try{
     <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and players are listed by position and name instead of best first. You pick from what you know. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
     <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
+    <li><b>Hints and points.</b> Choose what you see while drafting: hints that mark the best picks, points, points hidden until the end, or Hard mode.</li>
   </ul>
   <h3>Daily challenge</h3>
   <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day. You always draft by name with 30 seconds a pick and no pausing, whatever your game settings are, and your first try is the one that counts.</p>
@@ -726,11 +746,13 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var setup={players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],snake:true,search:false,pts:true,hint:false,fast:false,timer:30,mode:'now',years:[],game:'classic'}; // mode: now, years or all. game: a key of GAMES
+  var NORMAL={snake:true,search:false,pts:true,hint:false,hard:false,fast:false,timer:30,mode:'now',game:'classic',cpu:'normal'}; // mode: now, years or all. game: a key of GAMES
+  var setup=Object.assign({players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],years:[]},NORMAL);
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
   if([0,30,60].indexOf(setup.timer)<0)setup.timer=30;
+  if(setup.hint)setup.pts=true; // saved when these were two switches: hints come with the points now
   // Each game mode: name, what's under it, what it does, and what to call one of its players.
   var GAMES={
     classic:['Classic','Everyone','Anyone can be drafted.',''],
@@ -741,6 +763,19 @@ try{
   if(!GAMES[setup.game])setup.game='classic';
   // Hard mode: no stats of any kind until the draft is over (points, games played, stat lines, hints, what the CPU was thinking).
   function pts(){return setup.pts&&!setup.hard;}
+  // How much you see while drafting, easiest first: name, what's under it, what it does.
+  var HELP={
+    hint:['Hints','Best picks marked','You see points, and the best player for each open spot is marked.'],
+    pts:['Points','The normal game','You see how many points each player scored.'],
+    none:['Points hidden','Until the end','You see names and games played. Points show at the end.'],
+    hard:['Hard mode','No stats at all','No points, stats or hints until the draft is over. Pick from what you know.']
+  };
+  function helpNow(){return setup.hard?'hard':setup.hint?'hint':setup.pts?'pts':'none';}
+  // Every setting that isn't the normal one, in words
+  function changed(){
+    var h=helpNow();
+    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
+  }
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
   function decade(y){return Math.floor(y/10)*10;}
@@ -761,8 +796,8 @@ try{
       return '<div class="decade"><div><b>'+d+'s</b><button type="button" class="link" data-decade="'+d+'" data-on="'+full+'" aria-label="'+(full?'Clear':'Select all')+' '+d+'s">'+(full?'Clear':'Select all')+'</button></div><div class="years">'+list.map(function(y){return btn('year',y,y,'',ys.indexOf(y)>=0);}).join('')+'</div></div>';}).join('');
     $('gameModes').innerHTML=Object.keys(GAMES).map(function(g){return btn('game',g,GAMES[g][0],GAMES[g][1],setup.game===g);}).join('');
     var rows=poolRows(),n=rows.length,none=m==='years'&&!ys.length,most=F.mostPlayers(rows),few=!none&&GAMES[setup.game][3]&&most<setup.players.length;
-    $('startBtn').disabled=none||few;if(none||few)$('more').open=true; // so the reason shows
-    $('moreNow').textContent=[m==='now'?'This season':m==='all'?'All time':none?'No years picked':yearText(ys),setup.game!=='classic'&&GAMES[setup.game][0],setup.timer?setup.timer+' second timer':'No timer',!setup.snake&&'Same order every round',setup.search&&'Draft by name',setup.hard?'Hard mode':!setup.pts&&'Points hidden',setup.hint&&!setup.hard&&'Hints on',setup.fast&&'Fast CPUs'].filter(Boolean).join(', ');
+    $('startBtn').disabled=none||few;$('startWhy').textContent=none||few?cantStart(setup.players.length):'';
+    $('moreNow').textContent=changed().join(', ')||'Normal';
     $('gameHelp').textContent=GAMES[setup.game][2]+(few?' There '+(most<2?'aren\'t enough of them':'are only enough of them for '+most+' people')+(m==='all'?'. Remove a player.':m==='now'?' this season. Pick more years'+(most<2?'.':' or remove a player.'):' in those years. Pick more years'+(most<2?'.':' or remove a player.')):'');
     $('poolHelp').textContent=none?'Pick at least one year to start.':m==='now'?'Current '+LEAGUE+' rosters and this season\'s points.':n.toLocaleString()+' picks'+(NBA?'.':', counting defenses.')+(m==='years'&&ys.length===1?'':' Every season is its own pick, so one player can show up once per year.')+(LIVE&&(m==='all'||ys.indexOf(LIVE)>=0)?' '+LIVE+' is live, through '+(NBA?window.FNG_DATA.roster:'week '+window.FNG_DATA.throughWeek)+'.':'');
   }
@@ -807,10 +842,14 @@ try{
     $('plist').innerHTML=setup.players.map(function(p,i){
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>':'')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
-    [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optHint','hint'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
-    $('optHard').setAttribute('aria-checked',String(!!setup.hard));
-    [['optPts','pts'],['optHint','hint']].forEach(function(o){var b=$(o[0]);b.disabled=!!setup.hard;if(setup.hard)b.setAttribute('aria-checked','false');}); // Hard mode decides both
+    [['optSnake','snake'],['optSearch','search'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+    var h=helpNow(),cpu=setup.cpu||'normal';
+    $('helpModes').innerHTML=Object.keys(HELP).map(function(k){return '<button type="button" data-help="'+k+'" aria-pressed="'+(k===h)+'">'+HELP[k][0]+'<small>'+HELP[k][1]+'</small></button>';}).join('');
+    $('helpHelp').textContent=h==='hint'&&setup.search?'You see points. Hints don\'t show with Draft by name on.':HELP[h][2];
+    $('cpuHelp').textContent={easy:'Grabs big names.',normal:'Plans ahead, but sometimes goes with its gut.',hard:'Plans every pick.'}[cpu];
     $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
+    $('optCpu').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cpu')===cpu);});
+    $('resetBtn').disabled=!changed().length&&cpu==='normal';
   }
   $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
   $('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
@@ -818,8 +857,12 @@ try{
     else if(b.hasAttribute('data-ai')){setup.players[+b.getAttribute('data-i')].ai=b.getAttribute('data-ai')==='1';}
     saveSetup();renderLobby();});
   $('addP').addEventListener('click',function(){setup.players.push({name:'',ai:true});saveSetup();renderLobby();});
-  [['optSnake','snake'],['optSearch','search'],['optPts','pts'],['optHint','hint'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
-  $('optHard').addEventListener('click',function(){setup.hard=!setup.hard;saveSetup();renderLobby();});
+  [['optSnake','snake'],['optSearch','search'],['optFast','fast']].forEach(function(o){$(o[0]).addEventListener('click',function(){setup[o[1]]=!setup[o[1]];saveSetup();renderLobby();});});
+  $('helpModes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-help');
+    setup.hard=v==='hard';if(!setup.hard){setup.hint=v==='hint';setup.pts=v!=='none';} // Hard mode leaves the other two alone, so turning it off brings them back
+    saveSetup();renderLobby();document.querySelector('[data-help="'+v+'"]').focus();});
+  $('optCpu').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.cpu=b.getAttribute('data-cpu');saveSetup();renderLobby();}});
+  $('resetBtn').addEventListener('click',function(){Object.assign(setup,NORMAL);saveSetup();renderLobby();toast('Back to normal settings');});
   $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
   $('startBtn').addEventListener('click',startGame);
 
@@ -1259,7 +1302,7 @@ try{
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
-    startGame:startGame,once:once,cantStart:cantStart,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    startGame:startGame,once:once,cantStart:cantStart,changed:changed,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,
     esc:esc,fmt:fmt,full:full,confetti:confetti,sl:sl,teamName:teamName,mug:mug,card:cardHTML,photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
@@ -1601,7 +1644,7 @@ try{
 <script src="web/weekly.js?v=12"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=6"></script>
-<script src="web/home.js?v=14"></script>
+<script src="web/home.js?v=15"></script>
 <script src="web/friends.js?v=10"></script>
 <script src="web/live.js?v=3"></script>
 <script src="web/notify.js?v=1"></script>

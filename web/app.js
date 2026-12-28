@@ -1,5 +1,5 @@
 /* Roll & Draft add-ons, loaded after the game: Google sign-in, saved stats, the daily leaderboard, sharing results,
-   CPU skill, player stat lines and installing the game as an app. Everything here is optional: if Firebase or this
+   player stat lines and installing the game as an app. Everything here is optional: if Firebase or this
    file fails to load, the game plays exactly as before. It talks to the game only through window.RND (end of index.html). */
 (function () {
   'use strict';
@@ -459,17 +459,6 @@
     })).catch(function () { put('<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'); });
   }
   $('boardBtn').addEventListener('click', function () { openBoard(); });
-
-  /* ---------- CPU skill ---------- */
-  function renderCpu() {
-    var cur = R.setup.cpu || 'normal';
-    [].forEach.call($('optCpu').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cpu') === cur)); });
-  }
-  $('optCpu').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    R.setup.cpu = b.getAttribute('data-cpu'); R.saveSetup(); renderCpu();
-  });
-  renderCpu();
 
   /* ---------- stat lines: tap a player to see the numbers behind his points ---------- */
   var LINES = window.FNG_LINES || {};
