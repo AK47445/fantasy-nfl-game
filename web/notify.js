@@ -96,6 +96,10 @@
   tile.className = 'bellbar'; tile.id = 'bellBar'; tile.hidden = true;
   tile.innerHTML = '<button type="button" data-bell="open">' + BELL + '<span id="bellText"></span></button><button type="button" class="x" data-bell="later" aria-label="Hide this">×</button>';
   menu.appendChild(tile);
+  var opt = document.createElement('div'); // the same thing in Settings, where it always stays
+  opt.hidden = true;
+  opt.innerHTML = '<h3>Notifications</h3><div class="opts"><div class="opt"><div><b id="setBellT"></b><small>Friend invites and streak reminders, even with the game closed.</small></div><button type="button" class="add" data-bell="open" id="setBell"></button></div></div>';
+  $('more').appendChild(opt);
   var box = document.createElement('div');
   box.className = 'modal'; box.id = 'bellBox'; box.hidden = true;
   box.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="bellT"><h2 id="bellT">Notifications</h2><div id="bellIn"></div><p class="fr-msg" id="bellNote" aria-live="polite"></p><div class="again"><button type="button" class="btn" data-bell="close">Done</button></div></div>';
@@ -106,7 +110,8 @@
   function render() {
     var on = want.inv || want.day, show = ready && !on && !hidden();
     if (tile.hidden !== !show) tile.hidden = !show;
-    var t = 'Know when a friend invites you'; if ($('bellText').textContent !== t) $('bellText').textContent = t;
+    opt.hidden = !ready; $('setBellT').textContent = on ? 'On for this device' : 'Off for this device'; $('setBell').textContent = on ? 'Change' : 'Turn on';
+    var t = 'Get friend invites and streak reminders'; if ($('bellText').textContent !== t) $('bellText').textContent = t;
     var acct = $('acctBell'); if (acct && acct.hidden !== !ready) acct.hidden = !ready;
     if (box.hidden) return;
     var html = !able ? '<p>On iPhone, notifications only work from your home screen:</p><ol class="bell-steps"><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open Roll &amp; Draft from your home screen and sign in.</li><li>Tap the bell there.</li></ol><p class="fr-note">Needs iOS 16.4 or newer.</p>'
@@ -126,7 +131,7 @@
     var what = b.getAttribute('data-bell');
     if (what === 'open') { $('acctBox').hidden = true; R.openBell(); }
     else if (what === 'close') box.hidden = true;
-    else if (what === 'later') { try { localStorage.setItem(HIDE, '1'); } catch (x) {} render(); R.toast(uid ? 'You can turn them on later from your account' : 'Sign in any time to turn them on'); }
+    else if (what === 'later') { try { localStorage.setItem(HIDE, '1'); } catch (x) {} render(); R.toast('You can turn them on later in Settings'); }
     else if (what === 'signin') A.signIn().catch(function () {});
     else set(what, !want[what]);
   });
