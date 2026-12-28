@@ -1,6 +1,7 @@
 /* "What the numbers mean" as a diagram: one game, then a season, then your team.
    Step 1 is a made-up but typical game, turned into points line by line.
    Steps 2 and 3 use this season's real players: the top scorer, and the best player at each spot added up.
+   Step 5 is the draft grade: a made-up team's share of the best possible, and the grades from the How to play box.
    The full scoring rules stay underneath, folded away. Works for both sports. */
 (function () {
   'use strict';
@@ -90,7 +91,15 @@
     }).join('') + '</div><p class="nx-tip">Tap one to use it in your next game. You can also change it under Options.</p>' +
     '<p class="nx-tip">Every CPU pick card shows its reasoning under \u201cCPU\u2019s thinking\u201d. Turn off \u201cShow points\u201d and it stays hidden.</p></div>';
 
-  var TABS = ['One game', 'One season', 'Your team', 'The CPU'], NEXT = ['Next: a whole season', 'Next: your team', 'Next: how the CPU thinks', 'Start over'];
+  /* the grade tab: a made-up team, graded with the engine's own cutoffs */
+  var MINE = NBA ? 18000 : 1800, BEST = NBA ? 20000 : 2000, share = MINE / BEST;
+  var letter = F.GRADES.filter(function (g) { return share >= g[0]; })[0][1];
+  var gradeHTML = '<div class="nx-pane" data-pane="4" hidden><p class="nx-lead">Your draft grade shows <b>how well you used your rolls</b>. It compares your team total with the best team you could have made from the same ' + F.STARTING_SLOTS.length + ' rolls. For example:</p>' +
+    '<div class="nx-math"><div><b>' + MINE.toLocaleString('en-US') + '</b><span>your team total</span></div><em>\u00f7</em><div><b>' + BEST.toLocaleString('en-US') + '</b><span>best possible</span></div><em>=</em><div class="hi"><b>' + Math.round(share * 100) + '%</b><span>grade: ' + letter + '</span></div></div>' +
+    document.getElementById('howGrades').innerHTML.replace(/^<p.*?<\/p>/, '') +
+    '<p class="nx-tip">The best possible team only counts players nobody had taken yet when you rolled. Winning or losing doesn\u2019t change your grade.</p></div>';
+
+  var TABS = ['One game', 'One season', 'Your team', 'The CPU', 'Your grade'], NEXT = ['Next: a whole season', 'Next: your team', 'Next: how the CPU thinks', 'Next: your draft grade', 'Start over'];
   var tabsHTML = '<div class="nx-tabs" role="tablist">' + TABS.map(function (t, i) { return '<button type="button" role="tab" data-tab="' + i + '" aria-selected="' + (i === 0) + '"><span>' + (i + 1) + '</span>' + t + '</button>'; }).join('') + '</div>';
   var navHTML = '<button type="button" class="nx-next" id="nxNext">' + NEXT[0] + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
 
@@ -133,7 +142,7 @@
   Array.prototype.slice.call(sec.children).forEach(function (c) { if (c.tagName !== 'H2' && c !== rules) c.remove(); });
   var dg = document.createElement('div');
   dg.className = 'nx';
-  dg.innerHTML = tabsHTML + '<div class="nx-panes">' + gameHTML + seasonHTML + teamHTML + cpuHTML + '</div>' + navHTML;
+  dg.innerHTML = tabsHTML + '<div class="nx-panes">' + gameHTML + seasonHTML + teamHTML + cpuHTML + gradeHTML + '</div>' + navHTML;
   sec.insertBefore(dg, rules);
   var cur = 0;
   function countUp(el) {
@@ -151,7 +160,7 @@
   function $n(id) { return document.getElementById(id); }
   dg.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) { go(+t.getAttribute('data-tab')); return; }
-    if (e.target.closest('#nxNext')) { go((cur + 1) % 4); dg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (e.target.closest('#nxNext')) { go((cur + 1) % TABS.length); dg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     var lv = e.target.closest('[data-lv]');
     if (lv) {
       var o = document.querySelector('#optCpu [data-cpu="' + lv.getAttribute('data-lv') + '"]');
