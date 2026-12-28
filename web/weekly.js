@@ -309,7 +309,7 @@
     view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p class="muted" id="wkNote">Loading the box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="ghost" type="button" id="wkRefresh">Refresh</button><button class="btn" type="button" id="wkShare" disabled>Share</button></div></div><div id="wkFinal"></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
@@ -334,25 +334,26 @@
       var w = live.week, done = isOver(w);
       var people = l.teams.filter(function (t) { return !t.ai; }); // drafts from before it was just you can have CPUs in them
       var teams = (people.length ? people : l.teams).map(function (t) {
-        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], pts: spotPts(s, live), g: gameFor(s, w) }; });
+        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w) }; });
         return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
       teams[0].finish = drawn && drawn.finish; drawn = teams[0]; $('wkShare').disabled = false;
       var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; });
-      $('wkT').textContent = l.label + (done ? ' results' : ' live');
+      $('wkT').textContent = l.label + (done ? ' results' : playing ? ' live' : '');
       $('wkRefresh').hidden = done;
       $('wkNote').textContent = done ? 'Every game is final.' + (NBA ? '' : ' Kickers are estimated from the box score.') : playing ? 'Games are on. Scores update every minute.' : begun ? 'Scores so far. There are more games to come this week.' : 'Points start counting at ' + (NBA ? 'tip-off.' : 'kickoff.');
-      $('wkBody').innerHTML = teams.map(function (t, i) {
-        return '<div class="panel st wk-team"><div class="st-top">' + (teams.length > 1 ? '<span class="place">' + (i + 1) + '</span>' : '') + '<b>' + esc(done && /^you$/i.test(t.name) ? 'Your team' : t.name) + (t.ai ? ' <small>CPU</small>' : '') + '</b><span class="tp">' + fmt(t.total) + '</span></div>' +
-          '<div class="wk-rows">' + t.rows.map(function (r) {
-            return '<div class="wk-row"><span class="sl">' + R.sl(r.slot) + '</span><span class="who"><b>' + esc(r.name) + '</b><small>' + esc(when(r.g)) + '</small></span><span class="p">' + (r.pts == null ? '–' : fmt(r.pts)) + '</span></div>';
-          }).join('') + '</div></div>';
+      // Your players as cards, dealt once. After that only a change in the numbers redraws them.
+      var best = drawn.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), body = $('wkBody');
+      var html = teams.map(function (t, i) {
+        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name + (t.ai ? ' (CPU)' : '') : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><div class="wk-cards">' + t.rows.map(function (r, k) {
+          var on = r.g && r.g.state === 'in';
+          return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, 'mini deal', { pts: r.pts != null }) +
+            '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
+        }).join('') + '</div></section>';
       }).join('');
-      if (done) {
-        $('weekly').insertBefore($('wkBoard'), $('wkBody')); // how you finished comes first, then who played for you
-        if (!$('wkFinal').innerHTML) renderFinal([]); // until the leaderboard is in
-        try { localStorage.setItem(SEEN, l.id); } catch (e) {}
-      }
+      if (body.drawn !== html) { body.innerHTML = body.drawn ? html.replace(/ mini deal/g, ' mini') : html; body.drawn = html; }
+      if (done) { try { localStorage.setItem(SEEN, l.id); } catch (e) {} }
+      if (!field) renderScore(); // until the leaderboard is in
       drawBoard(w);
     }).catch(function (e) { console.warn(e); if (view === l) $('wkNote').textContent = 'Couldn\'t reach the live scores. Check your connection and try again.'; $('wkRefresh').hidden = false; });
   }
@@ -423,21 +424,29 @@
     if (done && !me) ask = '<p class="muted">Your team wasn\'t on this week\'s leaderboard, so it has no place.' + (ask ? ' Sign in and pick a player name before next week\'s games to get one.' : '') + '</p>'; // too late to join it now
     renderDuel();
     if (done && drawn && everyone) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone
-    if (done) renderFinal(all, me, friends);
+    if (done && all.length) renderFinal(all, me, friends); else renderScore(all);
     $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + tabs + (all.length + rest.length ? '<ol class="lboard">' + all.map(function (t) {
       return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + (t.me ? esc(nameOf(t)) : '<button type="button" class="wk-who" data-vs="' + esc(t.uid) + '" aria-label="' + esc(nameOf(t)) + ' against your team">' + esc(nameOf(t)) + '</button>') + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
     }).join('') + rest.map(function (u) {
       return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b>' + (done || !everyone || u === A.user.uid ? '<small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
     }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
-  // Once every game is final: who won, and where you finished.
+  // The big number at the top: your points, and your place once the leaderboard is in.
+  function renderScore(all) {
+    var me = (all || []).filter(function (t) { return t.me; })[0], begun = drawn.rows.some(function (r) { return r.pts != null; });
+    var html = '<div class="wk-big"><b>' + fmt(me ? me.pts : drawn.total) + '</b><span>points' + (me && begun ? '<em>' + nth(me.place) + ' of ' + all.length + '</em>' : '') + '</span></div>';
+    if ($('wkFinal').innerHTML !== html) $('wkFinal').innerHTML = html;
+  }
+  // Once every game is final: the top three on a podium, and where you finished.
   var partied = null;
   function renderFinal(all, me, friends) {
-    if (!all.length) { $('wkFinal').innerHTML = '<div class="panel st open wk-final"><div><small>Your final score</small><b>' + fmt(drawn.total) + '</b></div></div>'; return; }
-    var top = all.filter(function (t) { return t.place === 1; }), won = me && me.place === 1, box = $('wkFinal');
-    var names = top.map(function (t) { return t.me ? 'You' : esc(nameOf(t)); }).slice(0, 3).join(' and ') + (top.length > 3 ? ' and ' + (top.length - 3) + ' more' : '');
-    box.innerHTML = '<div class="panel st open wk-final"><div class="win">' + faceOf(won ? me : top[0]) + '<small>' + (top.length > 1 ? 'Tied for the win' : friends ? 'Winner among friends' : 'Winner') + '</small><b>' + names + '</b><span>' + fmt(top[0].pts) + ' points</span></div>' +
-      '<div><small>You finished</small><b>' + (me ? nth(me.place) : '–') + '</b><span>' + (me ? 'of ' + all.length + ' · ' + fmt(me.pts) + ' points' + (won ? '' : ', ' + fmt(top[0].pts - me.pts) + ' behind') : 'Not on the leaderboard · ' + fmt(drawn.total) + ' points') + '</span></div></div>';
+    var top = all.filter(function (t) { return t.place === 1; }), won = me && me.place === 1;
+    $('wkT').textContent = won ? (top.length > 1 ? 'You tied for the win!' : 'You won!') : top.length > 1 ? 'It\'s a tie!' : nameOf(top[0]) + ' won!';
+    $('wkNote').textContent = view.label + (friends ? ', you and your friends' : ', everyone') + '. Every game is final.' + (NBA ? '' : ' Kickers are estimated.');
+    var html = '<div class="wk-pod n' + Math.min(3, all.length) + '">' + all.slice(0, 3).map(function (t, i) {
+      return '<div class="p' + (i + 1) + (t.me ? ' me' : '') + '"><span class="wk-face">' + (t.place === 1 ? '<i aria-hidden="true">👑</i>' : '') + faceOf(t) + '</span><b>' + esc(t.me ? 'You' : nameOf(t)) + '</b><div><em>' + nth(t.place) + '</em><span>' + fmt(t.pts) + '</span></div></div>';
+    }).join('') + '</div><p class="wk-you">' + (me ? 'You finished <b>' + nth(me.place) + ' of ' + all.length + '</b> with ' + fmt(me.pts) + ' points' + (won ? '.' : ', ' + fmt(top[0].pts - me.pts) + ' behind.') : 'You scored <b>' + fmt(drawn.total) + '</b> points, but your team isn\'t on this leaderboard.') + '</p>';
+    if ($('wkFinal').innerHTML !== html) $('wkFinal').innerHTML = html;
     if (won && all.length > 1 && partied !== view.id) { partied = view.id; if (R.confetti) R.confetti(); }
   }
 
