@@ -4,9 +4,17 @@
 (typeof window !== 'undefined' ? window : globalThis).RND_PROFILE = (function () {
   'use strict';
   var ICONS = { football: '🏈', basketball: '🏀', helmet: '', trophy: '🏆', medal: '🥇', target: '🎯', bear: '🐻', lion: '🦁', tiger: '🐯', wolf: '🐺', eagle: '🦅', horse: '🐴', bull: '🐂', deer: '🦌',
-    dolphin: '🐬', shark: '🦈', gator: '🐊', bee: '🐝', dino: '🦖', dragon: '🐲', goat: '🐐', dog: '🐶', cat: '🐱', fire: '🔥', bolt: '⚡', crown: '👑', rocket: '🚀', robot: '🤖', ghost: '👻', cheese: '🧀' };
-  // Each title comes with a badge (BADGES in app.js) of the same name. Rookie is free, Legend takes all of them.
-  var TITLES = { rookie: 'Rookie', first: 'Starter', win: 'Champ', s: 'Mastermind', hardcpu: 'Bot Crusher', hardmode: 'Head Scout', friend: 'Rival', king: 'Royalty', streak: 'Iron Man', both: 'Two-Sport Star', regular: 'GM', legend: 'Legend' };
+    dolphin: '🐬', shark: '🦈', gator: '🐊', bee: '🐝', dino: '🦖', dragon: '🐲', goat: '🐐', dog: '🐶', cat: '🐱', fire: '🔥', bolt: '⚡', crown: '👑', rocket: '🚀', robot: '🤖', ghost: '👻', cheese: '🧀',
+    ram: '🐏', bison: '🦬', gorilla: '🦍', panda: '🐼', fox: '🦊', frog: '🐸', snake: '🐍', owl: '🦉', rooster: '🐓', penguin: '🐧', octopus: '🐙', unicorn: '🦄', star: '⭐', pirate: '🏴‍☠️', cowboy: '🤠', alien: '👽', skull: '💀', clown: '🤡', cool: '😎', brain: '🧠', pizza: '🍕', taco: '🌮', hotdog: '🌭', popcorn: '🍿',
+    ninja: '🥷', swords: '⚔️', diamond: '💎', bomb: '💣', ice: '🧊', stadium: '🏟️', tornado: '🌪️', hundred: '💯' };
+  // The ring around an icon, the background of a card, and what's said when someone walks into a room.
+  var RINGS = { white: 'White', blue: 'Blue', pink: 'Pink', gold: 'Gold', fire: 'Fire', ice: 'Ice', rainbow: 'Rainbow' };
+  var STYLES = { stripes: 'Stripes', lights: 'Stadium lights', field: 'Yard lines', gold: 'Gold', holo: 'Hologram', night: 'Night sky' };
+  var LINES = { work: 'Let\'s get to work', own: 'I own this league', luck: 'You\'re going to need luck', easy: 'This will be easy', wrong: 'You picked the wrong room', trophy: 'Get my trophy ready', back: 'Guess who\'s back', quiet: 'I let my picks do the talking', revenge: 'I\'m here for revenge', fun: 'Good luck, have fun' };
+  // Choices that come with a badge. Everything else is open to everyone.
+  var EARN = { icon: { ninja: 'steal', swords: 'rival', diamond: 's', bomb: 'blowout', ice: 'clutch', stadium: 'crowd', tornado: 'beat', hundred: 'hundred' }, ring: { gold: 'win', fire: 'streak', ice: 'clutch', rainbow: 'week' }, style: { gold: 'dynasty', holo: 's', night: 'theme' } };
+  // Each title comes with a badge (BADGES in app.js) of the same name. Rookie is free, Legend takes the first ten badges, GOAT takes all of them.
+  var TITLES = { rookie: 'Rookie', first: 'Starter', win: 'Champ', s: 'Mastermind', hardcpu: 'Bot Crusher', hardmode: 'Head Scout', friend: 'Rival', king: 'Royalty', streak: 'Iron Man', both: 'Two-Sport Star', regular: 'GM', steal: 'Thief', beat: 'Challenger', theme: 'Showstopper', week: 'Time Traveler', rival: 'Nemesis', blowout: 'Steamroller', clutch: 'Clutch', crowd: 'Headliner', dynasty: 'Dynasty', hundred: 'Hall of Famer', legend: 'Legend', goat: 'GOAT' };
   function has(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }
   function team(t) { return has((typeof window !== 'undefined' ? window : globalThis).FNG_TEAMS || {}, t) ? t : ''; }
 
@@ -32,9 +40,18 @@
     return '<svg viewBox="0 0 32 32"><path d="M5 23C1 12 8 4 17 4c8 0 12 6 12 12l-11 1 2 7-4 3H9z" style="fill:' + shell + ';stroke:#fff;stroke-width:1.2"/><path d="M13 4.6q-3.5 9-1.5 22" style="fill:none;stroke:' + trim + ';stroke-width:2.6"/><circle cx="16.5" cy="18" r="1.7" fill="#fff"/><path d="M18.5 20.5H30M30 17v8.5l-9 1M25 18v8" style="fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"/></svg>';
   }
   function icon(id, t) { return !has(ICONS, id) ? '' : id === 'helmet' ? helmet(t) : ICONS[id]; }
-  function face(id, t) { var i = icon(id, t); return i && '<span class="ava ico" aria-hidden="true">' + i + '</span>'; }
+  function ring(id) { return has(RINGS, id) ? ' ring-' + id : ''; }
+  function style(id) { return has(STYLES, id) ? ' cs-' + id : ''; }
+  function line(id) { return has(LINES, id) ? LINES[id] : ''; }
+  function lock(kind, id) { return has(EARN[kind] || {}, id) ? EARN[kind][id] : ''; } // the badge it takes
+  function face(id, t, r) { var i = icon(id, t); return i && '<span class="ava ico' + ring(r) + '" aria-hidden="true">' + i + '</span>'; }
   function logo(t) { return team(t) ? '<img class="fan" src="' + RND_LOGO(t) + '" alt="' + FNG_TEAMS[t][1] + ' fan">' : ''; }
   function title(id) { return has(TITLES, id) ? TITLES[id] : ''; }
+
+  // The badges a finished draft proves by itself. gap: how far ahead the winner was, as a share of their points; the same lines as "Photo finish" and "Blowout" on the results.
+  function earned(d) {
+    return [['steal', d.stole], ['beat', d.won && d.beat], ['theme', d.won && d.theme], ['blowout', d.won && d.gap > 0.2], ['clutch', d.won && d.gap < 0.01], ['crowd', d.won && d.teams >= 8]].filter(function (x) { return x[1]; }).map(function (x) { return x[0]; });
+  }
 
   /* ---------- the leaderboard ---------- */
   // A score has room for a name and a photo link. The icon and team ride in the photo as "icon:bear#KC", or "<photo link>#KC".
@@ -44,6 +61,6 @@
     var p = String(x.photo || ''), i = p.indexOf('#'), src = i < 0 ? p : p.slice(0, i), m = /^icon:(\w+)$/.exec(src);
     return { name: i < 0 ? short(nice(x.name)) : nice(x.name), icon: m && has(ICONS, m[1]) ? m[1] : '', team: i < 0 ? '' : team(p.slice(i + 1)), photo: /^https:\/\//.test(src) ? src : '' }; // no #: a Google name from before profiles
   }
-  return { ICONS: ICONS, TITLES: TITLES, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, short: short, row: row };
+  return { ICONS: ICONS, TITLES: TITLES, RINGS: RINGS, STYLES: STYLES, LINES: LINES, EARN: EARN, ring: ring, style: style, line: line, lock: lock, earned: earned, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, short: short, row: row };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.RND_PROFILE;
