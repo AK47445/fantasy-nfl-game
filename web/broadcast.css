@@ -306,6 +306,10 @@ footer{font-size:12.5px}
 .wk-row .who b{display:block;font:700 16.5px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk-row .who small{display:block;color:var(--mute);font-size:12.5px}
 .wk-row .p{font:italic 900 20px Archivo,sans-serif;min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
+.wk-final{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.wk-final>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:18px 12px;border-radius:6px;background:var(--panel2);text-align:center}
+.wk-final small{font:800 14px Archivo,sans-serif;color:color-mix(in srgb,var(--ink) 80%,transparent)}.wk-final b{max-width:100%;font:italic 900 clamp(28px,6vw,42px)/1.05 Archivo,sans-serif;overflow-wrap:anywhere}.wk-final span:not(.ava){font-size:15px;font-variant-numeric:tabular-nums}
+.wk-final .win{box-shadow:inset 0 0 0 2px var(--gold)}.wk-final .win b{color:var(--gold)}.wk-final .ava,.wk-final img{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--turf);color:#07130C;font:900 24px Archivo,sans-serif}.wk-final .ico{font:400 38px/1 system-ui,sans-serif}
+.wk-last{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:700 15px Archivo,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}.wk-last[hidden]{display:none}.wk-last em{color:var(--turf);font-style:normal;white-space:nowrap}
 .wk-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;padding:10px 12px 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
 .wk-p{display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 2px;border-radius:4px;background:var(--panel2);text-align:center}
 .wk-p small{font:800 12px Archivo,sans-serif;letter-spacing:.06em;color:var(--mute)}

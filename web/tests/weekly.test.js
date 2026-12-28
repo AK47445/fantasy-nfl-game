@@ -1,0 +1,23 @@
+// Weekly league: NBA weeks can be found again from their id, ties share a place, and a leaderboard entry can't cheat.
+'use strict';
+const assert = require('assert');
+const el = () => ({ addEventListener() {}, querySelector: () => el(), dataset: {}, hidden: true });
+Object.assign(global, {
+  window: global, RND_SPORT: 'nba', RND_KEY: (k) => k, RND_PROFILE: {}, FNG_DATA: { season: 2026 }, FNG: { STARTING_SLOTS: ['G1', 'G2', 'C'] },
+  document: { getElementById: el, addEventListener() {} }, localStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
+  fetch: () => Promise.reject(new Error('offline')), setInterval() {},
+  RND: { hooks: {}, app: { onUser() {}, named: [], extra: el, signedIn: () => false } }
+});
+require('../weekly.js');
+const W = global.RND.weekly, DAY = 86400000;
+for (let t = Date.UTC(2024, 0, 1, 12); t < Date.UTC(2032, 0, 1); t += DAY) {
+  const w = W.nbaWeek(t), [y, , k] = w.id.split('-').map(Number);
+  assert.equal(W.nbaMonday(y, k), w.monday, w.id);
+}
+assert.equal(W.nbaWeek(Date.UTC(2026, 11, 28, 9)).id, '2026-4-52'); // Sunday night's late games still belong to the old week
+assert.deepEqual(W.standings([{ pts: 5 }, { pts: 9 }, { pts: 9 }, { pts: 1 }]).map((t) => t.place), [1, 1, 3, 4]);
+assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 111, 122].map(W.nth), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '111th', '122nd']);
+const at = Date.UTC(2026, 11, 28), week = { games: [{ id: 'a', teams: ['BOS', 'LAL'], date: new Date(at + DAY).toISOString() }, { id: 'b', teams: ['MIA', 'NY'], date: new Date(at - DAY).toISOString() }] };
+const picks = ['G1|BOS|1|A|a', 'G1|BOS|2|B|a', 'G2|LAL|1|A|a', 'C|MIA|3|C|b', 'ZZ|BOS|4|D|a', ''];
+assert.deepEqual(W.spotsOf({ picks, at: { toMillis: () => at } }, week).map((s) => s[4]), ['1']); // one a spot, nobody twice, nobody whose game was over
+console.log('weekly tests passed');

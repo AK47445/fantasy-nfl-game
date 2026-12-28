@@ -25,3 +25,5 @@ jobs:
         run: node web/tests/nba.test.js
       - name: Notification tests
         run: node web/tests/push.test.js
+      - name: Weekly league tests
+        run: node web/tests/weekly.test.js
