@@ -116,7 +116,13 @@
     if (saved && (saved.at || 0) > (look.at || 0)) keepLook(saved);
     else if (look.at && look.at > (saved && saved.at || 0)) keepLook(look, true);
   }
-  function hasTitle(id) { return id === 'rookie' || (id === 'legend' ? BADGES.every(function (b) { return badges[b[0]]; }) : !!badges[id]); }
+  function hasAll(list) { return list.every(function (b) { return badges[b[0]]; }); }
+  function hasTitle(id) { return id === 'rookie' || (id === 'legend' ? hasAll(BADGES.slice(0, 10)) : id === 'goat' ? hasAll(BADGES) : !!badges[id]); }
+  function canUse(kind, id) { var b = P.lock(kind, id); return !b || !!badges[b]; }
+  // Up to three badges to show off, saved as 'win,s'. It can come from another player, so only ones we know.
+  function pinned(t) { return String(t || '').split(','); }
+  function pins(t) { return BADGES.filter(function (b) { return pinned(t).indexOf(b[0]) >= 0; }).slice(0, 3).map(function (b) { return '<span role="img" aria-label="' + b[2] + ' badge" title="' + b[2] + '">' + b[1] + '</span>'; }).join(''); }
+  function myPins(t) { return pinned(t).filter(function (k) { return badges[k]; }); }
   function titleOf(l) { return P.title(l.title && hasTitle(l.title) ? l.title : 'rookie'); }
   // What the others in an online room see next to your name.
   function seatLook() { return signedIn() ? { icon: look.icon || '', team: P.team(look[SPORT]), title: hasTitle(look.title) ? look.title : 'rookie' } : {}; }
@@ -221,6 +227,7 @@
       saveStats();
       syncLook(d.exists && d.data().look);
       var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
+    if (a.themes || b.themes) m.themes = Object.assign({}, a.themes, b.themes);
       Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
       keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
@@ -242,10 +249,21 @@
     ['king', '👑', 'The king', 'Have the most wins of all your friends'],
     ['streak', '🔥', 'On fire', 'Play the daily challenge 7 days in a row'],
     ['both', '🌟', 'Two-sport star', 'Finish a draft in both NFL and NBA'],
-    ['regular', '🎖️', 'Regular', 'Finish 25 drafts']
+    ['regular', '🎖️', 'Regular', 'Finish 25 drafts'],
+    // the Legend title takes the ten above, so new ones go below here
+    ['steal', '🥷', 'Thief', 'Steal a player in an online draft'],
+    ['beat', '🌪️', 'Beat that', 'Beat the score on a friend\'s Beat my draft link'],
+    ['theme', '🎪', 'Theme winner', 'Win a themed draft'],
+    ['week', '📅', 'All seven', 'Finish a themed draft from every day of the week'],
+    ['rival', '⚔️', 'Own a rival', 'Beat the same friend 5 times'],
+    ['blowout', '💥', 'Blowout', 'Win by more than 20%'],
+    ['clutch', '🧊', 'Photo finish', 'Win by less than 1%'],
+    ['crowd', '🏟️', 'Full house', 'Win a draft with 8 or more teams'],
+    ['dynasty', '🏰', 'Dynasty', 'Win 25 drafts'],
+    ['hundred', '💯', '100 drafts', 'Finish 100 drafts']
   ];
   var badges = (function () { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } })(), fresh = [], picked = null;
-  function otherGames() { try { return JSON.parse(localStorage.getItem(NBA ? 'rnd-stats-v1' : 'rnd-nba-stats-v1')).games || 0; } catch (e) { return 0; } }
+  function other(k) { try { return JSON.parse(localStorage.getItem(NBA ? 'rnd-stats-v1' : 'rnd-nba-stats-v1'))[k] || 0; } catch (e) { return 0; } }
   function keepBadges(up) {
     try { localStorage.setItem(BKEY, JSON.stringify(badges)); } catch (e) {}
     if (up && signedIn()) fb().then(function (F) { return F.db.collection('users').doc(user.uid).set({ badges: badges }, { merge: true }); }).catch(function (e) { console.warn(e); });
@@ -258,8 +276,8 @@
   }
   // The ones the saved stats already prove, for people who played before there were badges.
   function backfill() {
-    var all = stats.games + otherGames();
-    [['first', all], ['win', stats.wins], ['s', (stats.grades || {}).S], ['streak', stats.daily.bestStreak >= 7], ['both', stats.games && otherGames()], ['regular', all >= 25]].forEach(function (x) { if (x[1]) badge(x[0]); });
+    var all = stats.games + other('games'), days = Object.assign({}, other('themes'), stats.themes);
+    [['first', all], ['win', stats.wins], ['s', (stats.grades || {}).S], ['streak', stats.daily.bestStreak >= 7], ['both', stats.games && other('games')], ['regular', all >= 25], ['hundred', all >= 100], ['dynasty', stats.wins + other('wins') >= 25], ['week', Object.keys(days).length === 7]].forEach(function (x) { if (x[1]) badge(x[0]); });
   }
   function badgeGrid() {
     var got = BADGES.filter(function (b) { return badges[b[0]]; }).length, next = BADGES.filter(function (b) { return !badges[b[0]]; })[0], show = BADGES.filter(function (b) { return b[0] === picked; })[0] || next;
@@ -272,6 +290,10 @@
     picked = b.getAttribute('data-badge'); renderStats();
     var again = document.querySelector('[data-badge="' + picked + '"]'); if (again) again.focus({ preventScroll: true });
   });
+  // What else a badge opens up: ", new ring, new card style"
+  function gifts(id) {
+    return [['icon', 'icon'], ['ring', 'ring'], ['style', 'card style']].filter(function (k) { return Object.keys(P.EARN[k[0]]).some(function (x) { return P.EARN[k[0]][x] === id; }); }).map(function (k) { return ', new ' + k[1]; }).join('');
+  }
   R.badge = badge;
 
   function renderStats() {
@@ -329,13 +351,14 @@
       if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
       if (fresh.length) {
         var b = document.createElement('div'); b.className = 'new-badges';
-        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + '</small></span></p>'; }).join('');
+        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + gifts(x[0]) + '</small></span></p>'; }).join('');
         $('winner').appendChild(b);
       }
     }
     addShareBar(G, who, row, rev, share, st);
   };
 
+      if (R.setup.theme) (stats.themes = stats.themes || {})[new Date(R.setup.theme + 'T12:00:00Z').getUTCDay()] = 1;
   // squares for the share text: green = the best pick that roll offered, yellow = close, red = a miss
   function squares(G, who) {
     return G.log.filter(function (e) { return e.participant === who && !e.void; }).map(function (e) {
@@ -343,6 +366,8 @@
       return e.player.points >= e.next.points * 0.8 ? '🟨' : '🟥';
     }).join('');
   }
+      P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,
+        beat: !!R.setup.beat && !(user && user.uid === R.setup.beat.uid), stole: G.log.some(function (e) { return e.participant === who && e.stole; }) }).forEach(badge);
   function link() { return location.origin + location.pathname.replace(/index\.html$/, '') + (NBA ? '?sport=nba' : ''); }
   function addShareBar(G, who, row, rev, share, st) {
     var daily = R.setup.daily, won = G.participants.length > 1 && row.place === 1 && !st.tie;

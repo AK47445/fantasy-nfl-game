@@ -381,6 +381,7 @@
     var n = friends().length, a = asking().length;
     var rows = uid && me && kingOn && n ? table() : null, one = rows && rows.top.length === 1 ? rows.top[0].u : null;
     if (one === uid && one && R.badge) R.badge('king');
+    if (uid && me && R.badge && friends().some(function (u) { var r = record(u); return r && r.a >= 5; })) R.badge('rival');
     var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their face to challenge them.')
       : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to invite them to a draft.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
     var crew = $('crew');
