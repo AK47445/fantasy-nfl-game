@@ -427,7 +427,7 @@
     $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + tabs + (all.length + rest.length ? '<ol class="lboard">' + all.map(function (t) {
       return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + (t.me ? esc(nameOf(t)) : '<button type="button" class="wk-who" data-vs="' + esc(t.uid) + '" aria-label="' + esc(nameOf(t)) + ' against your team">' + esc(nameOf(t)) + '</button>') + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
     }).join('') + rest.map(function (u) {
-      return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b><small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' + (done || !everyone || u === A.user.uid ? '' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
+      return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b>' + (done || !everyone || u === A.user.uid ? '<small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
     }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
   // Once every game is final: who won, and where you finished.
@@ -435,7 +435,7 @@
   function renderFinal(all, me, friends) {
     if (!all.length) { $('wkFinal').innerHTML = '<div class="panel st open wk-final"><div><small>Your final score</small><b>' + fmt(drawn.total) + '</b></div></div>'; return; }
     var top = all.filter(function (t) { return t.place === 1; }), won = me && me.place === 1, box = $('wkFinal');
-    var names = top.map(function (t) { return t.me ? 'You' : esc(t.look.name); }).slice(0, 3).join(' and ') + (top.length > 3 ? ' and ' + (top.length - 3) + ' more' : '');
+    var names = top.map(function (t) { return t.me ? 'You' : esc(nameOf(t)); }).slice(0, 3).join(' and ') + (top.length > 3 ? ' and ' + (top.length - 3) + ' more' : '');
     box.innerHTML = '<div class="panel st open wk-final"><div class="win">' + faceOf(won ? me : top[0]) + '<small>' + (top.length > 1 ? 'Tied for the win' : friends ? 'Winner among friends' : 'Winner') + '</small><b>' + names + '</b><span>' + fmt(top[0].pts) + ' points</span></div>' +
       '<div><small>You finished</small><b>' + (me ? nth(me.place) : '–') + '</b><span>' + (me ? 'of ' + all.length + ' · ' + fmt(me.pts) + ' points' + (won ? '' : ', ' + fmt(top[0].pts - me.pts) + ' behind') : 'Not on the leaderboard · ' + fmt(drawn.total) + ' points') + '</span></div></div>';
     if (won && all.length > 1 && partied !== view.id) { partied = view.id; if (R.confetti) R.confetti(); }
@@ -474,7 +474,7 @@
     (window.FNG_PLAYERS || []).forEach(function (r) { names[r[5]] = r[0]; });
     function side(x, slot) {
       var s = x.spots.filter(function (y) { return y[0] === slot; })[0], p = s && spotPts(s, live);
-      return '<span><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Nobody') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
+      return '<span><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Not counted') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
     }
     pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' +
       window.FNG.STARTING_SLOTS.map(function (slot) { return '<div class="wk-duo">' + side(me, slot) + '<i>' + R.sl(slot) + '</i>' + side(t, slot) + '</div>'; }).join('') +
