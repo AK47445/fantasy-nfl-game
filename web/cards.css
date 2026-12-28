@@ -75,6 +75,29 @@
 #mDaily small,#mTheme small{margin-top:6px;font-size:14px;line-height:1.3;color:inherit;opacity:.92}
 #mDaily .d-meta{gap:2px 10px;font-size:14px!important;color:inherit!important}
 #mDaily em,#mTheme em{top:16px;right:12px;background:rgba(0,0,0,.82);color:#fff;box-shadow:none;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:14px}
+/* the weekly league: a third poster, the full width, with your players on it in their teams' colors */
+#wkCard{grid-column:1/-1;position:relative;isolation:isolate;background:linear-gradient(165deg,#35EFA6,#0A9A62);color:#00170D;transition:transform .12s}
+#wkCard[hidden]{display:none}#wkCard:active{transform:scale(.99)}
+#wkCard::before,.wk-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(115deg,transparent 0 34px,rgba(255,255,255,.13) 34px 68px);-webkit-mask-image:linear-gradient(200deg,#000,transparent 62%);mask-image:linear-gradient(200deg,#000,transparent 62%)}
+#mWeekly{align-items:flex-start;padding:16px 14px 10px;min-height:0;background:none;color:inherit}
+#mWeekly i{width:44px;height:44px;background:none;color:inherit}#mWeekly i svg{width:42px;height:42px}
+#mWeekly b{padding-right:0;font-size:clamp(30px,9vw,42px);line-height:.92}
+#mWeekly small{margin-top:6px;font-size:15px;line-height:1.3;color:inherit}
+#mWeekly em{position:static;flex:none;background:#00170D;color:#fff;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:14px}#mWeekly em.live{background:#C5222F}
+#mWeekly:has(em:not(:empty)) b{padding-right:0}
+.wk-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;padding:4px 12px 14px;border:0;background:none;color:#00170D;cursor:pointer;touch-action:manipulation}
+.wk-p{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:5px 2px 6px;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(170deg,color-mix(in srgb,var(--ca) 55%,var(--cb)),var(--cb) 62%);box-shadow:inset 0 3px 0 var(--ca);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.wk-p small{font:800 13px Archivo,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.wk-p .mug{position:relative;width:100%;height:50px;margin:2px 0 0;overflow:hidden;background:none!important}
+.wk-p .mug img.photo{left:50%;top:auto;bottom:0;width:auto;height:100%;max-width:none;transform:translateX(-50%);object-fit:contain}
+.wk-p .mug .card-bg{display:none}.wk-p .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 17px Archivo,sans-serif;color:#fff}
+.wk-p>i{width:36px;height:36px;margin:9px 0 5px;border:2px dashed currentColor;border-radius:50%}
+.wk-p b{position:relative;width:100%;padding:3px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 14px Archivo,sans-serif}
+.wk-p em{font:italic 900 19px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.wk-p.free{color:#00170D;background:rgba(0,23,13,.13);box-shadow:none}.wk-p.free small{text-shadow:none}
+.wk-p.sum{justify-content:center;gap:4px;background:#00170D;box-shadow:none}.wk-p.sum em{font-size:clamp(18px,5.6vw,30px);color:#35EFA6}[data-sport=nba] .wk-p.sum{grid-column:span 2}
+.wk-go{grid-column:1/-1;margin-top:5px;padding:13px;border-radius:4px;background:#00170D;color:#fff;font:italic 900 20px/1 Archivo,sans-serif;text-transform:uppercase}
+#wkCard .wk-last{border-color:rgba(0,23,13,.25);color:#00170D}#wkCard .wk-last em{color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* the small links: a plain row, not four more boxes */
 .home-row{gap:0;padding:6px 0;border-top:1px solid var(--line)}
 .home-row button{border:0;background:none;padding:10px 4px;font-size:14px;letter-spacing:.01em;text-transform:none}
