@@ -420,7 +420,7 @@
     var p = walkIns.shift();
     if (!p || !room || room.status !== 'lobby' || document.hidden) { walkIns = []; return; }
     walking = true;
-    R.showTeam(p.team, p.uid === myUid ? 'You\'re in, ' + p.name : p.name + ' is here', function () { walking = false; walkIn(); });
+    R.showTeam(p.team, P.line(p.line) ? p.name + ': "' + P.line(p.line) + '"' : p.uid === myUid ? 'You\'re in, ' + p.name : p.name + ' is here', function () { walking = false; walkIn(); });
   }
   function renderRoom() {
     var host = isHost(), ps = room.players;
@@ -428,7 +428,7 @@
       '<p class="muted">Friends open the link, or go to the game and tap <b>Join</b> with code <b>' + esc(room.code) + '</b>.</p>' +
       '<div class="roomlink"><input readonly value="' + esc(link(room.code)) + '" aria-label="Room link"><button class="ghost" type="button" data-room="copy">' + (navigator.share && matchMedia('(pointer: coarse)').matches ? 'Share' : 'Copy') + '</button></div>' +
       '<ul class="seats">' + ps.map(function (p, i) {
-        return '<li><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i>' + (p.ai ? '' : P.face(p.icon, p.team) || (R.friends && R.friends.has(p.uid) ? R.friends.face(p.uid) : '')) + '<b>' + esc(p.name) + (!p.ai && P.title(p.title) ? '<em>' + P.title(p.title) + '</em>' : '') + '</b>' + (p.ai ? '' : P.logo(p.team)) +
+        return '<li class="' + (p.ai ? '' : (P.ring(p.ring) + P.style(p.style)).trim()) + '"><i style="--c:' + ['#2BD67B', '#7AB8FF', '#FF8A7A', '#F5C451', '#B9A7FF', '#4FD1C5', '#F472B6', '#FB923C', '#A3E635', '#60A5FA', '#E879F9', '#FACC15'][i % 12] + '"></i>' + (p.ai ? '' : P.face(p.icon, p.team) || (R.friends && R.friends.has(p.uid) ? R.friends.face(p.uid) : '')) + '<b>' + esc(p.name) + (!p.ai && P.title(p.title) ? '<em>' + P.title(p.title) + (A.pins(p.pins) ? ' <span class="pins">' + A.pins(p.pins) + '</span>' : '') + '</em>' : '') + '</b>' + (p.ai ? '' : P.logo(p.team)) +
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
       }).join('') + '</ul><div id="roomFriends"></div>' +

@@ -465,7 +465,7 @@
   function small(p) {
     if (p.isAi) return '';
     var l = R.isOnline() ? O.lookOf(p) : R.hooks.only && R.hooks.only() === p ? A.look() : {}, u = uid && picOn && whose(p);
-    return window.RND_PROFILE.face(l.icon, l.team) || (u && pics[u] ? '<span class="ava"><img src="' + pics[u].img + '" alt=""></span>' : '');
+    return window.RND_PROFILE.face(l.icon, l.team, l.ring) || (u && pics[u] ? '<span class="ava"><img src="' + pics[u].img + '" alt=""></span>' : '');
   }
   R.hooks.face = function (p) {
     if (!R.G || !R.G.participants.some(small)) return '';
