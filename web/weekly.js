@@ -427,18 +427,24 @@
       : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
     if (done && !me) ask = '<p class="muted">Your team wasn\'t on this week\'s leaderboard, so it has no place.' + (ask ? ' Sign in and pick a player name before next week\'s games to get one.' : '') + '</p>'; // too late to join it now
     renderDuel();
-    if (done && drawn && everyone) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone
-    if (done && all.length) renderFinal(all, me, friends); else renderScore(all);
+    if (done && drawn && everyone && field.teams.length > 1 && !lateNote(everyone)) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone
+    if (done && all.length && !(me && all.length === 1)) renderFinal(all, me, friends); else renderScore(all); // no podium for being the only one
     $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + tabs + (all.length + rest.length ? '<ol class="lboard">' + all.map(function (t) {
       return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + (t.me ? esc(nameOf(t)) : '<button type="button" class="wk-who" data-vs="' + esc(t.uid) + '" aria-label="' + esc(nameOf(t)) + ' against your team">' + esc(nameOf(t)) + '</button>') + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
     }).join('') + rest.map(function (u) {
       return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b>' + (done || !everyone || u === A.user.uid ? '<small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
     }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
-  // The big number at the top: your points, and your place once the leaderboard is in.
+  // Someone can sign in or pick a name days after drafting. Their team still scores for them, but the leaderboard only counts
+  // the players whose games hadn't started when it joined, so its number can be lower. This says so, next to that number.
+  function lateNote(me) {
+    var all = view.teams[0].slots.length, n = me && me.spots ? all - me.spots.length : 0;
+    return n < 1 ? '' : 'On the leaderboard you have ' + fmt(me.pts) + ' points. ' + (n === all ? 'None of your players count' : n + ' of your ' + all + ' players don\'t count') + ' there, because their games had started before your team joined it.';
+  }
+  // The big number at the top: your team's points, and your place once the leaderboard is in and there's someone to beat.
   function renderScore(all) {
-    var me = (all || []).filter(function (t) { return t.me; })[0], begun = drawn.rows.some(function (r) { return r.pts != null; });
-    var html = '<div class="wk-big"><b>' + fmt(me ? me.pts : drawn.total) + '</b><span>points' + (me && begun ? '<em>' + nth(me.place) + ' of ' + all.length + '</em>' : '') + '</span></div>';
+    var me = (all || []).filter(function (t) { return t.me; })[0], begun = drawn.rows.some(function (r) { return r.pts != null; }), late = lateNote(me);
+    var html = '<div class="wk-big"><b>' + fmt(drawn.total) + '</b><span>points' + (me && begun && !late && all.length > 1 ? '<em>' + nth(me.place) + ' of ' + all.length + '</em>' : '') + '</span></div>' + (late ? '<p class="wk-late">' + late + '</p>' : '');
     if ($('wkFinal').innerHTML !== html) $('wkFinal').innerHTML = html;
   }
   // Once every game is final: the top three on a podium, and where you finished.
@@ -449,7 +455,7 @@
     $('wkNote').textContent = view.label + (friends ? ', you and your friends' : ', everyone') + '. Every game is final.' + (NBA ? '' : ' Kickers are estimated.');
     var html = '<div class="wk-pod n' + Math.min(3, all.length) + '">' + all.slice(0, 3).map(function (t, i) {
       return '<div class="p' + (i + 1) + (t.me ? ' me' : '') + '"><span class="wk-face">' + (t.place === 1 ? '<i aria-hidden="true">👑</i>' : '') + faceOf(t) + '</span><b>' + esc(t.me ? 'You' : nameOf(t)) + '</b><div><em>' + nth(t.place) + '</em><span>' + fmt(t.pts) + '</span></div></div>';
-    }).join('') + '</div><p class="wk-you">' + (me ? 'You finished <b>' + nth(me.place) + ' of ' + all.length + '</b> with ' + fmt(me.pts) + ' points' + (won ? '.' : ', ' + fmt(top[0].pts - me.pts) + ' behind.') : 'You scored <b>' + fmt(drawn.total) + '</b> points, but your team isn\'t on this leaderboard.') + '</p>';
+    }).join('') + '</div><p class="wk-you">' + (me ? 'You finished <b>' + nth(me.place) + ' of ' + all.length + '</b> with ' + fmt(me.pts) + ' points' + (won ? '.' : ', ' + fmt(top[0].pts - me.pts) + ' behind.') + (lateNote(me) ? ' Your whole team scored <b>' + fmt(drawn.total) + '</b>. ' + lateNote(me).replace(/^.*?points\. /, '') : '') : 'You scored <b>' + fmt(drawn.total) + '</b> points, but your team isn\'t on this leaderboard.') + '</p>';
     if ($('wkFinal').innerHTML !== html) $('wkFinal').innerHTML = html;
     if (won && all.length > 1 && partied !== view.id) { partied = view.id; if (R.confetti) R.confetti(); }
   }
@@ -489,7 +495,7 @@
       var s = x.spots.filter(function (y) { return y[0] === slot; })[0], p = s && spotPts(s, live);
       return '<span><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Not counted') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
     }
-    pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' +
+    pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' + (lateNote(me) ? '<p class="muted">' + lateNote(me) + '</p>' : '') +
       window.FNG.STARTING_SLOTS.map(function (slot) { return '<div class="wk-duo">' + side(me, slot) + '<i>' + R.sl(slot) + '</i>' + side(t, slot) + '</div>'; }).join('') +
       '<div class="again"><button class="ghost" type="button" data-wk="close">Close</button>' + (!done && pals && pals[uid] && field.teams.some(function (x) { return x.me; }) ? '<button class="btn" type="button" data-dare="' + esc(uid) + '">Challenge ' + esc(name) + '</button>' : '') + '</div>');
   }
