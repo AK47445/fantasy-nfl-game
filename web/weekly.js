@@ -173,7 +173,12 @@
   }, true);
 
   /* ---------- saved leagues (this device, and the account when signed in) ---------- */
-  function leagues() { try { return JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { return []; } }
+  function leagues() { try { return (JSON.parse(localStorage.getItem(LKEY)) || []).map(peopleOnly).filter(Boolean); } catch (e) { return []; } }
+  // Until December 25, 2026 a weekly draft had the lobby's CPUs in it. Their teams are dropped wherever a saved one is read.
+  function peopleOnly(l) {
+    var people = l.teams.filter(function (t) { return !t.ai; }), named = people.filter(function (t) { return !/^cpu( \d+)?$/i.test(t.name); });
+    return people.length ? Object.assign({}, l, { teams: named.length ? named : people }) : null; // a CPU seat switched to a person can still be called CPU 1
+  }
   function keep(l) {
     var all = leagues().filter(function (x) { return x.made !== l.made; });
     all.unshift(l);
@@ -194,7 +199,7 @@
         return F.db.collection('users').doc(uid).collection('weekly').doc(String(l.made)).set({ made: l.made, json: JSON.stringify(l) });
       }).catch(function () { delete l.saved; keep(l); });
     }
-    var people = l.teams.filter(function (t) { return !t.ai; }), name = A.name(), look = A.look() || {};
+    var people = l.teams, name = A.name(), look = A.look() || {};
     if (l.posted || posting || !name || people.length !== 1) return; // several people on one team sheet: no telling who's who
     posting = true;
     A.fb().then(function (F) {
@@ -332,10 +337,9 @@
     weekById(l.id).then(function (w) { return scoresFor(w, [].concat.apply([], l.teams.map(function (t) { return t.slots; }))); }).then(function (live) {
       if (view !== l) return; // another week was opened meanwhile
       var w = live.week, done = isOver(w);
-      var people = l.teams.filter(function (t) { return !t.ai; }); // drafts from before it was just you can have CPUs in them
-      var teams = (people.length ? people : l.teams).map(function (t) {
+      var teams = l.teams.map(function (t) {
         var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w) }; });
-        return { name: t.name, ai: t.ai, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
+        return { name: t.name, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
       teams[0].finish = drawn && drawn.finish; drawn = teams[0]; $('wkShare').disabled = false;
       var playing = w.games.some(function (g) { return g.state === 'in'; }), begun = w.games.some(function (g) { return g.state !== 'pre'; });
@@ -345,7 +349,7 @@
       // Your players as cards, dealt once. After that only a change in the numbers redraws them.
       var best = drawn.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), body = $('wkBody');
       var html = teams.map(function (t, i) {
-        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name + (t.ai ? ' (CPU)' : '') : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><div class="wk-cards">' + t.rows.map(function (r, k) {
+        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
           return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, 'mini deal', { pts: r.pts != null }) +
             '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
@@ -459,7 +463,7 @@
   function team(uid) { return field && field.teams.filter(function (t) { return t.uid === uid; })[0]; }
   // My side is what the leaderboard counts. Without a place on it, it's the team on this phone.
   function mySide() {
-    return field.teams.filter(function (t) { return t.me; })[0] || { me: true, look: { name: 'You' }, pts: drawn.total, spots: (view.teams.filter(function (t) { return !t.ai; })[0] || view.teams[0]).slots };
+    return field.teams.filter(function (t) { return t.me; })[0] || { me: true, look: { name: 'You' }, pts: drawn.total, spots: view.teams[0].slots };
   }
   function gap(a, b, done, name) {
     var d = Math.round((a.pts - b.pts) * 10) / 10;
@@ -539,7 +543,7 @@
   /* ---------- your players, under the button on the main menu ---------- */
   function renderBar() {
     var bar = $('mWeeklyBar'); if (!bar) return;
-    var l = mine(), t = l && (l.teams.filter(function (x) { return !x.ai; })[0] || l.teams[0]);
+    var l = mine(), t = l && l.teams[0];
     function put(live) {
       var sum = 0;
       var html = window.FNG.STARTING_SLOTS.map(function (slot) {
@@ -585,7 +589,7 @@
     var html = '<span>' + esc(l.label) + ' results' + (seen === l.id ? '' : ' are in') + '</span><em>' + (seen === l.id ? 'See them' : 'See who won') + '</em>';
     if (b.innerHTML !== html) b.innerHTML = html;
   }
-  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf }; // for web/tests/weekly.test.js
+  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
   loadWeek().then(function () { renderTile(); takeDare(); }).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();

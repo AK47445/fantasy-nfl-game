@@ -20,4 +20,10 @@ assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 111, 122].map(W.nth), ['1st', '2nd
 const at = Date.UTC(2026, 11, 28), week = { games: [{ id: 'a', teams: ['BOS', 'LAL'], date: new Date(at + DAY).toISOString() }, { id: 'b', teams: ['MIA', 'NY'], date: new Date(at - DAY).toISOString() }] };
 const picks = ['G1|BOS|1|A|a', 'G1|BOS|2|B|a', 'G2|LAL|1|A|a', 'C|MIA|3|C|b', 'ZZ|BOS|4|D|a', ''];
 assert.deepEqual(W.spotsOf({ picks, at: { toMillis: () => at } }, week).map((s) => s[4]), ['1']); // one a spot, nobody twice, nobody whose game was over
+// No CPUs, in old saved teams either, and your own team stays
+const old = (...t) => W.peopleOnly({ id: 'x', teams: t.map(([name, ai]) => ({ name, ai })) }), left = (l) => l && l.teams.map((t) => t.name);
+assert.deepEqual(left(old(['CPU 1', true], ['You', false])), ['You']);
+assert.deepEqual(left(old(['CPU 1', false], ['Sam', false], ['CPU 2', true])), ['Sam']);
+assert.deepEqual(left(old(['CPU 1', false], ['CPU 2', true])), ['CPU 1']);
+assert.equal(old(['CPU 1', true]), null);
 console.log('weekly tests passed');
