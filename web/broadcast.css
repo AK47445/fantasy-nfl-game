@@ -527,6 +527,13 @@ body.has-home .lobby>.note{font-size:15px;color:color-mix(in srgb,var(--ink) 72%
 .home-sound[aria-pressed="true"] .on{display:inline}.home-sound[aria-pressed="true"] .off{display:none}
 .home-sound:hover{color:var(--ink)}
 .home-sound[hidden]{display:none}
+/* choosing the music (web/songs.js) */
+.songs{border:0;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.songs label{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.songs label:has(:checked){border-color:var(--turf);background:color-mix(in srgb,var(--turf) 14%,transparent)}
+.songs label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.songs input{grid-row:1/3;width:18px;height:18px;margin:0;accent-color:var(--turf)}
+.songs small{color:var(--mute);font-size:13.5px}
 /* the floating sound button: hidden on the home page, a small round button during a draft */
 body:has(#lobby:not([hidden])) .sound{display:none}
 .sound{width:44px!important;height:44px!important;border-radius:50%!important;background:rgba(10,14,16,.72)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;opacity:.85;transition:opacity .2s}
