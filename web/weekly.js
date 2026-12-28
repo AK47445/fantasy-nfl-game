@@ -350,7 +350,7 @@
       }).join('');
       if (done) {
         $('weekly').insertBefore($('wkBoard'), $('wkBody')); // how you finished comes first, then who played for you
-        if (!$('wkFinal').innerHTML) $('wkFinal').innerHTML = '<div class="panel st open wk-final"><div><small>Your final score</small><b>' + fmt(teams[0].total) + '</b></div></div>'; // until the leaderboard is in
+        if (!$('wkFinal').innerHTML) renderFinal([]); // until the leaderboard is in
         try { localStorage.setItem(SEEN, l.id); } catch (e) {}
       }
       drawBoard(w);
@@ -402,31 +402,44 @@
   }
   function nth(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
   function faceOf(t) {
-    var l = t.look;
-    return window.RND_PROFILE.face(l.icon, l.team) || (l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((l.name || '?')[0]) + '</i>');
+    var l = t.look, pals = R.friends && R.friends.names();
+    return window.RND_PROFILE.face(l.icon, l.team) || (pals && pals[t.uid] ? R.friends.face(t.uid) : l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((l.name || '?')[0]) + '</i>');
   }
+  // Everyone, or you and the friends you've added, with the ones who have no team this week at the end.
+  // shortcut: friends are looked for among the 200 teams loadBoard reads. Read them one by one if a week ever has more.
   function renderBoard() {
-    var w = field.live.week, done = isOver(w), all = field.teams, me = all.filter(function (t) { return t.me; })[0];
+    var pals = R.friends && R.friends.names(), of = pals ? tab || (Object.keys(pals).length > 1 ? 'friends' : 'all') : 'all', friends = of === 'friends';
+    var w = field.live.week, done = isOver(w), all = field.teams, rest = [];
+    if (friends) {
+      all = standings(all.filter(function (t) { return pals[t.uid]; }));
+      rest = Object.keys(pals).filter(function (u) { return !all.some(function (t) { return t.uid === u; }); });
+    }
+    var me = all.filter(function (t) { return t.me; })[0], everyone = field.teams.filter(function (t) { return t.me; })[0];
+    var tabs = pals ? '<div class="qseg board-tabs">' + [['friends', 'Friends'], ['all', 'Everyone']].map(function (t) { return '<button type="button" data-wktab="' + t[0] + '" aria-pressed="' + (t[0] === of) + '">' + t[1] + '</button>'; }).join('') + '</div>' : '';
     var ask = !A.signedIn() ? '<p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="sign">Sign in</button>'
       : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
     if (done && !me) ask = '<p class="muted">Your team wasn\'t on this week\'s leaderboard, so it has no place.' + (ask ? ' Sign in and pick a player name before next week\'s games to get one.' : '') + '</p>'; // too late to join it now
-    if (done && drawn && me) drawn.finish = nth(me.place) + ' of ' + all.length;
-    if (done) renderFinal(all, me);
-    $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + (all.length ? '<ol class="lboard">' + all.map(function (t) {
-      return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + esc(t.look.name) + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
-    }).join('') + '</ol>' : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
+    if (done && drawn && everyone) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone
+    if (done) renderFinal(all, me, friends);
+    $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + tabs + (all.length + rest.length ? '<ol class="lboard">' + all.map(function (t) {
+      return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + esc(friends ? '@' + pals[t.uid] : t.look.name) + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
+    }).join('') + rest.map(function (u) {
+      return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b><small>' + (done ? 'Didn\'t play' : 'No team yet') + '</small></li>';
+    }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
   // Once every game is final: who won, and where you finished.
   var partied = null;
-  function renderFinal(all, me) {
-    if (!all.length) return;
+  function renderFinal(all, me, friends) {
+    if (!all.length) { $('wkFinal').innerHTML = '<div class="panel st open wk-final"><div><small>Your final score</small><b>' + fmt(drawn.total) + '</b></div></div>'; return; }
     var top = all.filter(function (t) { return t.place === 1; }), won = me && me.place === 1, box = $('wkFinal');
     var names = top.map(function (t) { return t.me ? 'You' : esc(t.look.name); }).slice(0, 3).join(' and ') + (top.length > 3 ? ' and ' + (top.length - 3) + ' more' : '');
-    box.innerHTML = '<div class="panel st open wk-final"><div class="win">' + faceOf(won ? me : top[0]) + '<small>' + (top.length > 1 ? 'Tied for the win' : 'Winner') + '</small><b>' + names + '</b><span>' + fmt(top[0].pts) + ' points</span></div>' +
+    box.innerHTML = '<div class="panel st open wk-final"><div class="win">' + faceOf(won ? me : top[0]) + '<small>' + (top.length > 1 ? 'Tied for the win' : friends ? 'Winner among friends' : 'Winner') + '</small><b>' + names + '</b><span>' + fmt(top[0].pts) + ' points</span></div>' +
       '<div><small>You finished</small><b>' + (me ? nth(me.place) : '–') + '</b><span>' + (me ? 'of ' + all.length + ' · ' + fmt(me.pts) + ' points' + (won ? '' : ', ' + fmt(top[0].pts - me.pts) + ' behind') : 'Not on the leaderboard · ' + fmt(drawn.total) + ' points') + '</span></div></div>';
     if (won && all.length > 1 && partied !== view.id) { partied = view.id; if (R.confetti) R.confetti(); }
   }
   $('weekly').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-wktab]');
+    if (t) { tab = t.getAttribute('data-wktab'); renderBoard(); return; }
     var b = e.target.closest('[data-wk]'); if (!b) return;
     if (b.getAttribute('data-wk') === 'sign') A.signIn().catch(function () {}); else A.pickName();
   });
