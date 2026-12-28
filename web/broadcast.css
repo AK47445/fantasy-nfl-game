@@ -617,7 +617,7 @@ body:has(#lobby:not([hidden])) .sound{display:none}
 .why,.pickbox p.why{text-decoration:none!important;border-bottom:0!important}
 
 /* ===== What the numbers mean: tabs, one step at a time ===== */
-.nx{display:grid;gap:16px}
+.nx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .nx-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:rgba(0,0,0,.28);border-radius:10px}
 .nx-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:6px 8px;border:0;border-radius:7px;background:transparent;color:color-mix(in srgb,var(--ink) 70%,transparent);font:800 15px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
 .nx-tabs button span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);font:italic 900 14px Archivo,sans-serif}
@@ -650,8 +650,8 @@ body:has(#lobby:not([hidden])) .sound{display:none}
 .nx-card small{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:15px;color:color-mix(in srgb,var(--ink) 75%,transparent)}
 .nx-card small img{width:22px;height:22px;object-fit:contain}
 .nx-math{display:flex;align-items:stretch;gap:10px;margin-top:14px}
-.nx-math>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 8px;border-radius:10px;background:rgba(255,255,255,.05);text-align:center}
-.nx-math>div b{font:italic 900 38px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.nx-math>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 8px;border-radius:10px;background:rgba(255,255,255,.05);text-align:center}
+.nx-math>div b{font:italic 900 clamp(28px,3vw,38px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .nx-math>div span{margin-top:6px;font:800 12px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 65%,transparent)}
 .nx-math>div.hi{flex:1.35;background:var(--turf);color:#0B0F0D}.nx-math>div.hi span{color:rgba(0,0,0,.65)}
 .nx-math em{align-self:center;font:900 28px Archivo,sans-serif;font-style:normal;color:color-mix(in srgb,var(--ink) 55%,transparent)}
@@ -672,7 +672,7 @@ body:has(#lobby:not([hidden])) .sound{display:none}
   .nx-tabs button{flex-direction:column;gap:3px;font-size:12.5px;min-height:56px}
   .nx-row{grid-template-columns:minmax(0,1fr) 4.4em;padding:10px 12px}.nx-rule{grid-column:1;grid-row:2;justify-self:start}.nx-bar{grid-row:3}
   .nx-stat{font-size:16px}.nx-stat b{font-size:21px}.nx-pts{grid-row:1/3;font-size:22px}
-  .nx-math{gap:6px}.nx-math>div{padding:12px 4px}.nx-math>div b{font-size:28px}.nx-math em{font-size:20px}.nx-math>div span{font-size:10.5px}
+  .nx-math{gap:6px}.nx-math>div{padding:12px 4px}.nx-math>div b{font-size:24px}.nx-math em{font-size:20px}.nx-math>div span{font-size:10.5px}
   .nx-tr{grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:10px}.nx-tb{display:none}
   .nx-total b{font-size:36px}.nx-card b{font-size:23px}
   .nx-next{justify-self:stretch;justify-content:center}
