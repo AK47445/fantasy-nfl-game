@@ -572,7 +572,7 @@
     tile.dataset.week = week.label;
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
     tile.querySelector('small').textContent = has ? (isOver(week) ? 'Every game is final. See who won.' : 'Your team is in. See how it\'s doing.') : open < 6 && !going ? 'This week\'s games are under way. The next draft opens when the week is over.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that ' + (NBA ? 'still play this week. Each player\'s next game counts.' : 'haven\'t played yet. Points add up live during the games.');
-    tile.querySelector('button').textContent = has ? (isOver(week) ? 'See the results' : 'See your team') : going ? 'Resume draft' : 'Draft this week';
+    tile.querySelector('button').textContent = has ? (isOver(week) ? 'See the results' : 'See your team') : going ? 'Resume draft' : open < 6 ? 'Opens next week' : 'Draft this week';
     renderBar(); renderLast(); publish();
   }
   // Last week's results, under your players: a new week replaces the old team, so this is the way back to how it ended.
