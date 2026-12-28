@@ -4,7 +4,7 @@ const assert = require('assert');
 const el = () => ({ addEventListener() {}, querySelector: () => el(), dataset: {}, hidden: true });
 Object.assign(global, {
   window: global, RND_SPORT: 'nba', RND_KEY: (k) => k, RND_PROFILE: {}, FNG_DATA: { season: 2026 }, FNG: { STARTING_SLOTS: ['G1', 'G2', 'C'] },
-  document: { getElementById: el, addEventListener() {} }, localStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
+  document: { getElementById: el, addEventListener() {}, createElement: el, body: { appendChild() {} } }, location: { search: '' }, localStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
   fetch: () => Promise.reject(new Error('offline')), setInterval() {},
   RND: { hooks: {}, app: { onUser() {}, named: [], extra: el, signedIn: () => false } }
 });

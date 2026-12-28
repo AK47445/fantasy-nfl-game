@@ -206,7 +206,7 @@
   }
   A.onUser(function () {
     renderTile();
-    if (!A.signedIn()) return;
+    if (!A.signedIn()) { known = true; takeDare(); return; }
     var uid = A.user.uid;
     A.fb().then(function (F) { return F.db.collection('users').doc(uid).collection('weekly').orderBy('made', 'desc').limit(20).get(); }).then(function (q) {
       if (!A.signedIn() || A.user.uid !== uid) return;
@@ -215,7 +215,7 @@
       q.docs.forEach(function (d) { try { var l = JSON.parse(d.data().json); l.uid = l.saved = uid; if (!seen[l.made] && (l.sport || 'nfl') === window.RND_SPORT) keep(l); } catch (e) {} });
       synced = uid;
       refresh();
-    }).catch(function () {});
+    }).catch(function () {}).then(function () { known = true; takeDare(); });
   });
 
   function refresh() { renderTile(); if (!$('weekly').hidden && view) draw(view); }
@@ -306,10 +306,10 @@
   function openLive(l) {
     l = l || mine();
     if (!l) return;
-    view = l; field = drawn = null;
+    view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p class="muted" id="wkNote">Loading the box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="ghost" type="button" id="wkRefresh">Refresh</button><button class="btn" type="button" id="wkShare" disabled>Share</button></div></div><div id="wkFinal"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-head"><div><span class="eyebrow">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p class="muted" id="wkNote">Loading the box scores…</p></div><div class="again"><button class="ghost" type="button" id="wkBack">Main menu</button><button class="ghost" type="button" id="wkRefresh">Refresh</button><button class="btn" type="button" id="wkShare" disabled>Share</button></div></div><div id="wkFinal"></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
@@ -393,6 +393,7 @@
     }).then(function (f) {
       if (view !== l) return;
       field = f; renderBoard();
+      if (rival) { openVs(rival); rival = null; } else if (!box.hidden && rivalNow) openVs(rivalNow); // keep an open match-up live
     }).catch(function (e) { console.warn(e); if (view === l && !field) $('wkBoard').innerHTML = '<p class="muted">The leaderboard couldn\'t load. Check your connection and try again.</p>'; });
   }
   function standings(teams) { // best first; ties share a place
@@ -401,6 +402,7 @@
     return teams.map(function (t, i) { if (!i || t.pts !== teams[i - 1].pts) place = i + 1; return Object.assign({}, t, { place: place }); });
   }
   function nth(n) { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  function nameOf(t) { var pals = R.friends && R.friends.names(); return pals && pals[t.uid] ? '@' + pals[t.uid] : t.look.name; }
   function faceOf(t) {
     var l = t.look, pals = R.friends && R.friends.names();
     return window.RND_PROFILE.face(l.icon, l.team) || (pals && pals[t.uid] ? R.friends.face(t.uid) : l.photo ? '<img src="' + esc(l.photo) + '" alt="" referrerpolicy="no-referrer">' : '<i class="ava">' + esc((l.name || '?')[0]) + '</i>');
@@ -419,12 +421,13 @@
     var ask = !A.signedIn() ? '<p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="sign">Sign in</button>'
       : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
     if (done && !me) ask = '<p class="muted">Your team wasn\'t on this week\'s leaderboard, so it has no place.' + (ask ? ' Sign in and pick a player name before next week\'s games to get one.' : '') + '</p>'; // too late to join it now
+    renderDuel();
     if (done && drawn && everyone) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone
     if (done) renderFinal(all, me, friends);
     $('wkBoard').innerHTML = '<div class="panel st open wk-team"><h2>' + (done ? 'Final standings' : esc(view.label) + ' leaderboard') + '</h2>' + tabs + (all.length + rest.length ? '<ol class="lboard">' + all.map(function (t) {
-      return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + esc(friends ? '@' + pals[t.uid] : t.look.name) + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
+      return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + (t.me ? esc(nameOf(t)) : '<button type="button" class="wk-who" data-vs="' + esc(t.uid) + '" aria-label="' + esc(nameOf(t)) + ' against your team">' + esc(nameOf(t)) + '</button>') + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
     }).join('') + rest.map(function (u) {
-      return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b><small>' + (done ? 'Didn\'t play' : 'No team yet') + '</small></li>';
+      return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b><small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' + (done || !everyone || u === A.user.uid ? '' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
     }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
   // Once every game is final: who won, and where you finished.
@@ -437,6 +440,86 @@
       '<div><small>You finished</small><b>' + (me ? nth(me.place) : '–') + '</b><span>' + (me ? 'of ' + all.length + ' · ' + fmt(me.pts) + ' points' + (won ? '' : ', ' + fmt(top[0].pts - me.pts) + ' behind') : 'Not on the leaderboard · ' + fmt(drawn.total) + ' points') + '</span></div></div>';
     if (won && all.length > 1 && partied !== view.id) { partied = view.id; if (R.confetti) R.confetti(); }
   }
+
+  /* ---------- your team against one friend's ---------- */
+  // Challenging someone sends them a link to this week with your id in it. Whoever opens it gets your team as their
+  // opponent, and drafts one first if they haven't. Each phone remembers its own opponent, so nothing new is stored online.
+  var VS = RND_KEY('rnd-weekly-vs'), rivalNow = null;
+  function rivals() { try { return JSON.parse(localStorage.getItem(VS)) || {}; } catch (e) { return {}; } }
+  function setRival(id, uid, name) { var all = rivals(); all[id] = { uid: uid, name: name }; try { localStorage.setItem(VS, JSON.stringify(all)); } catch (e) {} }
+  function team(uid) { return field && field.teams.filter(function (t) { return t.uid === uid; })[0]; }
+  // My side is what the leaderboard counts. Without a place on it, it's the team on this phone.
+  function mySide() {
+    return field.teams.filter(function (t) { return t.me; })[0] || { me: true, look: { name: 'You' }, pts: drawn.total, spots: (view.teams.filter(function (t) { return !t.ai; })[0] || view.teams[0]).slots };
+  }
+  function gap(a, b, done, name) {
+    var d = Math.round((a.pts - b.pts) * 10) / 10;
+    return !d ? (done ? 'You tied.' : 'You\'re level.') : d > 0 ? (done ? 'You won by ' : 'You\'re ahead by ') + fmt(d) + '.' : name + (done ? ' won by ' : ' is ahead by ') + fmt(-d) + '.';
+  }
+  function renderDuel() { // this week's opponent, at the top
+    var v = rivals()[view.id], t = v && team(v.uid), me = mySide(), done = isOver(field.live.week);
+    if (t && t.me) t = v = null;
+    $('wkDuel').innerHTML = t ? '<button type="button" class="panel wk-duel" data-vs="' + esc(t.uid) + '"><span><small>You</small><b>' + fmt(me.pts) + '</b></span><i>vs</i><span><small>' + esc(nameOf(t)) + '</small><b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, nameOf(t))) + '</em></button>'
+      : v && !done ? '<div class="panel wk-duel wait"><em>You challenged ' + esc(v.name) + '. Waiting for their team.</em><button type="button" class="ghost" data-dare="' + esc(v.uid) + '">Send it again</button></div>' : '';
+  }
+  var box = document.createElement('div');
+  box.className = 'modal'; box.id = 'vsBox'; box.hidden = true;
+  box.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="vsT" tabindex="-1"><h2 id="vsT"></h2><div id="vsIn"></div></div>';
+  document.body.appendChild(box);
+  function pop(title, html) { $('vsT').textContent = title; $('vsIn').innerHTML = html; if (box.hidden) { box.hidden = false; box.firstChild.focus(); } }
+  function openVs(uid) {
+    var t = team(uid); if (!t || !view) return;
+    var me = mySide(), live = field.live, done = isOver(live.week), names = {}, name = nameOf(t), pals = R.friends && R.friends.names();
+    rivalNow = uid;
+    (window.FNG_PLAYERS || []).forEach(function (r) { names[r[5]] = r[0]; });
+    function side(x, slot) {
+      var s = x.spots.filter(function (y) { return y[0] === slot; })[0], p = s && spotPts(s, live);
+      return '<span><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Nobody') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
+    }
+    pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' +
+      window.FNG.STARTING_SLOTS.map(function (slot) { return '<div class="wk-duo">' + side(me, slot) + '<i>' + R.sl(slot) + '</i>' + side(t, slot) + '</div>'; }).join('') +
+      '<div class="again"><button class="ghost" type="button" data-wk="close">Close</button>' + (!done && pals && pals[uid] && field.teams.some(function (x) { return x.me; }) ? '<button class="btn" type="button" data-dare="' + esc(uid) + '">Challenge ' + esc(name) + '</button>' : '') + '</div>');
+  }
+  function sendDare(uid) {
+    var pals = R.friends && R.friends.names(), v = rivals()[view.id] || {}, name = pals && pals[uid] ? '@' + pals[uid] : v.uid === uid ? v.name : 'your friend', me = mySide();
+    if (!me.uid) return;
+    setRival(view.id, uid, name); renderDuel();
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + '?sport=' + window.RND_SPORT + '&wk=' + view.id + '&vs=' + me.uid;
+    var text = 'My ' + (NBA ? 'NBA' : 'NFL') + ' team against yours in the weekly league, ' + view.label + '. Can you beat it?';
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'Weekly league challenge', text: text, url: url }).catch(function () {});
+    else (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url) : Promise.reject()).then(function () { R.toast('Link copied. Send it to ' + name + '.'); }, function () { R.toast(url); });
+  }
+  // Opened from a friend's link. It waits until we know who's signed in and which teams they have.
+  var dare = null, known, q = new URLSearchParams(location.search), rival = null;
+  if (/^20\d\d-[1-4]-\d{1,2}$/.test(q.get('wk') || '') && /^[A-Za-z0-9]{6,128}$/.test(q.get('vs') || '')) {
+    dare = { id: q.get('wk'), uid: q.get('vs') };
+    var u = new URL(location.href); u.searchParams.delete('wk'); u.searchParams.delete('vs'); history.replaceState(null, '', u.pathname + u.search);
+    if ($('tap')) $('tap').click();
+  }
+  function takeDare() {
+    if (!dare || !known || !week) return;
+    var d = dare; dare = null;
+    if (A.user && d.uid === A.user.uid) { if (mine(d.id)) openLive(mine(d.id)); return; }
+    if (d.id !== week.id && !mine(d.id)) { R.toast('That week is over. Draft this week\'s team and challenge them back.'); return; }
+    loadBoard(d.id).then(function (rows) {
+      var r = rows.filter(function (x) { return x.uid === d.uid; })[0], name = r && window.RND_PROFILE.row(r.x).name;
+      if (!r) { R.toast('That team isn\'t on the leaderboard any more.'); return; }
+      setRival(d.id, d.uid, name);
+      if (mine(d.id)) { rival = d.uid; openLive(mine(d.id)); return; }
+      pop(name + ' challenged you', '<p>Draft your own team for ' + esc(week.label) + '. Both teams score from the real games, and the most points at the end of the week wins.</p>' + (A.signedIn() ? '' : '<p>Sign in with Google and pick a player name too, so ' + esc(name) + ' can see your team.</p>') +
+        '<div class="again"><button class="ghost" type="button" data-wk="close">Not now</button><button class="btn" type="button" data-wk="draft">' + (unfinished() ? 'Resume draft' : 'Draft my team') + '</button></div>');
+    }).catch(function () { R.toast('Couldn\'t load that challenge. Check your connection and open the link again.'); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#weekly [data-vs], #weekly [data-dare], #vsBox [data-dare], #vsBox [data-wk]');
+    if (e.target === box) box.hidden = true;
+    if (!b) return;
+    if (b.hasAttribute('data-vs')) openVs(b.getAttribute('data-vs'));
+    else if (b.hasAttribute('data-dare')) sendDare(b.getAttribute('data-dare'));
+    else { box.hidden = true; if (b.getAttribute('data-wk') === 'draft') startWeekly(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
+
   $('weekly').addEventListener('click', function (e) {
     var t = e.target.closest('[data-wktab]');
     if (t) { tab = t.getAttribute('data-wktab'); renderBoard(); return; }
@@ -493,6 +576,6 @@
     if (b.innerHTML !== html) b.innerHTML = html;
   }
   R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf }; // for web/tests/weekly.test.js
-  loadWeek().then(renderTile).catch(function () {});
+  loadWeek().then(function () { renderTile(); takeDare(); }).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();
