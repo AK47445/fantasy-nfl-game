@@ -125,13 +125,13 @@
   function myPins(t) { return pinned(t).filter(function (k) { return badges[k]; }); }
   function titleOf(l) { return P.title(l.title && hasTitle(l.title) ? l.title : 'rookie'); }
   // What the others in an online room see next to your name.
-  function seatLook() { return signedIn() ? { icon: look.icon || '', team: P.team(look[SPORT]), title: hasTitle(look.title) ? look.title : 'rookie' } : {}; }
+  function seatLook() { return signedIn() ? { icon: look.icon || '', team: P.team(look[SPORT]), title: hasTitle(look.title) ? look.title : 'rookie', ring: look.ring || '', style: look.style || '', line: look.line || '', pins: myPins(look.pins).join() } : {}; }
 
   // The card at the top, in the favorite team's colors
   function card(l) {
     var t = P.team(l[SPORT]), c = t && FNG_TEAMS[t], vars = c ? FNG.teamTheme(c[3], c[4]) : {};
-    return '<div class="pf-card" style="' + Object.keys(vars).map(function (k) { return k + ':' + vars[k]; }).join(';') + '">' + faceOf(l) +
-      '<div><h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + (t ? '<small>' + esc(R.teamName(t)) + ' fan</small>' : '') + '</div>' + P.logo(t) + '</div>';
+    return '<div class="pf-card' + P.ring(l.ring) + P.style(l.style) + '" style="' + Object.keys(vars).map(function (k) { return k + ':' + vars[k]; }).join(';') + '">' + faceOf(l) +
+      '<div><h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + (t ? '<small>' + esc(R.teamName(t)) + ' fan</small>' : '') + (pins(l.pins) ? '<p class="pins">' + pins(l.pins) + '</p>' : '') + '</div>' + P.logo(t) + '</div>';
   }
   function bestTeam() {
     var t = stats.top; if (!t) return stats.games ? '<p class="muted">Your best team shows here after your next draft.</p>' : '';
@@ -148,18 +148,30 @@
     if (R.bell) R.bell();
   }
   function choice(kind, id, on, html, label, off) { return '<button type="button" data-pf="' + kind + '" data-v="' + id + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' : '') + (off ? ' disabled' : '') + '>' + html + '</button>'; }
+  // A row of choices with names, and what to do for the ones that come with a badge
+  function options(kind, list, how, none) {
+    return '<div class="pf-titles">' + (none ? choice(kind, '', !edit[kind], '<b>' + none + '</b>') : '') + Object.keys(list).map(function (k) {
+      var ok = canUse(kind, k), b = P.lock(kind, k);
+      return choice(kind, k, edit[kind] === k, '<b>' + list[k] + '</b>' + (b ? '<small>' + (ok ? '' : '🔒 ') + how[b] + '</small>' : ''), '', !ok);
+    }).join('') + '</div>';
+  }
   function openEdit(first) {
     var want = String(look.name || firstName(user)).normalize('NFKD').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
     edit = Object.assign({}, look, { name: myName() || want });
-    var how = { rookie: 'Yours from the start', legend: 'Earn every badge' }; BADGES.forEach(function (b) { how[b[0]] = b[3]; });
+    var how = { rookie: 'Yours from the start', legend: 'Earn the first 10 badges', goat: 'Earn every badge' }; BADGES.forEach(function (b) { how[b[0]] = b[3]; });
     var t = P.team(edit[SPORT]), now = hasTitle(edit.title) ? edit.title : 'rookie';
     $('acctIn').innerHTML = '<div id="pfCard">' + card(edit) + '</div>' + (first ? '<p class="pf-first"><b>Pick your player name.</b> Nobody else can have the same one. It shows in online rooms and on the leaderboards.</p>' : '') +
       '<label class="field"><span>Player name</span><input id="pfName" maxlength="16" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(edit.name) + '"></label><p class="fr-note">3 to 16 letters, numbers or underscores. Friends add you with it too.</p><p class="fr-msg bad" id="pfErr" aria-live="polite"></p>' +
       '<h3>Icon</h3><div class="pf-icons">' + choice('icon', '', !edit.icon, myFace() ? '<img src="' + esc(myFace()) + '" alt="" referrerpolicy="no-referrer">' : esc(nameOf(edit)[0]), 'My picture') +
-        Object.keys(P.ICONS).map(function (k) { return choice('icon', k, edit.icon === k, P.icon(k, t), k); }).join('') + '</div>' +
+        Object.keys(P.ICONS).filter(function (k) { return !P.lock('icon', k); }).map(function (k) { return choice('icon', k, edit.icon === k, P.icon(k, t), k); }).join('') + '</div>' +
+      '<h3>Icons you earn</h3>' + options('icon', Object.keys(P.EARN.icon).reduce(function (o, k) { o[k] = '<i aria-label="' + k + '">' + P.icon(k) + '</i>'; return o; }, {}), how) +
+      '<h3>Ring</h3>' + options('ring', P.RINGS, how, 'Team color') +
+      '<h3>Card style</h3>' + options('style', P.STYLES, how, 'Plain') +
       '<h3>Favorite ' + (NBA ? 'NBA' : 'NFL') + ' team</h3><div class="pf-icons pf-logos">' + choice(SPORT, '', !t, 'None') +
         Object.keys(FNG_TEAMS).map(function (k) { return choice(SPORT, k, t === k, '<img src="' + RND_LOGO(k) + '" alt="" loading="lazy">', R.teamName(k)); }).join('') + '</div>' +
       '<h3>Title</h3><div class="pf-titles">' + Object.keys(P.TITLES).map(function (k) { var ok = hasTitle(k); return choice('title', k, now === k, '<b>' + P.TITLES[k] + '</b><small>' + (ok ? '' : '🔒 ') + how[k] + '</small>', '', !ok); }).join('') + '</div>' +
+      '<h3>Badges to show off <span>up to 3</span></h3>' + (BADGES.some(function (b) { return badges[b[0]]; }) ? '<div class="pf-icons">' + BADGES.filter(function (b) { return badges[b[0]]; }).map(function (b) { return choice('pin', b[0], pinned(edit.pins).indexOf(b[0]) >= 0, b[1], b[2]); }).join('') + '</div>' : '<p class="fr-note">Finish a draft to earn your first.</p>') +
+      '<h3>Walk-in line</h3><p class="fr-note">Shows with your favorite team\'s animation when you join an online room.</p>' + options('line', P.LINES, how, 'None') +
       '<div class="again pf-save"><button class="ghost" type="button" id="pfBack">Cancel</button><button class="btn" type="button" id="pfSave">Save</button></div>';
     $('acctBox').querySelector('.panel').scrollTop = 0;
   }
@@ -179,9 +191,13 @@
     if (b.id === 'pfEdit') openEdit();
     else if (b.id === 'pfBack') openProfile();
     else if (b.id === 'pfSave') saveLook();
-    else if (b.hasAttribute('data-pf')) {
+    else if (b.getAttribute('data-pf') === 'pin') {
+      var id = b.getAttribute('data-v'), on = myPins(edit.pins), i = on.indexOf(id);
+      if (i >= 0) on.splice(i, 1); else if (on.length < 3) on.push(id); else { R.toast('Three at most. Tap one to take it off first.'); return; }
+      edit.pins = on.join(); b.setAttribute('aria-pressed', String(i < 0)); $('pfCard').innerHTML = card(edit);
+    } else if (b.hasAttribute('data-pf')) {
       edit[b.getAttribute('data-pf')] = b.getAttribute('data-v');
-      [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      [].forEach.call($('acctIn').querySelectorAll('[data-pf="' + b.getAttribute('data-pf') + '"]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       $('pfCard').innerHTML = card(edit);
       var h = $('acctIn').querySelector('[data-v="helmet"]'); if (h) h.innerHTML = P.icon('helmet', edit[SPORT]); // in the new team's colors
     }
@@ -211,6 +227,7 @@
     ORDER.split('').forEach(function (g) { var n = Math.max((a.grades || {})[g] || 0, (b.grades || {})[g] || 0); if (n) m.grades[g] = n; });
     var da = a.daily || blank().daily, db = b.daily || blank().daily, late = (da.last || '') >= (db.last || '') ? da : db;
     var top = !b.top || a.top && a.top.points >= b.top.points ? a.top : b.top; if (top) m.top = top; // the database refuses undefined
+    if (a.themes || b.themes) m.themes = Object.assign({}, a.themes, b.themes);
     m.daily = { played: Math.max(da.played, db.played), streak: late.streak, last: late.last, bestStreak: Math.max(da.bestStreak, db.bestStreak), best: Math.max(da.best, db.best) };
     return m;
   }
@@ -227,7 +244,6 @@
       saveStats();
       syncLook(d.exists && d.data().look);
       var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
-    if (a.themes || b.themes) m.themes = Object.assign({}, a.themes, b.themes);
       Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
       keepBadges(more); backfill(); fresh = []; renderStats();
     }).catch(function (e) { console.warn(e); });
@@ -274,6 +290,10 @@
     badges[id] = Date.now(); fresh.push(id); keepBadges(true); renderStats();
     return true;
   }
+  // What else a badge opens up: ", new ring, new card style"
+  function gifts(id) {
+    return [['icon', 'icon'], ['ring', 'ring'], ['style', 'card style']].filter(function (k) { return Object.keys(P.EARN[k[0]]).some(function (x) { return P.EARN[k[0]][x] === id; }); }).map(function (k) { return ', new ' + k[1]; }).join('');
+  }
   // The ones the saved stats already prove, for people who played before there were badges.
   function backfill() {
     var all = stats.games + other('games'), days = Object.assign({}, other('themes'), stats.themes);
@@ -290,10 +310,6 @@
     picked = b.getAttribute('data-badge'); renderStats();
     var again = document.querySelector('[data-badge="' + picked + '"]'); if (again) again.focus({ preventScroll: true });
   });
-  // What else a badge opens up: ", new ring, new card style"
-  function gifts(id) {
-    return [['icon', 'icon'], ['ring', 'ring'], ['style', 'card style']].filter(function (k) { return Object.keys(P.EARN[k[0]]).some(function (x) { return P.EARN[k[0]][x] === id; }); }).map(function (k) { return ', new ' + k[1]; }).join('');
-  }
   R.badge = badge;
 
   function renderStats() {
@@ -342,6 +358,7 @@
         d.bestStreak = Math.max(d.bestStreak, d.streak); d.best = Math.max(d.best, row.points);
         submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
       }
+      if (R.setup.theme) (stats.themes = stats.themes || {})[new Date(R.setup.theme + 'T12:00:00Z').getUTCDay()] = 1;
       saveStats();
       var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
       fresh = []; badge('first'); backfill();
@@ -349,6 +366,8 @@
       if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
       if (won && R.setup.hard) badge('hardmode');
       if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
+      P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,
+        beat: !!R.setup.beat && !(user && user.uid === R.setup.beat.uid), stole: G.log.some(function (e) { return e.participant === who && e.stole; }) }).forEach(badge);
       if (fresh.length) {
         var b = document.createElement('div'); b.className = 'new-badges';
         b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + gifts(x[0]) + '</small></span></p>'; }).join('');
@@ -358,7 +377,6 @@
     addShareBar(G, who, row, rev, share, st);
   };
 
-      if (R.setup.theme) (stats.themes = stats.themes || {})[new Date(R.setup.theme + 'T12:00:00Z').getUTCDay()] = 1;
   // squares for the share text: green = the best pick that roll offered, yellow = close, red = a miss
   function squares(G, who) {
     return G.log.filter(function (e) { return e.participant === who && !e.void; }).map(function (e) {
@@ -366,8 +384,6 @@
       return e.player.points >= e.next.points * 0.8 ? '🟨' : '🟥';
     }).join('');
   }
-      P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,
-        beat: !!R.setup.beat && !(user && user.uid === R.setup.beat.uid), stole: G.log.some(function (e) { return e.participant === who && e.stole; }) }).forEach(badge);
   function link() { return location.origin + location.pathname.replace(/index\.html$/, '') + (NBA ? '?sport=nba' : ''); }
   function addShareBar(G, who, row, rev, share, st) {
     var daily = R.setup.daily, won = G.participants.length > 1 && row.place === 1 && !st.tie;
@@ -553,7 +569,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
+  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {
