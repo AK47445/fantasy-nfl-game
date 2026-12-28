@@ -186,7 +186,7 @@
   }
 
   /* ---------------- the background music ---------------- */
-  // Each song is [how many bars, a function that plays one of them, how long a bar lasts if not BAR]. It is recorded in memory once and looped, which costs almost nothing while animations run.
+  // Each song is [how many bars, a function that plays one of them, how long a bar lasts, how loud next to the others]. It is recorded in memory once and looped, which costs almost nothing while animations run.
   var S = 60 / 100 / 4, BAR = 16 * S; // one sixteenth note at 100 beats a minute
   // [bass note, then the chord]. The upper notes barely move from one chord to the next, and every bass note below comes from the chord.
   var CHORDS = { D: [38, 57, 60, 65], B: [34, 57, 62, 65], F: [41, 57, 60, 64], C: [36, 55, 60, 64], G: [43, 58, 62, 65], A: [45, 55, 61, 64] };
@@ -195,21 +195,28 @@
     D: [[0, 69, 3], [3, 72, 3], [6, 69, 4], [10, 67, 2], [12, 65, 4]], B: [[2, 65, 2], [4, 67, 2], [6, 69, 8]],
     F: [[0, 72, 3], [3, 69, 3], [6, 67, 2], [8, 69, 2], [10, 72, 5]], C: [[0, 67, 6], [8, 64, 2], [10, 67, 2], [12, 62, 4]]
   };
+  // the answer to it, the second time round
+  var TUNE2 = {
+    D: [[0, 74, 4], [4, 72, 2], [6, 69, 6], [12, 72, 3]], B: [[0, 74, 3], [3, 77, 3], [6, 74, 8]],
+    F: [[0, 76, 4], [4, 72, 2], [6, 69, 4], [10, 67, 2], [12, 69, 4]], C: [[0, 67, 3], [3, 72, 3], [6, 74, 2], [8, 76, 6]]
+  };
+  function side(o, p) { var n = o.context.createStereoPanner(); n.pan.value = p; n.connect(o); return n; } // p: -1 is left, 1 is right
   var SONGS = {
-    // sixteen bars: a laid-back groove, the tune over it, a quieter middle, and the tune again with a bell on top
-    main: [16, function (o, bar) {
+    // sixteen bars, twice: a laid-back groove, the tune over it, a quieter middle, and the tune again with a bell on top
+    groove: [32, function (o, bar) {
+      var tune = bar > 15 ? TUNE2 : TUNE, left = side(o, -0.45), right = side(o, 0.45); bar %= 16;
       var name = 'DBFCDBFCGDGADBFC'[bar], ch = CHORDS[name], part = bar >> 2, calm = part === 2, up = ch.slice(1);
       function at(s) { return s * S + (s % 2 ? 0.02 : 0); } // a little swing
       (calm ? [0] : bar % 2 ? [0, 7, 10] : [0, 10]).forEach(function (s) { kick(o, at(s), 0.3); });
       if (!calm) [4, 12].forEach(function (s) { snare(o, at(s), 0.13); clap(o, at(s), 0.12); });
-      times(8, function (i) { hat(o, at(i * 2), calm ? 0.022 : i % 2 ? 0.055 : 0.03); });
+      times(8, function (i) { hat(right, at(i * 2), calm ? 0.026 : i % 2 ? 0.065 : 0.036); });
       (calm ? [[0, 0, 7], [8, 0, 7]] : [[0, 0, 5], [6, 12, 1.5], [8, 0, 2], [10, 0, 3], [14, 7, 1.5]]).forEach(function (b) { INST.round(o, at(b[0]), ch[0] + b[1], b[2] * S * 0.9, 0.23); });
-      (calm ? [0] : [0, 6, 11]).forEach(function (s, k) { up.forEach(function (m, i) { INST.epiano(o, at(s) + i * 0.012, m, calm ? 2.2 : k ? 0.6 : 1, k ? 0.17 : 0.22); }); });
+      (calm ? [0] : [0, 6, 11]).forEach(function (s, k) { up.forEach(function (m, i) { INST.epiano(left, at(s) + i * 0.012, m, calm ? 2.2 : k ? 0.6 : 1, k ? 0.2 : 0.26); }); });
       up.forEach(function (m) { INST.pad(o, 0, m, 15.5 * S, 0.05); });
-      if (calm) [2, 5, 8, 11, 14].forEach(function (s, i) { INST.epiano(o, at(s), up[[0, 1, 2, 1, 2][i]] + 12, 0.7, 0.19); });
-      if (part % 2) TUNE[name].forEach(function (n) { INST.lead(o, at(n[0]), n[1], n[2] * S, 0.36); if (part === 3) INST.epiano(o, at(n[0]), n[1] + 12, 0.6, 0.09); });
+      if (calm) [2, 5, 8, 11, 14].forEach(function (s, i) { INST.epiano(right, at(s), up[[0, 1, 2, 1, 2][i]] + 12, 0.7, 0.22); });
+      if (part % 2) tune[name].forEach(function (n) { INST.lead(o, at(n[0]), n[1], n[2] * S, 0.36); if (part === 3) INST.epiano(right, at(n[0]), n[1] + 12, 0.6, 0.11); });
       if (bar === 7 || bar === 15) [13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.14, 170 - i * 28); });
-    }],
+    }, BAR],
     // eight bars under the results countdown: a heartbeat, a ticking hat and strings that keep climbing
     tense: [8, function (o, bar) {
       var ch = [[50, 57, 62], [50, 58, 62], [50, 58, 63], [49, 57, 64], [50, 57, 65], [50, 58, 65], [51, 58, 67], [49, 57, 67]][bar];
@@ -220,19 +227,24 @@
       ch.forEach(function (m) { INST.strings(o, at(0), m, 15.5 * S, 0.1); });
       [0, 3, 6, 10].forEach(function (s, i) { INST.mallet(o, at(s), ch[i % 3] + 12, 0.3, 0.16); });
       if (bar === 7) times(8, function (i) { snare(o, at(8 + i), 0.05 + i * 0.03); });
-    }]
+    }, BAR]
   };
 
-  // The NBA's own theme, in place of main: an arena organ over a bouncy bass at 120 beats a minute, in F major.
+  // The NBA's own theme: an arena organ over a bouncy bass at 120 beats a minute, in F major.
   // That shares its notes with D minor, so the short sounds below fit it too. Same rules for the notes as above.
   var HOOP_CHORDS = { F: [41, 57, 60, 65], B: [34, 58, 62, 65], D: [38, 57, 62, 65], C: [36, 55, 60, 64], G: [43, 58, 62, 67] };
   var HOOP_TUNE = {
     F: [[0, 72, 2], [2, 74, 2], [4, 77, 3], [8, 74, 2], [10, 72, 4]], D: [[0, 69, 2], [2, 72, 2], [4, 74, 3], [8, 72, 2], [10, 69, 4]],
     B: [[0, 74, 3], [3, 77, 3], [6, 74, 2], [8, 70, 2], [10, 74, 4]], C: [[0, 72, 2], [2, 76, 2], [4, 79, 4], [10, 76, 1], [11, 74, 1], [12, 72, 3]]
   };
+  var HOOP_TUNE2 = {
+    F: [[0, 77, 1], [2, 77, 1], [4, 74, 2], [6, 72, 4], [12, 69, 2], [14, 72, 2]], D: [[0, 74, 1], [2, 74, 1], [4, 72, 2], [6, 69, 4], [12, 65, 2], [14, 69, 2]],
+    B: [[0, 70, 2], [2, 74, 2], [4, 77, 4], [10, 74, 1], [11, 77, 1], [12, 74, 3]], C: [[0, 79, 1], [2, 79, 1], [4, 76, 2], [6, 72, 4], [12, 74, 1], [13, 76, 1], [14, 79, 2]]
+  };
   function dribble(o, t, v) { note(o, t, 165, 0.13, v, { to: 75 }); noise(o, t, 0.03, v * 0.35, 'bandpass', 800); }
-  // sixteen bars: the groove, the organ tune, a break with a ball being dribbled, and the tune again, fuller
-  if (G.RND_SPORT === 'nba') SONGS.main = [16, function (o, bar) {
+  // sixteen bars, twice: the groove, the organ tune, a break with a ball being dribbled, and the tune again, fuller
+  SONGS.organ = [32, function (o, bar) {
+    var tune = bar > 15 ? HOOP_TUNE2 : HOOP_TUNE, left = side(o, -0.45), right = side(o, 0.45); bar %= 16;
     var name = 'FBFCFDBCDBGCFDBC'[bar], ch = HOOP_CHORDS[name], part = bar >> 2, calm = part === 2, up = ch.slice(1), s16 = 0.125;
     function at(s) { return s * s16 + (s % 2 ? 0.015 : 0); }
     if (calm) [0, 4, 8, 11, 12].forEach(function (s, i) { dribble(o, at(s), i === 3 ? 0.22 : 0.34); });
@@ -240,16 +252,23 @@
       (bar % 2 ? [0, 3, 10] : [0, 6, 10]).forEach(function (s) { kick(o, at(s), 0.32); });
       (bar % 2 ? [4, 12, 14] : [4, 12]).forEach(function (s) { clap(o, at(s), 0.2); snare(o, at(s), 0.08); });
     }
-    times(8, function (i) { hat(o, at(i * 2), calm ? 0.02 : i % 2 ? 0.06 : 0.03); });
+    times(8, function (i) { hat(right, at(i * 2), calm ? 0.024 : i % 2 ? 0.07 : 0.036); });
     (calm ? [[0, 0, 5], [6, 7, 1.5], [8, 0, 5]] : [[0, 0, 2], [3, 0, 1], [6, 12, 1.5], [8, 0, 2], [11, 7, 1], [14, 12, 1.5]]).forEach(function (b) { INST.round(o, at(b[0]), ch[0] + b[1], b[2] * s16 * 0.85, 0.24); });
     if (calm) {
       up.forEach(function (m) { INST.pad(o, 0, m, 15.5 * s16, 0.07); });
-      [0, 3, 6, 8, 11, 14].forEach(function (s, i) { INST.mallet(o, at(s), up[i % 3] + 12, 0.4, 0.14); });
-    } else [2, 5, 10, 13].forEach(function (s) { up.forEach(function (m) { INST.organ(o, at(s), m, 0.07, 0.11); }); });
-    if (part % 2) HOOP_TUNE[name].forEach(function (n) { INST.organ(o, at(n[0]), n[1], n[2] * s16 * 0.8, 0.24); if (part === 3) INST.lead(o, at(n[0]), n[1] - 12, n[2] * s16, 0.2); });
+      [0, 3, 6, 8, 11, 14].forEach(function (s, i) { INST.mallet(right, at(s), up[i % 3] + 12, 0.4, 0.17); });
+    } else [2, 5, 10, 13].forEach(function (s) { up.forEach(function (m) { INST.organ(left, at(s), m, 0.07, 0.13); }); });
+    if (part % 2) tune[name].forEach(function (n) { INST.organ(o, at(n[0]), n[1], n[2] * s16 * 0.8, 0.24); if (part === 3) INST.lead(o, at(n[0]), n[1] - 12, n[2] * s16, 0.2); });
     if (bar === 3 || bar === 11) [67, 69, 72, 74, 76, 79, 81, 84].forEach(function (m, i) { INST.organ(o, at(8 + i), m, 0.09, 0.12 + i * 0.012); }); // the run up into the tune
     if (bar === 7 || bar === 15) [13, 14, 15].forEach(function (s, i) { tom(o, at(s), 0.16, 170 - i * 28); });
   }, 2];
+
+  // What the player can choose from: [id, name, what it sounds like]. The picker is web/songs.js.
+  var LIST = [
+    ['groove', 'Sunday groove', 'Laid-back electric piano'], ['organ', 'Arena organ', 'Bouncy organ and claps'],
+    ['none', 'No music', 'Only the sound effects']
+  ];
+  var HOME = G.RND_SPORT === 'nba' ? 'organ' : 'groove'; // the sport's own theme
 
   /* ---------------- the short sounds ---------------- */
   var STEPS = [62, 65, 67, 69, 72, 74, 77, 79, 81]; // all in D minor, which fits every song
@@ -281,10 +300,10 @@
   // Records one round of a song, a bar at a time, because one long recording takes phones many times longer.
   // Each bar rings on into the next, and the last one into the first, so the loop has no seam.
   function record(song) {
-    var rate = 32000, bar = (song[2] || BAR) * rate, len = song[0] * bar, Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, out;
+    var rate = 32000, bar = song[2] * rate, len = song[0] * bar, Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, out;
     function next(n) {
       if (n === song[0]) return out;
-      var c = new Off(2, bar + rate * 1.5, rate); song[1](room(c, c.destination), n);
+      var c = new Off(2, bar + rate * 1.5, rate); var into = room(c, c.destination); into.gain.value = song[3] || 1; song[1](into, n);
       return c.startRendering().then(function (b) {
         out = out || c.createBuffer(2, len, rate);
         times(2, function (ch) { var a = b.getChannelData(ch), d = out.getChannelData(ch); for (var i = 0; i < a.length; i++) d[(n * bar + i) % len] += a[i]; });
@@ -294,14 +313,23 @@
     return Promise.resolve(next(0));
   }
 
-  var KEY = 'rnd-muted', AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext), muted = false, LOUD = 0.42;
-  var ctx, fx, bed, tapes = {}, want = 'main', loop, scene, lastSmall = 0, taping = false, heard = false;
-  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  var KEY = 'rnd-muted', SONG = G.RND_KEY ? G.RND_KEY('rnd-song') : 'rnd-song', AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext), muted = false, LOUD = 0.42;
+  var ctx, fx, bed, tapes = {}, jobs = {}, line = Promise.resolve(), chosen = HOME, want = 'main', loop, scene, lastSmall = 0, taping = false, heard = false;
+  try { muted = localStorage.getItem(KEY) === '1'; var saved = localStorage.getItem(SONG); if (LIST.some(function (l) { return l[0] === saved; })) chosen = saved; } catch (e) {}
+  function wanted() { return want === 'main' ? chosen : want; }
+  // Records a song, one at a time. A song the player has moved on from is let go, as each takes about 10 MB.
+  function ready(id) {
+    if (!SONGS[id] || jobs[id]) return;
+    jobs[id] = line = line.then(function () { return id === chosen || id === 'tense' ? record(SONGS[id]) : null; }).then(function (b) {
+      if (!b || id !== chosen && id !== 'tense') { delete jobs[id]; return; }
+      tapes[id] = b; if (ctx && id === wanted()) spinUp();
+    }).catch(function (e) { delete jobs[id]; console.error(e); });
+  }
   // The songs are recorded and the animals unpacked as the page opens, so the first tap doesn't have to wait for them.
   function tape() {
     if (taping) return; taping = true;
     load(new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100));
-    Object.keys(SONGS).reduce(function (before, name) { return before.then(function () { return record(SONGS[name]); }).then(function (b) { tapes[name] = b; if (ctx && name === want) spinUp(); }); }, Promise.resolve()).catch(function (e) { console.error(e); });
+    ready(chosen); ready('tense');
   }
   // On an iPhone, sound made by code follows the silent switch unless the page says it plays music. That also pauses
   // music from other apps, so it is given back whenever the game is muted or out of sight.
@@ -315,16 +343,27 @@
       var lim = ctx.createDynamicsCompressor(), end = ctx.createGain(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.15; lim.connect(end); end.gain.value = 0.48; end.connect(ctx.destination); // keeps the loudest hits from crackling
       fx = room(ctx, lim); fx.gain.value = 0.6; bed = ctx.createGain(); bed.gain.value = LOUD; bed.connect(lim);
       ctx.onstatechange = function () { api.onchange(); };
-      tape(); if (tapes[want]) spinUp();
+      tape(); if (tapes[wanted()]) spinUp();
     }
     if (ctx.state !== 'running') ctx.resume().catch(function () {}); // refused: the next tap tries again
   }
   function fade(g, to, s) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(to, ctx.currentTime, s / 3); }
+  function hush() { if (loop) { fade(loop.g, 0, 0.5); loop.s.stop(ctx.currentTime + 1); loop = null; } }
   function spinUp() { // starts the song that is wanted and lets go of the one that was on
-    if (loop) { fade(loop.g, 0, 0.5); loop.s.stop(ctx.currentTime + 1); }
-    var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = tapes[want]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(bed); s.start(); loop = { s: s, g: g }; fade(g, 1, 0.6);
+    hush();
+    var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = tapes[wanted()]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(bed); s.start(); loop = { s: s, g: g }; fade(g, 1, 0.6);
   }
-  function song(name) { if (want === name) return; want = name; if (tapes[name]) spinUp(); }
+  function turn() { // to the song that is wanted now, or to silence until it is recorded
+    if (taping) ready(wanted());
+    if (ctx) { if (tapes[wanted()]) spinUp(); else hush(); }
+  }
+  function song(name) { if (want === name) return; want = name; turn(); }
+  function choose(id) {
+    if (id === chosen) return;
+    if (tapes[chosen]) { delete tapes[chosen]; delete jobs[chosen]; } chosen = id;
+    try { localStorage.setItem(SONG, id); } catch (e) {}
+    turn();
+  }
   function quiet() { return !ctx || muted || document.hidden; }
   // The end of an animation. A tune that has begun plays out before the background song returns; anything else, as when it is skipped, stops.
   function stop() {
@@ -350,7 +389,7 @@
     // For the speaker button and M. Every tap wakes the sound first, so this goes by what was heard before the tap: silence means turn it on.
     toggle: function () { api.mute(heard); },
     mute: function (on) { muted = on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) { if (ctx) { cut(); ctx.suspend(); session('auto'); } } else wake(); api.onchange(); },
-    song: song,
+    song: song, LIST: LIST, choose: choose, chosen: function () { return chosen; },
     // A team's sounds and then its tune, with the background song silent until both are over. land and hits are in milliseconds.
     team: function (name, land, hits) {
       cut(); if (quiet()) return;

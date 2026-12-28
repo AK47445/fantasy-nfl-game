@@ -52,14 +52,18 @@ test('review grades a finished NBA draft', () => {
 });
 test('every team has its own roll animation, sounds and pictures', () => {
   const S = require('../scenes.js');
-  const nflTheme = require('../music.js').SONGS.main;
-  delete require.cache[require.resolve('../music.js')];
-  globalThis.RND_SPORT = 'nba';
   globalThis.FNG_MUSIC = require('../music.js');
-  assert.notStrictEqual(String(globalThis.FNG_MUSIC.SONGS.main[1]), String(nflTheme[1])); // and its own theme song
   require('../nba/scenes.js');
   assert.deepStrictEqual(Object.keys(S.SCENES).sort(), Object.keys(TEAMS).sort());
   Object.keys(TEAMS).forEach(t => { assert.ok(S.LAND[t] > 0, t); assert.ok(globalThis.FNG_NBA_SOUNDS[t], t); });
   S.PROPS.forEach(p => assert.ok(require('fs').existsSync(`${__dirname}/../props/${p}.webp`), p));
+});
+test('each sport starts on its own theme, and every song in the picker can be played', () => {
+  const theme = sport => { delete require.cache[require.resolve('../music.js')]; globalThis.RND_SPORT = sport; return require('../music.js'); };
+  assert.strictEqual(theme('nfl').chosen(), 'groove');
+  const M = theme('nba');
+  assert.strictEqual(M.chosen(), 'organ');
+  assert.deepStrictEqual(M.LIST.map(l => l[0]).concat('tense').sort(), Object.keys(M.SONGS).concat('none').sort());
+  Object.entries(M.SONGS).forEach(([id, s]) => assert.ok(s[0] > 0 && typeof s[1] === 'function' && Number.isInteger(s[2] * 32000), id)); // a bar is a whole number of samples
 });
 console.log(passed + ' passed');
