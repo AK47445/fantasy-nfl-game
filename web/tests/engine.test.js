@@ -408,8 +408,8 @@ test('a weekly draft you come back to keeps its picks, skips teams that kicked o
   const store = {}, code = fs.readFileSync(__dirname + '/../resume.js', 'utf8');
   let shut = null;
   const open = back => {
-    const H = { shut: () => shut }, R = { hooks: H, addLog() {}, toast() {}, setup: { players: [1, 2], weekly: { id: 'w16' } } };
-    R.startGame = () => { R.G = new F.GameEngine(two(), load(), { rng: H.rng(), pickOrder: null }); H.start(R.G); };
+    const H = { shut: () => shut }, R = { hooks: H, addLog() {}, toast() {}, setup: { players: [{ name: 'You', ai: false }], weekly: { id: 'w16' } } };
+    R.startGame = () => { R.G = new F.GameEngine([F.createParticipant('a', 'You', false)], load(), { rng: H.rng(), pickOrder: null }); H.start(R.G); };
     const localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
     new Function('window', 'localStorage', 'RND_KEY', code)({ RND: R, RND_SPORT: 'nfl' }, localStorage, k => k);
     if (back) R.resume.go(true); else R.startGame();
@@ -445,6 +445,10 @@ test('a weekly draft you come back to keeps its picks, skips teams that kicked o
   assert.ok(ids(R).startsWith(later));
   R.hooks.finish(R.G.standings());
   assert.ok(!store['rnd-weekly-draft-v1']);
+  // one from when weekly drafts had CPUs isn't offered, under either name it was saved
+  store['rnd-weekly-draft-v1'] = store['rnd-resume-v1'] = JSON.stringify({ sport: 'nfl', moves: [], setup: { players: [{ name: 'You', ai: false }, { name: 'CPU 1', ai: true }], weekly: { id: 'w16' } } });
+  assert.strictEqual(R.resume.saved(true), null);
+  assert.strictEqual(R.resume.saved(), null);
 });
 test('every CPU level finishes a legal draft', () => {
   ['easy', 'normal', 'hard'].forEach(cpu => {
