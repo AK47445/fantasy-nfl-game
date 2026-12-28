@@ -38,7 +38,7 @@
       '<button type="button" class="opts-btn" id="mOpts" aria-expanded="false" aria-controls="mQuick"><b>Options</b><span id="mOptsSub"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="quick" id="mQuick" hidden><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
       '<div><span>CPU level</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats. Pick from what you know.</small></span><i class="qh-s" aria-hidden="true"></i></button></div></div>' +
+      '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats. Pick from what you know.</small></span><i class="qh-s" aria-hidden="true"></i></button><button type="button" class="linkish" id="mMore">All settings</button></div></div>' +
       // friends.js adds the faces and the Friends button
       '<div class="fcard"><button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small id="mPalsSub">Send a link. Everyone drafts live on their own phone.</small></span></button>' +
         '<div class="crew" id="crew" hidden></div><div class="fbtns" id="fBtns"><button type="button" id="mJoin">Join with a code</button></div></div>' +
@@ -100,7 +100,7 @@
     hide('mResume', !sv);
     if (sv) text('mResumeSub', sv.picks + (sv.picks === 1 ? ' pick' : ' picks') + ' in, ' + sv.players + ' players · started ' + ago(sv.at));
     text('mPlaySub', playSub());
-    text('mOptsSub', (cpuN ? cpuN + (cpuN === 1 ? ' CPU' : ' CPUs') + ' · ' + cpu[0].toUpperCase() + cpu.slice(1) : 'No CPUs') + (R.setup.hard ? ' · Hard mode' : ''));
+    text('mOptsSub', [cpuN ? cpuN + (cpuN === 1 ? ' CPU' : ' CPUs') + ' · ' + cpu[0].toUpperCase() + cpu.slice(1) : 'No CPUs'].concat(R.changed()).join(' · '));
     var played = !!(R.app && R.app.games());
     hide('hrHow', played); // they know how it works by now
     var done = R.dailyDone(todayDay());
@@ -231,6 +231,7 @@
   $('wkCard').addEventListener('click', function () { press('#weeklyTile .ghost'); });
   $('mSetup').addEventListener('click', function () { openSheet(false); });
   $('mSettings').addEventListener('click', function () { openSheet(true); });
+  $('mMore').addEventListener('click', function () { openSheet(true); });
   $('mHow').addEventListener('click', function () { press('#howBtn'); });
   $('mApp').addEventListener('click', function () { press('#installTile .ghost'); });
 
