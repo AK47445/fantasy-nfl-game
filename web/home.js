@@ -30,9 +30,8 @@
       '<button type="button" role="radio" data-sport="nfl" aria-checked="' + !NBA + '"><span aria-hidden="true">🏈</span>NFL</button>' +
       '<button type="button" role="radio" data-sport="nba" aria-checked="' + NBA + '"><span aria-hidden="true">🏀</span>NBA</button>' +
     '</div><button type="button" class="home-sound" id="mSound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>' +
-    '<section class="home-hero" aria-label="Roll a team"><div class="hr-top"><div class="hr-words"><h1>Roll a team.<br>Draft a star.</h1><p id="hrHow">Roll ' + (NBA ? 'NBA' : 'NFL') + ' teams and take one player from each. Most fantasy points wins.</p></div>' +
-      '<button type="button" class="hr-logo" id="trRoll" aria-label="Roll another team"><span class="hr-pic" id="trLogo"><span>?</span></span><i>Roll</i></button></div>' +
-      '<p class="hr-team" id="trInfo" aria-live="polite">Rolling…</p><div class="hr-list" id="trList"></div></section>' +
+    '<section class="home-hero" aria-label="Roll a team"><span class="hr-bg" id="trLogo" aria-hidden="true"></span><h1>Roll a team.<br>Draft a star.</h1><p id="hrHow">Roll ' + (NBA ? 'NBA' : 'NFL') + ' teams and take one player from each. Most fantasy points wins.</p>' +
+      '<div class="hr-list" id="trList"></div><div class="hr-foot"><p class="hr-team" id="trInfo" aria-live="polite">Rolling…</p><button type="button" class="hr-roll" id="trRoll" aria-label="Roll another team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>Roll again</button></div></section>' +
     '<div class="home-menu">' +
       '<button type="button" class="mtile main resume" id="mResume" hidden><i>' + ICON.play + '</i><span><b>Resume draft</b><small id="mResumeSub"></small></span></button>' +
       '<div class="play-card"><button type="button" class="mtile main" id="mPlay"><i>' + ICON.play + '</i><span><b>Draft your team</b><small id="mPlaySub"></small></span></button>' +
@@ -168,8 +167,8 @@
     rolling = true;
     var pick; do { pick = teamKeys[Math.floor(Math.random() * teamKeys.length)]; } while (pick === lastTeam && teamKeys.length > 1);
     lastTeam = pick;
-    var steps = still ? 0 : 14, i = 0, old = $('trList').children.length;
-    if (!old) $('trList').innerHTML = '<div class="hr-p wait"></div><div class="hr-p wait"></div><div class="hr-p wait"></div>'; else $('trList').classList.add('dim');
+    var steps = still ? 0 : 14, i = 0, back = '<div class="tc mini back"><div class="tc-in"><i>R&amp;D</i></div></div>';
+    $('trList').innerHTML = back + back + back;
     $('trLogo').classList.remove('landed');
     (function flip() {
       var t = i < steps ? teamKeys[Math.floor(Math.random() * teamKeys.length)] : pick;
@@ -178,10 +177,9 @@
       $('trLogo').classList.add('landed');
       var best = rows.filter(function (r) { return r[2] === pick && r[1] !== 'DST'; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 3);
       $('trInfo').innerHTML = '<b>' + esc(R.teamName(pick)) + '</b> Who\'s your pick?';
-      $('trList').classList.remove('dim');
       $('trList').innerHTML = best.map(function (r, k) {
-        var p = { name: r[0], position: r[1], team: r[2], points: r[3], photo: r[5] };
-        return '<div class="hr-p" style="animation-delay:' + k * 90 + 'ms">' + R.mug(p) + '<b>' + esc(r[0]) + '</b><small>' + esc(R.sl(r[1])) + ' · ' + R.fmt(r[3]) + '</small></div>';
+        var p = { name: r[0], position: r[1], team: r[2], points: r[3], photo: Array.isArray(r[5]) ? null : r[5] }; // those need a photo credit, and there's no room for one here
+        return R.card(p, 'mini deal d' + k, { pts: true });
       }).join('');
       if (R.theme && !$('lobby').hidden) R.theme(pick);
       rolling = false;

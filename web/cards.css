@@ -1,0 +1,156 @@
+/* Trading cards, and the screens built around them: the menu, the draft board, the pick card and the results.
+   Loaded after broadcast.css. Looks only. --ca is a team's bright color, --cb its dark one; cardHTML in index.html sets both.
+   Sizes inside a card are in cqw, so one set of rules draws every size of card. */
+
+.tc{--ink-on:#07130C;container-type:inline-size;position:relative;min-width:0;perspective:900px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.tc-in{position:relative;display:flex;flex-direction:column;height:100%;padding:4cqw 4cqw 0;overflow:hidden;text-align:left;color:var(--ink-on);background:linear-gradient(155deg,color-mix(in srgb,var(--ca) 72%,#fff),var(--ca) 34%,color-mix(in srgb,var(--ca) 82%,#000));clip-path:polygon(0 0,calc(100% - 13cqw) 0,100% 13cqw,100% 100%,0 100%)}
+.tc.mini,.tc.mid{aspect-ratio:5/7}
+/* the picture window */
+.tc-pic{position:relative;flex:1;min-height:0;overflow:hidden;clip-path:polygon(0 0,calc(100% - 11.5cqw) 0,100% 11.5cqw,100% 100%,0 100%);background:
+  repeating-linear-gradient(115deg,transparent 0 7cqw,color-mix(in srgb,var(--ca) 13%,transparent) 7cqw 14cqw),
+  radial-gradient(90% 75% at 50% 30%,color-mix(in srgb,var(--ca) 48%,var(--cb)),var(--cb) 78%)}
+.tc-pic .card-bg{display:none}
+.tc-pic img{position:absolute;display:block}
+.tc-pic .logo-img{left:50%;top:44%;width:96%;height:96%;object-fit:contain;transform:translate(-50%,-50%);opacity:.3;transition:opacity .4s}
+.tc-pic.def .logo-img{width:74%;top:50%;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 3cqw 5cqw rgba(0,0,0,.5))}
+.tc-pic .photo{left:50%;bottom:0;width:142%;max-width:none;transform:translateX(-50%);opacity:0;transition:opacity .35s;filter:drop-shadow(0 0 5cqw rgba(0,0,0,.45))}
+.tc-pic.has .photo{opacity:1}
+.tc.framed .tc-pic .photo{left:0;width:100%;height:100%;transform:none;object-fit:cover;object-position:50% 15%;filter:none}
+.tc-pic .ini{position:absolute;inset:0;display:grid;place-items:center;font:italic 900 44cqw/1 Archivo,sans-serif;letter-spacing:-.04em;color:#fff;text-shadow:0 1.5cqw 0 rgba(0,0,0,.35)}
+.tc-pic.has .ini,.tc-pic.def .ini{display:none}
+.tc .pos{position:absolute;left:0;top:7cqw;width:auto;min-width:22cqw;padding:1.6cqw 4cqw 1.6cqw 4cqw;border-radius:0;font:italic 900 11.5cqw/1 Archivo,sans-serif;text-align:center;box-shadow:0 1cqw 3cqw rgba(0,0,0,.35)}
+.tc-name{display:flex;flex-direction:column;justify-content:center;min-height:27cqw;padding:2cqw 1cqw 3cqw;font:italic 900 15.5cqw/.92 Archivo,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.tc-name small{overflow:hidden;text-overflow:ellipsis;font:700 9.5cqw/1.15 Archivo,sans-serif;text-transform:none;opacity:.82}
+.tc.long .tc-name{font-size:11.5cqw}
+.tc-pts{position:absolute;right:4cqw;bottom:27cqw;padding:1.6cqw 3.5cqw;background:rgba(5,9,11,.88);color:#fff;font:italic 900 13.5cqw/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;clip-path:polygon(3cqw 0,100% 0,100% 100%,0 100%)}
+.tc.mid .tc-name{min-height:21cqw;font-size:14cqw}.tc.mid .tc-name small{font-size:7.5cqw}.tc.mid .tc-pts{bottom:21cqw}.tc.mid.long .tc-name{font-size:11cqw}
+.tc.mid .pos{font-size:9cqw;min-width:18cqw}
+/* light runs across the card once, as it's dealt */
+.tc.deal .tc-in,.tc.foil .tc-in{animation:deal .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+.tc.deal .tc-in::after,.tc.foil .tc-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.1) 55%,transparent 62%);transform:translateX(-110%);animation:shine .9s .4s ease-out}
+.tc.d1 .tc-in{animation-delay:.09s}.tc.d2 .tc-in{animation-delay:.18s}.tc.d1 .tc-in::after{animation-delay:.52s}.tc.d2 .tc-in::after{animation-delay:.64s}
+@keyframes deal{from{opacity:0;transform:rotateY(-88deg) scale(.92)}}
+@keyframes shine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+/* the back, while a team is rolling */
+.tc.back{--ca:var(--turf)}
+.tc.back .tc-in{padding:4cqw}
+.tc.back i{flex:1;display:grid;place-items:center;font:italic 900 34cqw/1 Archivo,sans-serif;color:var(--turf);background:repeating-linear-gradient(115deg,transparent 0 7cqw,rgba(255,255,255,.05) 7cqw 14cqw),var(--bg);clip-path:polygon(0 0,calc(100% - 11.5cqw) 0,100% 11.5cqw,100% 100%,0 100%)}
+
+/* ---------- menu ---------- */
+.home-hero{position:relative;isolation:isolate;margin:0 -16px;padding:20px 16px 16px;border-radius:0;box-shadow:none;overflow-x:clip;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--turf) 26%,transparent) 45%,transparent)}
+.hr-bg{position:absolute;z-index:-1;right:-70px;top:-46px;width:330px;height:330px;opacity:.34;transform:rotate(-8deg)}
+.hr-bg img{width:100%;height:100%;object-fit:contain}
+.hr-bg.landed img{animation:trLand .35s cubic-bezier(.2,1.6,.4,1)}
+.home-hero h1{font-size:clamp(44px,13.4vw,66px)!important;line-height:.86!important;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.home-hero #hrHow{margin:12px 0 0;max-width:20em;font-size:16px;color:var(--ink)}
+.hr-list{display:flex;justify-content:center;align-items:center;gap:0;margin:16px 0 0;min-height:0;padding:8px 0 10px}
+.hr-list .tc{flex:none;width:min(31%,170px)}
+.hr-list .tc:nth-child(1){order:2;z-index:2;width:min(39%,212px)}
+.hr-list .tc:nth-child(2){order:1;margin-right:-1%;transform:rotate(-7deg) translateY(7%)}
+.hr-list .tc:nth-child(3){order:3;margin-left:-1%;transform:rotate(7deg) translateY(7%)}
+.hr-list .tc:nth-child(2) .tc-pts{right:auto;left:4cqw;clip-path:polygon(0 0,100% 0,calc(100% - 3cqw) 100%,0 100%)}.hr-list .tc:nth-child(3) .tc-name{text-align:right} /* nothing hides under the middle card */
+.hr-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.home-hero .hr-team{margin:0!important;min-width:0;font-size:15px!important;color:var(--ink)}
+.home-hero .hr-team b{display:block;font-size:23px;line-height:1;margin:0 0 3px}
+.hr-roll{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border:0;border-radius:3px;background:rgba(5,9,11,.55);color:var(--ink);font:800 16px Archivo,sans-serif;letter-spacing:.03em;cursor:pointer;touch-action:manipulation}
+.hr-roll svg{width:19px;height:19px;fill:none;stroke:var(--turf);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hr-roll:hover{background:rgba(5,9,11,.8)}.hr-roll:active svg{transform:rotate(90deg)}
+
+.home-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-menu>*{grid-column:1/-1;min-width:0}
+.home-menu>#mDaily,.home-menu>#mTheme{grid-column:auto}
+.home .mtile:not(.main){box-shadow:var(--shadow)}
+.home .fcard .mtile:not(.main){box-shadow:none}
+.mtile.main{min-height:92px}.mtile.main b{font-size:clamp(33px,9.6vw,42px);line-height:.95}
+.mtile.main i{background:none;width:44px}.mtile.main i svg{width:44px;height:44px}
+/* today's two games side by side, like a pair of posters */
+#mDaily,#mTheme{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:196px;padding:14px;overflow:hidden;isolation:isolate}
+#mDaily{background:linear-gradient(165deg,#F2B632,#C47A08);color:#1A1000}
+#mTheme{background:linear-gradient(165deg,#7D5BFF,#3E1FA8);color:#fff}
+#mDaily i,#mTheme i{width:44px;height:44px;background:none;color:inherit}
+#mDaily i svg{width:42px;height:42px}#mTheme i.emo{font-size:38px;line-height:1}
+#mDaily>span,#mTheme>span{flex:none;width:100%}
+#mDaily b,#mTheme b{padding-right:0;font-size:clamp(19px,6.2vw,26px);line-height:.95}
+#mDaily small,#mTheme small{margin-top:6px;font-size:14px;line-height:1.3;color:inherit;opacity:.92}
+#mDaily .d-meta{gap:2px 10px;font-size:14px!important;color:inherit!important}
+#mDaily em,#mTheme em{top:16px;right:12px;background:rgba(0,0,0,.82);color:#fff;box-shadow:none;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:14px}
+/* the small links: a plain row, not four more boxes */
+.home-row{gap:0;padding:6px 0;border-top:1px solid var(--line)}
+.home-row button{border:0;background:none;padding:10px 4px;font-size:14px;letter-spacing:.01em;text-transform:none}
+@media(min-width:901px){
+  .home-hero{overflow:hidden;margin:0;padding:26px 24px 20px;border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--turf) 34%,var(--bg)),color-mix(in srgb,var(--turf) 10%,var(--bg)))}
+  .home-hero h1{font-size:clamp(48px,5.4vw,76px)!important}
+  .hr-bg{width:460px;height:460px;right:-90px;top:-80px}
+}
+
+/* ---------- draft board ---------- */
+.reel{position:relative;overflow:hidden;min-height:92px;background:linear-gradient(100deg,color-mix(in srgb,var(--turf) 62%,#000) 0,color-mix(in srgb,var(--turf) 26%,var(--panel2)) 58%,var(--panel2))}
+.reel::before{content:none}
+.choosing .reel{min-height:84px;padding:8px 12px 8px 96px}
+.choosing .helmet{position:absolute;left:-22px;top:50%;width:124px;height:124px;transform:translateY(-50%) rotate(-6deg);background:none;border:0;box-shadow:none}
+.choosing .helmet img{width:100%;height:100%;object-fit:contain}
+.choosing .reel-t b{font-size:clamp(25px,7.4vw,32px);line-height:.95}
+.slot{padding:6px 2px;border:0;background:var(--panel2);box-shadow:inset 0 3px 0 var(--turf)}
+.slot b{font-size:15px}
+.slot.free{border:0;background:rgba(0,0,0,.28);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--ink) 16%,transparent)}
+.slot.free small{color:var(--ink);font-size:14px}.slot.free b{font-size:12.5px;font-weight:700}
+.slot.none{opacity:.55}
+button.slot[aria-pressed="true"] small{color:#06120B}
+.slot.sum{box-shadow:none}
+/* a cut-out of the player fills the end of the row, on the team's color */
+.pl{position:relative;gap:4px 12px;min-height:76px;padding:9px 12px 9px 100px!important;border:0;border-radius:4px;overflow:hidden}
+.pl .face{position:absolute!important;grid-area:auto!important;align-self:stretch!important;left:0;top:0;bottom:0;width:88px!important;height:auto!important}
+.pl .face .mug{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:radial-gradient(90% 90% at 50% 25%,color-mix(in srgb,var(--ca) 52%,var(--cb)),var(--cb) 85%)!important;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.pl .face .card-bg{display:none}
+.pl .face .mug .photo{inset:auto;left:50%;bottom:0;width:112px;max-width:none;height:auto;transform:translateX(-53%);object-fit:contain}
+.pl .face .mug.framed .photo{left:0;width:100%;height:100%;transform:none;object-fit:cover}
+.pl .face .mug .ini{font-size:28px;color:#fff}
+.pl .face .pos{left:0!important;bottom:auto!important;top:0;border-radius:0;font-size:13px!important;box-shadow:none!important}
+.pl .nm b{font-size:19px;line-height:1.05;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:360px){.pl{padding-left:84px!important}.pl .face{width:74px!important}}
+.pl .line{margin-left:0!important}
+.pl.look{box-shadow:inset 0 0 0 2px var(--turf)}
+.pl .pts{font-size:23px}
+.slotbtns button{border-radius:3px}
+@media(max-width:560px){.pl{grid-template-columns:minmax(0,1fr) auto auto!important}.pl .nm b{grid-area:1/1/2/3!important}.pl .pts{grid-area:1/3!important}.pl .nm small{grid-area:2/1!important}.pl .slotbtns{grid-area:2/2/3/4!important}.pl .best{grid-column:1/-1!important}}
+.reroll{border:0!important;border-radius:3px!important;background:var(--panel2)!important;color:var(--ink)!important}
+
+/* ---------- pick card ---------- */
+.pickbox:not(.fast) .panel{padding-top:10px;background:none;box-shadow:none;animation:none;overflow-x:hidden}
+.pickbox .eyebrow{display:block;font:italic 900 24px/1.05 Archivo,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.tc.big{width:min(280px,72vw,34svh);margin:12px auto 0}
+.tc.big .tc-in{height:auto;padding-bottom:3cqw}
+.tc.big .tc-pic{flex:none;height:72cqw}.tc.big .tc-pic .photo{width:112%}
+.tc.big .pos{font-size:9cqw;min-width:18cqw}
+.pickbox .tc.big h2{margin:3.5cqw 1cqw 0;font:italic 900 15cqw/.88 Archivo,sans-serif;color:inherit;white-space:nowrap;overflow:hidden}
+.pickbox .tc.big.long h2{font-size:11.6cqw}
+.pickbox .tc.big h2 small{display:block;overflow:hidden;text-overflow:ellipsis;font:700 7.6cqw/1.15 Archivo,sans-serif;font-style:normal;text-transform:none;color:inherit;opacity:.85}
+.tc.big .pick-team{justify-content:flex-start;margin:1.5cqw 1cqw 0;font-size:5.6cqw;line-height:1.2;color:inherit}
+.tc.big .pick-pts{display:flex;align-items:baseline;gap:2cqw;margin:2cqw 1cqw 0;padding-top:2cqw;border-top:1px solid rgba(0,0,0,.25);font-size:5.6cqw;color:inherit}
+.tc.big .pick-pts b{display:inline;font:italic 900 15cqw/1 Archivo,sans-serif;color:inherit}
+.tc.big .pick-line{margin:1cqw 1cqw 0;padding:0;background:none;border:0;font-size:5.2cqw;line-height:1.25;color:inherit;text-align:left}
+.pick-more{margin-top:14px;padding:12px 14px 14px;border-radius:6px;background:var(--panel)}
+.pick-more>:first-child{margin-top:0!important}
+@media(max-width:560px){.pickbox:not(.fast) .panel{padding:8px 0 0;max-height:calc(100svh - 84px)}.pickbox:not(.fast) .btn{margin-top:10px;clip-path:none;border-radius:4px}}
+
+/* ---------- results ---------- */
+.winner{background:linear-gradient(180deg,color-mix(in srgb,var(--turf) 34%,var(--panel)),var(--panel) 62%)}
+.star{width:min(230px,58vw)}.stars.tie .star{width:min(200px,38vw)}
+.star figcaption{margin-top:14px;padding:0;border:0}
+.star figcaption b{display:none} /* the card says the name */
+.hand-box{margin:22px -24px 0;text-align:left}
+.hand-box h3{margin:0 0 4px;padding:0 24px;font:italic 900 22px Archivo,sans-serif}
+.hand{display:flex;gap:10px;overflow-x:auto;padding:6px 24px 20px;scroll-snap-type:x proximity;scroll-padding:24px;scrollbar-width:none;overscroll-behavior-x:contain}
+.hand::-webkit-scrollbar{display:none}
+.hand .tc{flex:none;width:118px;scroll-snap-align:start}
+.hand:focus-visible{outline:2px solid var(--turf);outline-offset:-2px}
+
+@media(prefers-reduced-motion:reduce){.tc .tc-in,.tc .tc-in::after,.hr-bg img{animation:none!important}}
+.pl .face .mug.has .ini{display:none}
+.choosing .helmet{width:112px;height:112px;left:-20px}
+.rs.empty,button.rs{border:0!important;border-radius:3px;background:rgba(0,0,0,.26);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+.peek span.free{border-style:solid;border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.tc.xl.long .tc-name,.tc.mid.xl.long .tc-name{font-size:8.4cqw}.pickbox .tc.big.xl h2{font-size:8.4cqw}
+.tc.xl .tc-name small{font-size:8.4cqw}.pickbox .tc.big.xl h2 small,.tc.mid.xl .tc-name small{font-size:7.5cqw}
+.star figcaption .eyebrow{display:block}
+.tc small{color:inherit!important}.tc-pic .ini{z-index:1}.tc-pic .photo{z-index:2}
