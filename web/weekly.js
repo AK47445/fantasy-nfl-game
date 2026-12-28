@@ -16,7 +16,7 @@
   var API = 'https://site.api.espn.com/apis/site/v2/sports/' + (NBA ? 'basketball/nba/' : 'football/nfl/');
   var ABBR = NBA ? {} : { LAR: 'LA', WSH: 'WAS' }; // ESPN's team codes that differ from ours
   var LKEY = RND_KEY('rnd-weekly-v1'), SEEN = RND_KEY('rnd-weekly-seen'); // seen: the last week whose results you've opened
-  var week = null, lobbySetup = null, timer = null, drafted = false; // drafted: the results on screen are a weekly draft's
+  var week = null, lobbySetup = null, timer = null;
 
   function ours(a) { return ABBR[a] || a; }
   function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -152,25 +152,35 @@
       })
     };
     saveLeague(league);
-    drafted = true;
-    $('againBtn').innerHTML = 'Your team<small>' + esc(league.label) + ', live</small>';
-    $('lobbyBtn').textContent = 'Main menu';
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
-    var bar = document.createElement('div');
-    bar.className = 'sharebar';
-    bar.innerHTML = '<p>This is your team for <b>' + esc(league.label) + '</b>. The numbers above are season averages. The real score comes from this week\'s games. Come back to Weekly league any time to see how it\'s doing.</p><div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button></div>';
-    $('winner').appendChild(bar);
-    $('wkFollow').addEventListener('click', function () { openLive(); });
+    showLocked(league, st[0].participant.roster.slots);
   };
-
-  var prevStart = H.start;
-  H.start = function (G) { if (prevStart) prevStart(G); drafted = false; };
-  // There's no rematch after a weekly draft: that button opens your team.
-  document.addEventListener('click', function (e) {
-    if (!drafted || $('results').hidden || !e.target.closest('#againBtn')) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    startWeekly();
-  }, true);
+  // The end of a weekly draft: nobody has scored yet, so there's no total, grade or winner. It says when each of your players plays, first one first.
+  function showLocked(l, picks) {
+    var list = l.teams[0].slots.map(function (s) { return { s: s, g: gameFor(s, week), p: picks[s[0]] }; });
+    list.sort(function (a, b) { return (a.g ? Date.parse(a.g.date) : Infinity) - (b.g ? Date.parse(b.g.date) : Infinity) || 0; }); // Infinity - Infinity isn't a number
+    var next = list[0], same = next.g ? list.filter(function (x) { return x.g && x.g.date === next.g.date; }).length - 1 : 0;
+    clearInterval(timer); view = null;
+    R.theme(null); R.show('weekly');
+    $('weekly').innerHTML = '<div class="wk-hero"><span class="wk-when">' + esc(l.label) + '</span><h1>Your team is locked in</h1><p>Everyone starts at 0. Your points come from their real games.</p>' +
+      (next.g ? '<div class="wk-first"><small>First to play</small><b>' + esc(kickoff(next.g)) + '</b><span>' + esc(next.p.position === 'DST' ? R.teamName(next.s[3]) : next.s[1]) + (same ? ' and ' + same + ' more' : '') + '</span></div>' : '') +
+      '<div id="wkAsk"></div><div class="again"><button class="wk-b main" type="button" id="wkFollow">Follow live scores</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div>' +
+      '<section class="wk-team"><div class="wk-sec"><h2>When they play</h2></div><div class="wk-cards">' + list.map(function (x, k) {
+        return '<div class="wk-card" style="--d:' + k + '">' + R.card({ name: x.s[1], position: x.s[2], team: x.s[3], photo: x.s[4] }, 'mini deal') + '<b>' + (x.g ? esc(kickoff(x.g)) : 'No game') + '</b><small>' + (x.g ? 'vs ' + x.g.teams.filter(function (t) { return t !== x.s[3]; })[0] + '<br>' : '') + 'Averages ' + fmt(x.p.points) + '</small></div>';
+      }).join('') + '</div></section>';
+    $('wkFollow').addEventListener('click', function () { openLive(l); });
+    $('wkBack').addEventListener('click', function () { R.show('lobby'); R.renderLobby(); });
+    askNote();
+    if (window.FNG_MUSIC) window.FNG_MUSIC.play('win');
+    R.confetti();
+  }
+  function kickoff(g) { return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
+  // Joining the leaderboard late leaves out the players who have already played, so it's worth saying now.
+  function askNote() {
+    var el = $('wkAsk'); if (!el) return;
+    var sign = !A.signedIn(), html = sign || !A.name() ? '<p class="wk-late">' + (sign ? 'Sign in' : 'Pick a player name') + ' before your first game, so your whole team counts on the leaderboard.</p><button class="wk-b" type="button" data-wk="' + (sign ? 'sign">Sign in' : 'name">Pick a name') + '</button>' : '';
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
 
   /* ---------- saved leagues (this device, and the account when signed in) ---------- */
   function leagues() { try { return (JSON.parse(localStorage.getItem(LKEY)) || []).map(peopleOnly).filter(Boolean); } catch (e) { return []; } }
@@ -223,7 +233,7 @@
     }).catch(function () {}).then(function () { known = true; takeDare(); });
   });
 
-  function refresh() { renderTile(); if (!$('weekly').hidden && view) draw(view); }
+  function refresh() { renderTile(); askNote(); if (!$('weekly').hidden && view) draw(view); }
   A.named.push(refresh);
 
   /* ---------- live scoring ---------- */
@@ -302,7 +312,7 @@
   }
   function when(g) {
     if (!g) return 'No game this week';
-    if (g.state === 'pre') return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    if (g.state === 'pre') return kickoff(g);
     var s = g.teams.map(function (t) { return t + ' ' + g.score[t]; }).join(' · ');
     return (g.off ? 'Postponed · ' : g.state === 'post' ? 'Final · ' : g.detail + ' · ') + s;
   }

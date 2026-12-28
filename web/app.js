@@ -343,36 +343,34 @@
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
     var G = R.G, who = me(G), row = who && st.filter(function (r) { return r.participant === who; })[0];
-    if (!row) return;
+    if (!row || R.setup.weekly) return; // a weekly team has no score yet
     var rev = G.review(who), share = Math.floor(rev.share * 100);
-    if (!R.setup.weekly) {
-      stats.games++;
-      if (G.participants.length > 1 && row.place === 1 && !st.tie) stats.wins++;
-      stats.best = Math.max(stats.best, row.points);
-      if (!stats.top || row.points > stats.top.points) stats.top = { points: row.points, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
-      stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
-      stats.bestGrade = better(stats.bestGrade, rev.grade);
-      if (firstDaily) {
-        var d = stats.daily, day = R.setup.daily.day;
-        d.played++; d.streak = d.last === dayBefore(day) ? d.streak + 1 : 1; d.last = day;
-        d.bestStreak = Math.max(d.bestStreak, d.streak); d.best = Math.max(d.best, row.points);
-        submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
-      }
-      if (R.setup.theme) (stats.themes = stats.themes || {})[new Date(R.setup.theme + 'T12:00:00Z').getUTCDay()] = 1;
-      saveStats();
-      var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
-      fresh = []; badge('first'); backfill();
-      if (rev.grade === 'S') badge('s');
-      if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
-      if (won && R.setup.hard) badge('hardmode');
-      if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
-      P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,
-        beat: !!R.setup.beat && !(user && user.uid === R.setup.beat.uid), stole: G.log.some(function (e) { return e.participant === who && e.stole; }) }).forEach(badge);
-      if (fresh.length) {
-        var b = document.createElement('div'); b.className = 'new-badges';
-        b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + gifts(x[0]) + '</small></span></p>'; }).join('');
-        $('winner').appendChild(b);
-      }
+    stats.games++;
+    if (G.participants.length > 1 && row.place === 1 && !st.tie) stats.wins++;
+    stats.best = Math.max(stats.best, row.points);
+    if (!stats.top || row.points > stats.top.points) stats.top = { points: row.points, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
+    stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
+    stats.bestGrade = better(stats.bestGrade, rev.grade);
+    if (firstDaily) {
+      var d = stats.daily, day = R.setup.daily.day;
+      d.played++; d.streak = d.last === dayBefore(day) ? d.streak + 1 : 1; d.last = day;
+      d.bestStreak = Math.max(d.bestStreak, d.streak); d.best = Math.max(d.best, row.points);
+      submitScore({ day: day, points: row.points, grade: rev.grade, share: share });
+    }
+    if (R.setup.theme) (stats.themes = stats.themes || {})[new Date(R.setup.theme + 'T12:00:00Z').getUTCDay()] = 1;
+    saveStats();
+    var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
+    fresh = []; badge('first'); backfill();
+    if (rev.grade === 'S') badge('s');
+    if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
+    if (won && R.setup.hard) badge('hardmode');
+    if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
+    P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,
+      beat: !!R.setup.beat && !(user && user.uid === R.setup.beat.uid), stole: G.log.some(function (e) { return e.participant === who && e.stole; }) }).forEach(badge);
+    if (fresh.length) {
+      var b = document.createElement('div'); b.className = 'new-badges';
+      b.innerHTML = BADGES.filter(function (x) { return fresh.indexOf(x[0]) >= 0; }).map(function (x) { return '<p><i aria-hidden="true">' + x[1] + '</i><span><small>New badge</small><b>' + x[2] + '</b><small>New title: ' + P.TITLES[x[0]] + gifts(x[0]) + '</small></span></p>'; }).join('');
+      $('winner').appendChild(b);
     }
     addShareBar(G, who, row, rev, share, st);
   };
@@ -392,7 +390,7 @@
       : 'Roll & Draft ' + (NBA ? '🏀 ' : '') + '· ' + fmt(row.points) + ' pts, ' + rev.grade + ' grade' + (R.setup.hard ? ' on hard mode' : '') + (won ? ', and I won' : '') + '\n' + squares(G, who) + '\n' + link();
     var bar = document.createElement('div');
     bar.className = 'sharebar';
-    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again">' + (!daily && !R.setup.weekly && R.beat ? '<button class="btn" type="button" data-beat="send">Challenge a friend</button><button class="ghost"' : '<button class="btn"') + ' type="button" id="shareText">Share result</button>' + (R.clip ? '<button class="ghost" type="button" id="clipBtn">Make a clip</button>' : '') + '<button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
+    bar.innerHTML = '<pre aria-label="Your result">' + esc(text) + '</pre><div class="again">' + (!daily && R.beat ? '<button class="btn" type="button" data-beat="send">Challenge a friend</button><button class="ghost"' : '<button class="btn"') + ' type="button" id="shareText">Share result</button>' + (R.clip ? '<button class="ghost" type="button" id="clipBtn">Make a clip</button>' : '') + '<button class="ghost" type="button" data-share="' + who.id + '">Team picture</button>' + (daily ? '<button class="ghost" type="button" id="shareBoard">Leaderboard</button>' : '') + '</div>';
     $('winner').appendChild(bar);
     $('shareText').addEventListener('click', function () {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }

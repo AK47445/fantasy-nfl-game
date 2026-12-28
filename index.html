@@ -465,7 +465,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <link rel="stylesheet" href="web/broadcast.css?v=52">
-<link rel="stylesheet" href="web/cards.css?v=6">
+<link rel="stylesheet" href="web/cards.css?v=7">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -883,7 +883,7 @@ try{
     stopClock();$('rerollBtn').hidden=true;$('turnBox').hidden=true; // an online draft can be rebuilt in the middle of a turn
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
-    weekOf=setup.weekly&&setup.weekly.label;unleave();
+    unleave();
     G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:1});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
@@ -891,7 +891,7 @@ try{
     if(!calm())flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
   }
   // Leave: the first tap asks, the second goes. A draft on this phone waits on the main menu under Resume draft.
-  var leaveTimer,weekOf=null; // weekOf: the week a weekly draft was for. weekly.js puts the normal settings back when it ends
+  var leaveTimer;
   function unleave(){clearTimeout(leaveTimer);$('leaveBtn').textContent='Leave';$('leaveBtn').classList.remove('sure');}
   $('leaveBtn').addEventListener('click',function(){
     var b=$('leaveBtn'),live=window.RND.isOnline&&window.RND.isOnline();
@@ -1440,6 +1440,7 @@ try{
     return t?'<div class="whatif"><i aria-hidden="true">🤔</i><p><b class="wi-t">What if…</b>'+t+'</p></div>':'';
   }
   function finish(){
+    if(setup.weekly){hook('finish',G.standings());return;} // weekly.js has its own ending: these numbers are averages, not a score
     var st=G.standings(),top=st.filter(function(r){return r.place===1;});
     var humans=G.participants.filter(function(p){return !p.isAi;});
     // You: the one person playing on this phone. Null when people share it.
@@ -1451,7 +1452,7 @@ try{
     var line=setup.daily?dailyNote(top[0]):st.tie?'points each for '+new Intl.ListFormat('en').format(top.map(function(r){return called(r.participant);}))
       :st.length<2?'points':mine&&!youWon?(mine.place===2?'points. You lost by <b>'+fmt(top[0].points-mine.points)+'</b>':'points. You finished <b>'+nth(mine.place)+'</b>, '+fmt(top[0].points-mine.points)+' behind')
       :'points, won by <b>'+fmt(gap)+'</b> over '+called(st[1].participant);
-    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':weekOf&&st.length<2?weekOf+' team':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>'+handHTML(you||top[0].participant,you)+whatIfHTML(st,you,called);
+    $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>'+handHTML(you||top[0].participant,you)+whatIfHTML(st,you,called);
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('againBtn').innerHTML=setup.beat?'Try again<small>First score counts</small>':setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
@@ -1542,7 +1543,7 @@ try{
     var st=G.standings(),row=st.filter(function(r){return r.participant.id===id;})[0],p=row.participant,r=G.review(p),t=TEAMS[r.best.team];
     var name=/^you$/i.test(p.name.trim())?'My team':p.name,tied=st.filter(function(x){return x.place===row.place;}).length>1;
     showPic({name:name,grade:r.grade,points:fmt(row.points),place:setup.daily||st.length<2?Math.floor(r.share*100)+'% of the best possible':(tied?'Tied for ':'')+nth(row.place)+' of '+st.length,colors:F.teamTheme(t[3],t[4]),
-      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):setup.theme&&window.RND.themes?window.RND.themes.name(setup.theme):weekOf?'Weekly league, '+weekOf:(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
+      season:setup.daily?'Daily challenge, '+dayText(setup.daily.day):setup.theme&&window.RND.themes?window.RND.themes.name(setup.theme):(setup.mode==='now'?window.FNG_DATA.season+' season':setup.mode==='all'?'All time':years)+(setup.game==='classic'?'':' · '+GAMES[setup.game][0])+(setup.hard?' · Hard mode':''),
       rows:F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return {slot:sl(s),name:full(pl),logo:LOGOS[pl.team],points:fmt(pl.points),best:pl===r.best};})
     },name+': draft grade '+r.grade+', '+fmt(row.points)+' points');
   }
@@ -1640,10 +1641,10 @@ try{
 </script>
 <script>RND_LOAD('lines',true);</script>
 <script src="web/profile.js?v=2"></script>
-<script src="web/app.js?v=21"></script>
+<script src="web/app.js?v=22"></script>
 <script src="web/resume.js?v=6"></script>
 <script src="web/online.js?v=18"></script>
-<script src="web/weekly.js?v=16"></script>
+<script src="web/weekly.js?v=17"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>
 <script src="web/home.js?v=16"></script>
