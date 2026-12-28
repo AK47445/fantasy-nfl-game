@@ -764,6 +764,7 @@ try{
   if(!GAMES[setup.game])setup.game='classic';
   // Hard mode: no stats of any kind until the draft is over (points, games played, stat lines, hints, what the CPU was thinking).
   function pts(){return setup.pts&&!setup.hard;}
+  function sums(){return pts()&&!setup.weekly;} // weekly numbers are averages a game, so they aren't added up
   // How much you see while drafting, easiest first: name, what's under it, what it does.
   var HELP={
     hint:['Hints','Best picks marked','You see points, and the best player for each open spot is marked.'],
@@ -917,7 +918,7 @@ try{
   $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view=b.getAttribute('data-v');renderTabs();renderRoster();});
   function renderRoster(){
     var p=G.participants.filter(function(x){return x.id===view;})[0]||G.participants[0];
-    $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(pts()?fmt(p.roster.totalPoints()):'?')+'</span>';
+    $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(sums()?fmt(p.roster.totalPoints()):setup.weekly?NSLOT-p.roster.openSlots().length+' of '+NSLOT:'?')+'</span>';
     $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
       if(!pl&&pickable(p)){var fit=anyFit(s);return '<button type="button" class="rs empty" '+filterAttrs(s,fit)+'><span class="sl">'+sl(s)+'</span><span class="who">'+(fit?'Open':'Nobody fits')+'</span><span class="p">'+(fit?'Show':'')+'</span></button>';}
       return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(full(pl))+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&pts()?fmt(pl.points):'')+'</span></div>';}).join('');
@@ -936,13 +937,13 @@ try{
       if(!pl&&pickable(p)){var fit=anyFit(s);
         return '<button type="button" class="slot free'+(fit?'':' none')+'" '+filterAttrs(s,fit)+'><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
       return '<div class="slot'+(pl?'':' free')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?'Open':pts()?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
-      '<div class="slot sum"><small>'+(pts()?'Total':'Filled')+'</small><b>'+(pts()?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
+      '<div class="slot sum"><small>'+(sums()?'Total':'Filled')+'</small><b>'+(sums()?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
   }
   // A small roster for the turn and roll screens and the pick card. now is the spot that was just filled.
   function peekHTML(p,now){
     return '<div class="peek">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<span class="'+(pl?'':'free')+(s===now?' now':'')+'"><small>'+sl(s)+'</small><b>'+(!pl?'–':pts()?fmt(pl.points):'✓')+'</b></span>';}).join('')+'</div>';
   }
-  function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of '+NSLOT+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(pts()?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
+  function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of '+NSLOT+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(sums()?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
   function fits(player,slot){return F.ELIGIBLE_SLOTS[player.position].indexOf(slot)>=0;}
   function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
   // The strip on a phone, the roster card on a wider screen.
@@ -1004,7 +1005,7 @@ try{
       box.classList.toggle('fast',fast);box.firstElementChild.innerHTML=fast?fastHTML(e,p):pickHTML(e,p);box.firstElementChild.insertAdjacentHTML('beforeend','<button class="btn" type="button">Continue</button>'+(hands||!ai||G.isComplete()?'':'<button class="ghost" type="button" id="skipDraft">Skip to results</button>'));box.classList.toggle('stay',stay);box.hidden=false;
       box.querySelectorAll('.photo').forEach(function(i){i.addEventListener('load',function(){i.parentNode.classList.add('has');});});
       if(stay)box.querySelector('.btn').focus({preventScroll:true});
-      if(!fast&&pts())countUp(box.querySelector('.pick-tot b'),e.participant.roster.totalPoints()-p.points,p.points);
+      if(!fast&&sums())countUp(box.querySelector('.pick-tot b'),e.participant.roster.totalPoints()-p.points,p.points);
     });
     // A card that failed to show can't be clicked.
     if(!stay||box.hidden)timer=setTimeout(end,ai?2000:4500);
@@ -1035,7 +1036,7 @@ try{
   function pickHTML(e,p){
     var after=e.participant.roster.totalPoints();
     return '<span class="eyebrow'+(e.stole?' stole':'')+'">'+esc(e.participant.name)+(e.stole?' 🥷 stole from '+esc(e.stole.name):' drafted')+'</span>'+cardHTML(p,'big deal',{big:true,extra:'<div class="pick-team">'+esc(teamName(p.team))+'</div><div class="pick-pts">'+(pts()?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'})+'<div class="pick-more">'+
-      (pts()?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>'+nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
+      (sums()?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>':'')+(pts()?nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
       '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
       '<div class="credits">'+creditsHTML([p])+'</div></div>';
   }
