@@ -36,5 +36,41 @@ const at = (iso) => new Date(iso), who = (x) => ({ tz: 'America/New_York', nfl: 
   await ok('both sports, one message', () => { const d = due(who({ nba: { last: '2026-12-24', streak: 9 } }), at('2026-12-26T03:30:00Z')); assert(/9 day/.test(d.message.title) && /NBA and NFL/.test(d.message.body)); });
   await ok('their own time zone', () => assert(due(who({ tz: 'Asia/Tokyo' }), at('2026-12-25T13:00:00Z'))));
   await ok('bad time zone', () => assert.equal(due(who({ tz: 'Mars/One' }), at('2026-12-26T03:00:00Z')), null));
+
+  // The whole trip, against a pretend database and push service: who gets one, that it opens on their phone, and that it's marked sent first.
+  const push = require('../../api/push.js'), remind = require('../../api/remind.js'), json = (o, status) => new Response(JSON.stringify(o), { status: status || 200 });
+  const val = (v) => typeof v === 'string' ? { stringValue: v } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(v) } : { mapValue: { fields: put(v) } };
+  function put(o) { return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, val(v)])); }
+  async function run(handler, req, docs) {
+    const real = global.fetch, log = [], buzz = [], out = {};
+    global.fetch = async (url, o) => {
+      const u = new URL(url), at = u.pathname.split('/documents/')[1];
+      if (u.hostname === 'fcm.googleapis.com') { log.push('buzz'); buzz.push(JSON.parse(open(o.body))); return new Response('', { status: 201 }); }
+      if (u.hostname === 'identitytoolkit.googleapis.com') { log.push(u.pathname.split(':')[1]); return json({ idToken: 't', localId: 'robot1' }); }
+      if (o.method === 'PATCH') { log.push('save ' + at); return json({}); }
+      if (o.method === 'DELETE') { log.push('delete ' + at); return json({}); }
+      if (at === 'reminders') return json({ documents: Object.keys(docs).filter((k) => k.startsWith('reminders/')).map((k) => ({ name: 'x/' + k, updateTime: 'now', fields: put(docs[k]) })) });
+      return docs[at] ? json({ fields: put(docs[at]) }) : json({}, 404);
+    };
+    const res = { setHeader() {}, status(c) { out.status = c; return res; }, json(b) { out.body = b; return res; } };
+    try { await handler(req, res); } finally { global.fetch = real; }
+    return { ...out, log, buzz };
+  }
+  const phone = (x) => ({ subs: { a: { ...sub, inv: false, day: false, ...x } } });
+  await ok('the hourly job reminds the right phone', async () => {
+    const h = new Date().getUTCHours(), off = h >= 10 ? 22 - h : -(h + 2); // hours ahead of UTC where it's 10-something PM right now
+    const tz = 'Etc/GMT' + (off > 0 ? '-' + off : off < 0 ? '+' + -off : '');
+    const here = (back) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(Date.now() - back * 864e5)), due2 = { tz, nfl: { last: here(1), streak: 4 } };
+    const r = await run(remind, {}, { 'reminders/ann': due2, 'push/ann': phone({ day: true }), 'reminders/bob': due2, 'push/bob': phone({ inv: true }), 'reminders/cy': { tz, nfl: { last: here(0), streak: 5 } }, 'push/cy': phone({ day: true }) });
+    assert.equal(r.status, 200); assert.deepEqual(r.body, { sent: 1 }); assert.equal(r.buzz.length, 1); assert(/4 day streak/.test(r.buzz[0].title));
+    assert(r.log.indexOf('save reminders/ann') < r.log.indexOf('buzz')); assert(!r.log.includes('save reminders/cy'));
+    assert(r.log.includes('delete robots/robot1') && r.log.at(-1) === 'delete'); // it cleans up after itself
+  });
+  await ok('an invite buzzes the friend, and only for a real one', async () => {
+    const req = { method: 'POST', headers: { authorization: 'Bearer a.' + Buffer.from('{"user_id":"annannann"}').toString('base64url') + '.c' }, body: { to: 'bobbobbob' } };
+    const docs = { 'invites/annannann_bobbobbob': { room: 'ABCD', sport: 'nba', hard: false, at: new Date().toISOString() }, 'profiles/annannann': { username: 'ann' }, 'push/bobbobbob': phone({ inv: true }) };
+    assert.equal((await run(push, req, {})).status, 409);
+    const r = await run(push, req, docs); assert.deepEqual(r.body, { sent: 1 }); assert.equal(r.buzz[0].title, '@ann invited you to draft'); assert.equal(r.buzz[0].url, '?sport=nba&invite=annannann');
+  });
   console.log(n + ' passed');
 })();
