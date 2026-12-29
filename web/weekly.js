@@ -200,9 +200,14 @@
       clearTimeout(next);
       var total = me.roster.totalPoints(), p = steal.player;
       R.theme(p.team);
-      box.innerHTML = '<div class="wk-hero lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="wk-big"><span>Projected points</span><b id="lkSum"></b></div><p>Your players\' averages added up. The real points come from their games.</p>' +
-        '<h2>Best pick</h2>' + R.card(p, 'mid foil', { pts: true }) + '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? '. That\'s ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '.</p>' +
-        '<div class="again"><button class="wk-b main" type="button" id="wkFollow">Follow live scores</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
+      // The best pick in the middle and everyone else circling it. --k is where on the circle a card starts, from 0 to 1.
+      var rest = list.filter(function (x) { return x.p !== p; }).reverse();
+      function button(x, i) { return '<button type="button" data-card="' + i + '" aria-label="' + esc(x.position === 'DST' ? R.teamName(x.team) : x.name) + ', open the card">' + R.card(x, 'mini', { pts: true }) + '</button>'; }
+      box.innerHTML = '<div class="lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="lk-sum"><small>Projected points</small><b id="lkSum"></b></div><p>Averages added up. The real points come from their games.</p>' +
+        '<div class="orb" id="orb"><div class="orb-mid">' + button(p, 0) + '<span>Best pick</span></div>' + rest.map(function (x, i) { return '<div class="ox" style="--k:' + (i / rest.length).toFixed(4) + ';--i:' + i + '"><div class="oy">' + button(x.p, i + 1) + '</div></div>'; }).join('') + '</div>' +
+        '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? ', ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '. Tap any card to play with it.</p>' +
+        '<div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button><button class="ghost" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
+      $('orb').addEventListener('click', function (e) { var c = e.target.closest('[data-card]'); if (c) R.playCard(+c.dataset.card ? rest[c.dataset.card - 1].p : p, c); });
       climb($('lkSum'), 0, total);
       $('wkFollow').addEventListener('click', function () { if (sample) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
       $('wkBack').addEventListener('click', function () { R.theme(null); R.show('lobby'); R.renderLobby(); });

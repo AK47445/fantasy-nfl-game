@@ -93,9 +93,9 @@
 .wk-p.free{color:#00170D;background:rgba(0,23,13,.13)}
 .wk-p.sum{justify-content:center;gap:4px;background:#00170D}.wk-p.sum em{font-size:clamp(18px,5.6vw,30px);color:#35EFA6}[data-sport=nba] .wk-p.sum{grid-column:span 2}
 /* the same trading cards as everywhere else, with bigger letters because they're so small: last name and points only */
-.wk-bar .tc{filter:drop-shadow(0 3px 5px rgba(0,23,13,.45))}.wk-bar .tc .pos{top:5cqw;min-width:0;padding:2cqw 5cqw;font-size:17cqw}
-.wk-bar .tc-name{display:block;min-height:0;padding:3cqw 0 4cqw;font-size:20cqw;line-height:1.05;text-overflow:ellipsis}.wk-bar .tc.long .tc-name{font-size:17cqw}.wk-bar .tc-name small{display:none}
-.wk-bar .tc-pts{bottom:29cqw;padding:1.5cqw 3cqw 1.5cqw 5cqw;font-size:21cqw}.wk-bar .tc.long .tc-pts{bottom:26cqw}
+.wk-bar .tc{filter:drop-shadow(0 3px 5px rgba(0,23,13,.45))}:is(.wk-bar,.oy) .tc .pos{top:5cqw;min-width:0;padding:2cqw 5cqw;font-size:17cqw}
+:is(.wk-bar,.oy) .tc-name{display:block;min-height:0;padding:3cqw 0 4cqw;font-size:20cqw;line-height:1.05;text-overflow:ellipsis}:is(.wk-bar,.oy) .tc.long .tc-name{font-size:17cqw}:is(.wk-bar,.oy) .tc-name small{display:none}
+:is(.wk-bar,.oy) .tc-pts{bottom:29cqw;padding:1.5cqw 3cqw 1.5cqw 5cqw;font-size:21cqw}:is(.wk-bar,.oy) .tc.long .tc-pts{bottom:26cqw}
 .wk-go{grid-column:1/-1;margin-top:5px;padding:13px;border-radius:4px;background:#00170D;color:#fff;font:italic 900 20px/1 Archivo,sans-serif;text-transform:uppercase}
 #wkCard .wk-last{border-color:rgba(0,23,13,.25);color:#00170D}#wkCard .wk-last em{color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* the small links: a plain row, not four more boxes */
@@ -123,8 +123,20 @@
 .lk-card{display:grid;align-items:center;width:100%;min-height:min(410px,50svh);margin-top:14px}
 .lk-sum{margin-top:12px}.lk-sum small{display:block;font:800 17px Archivo,sans-serif}.lk-sum b{display:block;font:italic 900 clamp(56px,17vw,88px)/.95 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .lk-tray{display:flex;justify-content:center;gap:4px;width:100%;max-width:520px;margin:10px 0 0}.lk-tray span{flex:0 1 54px;min-width:0;aspect-ratio:5/7;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.lk-tray .tc{animation:wkPop .35s cubic-bezier(.2,1.5,.4,1);filter:none}.lk-tray .tc-name,.lk-tray .pos{display:none}
-.lk-end .wk-big span{margin:0 0 6px}.lk-end h2{margin:16px 0 8px;font:italic 900 26px/1 Archivo,sans-serif;text-transform:uppercase}.lk-end .tc{width:min(190px,24svh);margin:0 auto}.lk-end .linkish{color:inherit;font:inherit;font-weight:800;text-decoration:underline}
-@media(max-height:700px){.lk-end .wk-big b{font-size:72px}.lk-end h2{margin:10px 0 6px}}
+.lk-end{display:flex;flex-direction:column;align-items:center;text-align:center;overflow:clip}.lk-end .lk-sum{margin-top:8px}.lk-end .lk-sum b{color:var(--turf);font-size:clamp(56px,17vw,80px)}.lk-end p{max-width:44em;margin:4px auto 0;font-size:16px;line-height:1.35;text-wrap:balance}.lk-end .again{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0;padding:0;border:0;background:none;box-shadow:none}.lk-end .linkish{color:inherit}
+/* the best pick with the others circling it. Sideways and up-and-down are two swings a quarter turn apart, which makes a circle out of transforms alone */
+.orb{--t:44s;container-type:inline-size;position:relative;isolation:isolate;width:min(100%,460px,43svh);aspect-ratio:100/117;margin:10px auto 0}
+.orb::before{content:"";position:absolute;z-index:-1;inset:4% -4%;background:repeating-conic-gradient(color-mix(in srgb,var(--turf) 34%,transparent) 0 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent);mask-image:radial-gradient(closest-side,#000 20%,transparent);animation:orbRays 60s linear infinite}
+.orb::after{content:"";position:absolute;z-index:-1;left:10%;right:10%;top:11.5%;bottom:11.5%;border:2px dashed color-mix(in srgb,var(--turf) 45%,transparent);border-radius:50%}
+.orb button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}.orb button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.orb-mid{position:absolute;z-index:2;left:33cqw;top:50%;width:34cqw;margin-top:-23.8cqw;animation:wkPop .6s cubic-bezier(.2,1.5,.4,1) backwards}.orb-mid .tc{filter:drop-shadow(0 0 3px #FFD24A) drop-shadow(0 0 16px rgba(255,210,74,.7))}
+.orb-mid>span{position:absolute;left:50%;bottom:-23px;transform:translateX(-50%);padding:5px 10px;border-radius:3px;background:#FFD24A;color:#1A1000;font:italic 900 15px/1 Archivo,sans-serif;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.ox{position:absolute;z-index:1;left:50%;top:50%;width:0;transform:translateX(calc(cos(var(--k)*1turn)*40cqw));animation:orbX calc(var(--t)/2) cubic-bezier(.37,0,.63,1) calc(var(--t)*(0 - var(--k) - 1)) infinite alternate}
+.oy{width:0;transform:translateY(calc(sin(var(--k)*1turn)*45cqw));animation:orbY calc(var(--t)/2) cubic-bezier(.37,0,.63,1) calc(var(--t)*(0 - var(--k) - .75)) infinite alternate}
+.oy button{width:18.5cqw;margin:-13cqw 0 0 -9.25cqw;animation:wkPop .5s calc(.25s + var(--i)*80ms) cubic-bezier(.2,1.5,.4,1) backwards}.oy .tc{filter:none}.oy .tc.long .tc-name{font-size:14cqw}
+@keyframes orbX{from{transform:translateX(40cqw)}to{transform:translateX(-40cqw)}}@keyframes orbY{from{transform:translateY(45cqw)}to{transform:translateY(-45cqw)}}@keyframes orbRays{to{transform:rotate(1turn)}}
+.card-open .orb,.card-open .orb *,.card-open .orb::before,.orb:has(button:focus-visible) :is(.ox,.oy){animation-play-state:paused}
+@media(hover:hover){.orb:hover :is(.ox,.oy){animation-play-state:paused}}
 /* a card you can hold (cardplay.js) */
 .pc-box{align-content:center;gap:18px;overflow:hidden;background:none;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
 .pc-box::before{content:"";position:absolute;inset:0;background:rgba(2,4,5,.84);opacity:0;transition:opacity .3s}.pc-box.on::before{opacity:1}
@@ -153,7 +165,7 @@
 #wkBoard{margin-top:22px}
 @media(min-width:640px){.wk-cards{grid-template-columns:repeat(5,minmax(0,1fr))}[data-sport=nba] .wk-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @keyframes wkPop{from{opacity:0;transform:scale(.6)}}@keyframes wkRise{from{opacity:0;transform:translateY(60px)}}
-@media(prefers-reduced-motion:reduce){.wk-big,.wk-pod>div,.lk-tray .tc{animation:none}}
+@media(prefers-reduced-motion:reduce){.wk-big,.wk-pod>div,.lk-tray .tc,.orb::before,.orb-mid,.ox,.oy,.oy button{animation:none}}
 
 /* ---------- draft board ---------- */
 .reel{position:relative;overflow:hidden;min-height:92px;background:linear-gradient(100deg,color-mix(in srgb,var(--turf) 62%,#000) 0,color-mix(in srgb,var(--turf) 26%,var(--panel2)) 58%,var(--panel2))}
