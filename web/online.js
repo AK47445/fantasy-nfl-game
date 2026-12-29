@@ -84,8 +84,31 @@
       });
     })();
   }
+  // What I'm looking at while I choose (one spot, or the whole list), so the others can follow along. Only for show, so it's
+  // sent once and never again. It's a move because the rules let everyone in the room add those; nothing drafts from it.
+  var LOOKS = 40; // a turn, then the others stop following
+  H.look = function (only, all) {
+    if (!online) return;
+    var n = R.G.pickNumber, i = 0, inRoom = code;
+    while (i < LOOKS && moves[key(n, 'look' + pad(i))]) i++;
+    if (i === LOOKS) return;
+    var id = key(n, 'look' + pad(i)), data = { type: 'look', n: n, k: 'look' + pad(i), uid: myUid, round: room.round, team: R.G.rolledTeam, only: only || null, all: !!all };
+    moves[id] = data;
+    A.fb().then(function (F) { return F.db.collection('rooms').doc(inRoom).collection('moves').doc(id).set(data); }).catch(function (e) { console.warn('look not sent', e); });
+  };
+  function follow(G, cur, n) {
+    for (var i = LOOKS - 1; i >= 0; i--) {
+      var l = moves[key(n, 'look' + pad(i))];
+      if (!l || l.uid !== (seat(cur) || {}).uid) continue;
+      if (l.team === G.rolledTeam) R.remoteLook(l.only, l.all === true);
+      return;
+    }
+  }
   var prevRoll = H.roll;
-  H.roll = function (team, cur) { if (prevRoll) prevRoll(team, cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 0, { type: 'roll', team: team }); };
+  H.roll = function (team, cur) { if (prevRoll) prevRoll(team, cur); if (online && !H.away(cur) && !cur.isAi) {
+    if (moves[key(R.G.pickNumber, 'look000')]) H.look(null, false); // back after a refresh, with the list as it starts
+    send(R.G.pickNumber, 0, { type: 'roll', team: team });
+  } };
   var prevReroll = H.reroll;
   H.reroll = function (cur) { if (prevReroll) prevReroll(cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, R.G.thrown.length, { type: 'reroll' }); };
   var prevPick = H.pick;
@@ -177,6 +200,7 @@
       return;
     }
     if (!landed) return;
+    follow(G, cur, n);
     if (rerolled(G)) {
       landed = false; play(R.remoteReroll);
       return;

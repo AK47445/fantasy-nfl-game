@@ -985,7 +985,7 @@ try{
   }
   function renderPeek(p){$('peek').innerHTML='<p>Round '+G.round()+' of '+NSLOT+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length+(sums()?' · '+fmt(p.roster.totalPoints())+' points':'')+'</p>'+peekHTML(p);}
   function fits(player,slot){return F.ELIGIBLE_SLOTS[player.position].indexOf(slot)>=0;}
-  function filterBy(slot){only=slot;renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
+  function filterBy(slot){only=slot;hook('look',slot,false);renderSlots(G.currentParticipant());renderRoster();renderOptions(currentOptions);$('optsList').scrollTop=0;}
   // The strip on a phone, the roster card on a wider screen.
   ['slots','roster'].forEach(function(id){$(id).addEventListener('click',function(e){
     var b=e.target.closest('[data-only]'),s=b&&b.getAttribute('data-only');if(!b||busy)return;
@@ -1322,7 +1322,7 @@ try{
     var cur=G.currentParticipant();
     var aw=cur.isAi||away(cur);
     $('hint').firstElementChild.textContent=aw?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
-    only=null;renderSlots(cur);if(!aw)renderRoster();
+    only=null;looked='';renderSlots(cur);if(!aw)renderRoster();
     if(!setup.search)renderOptions(currentOptions,aw);
     else if(!aw)renderSearch();
     else $('optsList').innerHTML='<p class="find-note">'+esc(cur.name)+' is drafting by name. Their players stay hidden, because you could roll this team later.</p>';
@@ -1371,14 +1371,21 @@ try{
     var p=(G.playersByTeam[G.rolledTeam]||[]).filter(function(x){return x.id===id;})[0];if(!p)return false;
     G.makePick(p,slot);picked(cur,slot);return true;
   }
+  // What someone else has on their screen: one spot's players, or the whole list.
+  var looked='';
+  function remoteLook(slot,all){
+    var cur=G.currentParticipant(),k=G.pickNumber+G.rolledTeam+slot+all;
+    if(!away(cur)||!G.rolledTeam||setup.search||looked===k||slot&&F.STARTING_SLOTS.indexOf(slot)<0)return;
+    looked=k;only=slot;renderSlots(cur);renderOptions(currentOptions,true,all);$('optsList').scrollTop=0;
+  }
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,once:once,cantStart:cantStart,changed:changed,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
-    remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,
+    remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,remoteLook:remoteLook,
     esc:esc,fmt:fmt,full:full,confetti:confetti,sl:sl,teamName:teamName,mug:mug,card:cardHTML,opens:opens,opened:function(k){return byKey[k];},photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
-  $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
+  $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){hook('look',only,true);renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy||away(G.currentParticipant()))return;
     if(e.target.id==='allBtn'){filterBy(null);return;}
     if(e.target.classList.contains('sug')){choose(e.target.getAttribute('data-name'));return;}
@@ -1716,7 +1723,7 @@ try{
 <script src="web/profile.js?v=2"></script>
 <script src="web/app.js?v=23"></script>
 <script src="web/resume.js?v=7"></script>
-<script src="web/online.js?v=19"></script>
+<script src="web/online.js?v=20"></script>
 <script src="web/weekly.js?v=27"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>
