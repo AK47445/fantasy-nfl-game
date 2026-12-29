@@ -907,7 +907,7 @@ try{
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     unleave();
     G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:setup.weekly?1:setup.rerolls});
-    var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
+    var firstHuman=ps.filter(function(p){return !p.isAi&&!away(p);})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
     if(!calm())flair(function(){window.FNG_SCENES.preload();});theme(null);show('draft');turn();
