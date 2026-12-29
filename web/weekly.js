@@ -4,8 +4,8 @@
    player is his average a game this season. Live points come from ESPN's public box scores and are scored with the
    game's usual PPR rules. Field goal distances aren't in a live box score, so kickers are an estimate until the
    nightly data catches up.
-   NBA teams play two to four times a week, so each player there counts for one game: his team's next one when the draft
-   ends. Everyone gets eight games however late they draft, and nobody can draft a game that has already started. */
+   NBA teams play two to four times a week. Every game a player has from the draft to the end of the week counts, and
+   nobody can draft a game that has already started. */
 (function () {
   'use strict';
   var R = window.RND;
@@ -180,8 +180,9 @@
   // The end of a weekly draft: your players one at a time, lowest average first, while their averages add up to a projected total.
   // Then that total and your best pick. A tap moves to the next player, and Skip goes to the end.
   // steal, from the engine's review, is the best pick: the player furthest above a typical team's best at his position.
-  function showLocked(l, me, steal, sample) {
-    var slots = me.roster.slots, list = Object.keys(slots).map(function (s) { return { slot: s, p: slots[s] }; }).sort(function (a, b) { return a.p.points - b.p.points; });
+  // In the NBA an average counts once for every game he has left in the week, w.
+  function showLocked(l, me, steal, sample, w) {
+    var slots = me.roster.slots, list = Object.keys(slots).map(function (s) { return { slot: s, p: slots[s], n: NBA && (w || week).games.filter(function (g) { return g.state === 'pre' && g.teams.indexOf(slots[s].team) >= 0; }).length || 1 }; }).sort(function (a, b) { return a.p.points - b.p.points; });
     var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, M = window.FNG_MUSIC, box = $('weekly'), n = 0, sum = 0, next, last = 0;
     function music(what, a, b) { try { M[what](a, b); } catch (e) { console.warn(e); } }
     function climb(el, from, to) { // the number runs up to its new value
@@ -212,18 +213,18 @@
       stage.querySelectorAll('.lk-bar i')[n].className = 'on';
       R.theme(x.p.team);
       $('lkN').textContent = R.sl(x.slot) + ' · ' + (n + 1) + ' of ' + list.length;
-      $('lkCard').innerHTML = R.card(card, 'big deal', { big: true, extra: '<div class="pick-team">' + esc(R.teamName(x.p.team)) + '</div><div class="pick-pts"><b>' + fmt(x.p.points) + '</b>average</div>' });
-      climb($('lkSum'), sum, sum += x.p.points);
+      $('lkCard').innerHTML = R.card(card, 'big deal', { big: true, extra: '<div class="pick-team">' + esc(R.teamName(x.p.team)) + '</div><div class="pick-pts"><b>' + fmt(x.p.points) + '</b>average' + (NBA ? ', ' + x.n + (x.n > 1 ? ' games' : ' game') : '') + '</div>' });
+      climb($('lkSum'), sum, sum += x.p.points * x.n);
       music('play', 'row', n);
       n++;
       next = setTimeout(step, n === list.length ? 2200 : 1500);
     }
     function finale() {
       clearTimeout(next);
-      var total = me.roster.totalPoints(), p = steal.player;
+      var total = list.reduce(function (a, x) { return a + x.p.points * x.n; }, 0), p = steal.player;
       R.theme(p.team);
       var spin = [p].concat(list.filter(function (x) { return x.p !== p; }).reverse().map(function (x) { return x.p; })).map(function (x) { x = Object.assign({}, x, { games: 0 }); return R.card(x, 'mini', { pts: true, opens: x }); }); // no games: these points are already an average
-      box.innerHTML = '<div class="lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="lk-sum"><small>Projected points</small><b id="lkSum"></b></div><p>Averages added up. The real points come from their games.</p>' +
+      box.innerHTML = '<div class="lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="lk-sum"><small>Projected points</small><b id="lkSum"></b></div><p>' + (NBA ? 'Each average, times his games left this week.' : 'Averages added up.') + ' The real points come from their games.</p>' +
         orbHTML(spin) +
         '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? ', ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '. Tap any card to play with it.</p>' +
         '<div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button><button class="ghost" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
@@ -243,7 +244,7 @@
     return next.then(function (w) {
       var F = window.FNG, me = F.createParticipant('sample', 'You', true), G = new F.GameEngine([me], F.loadPlayersByTeam(rows(w)), {});
       while (!G.isComplete()) G.makeAiPick();
-      showLocked({ label: w.label + ' (sample)' }, me, G.review(me).steal, true);
+      showLocked({ label: w.label + ' (sample)' }, me, G.review(me).steal, true, w);
     }).catch(function (e) { console.warn(e); R.toast('Couldn\'t load the sample. Check your connection and try again.'); });
   }
   function kickoff(g) { return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
@@ -314,13 +315,13 @@
   function n(x) { return +x || 0; }
   function split(x) { return String(x || '0/0').split(/[\/-]/).map(n); }
   function scoreNba(sum) {
-    var out = { players: {}, dst: {}, did: {} };
+    var out = { players: {}, dst: {}, did: {} }; // did: points, rebounds, assists, steals, blocks, turnovers
     ((sum.boxscore && sum.boxscore.players) || []).forEach(function (side) {
       (side.statistics || []).forEach(function (cat) {
         cat.athletes.forEach(function (a) {
           function v(k) { return n(a.stats[cat.keys.indexOf(k)]); }
           out.players[a.athlete.id] = v('points') + 1.2 * v('rebounds') + 1.5 * v('assists') + 3 * v('steals') + 3 * v('blocks') - v('turnovers');
-          if (a.stats.length) out.did[a.athlete.id] = { game: [v('points') + ' pts', v('rebounds') + ' reb', v('assists') + ' ast', v('steals') + ' stl', v('blocks') + ' blk', v('turnovers') + ' TO'] };
+          if (a.stats.length) out.did[a.athlete.id] = ['points', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers'].map(v);
         });
       });
     });
@@ -371,31 +372,57 @@
   }
   var boxes = {}; // game id -> its last score sheet. A finished game isn't asked for again, and a failed request keeps the old numbers.
   function scoresFor(w, spots) { // only the games these spots need
-    var started = w.games.filter(function (g) { return g.state !== 'pre' && spots.some(function (s) { return gameFor(s, w) === g; }); }), box = {};
+    var need = {}, box = {};
+    spots.forEach(function (s) { gamesFor(s, w).forEach(function (g) { need[g.id] = g.state !== 'pre' && !g.off; }); });
+    var started = w.games.filter(function (g) { return need[g.id]; });
     return Promise.all(started.map(function (g) {
       var old = boxes[g.id];
       if (old && old.done) { box[g.id] = old; return; }
       return getJSON(API + 'summary?event=' + g.id).then(function (s) { var x = NBA ? scoreNba(s) : scoreGame(s, g); x.done = g.state === 'post'; box[g.id] = boxes[g.id] = x; }).catch(function () { box[g.id] = old; });
     })).then(function () { return { box: box, week: w }; });
   }
-  // One spot's points so far, or null if his game hasn't started. A spot is [slot, name, position, team, ESPN id, game id (NBA)].
-  function spotPts(s, live) {
-    var g = gameFor(s, live.week), x = g && live.box[g.id];
-    return !g || g.state === 'pre' ? null : !x ? 0 : (s[2] === 'DST' ? x.dst[s[3]] : x.players[String(s[4])]) || 0;
+  // The games a spot counts for. A spot is [slot, name, position, team, ESPN id, first game's id (NBA), when it joined the leaderboard].
+  // In the NBA that's every game from the first one on. Weeks before December 28, 2026 keep the rule they were played under: only that one.
+  var ALL_FROM = Date.UTC(2026, 11, 28);
+  function gamesFor(s, w) {
+    var all = w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0; }), first = NBA && all.filter(function (g) { return g.id === s[5]; })[0];
+    if (NBA) all = !first ? [] : w.monday < ALL_FROM ? [first] : all.filter(function (g) { return Date.parse(g.date) >= Date.parse(first.date); });
+    return all.filter(function (g) { return !s[6] || s[6] < Date.parse(g.date) + GRACE; });
   }
-  // The same spot's stats in that game, as a line of text. Null before it starts, or when the score sheet couldn't be reached.
-  function spotDid(s, live) {
-    var g = gameFor(s, live.week), x = g && live.box[g.id];
-    if (!x || g.state === 'pre' || g.off) return null;
-    var d = x.did[s[2] === 'DST' ? s[3] : String(s[4])], kinds = ['game', 'passing', 'rushing', 'receiving', 'kicking', 'fumbles'];
-    if (s[2] === 'WR' || s[2] === 'TE') kinds = ['receiving', 'rushing', 'passing', 'fumbles'];
-    return [].concat.apply([], kinds.map(function (k) { return d && d[k] || []; })).join(' · ') || (g.state === 'post' ? 'Didn\'t play' : 'No stats yet');
+  // Each of those games on its own. pts: null until it starts. did: his stats in it, null before that or when the score sheet couldn't be reached.
+  function spotGames(s, live) {
+    return gamesFor(s, live.week).map(function (g) {
+      var on = g.state !== 'pre' && !g.off, x = on && live.box[g.id], who = s[2] === 'DST' ? s[3] : String(s[4]);
+      return { g: g, pts: !on ? null : x && (s[2] === 'DST' ? x.dst : x.players)[who] || 0, did: x ? x.did[who] || {} : null };
+    });
   }
-  function gameFor(s, w) { return w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0 && (!NBA || g.id === s[5]); })[0]; }
-  // The NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
+  // One spot's points so far, or null if he hasn't played yet.
+  function spotPts(s, live) { return spotGames(s, live).reduce(function (a, x) { return x.pts == null ? a : (a || 0) + x.pts; }, null); }
+  // His stats as a line of text, added up over the games given.
+  function didLine(pos, games) {
+    games = games.filter(function (x) { return x.did; });
+    if (!games.length) return null;
+    var none = games.every(function (x) { return x.g.state === 'post'; }) ? 'Didn\'t play' : 'No stats yet';
+    if (NBA) {
+      games = games.filter(function (x) { return x.did.length; });
+      return games.length ? ['pts', 'reb', 'ast', 'stl', 'blk', 'TO'].map(function (t, i) { return games.reduce(function (a, x) { return a + x.did[i]; }, 0) + ' ' + t; }).join(' · ') : none;
+    }
+    var kinds = pos === 'WR' || pos === 'TE' ? ['receiving', 'rushing', 'passing', 'fumbles'] : ['game', 'passing', 'rushing', 'receiving', 'kicking', 'fumbles'];
+    return [].concat.apply([], kinds.map(function (k) { return games[0].did[k] || []; })).join(' · ') || none;
+  }
+  // The game to talk about now: the one that's on, or the next one, or the last one.
+  function nowOf(games) {
+    function at(state) { return games.filter(function (x) { return x.g.state === state; }); }
+    return (at('in')[0] || at('pre')[0] || at('post').pop() || {}).g;
+  }
+  // The first NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
   function nextGame(team) {
     var all = week.games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
     return (all.filter(function (g) { return g.state === 'pre' && Date.parse(g.date) > Date.now(); })[0] || all[all.length - 1] || {}).id || '';
+  }
+  function whenAll(r) { // an NBA player with several games: how many he has played, and the one that's next
+    var n = r.games.length, k = r.games.filter(function (x) { return x.g.state === 'post' && !x.g.off; }).length;
+    return n < 2 ? when(r.g) : k === n ? n + ' games played' : k + ' of ' + n + ' games · ' + (r.g.state === 'pre' ? 'Next ' : '') + when(r.g);
   }
   function when(g) {
     if (!g) return 'No game this week';
@@ -421,12 +448,23 @@
   }
   // Before his game: his average and his season. From then on: his points and what he did in it.
   function rowOf(r, best) {
-    var x = r.info, wait = r.pts == null, avg = x && x.points, line = wait ? x && A.lineFor(x) : r.did;
+    var x = r.info, wait = r.pts == null, avg = x && x.points, line = wait ? x && A.lineFor(x) : didLine(r.pos, r.games);
     return '<li><div class="wk-row' + (best ? ' best' : '') + (wait ? ' wait' : '') + '"' + (x ? R.opens(x) : '') + '>' + R.mug({ name: r.name, position: r.pos, team: r.team, photo: r.photo }) +
-      '<div><b>' + esc(r.pos === 'DST' ? R.teamName(r.team) : r.name) + '</b><small>' + R.sl(r.slot) + ' · ' + esc(r.team) + ' · ' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>' +
+      '<div><b>' + esc(r.pos === 'DST' ? R.teamName(r.team) : r.name) + '</b><small>' + R.sl(r.slot) + ' · ' + esc(r.team) + ' · ' + esc(whenAll(r)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>' +
       '<em>' + (!wait ? fmt(r.pts) : avg == null ? '–' : fmt(avg)) + '<small>' + (wait ? 'average' : 'points') + '</small></em>' +
-      (line ? '<p>' + (wait ? '<span>This season</span>' : '') + line.split(' · ').map(function (t) { return '<span>' + esc(t).replace(/-?\d[\d.,\/]*/, '<strong>$&</strong>') + '</span>'; }).join('') + '</p>' : '') + '</div></li>';
+      (line ? '<p>' + (wait ? '<span>This season</span>' : r.games.filter(function (x) { return x.pts != null; }).length > 1 ? '<span>In all</span>' : '') + bold(line) + '</p>' : '') + '</div>' + gamesOf(r) + '</li>';
   }
+  function bold(line) { return line.split(' · ').map(function (t) { return '<span>' + esc(t).replace(/-?\d[\d.,\/]*/, '<strong>$&</strong>') + '</span>'; }).join(''); }
+  // Under an NBA player: a fold with each of his games that week. The ones you opened stay open when the scores redraw the list.
+  var unfolded = {};
+  function gamesOf(r) {
+    if (r.games.length < 2) return '';
+    return '<details class="wk-games" data-of="' + esc(r.slot) + '"' + (unfolded[r.slot] ? ' open' : '') + '><summary>Each game</summary><ul>' + r.games.map(function (x) {
+      var line = didLine(r.pos, [x]);
+      return '<li><b>' + (x.pts == null ? '' : new Date(x.g.date).toLocaleDateString('en-US', { weekday: 'short' }) + ' · ') + esc(when(x.g)) + (x.g.state === 'pre' ? ' · ' + esc(x.g.teams.join(' and ')) : '') + '</b><em>' + (x.pts == null ? '–' : fmt(x.pts)) + '</em>' + (line ? '<p>' + bold(line) + '</p>' : '') + '</li>';
+    }).join('') + '</ul></details>';
+  }
+  $('weekly').addEventListener('toggle', function (e) { var k = e.target.getAttribute('data-of'); if (k) unfolded[k] = e.target.open; }, true);
 
   var view = null, field = null, tab = null; // the team on screen, that week's leaderboard, and which side of it is picked
   function openLive(l) {
@@ -479,7 +517,8 @@
       if (view !== l) return; // another week was opened meanwhile
       var w = live.week, done = isOver(w);
       var teams = l.teams.map(function (t) {
-        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w), info: infoOf(s, spotPts(s, live), l.label), did: spotDid(s, live) }; });
+        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), info: infoOf(s, spotPts(s, live), l.label), games: spotGames(s, live) }; });
+        rows.forEach(function (r) { r.g = nowOf(r.games); });
         if (t === l.teams[0]) drawOrb(l, rows, w);
         return { name: t.name, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
@@ -494,7 +533,7 @@
         return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div>' + (i ? '' : SWITCH) + '<p class="muted wk-tip">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
           return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + cardOf(r, 'deal') +
-            '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
+            '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(whenAll(r)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
         }).join('') + '</div><ul class="wk-list">' + t.rows.map(function (r) { return rowOf(r, r === best); }).join('') + '</ul></section>';
       }).join('');
       if (body.drawn !== html) { body.innerHTML = body.drawn ? html.replace(/ mini deal/g, ' mini') : html; body.drawn = html; setMode(); }
@@ -516,17 +555,17 @@
       return board.rows;
     });
   }
-  // Someone else's picks: one player a spot, nobody twice, and nobody whose game was well under way when the team was posted.
+  // Someone else's picks: one player a spot, nobody twice, and nobody without a game that starts after the team was posted, give or take an hour.
   function spotsOf(x, w) {
     var at = x.at && x.at.toMillis ? x.at.toMillis() : 0, spots = {}, used = {};
     return (Array.isArray(x.picks) ? x.picks : []).map(function (t) {
       var p = String(t).split('|'), dst = p[0] === 'DST';
-      return [p[0], '', dst ? 'DST' : '', p[1], p[2], p[4]];
+      return [p[0], '', dst ? 'DST' : '', p[1], p[2], p[4], at];
     }).filter(function (s) {
-      var who = s[2] ? s[3] : s[4], g = gameFor(s, w);
+      var who = s[2] ? s[3] : s[4];
       if (window.FNG.STARTING_SLOTS.indexOf(s[0]) < 0 || spots[s[0]] || used[who]) return false;
       spots[s[0]] = used[who] = true;
-      return g && at < Date.parse(g.date) + GRACE;
+      return gamesFor(s, w).length > 0;
     });
   }
   function drawBoard(w) {
@@ -575,12 +614,13 @@
       return '<li' + (t.me ? ' class="me"' : '') + '><span class="rk">' + t.place + '</span>' + faceOf(t) + '<b>' + (t.me ? esc(nameOf(t)) : '<button type="button" class="wk-who" data-vs="' + esc(t.uid) + '" aria-label="' + esc(nameOf(t)) + ' against your team">' + esc(nameOf(t)) + '</button>') + '</b>' + window.RND_PROFILE.logo(t.look.team) + '<span class="pt">' + fmt(t.pts) + '</span></li>';
     }).join('') + rest.map(function (u) {
       return '<li class="wait"><span class="rk">–</span>' + R.friends.face(u) + '<b>@' + esc(pals[u]) + '</b>' + (done || !everyone || u === A.user.uid ? '<small>' + (done ? 'Didn\'t play' : u === A.user.uid ? 'No place yet' : 'No team yet') + '</small>' : '<button type="button" class="ghost wk-dare" data-dare="' + esc(u) + '">Challenge</button>') + '</li>';
-    }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">Players whose games were already on when a team joined the leaderboard don\'t count here.</p></div>';
+    }).join('') + '</ol>' + (friends && Object.keys(pals).length < 2 ? '<p class="muted"><button type="button" class="linkish" data-fr="open">Add friends</button> to see how you did against them.</p>' : '') : '<p class="muted">Nobody ' + (done ? 'was' : 'is') + ' on it ' + (done ? 'that week.' : 'yet this week.') + '</p>') + ask + '<p class="muted">' + (NBA ? 'Games' : 'Players whose games') + (NBA ? ' that' : '') + ' were already on when a team joined the leaderboard don\'t count here.</p></div>';
   }
   // Someone can sign in or pick a name days after drafting. Their team still scores for them, but the leaderboard only counts
   // the players whose games hadn't started when it joined, so its number can be lower. This says so, next to that number.
   function lateNote(me) {
     var all = view.teams[0].slots.length, n = me && me.spots ? all - me.spots.length : 0;
+    if (NBA && me && !n && drawn.total - me.pts > .05) return 'On the leaderboard you have ' + fmt(me.pts) + ' points, because games that had started before your team joined it don\'t count there.';
     return n < 1 ? '' : 'On the leaderboard you have ' + fmt(me.pts) + ' points. ' + (n === all ? 'None of your players count' : n + ' of your ' + all + ' players don\'t count') + ' there, because their games had started before your team joined it.';
   }
   // The big number at the top: your team's points, and your place once the leaderboard is in and there's someone to beat.
@@ -720,7 +760,7 @@
     tile.querySelector('b').textContent = 'Weekly league · ' + week.label;
     tile.dataset.week = week.label;
     tile.dataset.live = week.games.some(function (g) { return g.state === 'in'; }) ? '1' : '';
-    tile.querySelector('small').textContent = has ? (isOver(week) ? 'Every game is final. See who won.' : 'Your team is in. See how it\'s doing.') : open < 6 && !going ? 'This week\'s games are under way. The next draft opens when the week is over.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that ' + (NBA ? 'still play this week. Each player\'s next game counts.' : 'haven\'t played yet. Points add up live during the games.');
+    tile.querySelector('small').textContent = has ? (isOver(week) ? 'Every game is final. See who won.' : 'Your team is in. See how it\'s doing.') : open < 6 && !going ? 'This week\'s games are under way. The next draft opens when the week is over.' : going ? 'Your draft isn\'t finished. Pick up where you left off.' : 'One draft a week, from the ' + open + ' teams that ' + (NBA ? 'still play this week. Every game they have left counts.' : 'haven\'t played yet. Points add up live during the games.');
     tile.querySelector('button').textContent = has ? (isOver(week) ? 'See the results' : 'See your team') : going ? 'Resume draft' : open < 6 ? 'Opens next week' : 'Draft this week';
     renderBar(); renderLast(); publish();
   }
@@ -738,7 +778,7 @@
     var html = '<span>' + esc(l.label) + ' results' + (seen === l.id ? '' : ' are in') + '</span><em>' + (seen === l.id ? 'See them' : 'See who won') + '</em>';
     if (b.innerHTML !== html) b.innerHTML = html;
   }
-  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, scoreGame: scoreGame, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
+  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, scoreGame: scoreGame, gamesFor: gamesFor, spotGames: spotGames, spotPts: spotPts, didLine: didLine, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
   loadWeek().then(function () { renderTile(); takeDare(); if (/[?&]ending\b/.test(location.search)) sampleEnding(); }).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();

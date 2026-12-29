@@ -34,4 +34,15 @@ assert.deepEqual(left(old(['CPU 1', true], ['You', false])), ['You']);
 assert.deepEqual(left(old(['CPU 1', false], ['Sam', false], ['CPU 2', true])), ['Sam']);
 assert.deepEqual(left(old(['CPU 1', false], ['CPU 2', true])), ['CPU 1']);
 assert.equal(old(['CPU 1', true]), null);
+// NBA: every game from the first one on counts, but weeks played under the old rule keep only that one, and the leaderboard skips games that had started
+const day = (n) => new Date(at + n * DAY).toISOString(), nba = (monday) => ({ monday, games: ['x', 'y', 'z'].map((id, i) => ({ id, teams: ['BOS', 'LAL'], date: day(i + 1), state: 'post' })) });
+const ids = (s, w) => W.gamesFor(s, w).map((g) => g.id).join('');
+assert.equal(ids(['G1', '', 'G', 'BOS', '1', 'x'], nba(at)), 'xyz');
+assert.equal(ids(['G1', '', 'G', 'BOS', '1', 'y'], nba(at)), 'yz');
+assert.equal(ids(['G1', '', 'G', 'BOS', '1', 'x'], nba(at - 7 * DAY)), 'x');
+assert.equal(ids(['G1', '', 'G', 'BOS', '1', 'x', at + 1.5 * DAY], nba(at)), 'yz');
+assert.equal(ids(['G1', '', 'G', 'BOS', '1', ''], nba(at)), '');
+const played = { x: { players: { 1: 30.5 }, did: { 1: [20, 5, 3, 0, 0, 1] } }, y: { players: { 1: 10 }, did: { 1: [6, 2, 1, 0, 0, 0] } }, z: { players: {}, did: {} } };
+assert.equal(W.spotPts(['G1', '', 'G', 'BOS', '1', 'x'], { week: nba(at), box: played }), 40.5);
+assert.equal(W.didLine('G', W.spotGames(['G1', '', 'G', 'BOS', '1', 'x'], { week: nba(at), box: played })), '26 pts · 7 reb · 4 ast · 0 stl · 0 blk · 1 TO');
 console.log('weekly tests passed');
