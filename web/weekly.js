@@ -387,7 +387,7 @@
   }
 
   // Trading cards, or a plain list with stats. Remembered on this device.
-  var MODE = 'rnd-weekly-view';
+  var MODE = 'rnd-weekly-view', SWITCH = '<div class="qseg wk-mode" role="group" aria-label="Show your team as"><button type="button" data-wkmode="cards">Trading cards</button><button type="button" data-wkmode="list">List and stats</button></div>';
   function setMode(m) {
     try { if (m) localStorage.setItem(MODE, m); else m = localStorage.getItem(MODE); } catch (e) {}
     $('weekly').classList.toggle('list', m === 'list');
@@ -406,8 +406,7 @@
     view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league' + (NBA ? ' · ' + nbaById(l.id).dates : '') + '</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="qseg wk-mode" role="group" aria-label="Show your team as"><button type="button" data-wkmode="cards">Trading cards</button><button type="button" data-wkmode="list">List and stats</button></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
-    setMode();
+    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league' + (NBA ? ' · ' + nbaById(l.id).dates : '') + '</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.theme(null); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
@@ -463,13 +462,13 @@
       // Your players as cards, dealt once. After that only a change in the numbers redraws them.
       var best = drawn.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), body = $('wkBody');
       var html = teams.map(function (t, i) {
-        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><p class="muted wk-tip">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
+        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div>' + (i ? '' : SWITCH) + '<p class="muted wk-tip">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
           return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + cardOf(r, 'deal') +
             '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
         }).join('') + '</div><ul class="wk-list">' + t.rows.map(function (r) { return rowOf(r, r === best); }).join('') + '</ul></section>';
       }).join('');
-      if (body.drawn !== html) { body.innerHTML = body.drawn ? html.replace(/ mini deal/g, ' mini') : html; body.drawn = html; }
+      if (body.drawn !== html) { body.innerHTML = body.drawn ? html.replace(/ mini deal/g, ' mini') : html; body.drawn = html; setMode(); }
       if (done) { try { localStorage.setItem(SEEN, l.id); } catch (e) {} }
       if (!field) renderScore(); // until the leaderboard is in
       drawBoard(w);
