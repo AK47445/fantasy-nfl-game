@@ -34,11 +34,20 @@
     if (NBA) return loadNbaWeek();
     return getJSON(API + 'scoreboard').then(function (j) {
       R.liveJson = j; if (R.live) R.live(j);
-      var type = j.season && j.season.type; // 2 regular season, 3 playoffs
-      week = { season: j.season && j.season.year, week: j.week && j.week.number, type: type, games: (j.events || []).map(game), label: (type === 3 ? 'Playoffs week ' : 'Week ') + (j.week && j.week.number) };
-      week.id = week.season + '-' + week.type + '-' + week.week;
-      return week;
+      var w = nflWeek(j);
+      return (isOver(w) ? afterNfl(w) : Promise.resolve(w)).then(function (x) { return week = x; });
     });
+  }
+  function nflWeek(j) {
+    var type = j.season && j.season.type, n = j.week && j.week.number; // 2 regular season, 3 playoffs
+    return { id: (j.season && j.season.year) + '-' + type + '-' + n, season: j.season && j.season.year, week: n, type: type, games: (j.events || []).map(game), label: (type === 3 ? 'Playoffs week ' : 'Week ') + n };
+  }
+  function getNfl(id) { var p = id.split('-'); return getJSON(API + 'scoreboard?seasontype=' + p[1] + '&week=' + p[2] + '&dates=' + p[0]).then(nflWeek); }
+  // A week ends with its last game, a day or so before ESPN moves on. It stays if the next one has no real games yet, like a playoff round nobody has reached.
+  function afterNfl(w) {
+    return getNfl(w.type === 2 && w.week >= 18 ? w.season + '-3-1' : [w.season, w.type, w.week + 1].join('-')).then(function (x) {
+      return x.id !== w.id && x.games.length && x.games.every(function (g) { return g.teams.every(function (t) { return window.FNG_TEAMS[t]; }); }) ? x : w;
+    }, function () { return w; });
   }
   // The NBA has no weeks of its own: ours run Monday to Sunday, and end at 10:00 UTC on Monday, after the last West Coast game.
   // ESPN gives one day at a time. A past day that's all final isn't asked for again, and a coming day only every half hour.
@@ -53,7 +62,13 @@
     var y = new Date(mon).getUTCFullYear() - (new Date(mon).getUTCMonth() < 8 ? 1 : 0), oct = Date.UTC(y, 9, 23), k = Math.round((mon - oct + (new Date(oct).getUTCDay() + 6) % 7 * DAY) / (7 * DAY)) + 1, dates = a + '–' + (a.slice(0, 3) === b.slice(0, 3) ? b.slice(4) : b);
     return { today: today, monday: mon, id: year + '-4-' + (Math.floor((mon + 3 * DAY - Date.UTC(year, 0, 1)) / (7 * DAY)) + 1), label: k > 0 ? 'Week ' + k : dates, dates: dates, season: window.FNG_DATA.season };
   }
-  function loadNbaWeek() { return nbaGames(nbaWeek(Date.now())).then(function (w) { return week = w; }); }
+  function loadNbaWeek() {
+    return nbaGames(nbaWeek(Date.now())).then(function (w) {
+      if (!isOver(w)) return w;
+      var next = nbaWeek(w.monday + 7.5 * DAY); next.today = w.today; // the last game is final, so the next week is open
+      return nbaGames(next).then(function (x) { return x.games.length ? x : w; }, function () { return w; });
+    }).then(function (w) { return week = w; });
+  }
   function nbaGames(w) {
     var list = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return w.monday + n * DAY; });
     return Promise.all(list.map(function (d) {
@@ -76,15 +91,13 @@
     return pastWeek(id);
   }
   function pastWeek(id) {
-    var p = id.split('-').map(Number), w;
+    var w;
     if (past[id]) return Promise.resolve(past[id]);
     if (NBA) {
       w = nbaById(id); w.today = nbaWeek(Date.now()).today;
       return nbaGames(w).then(function () { w.over = true; return past[id] = w; });
     }
-    return getJSON(API + 'scoreboard?seasontype=' + p[1] + '&week=' + p[2] + '&dates=' + p[0]).then(function (j) {
-      return past[id] = { id: id, over: true, games: (j.events || []).map(game) };
-    });
+    return getNfl(id).then(function (x) { x.id = id; x.over = true; return past[id] = x; });
   }
   function nbaMonday(year, k) { // the other way round from nbaWeek: the Monday of the week whose Thursday is in the year's k-th seven days
     var from = Date.UTC(year, 0, 1) + (k - 1) * 7 * DAY;
@@ -226,7 +239,7 @@
   // index.html?ending (&sport=nba): that page with a made-up team, to look at. Nothing is saved or posted, and your own weekly draft isn't touched.
   function sampleEnding() {
     var next = Object.keys(openTeams()).length >= 6 ? Promise.resolve(week) : NBA ? nbaGames(nbaWeek(Date.now() + 7 * DAY)) // too few games left: next week's
-      : pastWeek([week.season, week.type, week.week + 1].join('-')).then(function (w) { return Object.assign({}, w, { label: 'Week ' + (week.week + 1) }); });
+      : getNfl([week.season, week.type, week.week + 1].join('-'));
     return next.then(function (w) {
       var F = window.FNG, me = F.createParticipant('sample', 'You', true), G = new F.GameEngine([me], F.loadPlayersByTeam(rows(w)), {});
       while (!G.isComplete()) G.makeAiPick();
@@ -490,7 +503,7 @@
       drawBoard(w);
     }).catch(function (e) { console.warn(e); if (view === l) $('wkNote').textContent = 'Couldn\'t reach the live scores. Check your connection and try again.'; $('wkRefresh').hidden = false; });
   }
-  function isOver(w) { return !!w.over || w.games.length > 0 && w.games.every(function (g) { return g.state === 'post'; }); }
+  function isOver(w) { return !!w.over || w.games.length > 0 && w.games.every(function (g) { return g.state === 'post' && !g.off; }); }
 
   /* ---------- the leaderboard: everyone's team, scored here from the same box scores ---------- */
   // The database only holds who picked whom, so scores move for people who aren't online, and nobody can post a made-up score.
