@@ -48,7 +48,10 @@
     var today = Math.floor((now - 10 * 3600000) / DAY) * DAY, mon = today - (new Date(today).getUTCDay() + 6) % 7 * DAY, year = new Date(mon + 3 * DAY).getUTCFullYear();
     function text(t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
     var a = text(mon), b = text(mon + 6 * DAY);
-    return { today: today, monday: mon, id: year + '-4-' + (Math.floor((mon + 3 * DAY - Date.UTC(year, 0, 1)) / (7 * DAY)) + 1), label: a + '–' + (a.slice(0, 3) === b.slice(0, 3) ? b.slice(4) : b), season: window.FNG_DATA.season };
+    // Numbered like the NFL's, from the week the season opens: the one with October 23 in it.
+    // shortcut: right for every opening night from 2022 to 2026; read it from the schedule if the season ever starts in another week.
+    var y = new Date(mon).getUTCFullYear() - (new Date(mon).getUTCMonth() < 8 ? 1 : 0), oct = Date.UTC(y, 9, 23), k = Math.round((mon - oct + (new Date(oct).getUTCDay() + 6) % 7 * DAY) / (7 * DAY)) + 1, dates = a + '–' + (a.slice(0, 3) === b.slice(0, 3) ? b.slice(4) : b);
+    return { today: today, monday: mon, id: year + '-4-' + (Math.floor((mon + 3 * DAY - Date.UTC(year, 0, 1)) / (7 * DAY)) + 1), label: k > 0 ? 'Week ' + k : dates, dates: dates, season: window.FNG_DATA.season };
   }
   function loadNbaWeek() { return nbaGames(nbaWeek(Date.now())).then(function (w) { return week = w; }); }
   function nbaGames(w) {
@@ -76,7 +79,7 @@
     var p = id.split('-').map(Number), w;
     if (past[id]) return Promise.resolve(past[id]);
     if (NBA) {
-      w = nbaWeek(nbaMonday(p[0], p[2]) + DAY / 2); w.today = nbaWeek(Date.now()).today;
+      w = nbaById(id); w.today = nbaWeek(Date.now()).today;
       return nbaGames(w).then(function () { w.over = true; return past[id] = w; });
     }
     return getJSON(API + 'scoreboard?seasontype=' + p[1] + '&week=' + p[2] + '&dates=' + p[0]).then(function (j) {
@@ -87,6 +90,7 @@
     var from = Date.UTC(year, 0, 1) + (k - 1) * 7 * DAY;
     return from + (11 - new Date(from).getUTCDay()) % 7 * DAY - 3 * DAY;
   }
+  function nbaById(id) { var p = id.split('-').map(Number); return nbaWeek(nbaMonday(p[0], p[2]) + DAY / 2); }
   function openTeams(w) { // teams that play this week and haven't kicked off yet
     var t = {};
     (w || week).games.forEach(function (g) { if (g.state === 'pre') g.teams.forEach(function (x) { t[x] = true; }); });
@@ -238,7 +242,9 @@
   }
 
   /* ---------- saved leagues (this device, and the account when signed in) ---------- */
-  function leagues() { try { return (JSON.parse(localStorage.getItem(LKEY)) || []).map(peopleOnly).filter(Boolean); } catch (e) { return []; } }
+  function leagues() { try { return (JSON.parse(localStorage.getItem(LKEY)) || []).map(peopleOnly).filter(Boolean).map(function (l) {
+    return NBA ? Object.assign(l, { label: nbaById(l.id).label }) : l; // teams saved before December 29, 2026 were named after the dates
+  }); } catch (e) { return []; } }
   // Until December 25, 2026 a weekly draft had the lobby's CPUs in it. Their teams are dropped wherever a saved one is read.
   function peopleOnly(l) {
     var people = l.teams.filter(function (t) { return !t.ai; }), named = people.filter(function (t) { return !/^cpu( \d+)?$/i.test(t.name); });
@@ -400,7 +406,7 @@
     view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="qseg wk-mode" role="group" aria-label="Show your team as"><button type="button" data-wkmode="cards">Trading cards</button><button type="button" data-wkmode="list">List and stats</button></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league' + (NBA ? ' · ' + nbaById(l.id).dates : '') + '</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="qseg wk-mode" role="group" aria-label="Show your team as"><button type="button" data-wkmode="cards">Trading cards</button><button type="button" data-wkmode="list">List and stats</button></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
     setMode();
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.theme(null); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });

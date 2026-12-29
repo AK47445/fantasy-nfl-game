@@ -477,10 +477,10 @@ test('the NBA week runs Monday to Sunday, ends after the last West Coast game, a
   const src = fs.readFileSync(__dirname + '/../weekly.js', 'utf8'), from = src.indexOf('  function nbaWeek('), to = src.indexOf('  function loadNbaWeek(');
   const nbaWeek = new Function('window', 'DAY', src.slice(from, to) + 'return nbaWeek;')({ FNG_DATA: { season: 2026 } }, 86400000);
   const at = t => { const w = nbaWeek(Date.parse(t)); return [new Date(w.monday).toISOString().slice(0, 10), w.id, w.label].join(' '); };
-  assert.strictEqual(at('2026-12-25T20:00Z'), '2026-12-21 2026-4-52 Dec 21–27');
-  assert.strictEqual(at('2026-12-28T06:00Z'), '2026-12-21 2026-4-52 Dec 21–27'); // Sunday's late game is still on
-  assert.strictEqual(at('2026-12-28T11:00Z'), '2026-12-28 2026-4-53 Dec 28–Jan 3');
-  assert.strictEqual(at('2027-01-04T12:00Z'), '2027-01-04 2027-4-1 Jan 4–10');
+  assert.strictEqual(at('2026-12-25T20:00Z'), '2026-12-21 2026-4-52 Week 10');
+  assert.strictEqual(at('2026-12-28T06:00Z'), '2026-12-21 2026-4-52 Week 10'); // Sunday's late game is still on
+  assert.strictEqual(at('2026-12-28T11:00Z'), '2026-12-28 2026-4-53 Week 11');
+  assert.strictEqual(at('2027-01-04T12:00Z'), '2027-01-04 2027-4-1 Week 12');
   for (let t = Date.parse('2026-10-01T12:00Z'), last = ''; t < Date.parse('2030-01-01'); t += 7 * 86400000) {
     const id = nbaWeek(t).id;
     assert.ok(/^20[0-9][0-9]-[1-4]-[0-9]{1,2}$/.test(id) && id !== last, id);

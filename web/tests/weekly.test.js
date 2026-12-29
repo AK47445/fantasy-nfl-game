@@ -15,6 +15,9 @@ for (let t = Date.UTC(2024, 0, 1, 12); t < Date.UTC(2032, 0, 1); t += DAY) {
   assert.equal(W.nbaMonday(y, k), w.monday, w.id);
 }
 assert.equal(W.nbaWeek(Date.UTC(2026, 11, 28, 9)).id, '2026-4-52'); // Sunday night's late games still belong to the old week
+// Weeks have numbers, from opening night, and across New Year
+const name = (...d) => W.nbaWeek(Date.UTC(...d, 12)).label;
+assert.deepEqual([name(2026, 9, 20), name(2026, 11, 29), name(2027, 0, 5), name(2024, 9, 22), name(2023, 9, 24)], ['Week 1', 'Week 11', 'Week 12', 'Week 1', 'Week 1']);
 assert.deepEqual(W.standings([{ pts: 5 }, { pts: 9 }, { pts: 9 }, { pts: 1 }]).map((t) => t.place), [1, 1, 3, 4]);
 assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 111, 122].map(W.nth), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '111th', '122nd']);
 const at = Date.UTC(2026, 11, 28), week = { games: [{ id: 'a', teams: ['BOS', 'LAL'], date: new Date(at + DAY).toISOString() }, { id: 'b', teams: ['MIA', 'NY'], date: new Date(at - DAY).toISOString() }] };
