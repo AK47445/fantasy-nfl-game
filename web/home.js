@@ -178,8 +178,8 @@
       var best = rows.filter(function (r) { return r[2] === pick && r[1] !== 'DST'; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 3);
       $('trInfo').innerHTML = '<b>' + esc(R.teamName(pick)) + '</b> Who\'s your pick?';
       $('trList').innerHTML = best.map(function (r, k) {
-        var p = { name: r[0], position: r[1], team: r[2], points: r[3], photo: Array.isArray(r[5]) ? null : r[5] }; // those need a photo credit, and there's no room for one here
-        return R.card(p, 'mini deal d' + k, { pts: true });
+        var p = { name: r[0], position: r[1], team: r[2], points: r[3], games: r[4], photo: Array.isArray(r[5]) ? null : r[5] }; // those need a photo credit, and there's no room for one here
+        return R.card(p, 'mini deal d' + k, { pts: true, opens: p });
       }).join('');
       if (R.theme && !$('lobby').hidden) R.theme(pick);
       rolling = false;
