@@ -533,4 +533,12 @@ test('beat my draft: same teams, and nobody the others already had', () => {
   assert.strictEqual(c.roster.totalPoints(), a.roster.totalPoints());
   assert.strictEqual(h.review(c).bestTotal, g.review(a).bestTotal); assert.strictEqual(h.review(c).grade, g.review(a).grade);
 });
+test('optionsFor someone else goes by their open spots, not those of whoever is picking', () => {
+  const [a, b] = two(), g = new F.GameEngine([a, b], load(), {}); g.rollTeam();
+  const mine = g.pickOrder[1], t = g.rolledTeam, before = g.optionsFor(t, mine), qb = Object.values(g.playersByTeam).flat().find(p => p.position === 'QB' && p.team !== t);
+  assert.deepStrictEqual(before, g.optionsFor(t));
+  mine.roster.assign(qb, 'QB');
+  assert.ok(before.some(p => p.position === 'QB') && !g.optionsFor(t, mine).some(p => p.position === 'QB'));
+  assert.deepStrictEqual(g.optionsFor(t), before); assert.strictEqual(g.rolledTeam, t);
+});
 console.log(`\n${passed} passed`);

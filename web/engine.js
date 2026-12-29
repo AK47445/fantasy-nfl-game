@@ -141,8 +141,9 @@
     }
     return Math.floor(this.pickNumber / this.participants.length) + 1;
   };
-  GameEngine.prototype.optionsFor = function (team) {
-    var roster = this.currentParticipant().roster, drafted = this.draftedIds;
+  // who is whoever's turn it is, unless you ask for someone else
+  GameEngine.prototype.optionsFor = function (team, who) {
+    var roster = (who || this.currentParticipant()).roster, drafted = this.draftedIds;
     if (this.oneTeam && STARTING_SLOTS.some(function (s) { return roster.slots[s] && roster.slots[s].team === team; })) return [];
     return (this.playersByTeam[team] || []).filter(function (p) { return !drafted.has(p.id) && roster.eligibleSlotsFor(p).length > 0; });
   };
