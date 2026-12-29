@@ -166,7 +166,8 @@
 .wk-card .tc.deal .tc-in{animation-delay:calc(var(--d)*70ms)}.wk-card .tc.deal .tc-in::after{animation-delay:calc(var(--d)*70ms + .4s)}
 .wk-card.best .tc{filter:drop-shadow(0 0 3px #FFD24A) drop-shadow(0 0 14px rgba(255,210,74,.75))}.wk-card.best>b{color:#FFD24A}.wk-card.on>small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#FF5A5F}
 #wkBoard{margin-top:22px}
-@media(min-width:640px){.wk-cards{grid-template-columns:repeat(5,minmax(0,1fr))}[data-sport=nba] .wk-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* the NBA's 8 are two rows of 4. The NFL's 9 are three rows of 3, in the middle, each card the same size as an NBA one */
+@media(min-width:640px){.wk-cards{max-width:calc(75% - 2.5px);margin-inline:auto}[data-sport=nba] .wk-cards{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @keyframes wkPop{from{opacity:0;transform:scale(.6)}}@keyframes wkRise{from{opacity:0;transform:translateY(60px)}}
 @media(prefers-reduced-motion:reduce){.wk-big,.wk-pod>div,.lk-tray .tc,.orb::before,.orb-mid,.ox,.oy,.oy .ob{animation:none}}
 
