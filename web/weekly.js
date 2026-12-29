@@ -751,7 +751,7 @@
     }).then(function (w) {
       return scoresFor(w, l.teams[0].slots).then(function (live) {
         if (sample) return { live: live, teams: [] };
-        return loadBoard(l.id).then(function (rows) { return scoreBoard(rows, w); }).catch(function () { return { live: live, teams: [] }; });
+        return loadBoard(l.id).then(function (rows) { return scoreBoard(rows, w); }).then(function (b) { return { live: live, teams: b.teams }; }).catch(function () { return { live: live, teams: [] }; });
       });
     }).then(function (f) {
       var fail = l.teams[0].slots.some(function (s) { return spotGames(s, f.live).some(function (x) { return x.pts != null && !x.did; }); });
