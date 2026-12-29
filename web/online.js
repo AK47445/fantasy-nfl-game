@@ -87,7 +87,7 @@
   var prevRoll = H.roll;
   H.roll = function (team, cur) { if (prevRoll) prevRoll(team, cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 0, { type: 'roll', team: team }); };
   var prevReroll = H.reroll;
-  H.reroll = function (cur) { if (prevReroll) prevReroll(cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, 1, { type: 'reroll' }); };
+  H.reroll = function (cur) { if (prevReroll) prevReroll(cur); if (online && !H.away(cur) && !cur.isAi) send(R.G.pickNumber, R.G.thrown.length, { type: 'reroll' }); };
   var prevPick = H.pick;
   H.pick = function (e, cur) {
     if (prevPick) prevPick(e, cur);
@@ -108,13 +108,13 @@
       var cur = G.currentParticipant(), n = G.pickNumber, pk = moves[key(n, 9)];
       if (cur.isAi) { G.makeAiPick(); continue; }
       if (!pk) {
-        // my own turn, and I'd already used my re-roll: the next roll is the re-rolled team
-        if (!H.away(cur) && moves[key(n, 1)]) { G.rollTeam(); G.reroll(); }
+        // my own turn, and I'd already re-rolled: the next roll is the re-rolled team
+        if (!H.away(cur)) while (rerolled(G)) { G.rollTeam(); G.reroll(); }
         break;
       }
       if (pk.type === 'steal') { try { G.stealPick(pk.slot); } catch (e) { console.warn(e); break; } continue; }
       G.rollTeam();
-      if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) { G.reroll(); G.rollTeam(); }
+      while (rerolled(G)) { G.reroll(); G.rollTeam(); }
       var p = findPlayer(G, pk.id);
       if (!p) break;
       G.rolledTeam = p.team; // what was picked wins over what this phone would have rolled
@@ -131,6 +131,8 @@
     if (online && isHost()) A.fb().then(function (F) { F.db.collection('rooms').doc(code).update({ status: 'done' }).catch(function () {}); });
   };
 
+  // Is there another re-roll recorded for this turn? A turn's re-rolls are moves 1, 2 and 3.
+  function rerolled(G) { return !!moves[key(G.pickNumber, G.thrown.length + 1)] && G.rerollsLeft(G.currentParticipant()) > 0; }
   function findPlayer(G, id) {
     var hit = null;
     Object.keys(G.playersByTeam).some(function (t) { return (hit = G.playersByTeam[t].filter(function (x) { return x.id === id; })[0]); });
@@ -175,7 +177,7 @@
       return;
     }
     if (!landed) return;
-    if (moves[key(n, 1)] && G.rerollsLeft(cur) > 0) {
+    if (rerolled(G)) {
       landed = false; play(R.remoteReroll);
       return;
     }
@@ -443,7 +445,7 @@
   function hostStart() {
     var s = R.setup, keep = {}, why = R.cantStart(room.players.length);
     if (why) { R.toast(why); return; } // these settings would freeze the draft on every phone
-    ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
+    ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu', 'rerolls'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
     keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; }
     keep.steal = room.steal !== false;
@@ -461,6 +463,7 @@
     Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });
     s.players = room.players.map(function (p) { return { name: p.name, ai: !!p.ai }; });
     s.daily = null; s.weekly = null;
+    if (!room.setup || room.setup.rerolls == null) s.rerolls = 1; // a room started before this was a setting: never this phone's own number
     moves = {}; landed = false; waitingFor = -1; applying = false; forceFor = -1; behind = false; rebuilds = {};
     var first = true, round = room.round;
     (function watch() {

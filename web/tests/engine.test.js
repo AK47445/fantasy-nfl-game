@@ -370,6 +370,30 @@ test('a re-roll never lands on the same team and is used up', () => {
     assert.throws(() => g.reroll(), /no re-rolls left/);
   }
 });
+test('three re-rolls in one turn give four different teams, and coming back keeps them used', () => {
+  const store = {}, code = fs.readFileSync(__dirname + '/../resume.js', 'utf8');
+  const open = back => {
+    const H = {}, R = { hooks: H, addLog() {}, toast() {}, setup: { players: [1, 2], rerolls: 3 } };
+    R.startGame = () => { R.G = new F.GameEngine(two(), load(), { rng: H.rng(), rerolls: R.setup.rerolls }); H.start(R.G); };
+    const localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+    new Function('window', 'localStorage', 'RND_KEY', code)({ RND: R, RND_SPORT: 'nfl' }, localStorage, k => k);
+    if (back) R.resume.go(); else R.startGame();
+    while (R.G.currentParticipant().isAi) R.G.makeAiPick();
+    return R;
+  };
+  let R = open(false);
+  const me = R.G.currentParticipant(), seen = [R.G.rollTeam().team];
+  R.hooks.roll(seen[0], me);
+  for (let i = 0; i < 3; i++) { R.G.reroll(); R.hooks.reroll(me); seen.push(R.G.rollTeam().team); }
+  assert.strictEqual(new Set(seen).size, 4);
+  R = open(true);
+  assert.strictEqual(R.G.rerollsLeft(R.G.currentParticipant()), 0);
+  assert.strictEqual(R.G.rollTeam().team, seen[3]);
+  const p = R.G.optionsFor(seen[3])[0], cur = R.G.currentParticipant();
+  R.G.makePick(p, cur.roster.eligibleSlotsFor(p)[0]); R.hooks.pick(R.G.log[R.G.log.length - 1], cur);
+  assert.deepStrictEqual(R.G.thrown, []); // the next turn starts clean
+  assert.ok(open(true).G.draftedIds.has(p.id));
+});
 test('no re-rolls when the game gives none', () => {
   const g = new F.GameEngine(two(), load(), { rerolls: 0 });
   while (g.currentParticipant().isAi) g.makeAiPick();

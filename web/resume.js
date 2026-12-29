@@ -62,12 +62,12 @@
         var shut = H.shut && H.shut();
         if (shut && shut.late) { late = true; G.makeAiPick(); continue; } // not enough teams left to choose from
         if (shut) { gone[n] = shut.teams; close(shut.teams); }
-        // your own unfinished turn, with the re-roll already used: the next roll is the re-rolled team again
-        if (m && m.reroll) { G.rollTeam(); G.reroll(); kept.push(m); }
+        // your own unfinished turn, with re-rolls already used: the next roll is the re-rolled team again
+        if (m && m.reroll) { for (var i = 0; i < +m.reroll; i++) { G.rollTeam(); G.reroll(); } kept.push(m); }
         break;
       }
       G.rollTeam();
-      if (m.reroll) { G.reroll(); G.rollTeam(); }
+      for (var j = 0; j < +(m.reroll || 0); j++) { G.reroll(); G.rollTeam(); }
       var p = G.rolledTeam === m.team && (G.playersByTeam[G.rolledTeam] || []).filter(function (x) { return x.id === m.id; })[0];
       if (!p) { G.rolledTeam = null; break; } // the player data changed since: carry on from here
       G.makePick(p, m.slot);
@@ -92,7 +92,7 @@
   var prevReroll = H.reroll;
   H.reroll = function (cur) {
     if (prevReroll) prevReroll(cur);
-    if (live && game && !cur.isAi) { move(R.G.pickNumber).reroll = true; save(); }
+    if (live && game && !cur.isAi) { move(R.G.pickNumber).reroll = R.G.thrown.length; save(); } // how many this turn. Older saves have true, which counts as 1
   };
   var prevPick = H.pick;
   H.pick = function (e, cur) {

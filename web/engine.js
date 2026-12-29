@@ -107,7 +107,7 @@
     this.cpu = opts.cpu || 'normal'; // easy, normal or hard
     this.rerolls = opts.rerolls == null ? 1 : opts.rerolls; // re-rolls each person gets per game
     this.rerollsUsed = {};
-    this.skipTeam = null; // the team a re-roll just threw back
+    this.thrown = []; // teams thrown back by re-rolls this turn
     this.log = [];
     this.steals = !!opts.steals; this.stealsUsed = {};
     this.gone = opts.gone || []; // beating someone's draft: ids the others had already taken from them, one list per pick
@@ -156,9 +156,8 @@
     if (this.rolledTeam) return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam), repeat: true };
     var usable = this.usableTeams();
     if (!usable.length) throw new Error('No team has an undrafted player for an open slot');
-    var skip = this.skipTeam;
-    if (skip && usable.length > 1) usable = usable.filter(function (t) { return t !== skip; });
-    this.skipTeam = null;
+    var thrown = this.thrown, fresh = usable.filter(function (t) { return thrown.indexOf(t) < 0; });
+    if (fresh.length) usable = fresh;
     var set = this.rolls[this.pickNumber];
     this.rolledTeam = usable.indexOf(set) >= 0 ? set : usable[Math.floor(this.rng() * usable.length)];
     return { team: this.rolledTeam, options: this.optionsFor(this.rolledTeam) };
@@ -174,14 +173,14 @@
     this.log.push({ pick: this.pickNumber + 1, round: this.round(), participant: who, player: player, slot: slot, team: this.rolledTeam, next: next }); // next is the best of the others who could have filled this slot, or null
     this.advanceTurn();
   };
-  // One re-roll a game: throw the team back and roll again, never landing on the same team.
+  // A re-roll: throw the team back and roll again, never landing on a team already thrown back this turn.
   GameEngine.prototype.rerollsLeft = function (who) { return Math.max(0, this.rerolls - (this.rerollsUsed[who.id] || 0)); };
   GameEngine.prototype.reroll = function () {
     var who = this.currentParticipant();
     if (this.rolledTeam === null) throw new Error('Roll a team before re-rolling');
     if (this.rerollsLeft(who) < 1) throw new Error(who.name + ' has no re-rolls left');
     this.rerollsUsed[who.id] = (this.rerollsUsed[who.id] || 0) + 1;
-    this.skipTeam = this.rolledTeam;
+    this.thrown.push(this.rolledTeam);
     this.rolledTeam = null;
   };
   // Roll, then pick. Normal takes the highest scorer into its first open slot. Easy sometimes settles for one of the
@@ -248,7 +247,7 @@
     return { player: plan.player, slot: plan.slot, team: team, why: plan.why };
   };
   GameEngine.prototype.advanceTurn = function () {
-    this.rolledTeam = null;
+    this.rolledTeam = null; this.thrown = [];
     if (!this.isComplete()) { this.pickNumber += 1; this.takeGone(); }
   };
   GameEngine.prototype.isComplete = function () {
