@@ -703,7 +703,7 @@ try{
     <li><b>Hints and points.</b> Choose what you see while drafting: hints that mark the best picks, points, points hidden until the end, or Hard mode.</li>
   </ul>
   <h3>Daily challenge</h3>
-  <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day. You always draft by name with 30 seconds a pick and no pausing, whatever your game settings are, and your first try is the one that counts.</p>
+  <p class="how-p">A short game on your own. Everyone gets the same season and the same 9 rolls that day. You always draft by name with 30 seconds a pick and no pausing, whatever your game settings are. Once you finish, that's your score for the day.</p>
   <p style="color:var(--mute);margin-top:14px;font-size:14px">Roll &amp; Draft was created by <a href="https://arjitnayak.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Arjit Nayak</a> and <b style="color:var(--ink)">Ayan Khan</b>. Arjit designed the game and built the original engine.</p>
   <p style="color:var(--mute);font-size:14px"><a href="privacy.html" style="color:var(--ink)">Terms &amp; privacy</a>: what the game saves (and doesn&rsquo;t).</p>
   <button class="btn" type="button" data-close>Got it</button>
@@ -837,7 +837,7 @@ try{
     var d=today(),s=dailyDone(d.day);
     $('dailyT').textContent='Daily challenge for '+dayText(d.day);
     $('dailyS').textContent=s?'You scored '+fmt(s.points)+', '+s.share+'% of the best possible. Grade: '+s.grade+'. There\'s a new one tomorrow.':'The '+(NBA?d.year+'-'+String(d.year+1).slice(2):d.year)+' season. Name a player from each of '+NSLOT+' teams, with 30 seconds a pick. Everyone gets the same teams today.';
-    $('dailyBtn').textContent=s?'Try again':'Play';
+    $('dailyBtn').hidden=!!s;
   }
   function leaveDaily(){if(lobby){setup=lobby;lobby=null;}}
   // A one-off draft (beat.js, themes.js) with its own settings. The main menu puts the normal ones back.
@@ -1549,7 +1549,8 @@ try{
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>'+handHTML(you||top[0].participant,you)+whatIfHTML(st,you,called);
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
       return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"'+opens(pl)+'><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
-    $('againBtn').innerHTML=setup.beat?'Try again<small>First score counts</small>':setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
+    $('againBtn').innerHTML=setup.beat?'Try again<small>First score counts</small>':'Rematch<small>Same names and settings</small>';
+    $('againBtn').hidden=!!setup.daily; // one try a day: you've seen the rolls now
     $('lobbyBtn').textContent=setup.daily||setup.once?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
     $('credits').innerHTML=creditsHTML(st.reduce(function(all,r){var v=G.review(r.participant);return all.concat(F.STARTING_SLOTS.map(function(s){return r.participant.roster.slots[s];}).filter(Boolean),v.missed?v.missed.player:[]);},[]));
