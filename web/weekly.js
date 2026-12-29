@@ -626,9 +626,9 @@
       var html = window.FNG.STARTING_SLOTS.map(function (slot) {
         var s = t && t.slots.filter(function (x) { return x[0] === slot; })[0], pts = s && live ? spotPts(s, live) : null;
         sum += pts || 0;
-        if (s) return R.card({ name: s[1], position: s[2], team: s[3], photo: s[4], points: pts }, 'mini', { pts: pts != null });
+        if (s) return R.card({ name: s[1], position: s[2], team: s[3], photo: s[4], points: pts }, 'mini', { pts: pts != null, opens: infoOf(s, pts, l.label) });
         return '<span class="wk-p free"><small>' + R.sl(slot) + '</small><i></i><b>Open</b><em>–</em></span>';
-      }).join('') + '<span class="wk-p sum"><small>Total</small><em>' + (t ? fmt(sum) : '–') + '</em></span><span class="wk-go">' + esc($('weeklyTile').querySelector('button').textContent) + '</span>';
+      }).join('') + '<span class="wk-p sum"><small>Total</small><em>' + (t ? fmt(sum) : '–') + '</em></span><button type="button" class="wk-go">' + esc($('weeklyTile').querySelector('button').textContent) + '</button>';
       if (bar.drawn !== html) { bar.innerHTML = html; bar.drawn = html; }
     }
     if (!t) { put(); return; }
