@@ -9,7 +9,7 @@
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Trading card');
   document.body.appendChild(box);
   var KEYS = ['x', 'y', 's', 'rx', 'ry']; // place, size, and the two ways it can turn
-  var calm, from, el, shines, now, speed, to, hold = null, face, raf = 0, before = 0, closing = 0, moved = 0;
+  var calm, from, el, shines, path, now, speed, to, hold = null, face, raf = 0, before = 0, closing = 0, moved = 0;
 
   // p.points is a season total when p.games says over how many games, and an average when it doesn't. p.week is [points or null, the week].
   function facts(p) {
@@ -33,11 +33,23 @@
   function home() { // where the small card is, seen from the middle of the big one
     if (!from.isConnected) { // the live scores redrew it
       var k = from.getAttribute('data-open');
-      from = [].filter.call(document.querySelectorAll('[data-open]'), function (x) { return k && x.getAttribute('data-open') === k; })[0] || from;
+      from = [].filter.call(document.querySelectorAll('[data-open]'), function (x) { return k && x.offsetParent && x.getAttribute('data-open') === k; })[0] || from;
+      copy();
     }
     var a = from.getBoundingClientRect(), b = el.offsetWidth;
     if (!a.width) return { x: 0, y: 0, s: .2 };
-    return { x: a.left + a.width / 2 - innerWidth / 2, y: a.top + a.height / 2 - (el.offsetTop + el.offsetHeight / 2), s: Math.min(a.width / b, a.height / el.offsetHeight) };
+    return { x: a.left + a.width / 2 - innerWidth / 2, y: a.top + a.height / 2 - (el.offsetTop + el.offsetHeight / 2), s: isCard() ? a.width / b : Math.min(a.width / b, a.height / el.offsetHeight) };
+  }
+  function isCard() { return from.matches('.tc'); } // a small card, and not a row in a list
+  // The small card itself, at full size on top of the big one. It fades in while the card flies home, so what lands is exactly what was there.
+  function copy() {
+    var old = el.querySelector('.pc-copy'), c, s, w = from.offsetWidth;
+    if (old) old.remove();
+    if (!isCard() || !w) return;
+    c = document.createElement('div'); c.className = 'pc-copy' + (from.closest('.wk-bar,.oy') ? ' tiny' : '');
+    s = from.cloneNode(true); s.className = s.className.replace(/ (deal|foil|d\d)\b/g, ''); s.style.visibility = ''; ['data-open', 'role', 'tabindex', 'aria-label'].forEach(function (a) { s.removeAttribute(a); });
+    s.style.filter = getComputedStyle(from).filter.replace(/([\d.]+)px/g, function (m, n) { return n * el.offsetWidth / w + 'px'; });
+    c.setAttribute('aria-hidden', 'true'); c.appendChild(s); el.firstChild.appendChild(c);
   }
   function draw() {
     el.style.transform = 'translate3d(' + now.x + 'px,' + now.y + 'px,0) scale(' + now.s + ') perspective(1100px) rotateX(' + now.rx + 'deg) rotateY(' + now.ry + 'deg)';
@@ -50,6 +62,14 @@
   function run() { if (!raf && !box.hidden) { before = 0; raf = requestAnimationFrame(frame); } }
   function frame(t) {
     raf = 0; if (box.hidden) return;
+    if (closing) { // one even move that ends exactly on the small card
+      if (!path) path = { t: t, from: Object.assign({}, now) };
+      var k = calm ? 1 : Math.min(1, (t - path.t) / 340), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2;
+      KEYS.forEach(function (n) { now[n] = path.from[n] + (to[n] - path.from[n]) * e; });
+      draw();
+      if (k < 1) raf = requestAnimationFrame(frame); else R.dropCard();
+      return;
+    }
     var dt = Math.min(.032, before ? (t - before) / 1000 : .016), busy = false; before = t;
     if (hold) { // moving fast tips it over a little more
       to.ry = face + hold.px * 34 + Math.max(-26, Math.min(26, speed.x * .016));
@@ -57,7 +77,7 @@
       if (calm) { to.ry = face; to.rx = 0; }
     }
     KEYS.forEach(function (k) {
-      var stiff = hold && (k === 'x' || k === 'y') ? 1100 : closing ? 420 : 210, damp = 2 * Math.sqrt(stiff) * (hold || closing ? 1 : .62), d = to[k] - now[k];
+      var stiff = hold && (k === 'x' || k === 'y') ? 1100 : 210, damp = 2 * Math.sqrt(stiff) * (hold ? 1 : .62), d = to[k] - now[k];
       if (calm) { now[k] = to[k]; speed[k] = 0; return; }
       for (var i = 0; i < 2; i++) { speed[k] += ((to[k] - now[k]) * stiff - speed[k] * damp) * dt / 2; now[k] += speed[k] * dt / 2; }
       if (Math.abs(d) > (k === 's' ? .002 : .1) || Math.abs(speed[k]) > (k === 's' ? .01 : 1)) busy = true; else { now[k] = to[k]; speed[k] = 0; }
@@ -78,19 +98,22 @@
     var front = el.querySelector('.tc'), b = document.createElement('div');
     b.className = 'tc big'; b.setAttribute('style', front.getAttribute('style')); b.innerHTML = back(p);
     el.lastChild.appendChild(b);
+    el.classList.toggle('row', !isCard());
     shines = [].map.call(el.querySelectorAll('.tc-in'), function (x) { var i = document.createElement('i'); i.className = 'pc-shine'; x.appendChild(i); return i; });
     box.hidden = false; box.classList.add('on'); document.documentElement.classList.add('card-open');
+    copy();
     var h = home();
     now = calm ? { x: 0, y: 0, s: 1, rx: 0, ry: 0 } : { x: h.x, y: h.y, s: h.s, rx: 0, ry: -180 }; speed = { x: 0, y: 0, s: 0, rx: 0, ry: 0 }; to = {};
-    if (from.matches('.tc,[data-card]')) from.style.visibility = 'hidden'; // a row in a list stays where it is
+    if (isCard()) from.style.visibility = 'hidden'; // a row in a list stays where it is
     draw(); rest();
     el.focus({ preventScroll: true });
   };
   function close() {
     if (box.hidden || closing) return;
-    var h = home(); hold = null; face = Math.round(face / 360) * 360;
+    var h = home(); hold = path = null; face = Math.round(face / 360) * 360;
     to = { x: h.x, y: h.y, s: h.s, rx: 0, ry: face }; box.classList.remove('on');
-    closing = setTimeout(R.dropCard, calm ? 0 : 340);
+    closing = setTimeout(R.dropCard, 900); // only if the browser stops drawing
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
     run();
   }
   R.dropCard = function () { // at once, for when the page under it changes
