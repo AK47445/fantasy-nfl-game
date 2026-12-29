@@ -68,6 +68,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
 .seg button{background:transparent;border:0;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed="true"]{background:var(--turf-soft);color:var(--turf)}
+.step{align-items:center}.step button{min-width:46px;min-height:40px;font-size:20px!important;color:var(--ink)}.step button:disabled{opacity:.35;cursor:default}.step output{min-width:28px;text-align:center;font:800 18px Archivo,sans-serif}
 .x{background:transparent;border:0;color:var(--mute);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;flex:none}
 .x:hover{background:var(--line);color:var(--ink)}
 .add{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:600}
@@ -561,6 +562,7 @@ try{
         <h3>Turns</h3>
         <div class="opts">
           <div class="opt"><div><b>Pick timer</b><small>If it runs out, you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
+          <div class="opt"><div><b>Re-rolls</b><small>Times each person can swap the team they rolled for a new one.</small></div><div class="seg step" id="optRerolls" role="group" aria-label="Re-rolls"><button type="button" data-by="-1" aria-label="Fewer re-rolls">−</button><output id="rerollsN" aria-live="polite"></output><button type="button" data-by="1" aria-label="More re-rolls">+</button></div></div>
           <div class="opt"><div><b>Snake order</b><small>Whoever picks last in a round picks first in the next.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
         </div>
         <h3>Computer players</h3>
@@ -681,6 +683,7 @@ try{
     <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and players are listed by position and name instead of best first. You pick from what you know. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
     <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
+    <li><b>Re-rolls.</b> Throw back the team you rolled and get a new one. Everyone gets one a draft, or set it from 0 to 3. The daily challenge always has none and the weekly league always has one.</li>
     <li><b>Hints and points.</b> Choose what you see while drafting: hints that mark the best picks, points, points hidden until the end, or Hard mode.</li>
   </ul>
   <h3>Daily challenge</h3>
@@ -746,13 +749,14 @@ try{
 
   /* ---------------- lobby ---------------- */
   var KEY='rnd-setup-v1';
-  var NORMAL={snake:true,search:false,pts:true,hint:false,hard:false,fast:false,timer:30,mode:'now',game:'classic',cpu:'normal'}; // mode: now, years or all. game: a key of GAMES
+  var NORMAL={snake:true,search:false,pts:true,hint:false,hard:false,fast:false,timer:30,rerolls:1,mode:'now',game:'classic',cpu:'normal'}; // mode: now, years or all. game: a key of GAMES
   var setup=Object.assign({players:[{name:'You',ai:false},{name:'CPU 1',ai:true}],years:[]},NORMAL);
   try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.players&&saved.players.length>=2)setup=saved;}catch(e){}
   setup.years=ALL.filter(function(y){return (setup.years||[]).indexOf(y)>=0;});
   delete setup.weekly; // an old weekly draft could end up saved with the normal settings, and then every draft was a weekly one against CPUs
   if(['now','years','all'].indexOf(setup.mode)<0)setup.mode='now';
   if([0,30,60].indexOf(setup.timer)<0)setup.timer=30;
+  if([0,1,2,3].indexOf(setup.rerolls)<0)setup.rerolls=1;
   if(setup.hint)setup.pts=true; // saved when these were two switches: hints come with the points now
   // Each game mode: name, what's under it, what it does, and what to call one of its players.
   var GAMES={
@@ -776,7 +780,7 @@ try{
   // Every setting that isn't the normal one, in words
   function changed(){
     var h=helpNow();
-    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
+    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
   }
   function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
@@ -850,6 +854,7 @@ try{
     $('helpHelp').textContent=h==='hint'&&setup.search?'You see points. Hints don\'t show with Draft by name on.':HELP[h][2];
     $('cpuHelp').textContent={easy:'Grabs big names.',normal:'Plans ahead, but sometimes goes with its gut.',hard:'Plans every pick.'}[cpu];
     $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
+    $('rerollsN').textContent=setup.rerolls;$('optRerolls').firstElementChild.disabled=setup.rerolls<=0;$('optRerolls').lastElementChild.disabled=setup.rerolls>=3;
     $('optCpu').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cpu')===cpu);});
     $('resetBtn').disabled=!changed().length&&cpu==='normal';
   }
@@ -865,6 +870,7 @@ try{
     saveSetup();renderLobby();document.querySelector('[data-help="'+v+'"]').focus();});
   $('optCpu').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.cpu=b.getAttribute('data-cpu');saveSetup();renderLobby();}});
   $('resetBtn').addEventListener('click',function(){Object.assign(setup,NORMAL);saveSetup();renderLobby();toast('Back to normal settings');});
+  $('optRerolls').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.rerolls=Math.max(0,Math.min(3,setup.rerolls+ +b.getAttribute('data-by')));saveSetup();renderLobby();}});
   $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
   $('startBtn').addEventListener('click',startGame);
 
@@ -884,7 +890,7 @@ try{
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     unleave();
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:1});
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:setup.cpu||'normal',rerolls:setup.daily||setup.beat?0:setup.weekly?1:setup.rerolls});
     var firstHuman=ps.filter(function(p){return !p.isAi;})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
@@ -1280,7 +1286,7 @@ try{
   $('optsList').addEventListener('focusin',function(e){if(e.target.id!=='findBox')return;e.target.select();if(touch())setTimeout(function(){e.target.scrollIntoView({block:'start',behavior:'smooth'});},300);});
 
   /* ---------------- add-ons: re-roll, online moves, and the bridge web/app.js talks through ---------------- */
-  // Each person gets one re-roll a game (none in the daily challenge): a fresh team, never the same one.
+  // Each person gets as many re-rolls a game as Settings says (none in the daily challenge, one in the weekly league).
   function showReroll(){
     var b=$('rerollBtn'),cur=G.currentParticipant();if(!b)return;
     var left=G.rerollsLeft(cur);
