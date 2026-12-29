@@ -556,7 +556,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
+  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {
