@@ -380,6 +380,19 @@
     return { name: r ? r[0] : s[1], position: r ? r[1] : s[2], team: r ? r[2] : s[3], photo: s[4], points: r && r[4] ? Math.round(r[3] / r[4] * 10) / 10 : null, week: [pts, label] };
   }
 
+  // Trading cards, or a plain list with stats. Remembered on this device.
+  var MODE = 'rnd-weekly-view';
+  function setMode(m) {
+    try { if (m) localStorage.setItem(MODE, m); else m = localStorage.getItem(MODE); } catch (e) {}
+    $('weekly').classList.toggle('list', m === 'list');
+    document.querySelectorAll('[data-wkmode]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-wkmode') === 'list') === (m === 'list'))); });
+  }
+  function rowOf(r, best) {
+    var x = r.info, line = x && A.lineFor(x);
+    return '<li><div class="wk-row' + (best ? ' best' : '') + '"' + (x ? R.opens(x) : '') + '>' + R.mug({ name: r.name, position: r.pos, team: r.team, photo: r.photo }) +
+      '<div><b>' + esc(r.pos === 'DST' ? R.teamName(r.team) : r.name) + '</b><small>' + R.sl(r.slot) + ' · ' + esc(r.team) + ' · ' + esc(when(r.g)) + '</small></div><em>' + (r.pts == null ? '–' : fmt(r.pts)) + '<small>' + (x && x.points != null ? 'avg ' + fmt(x.points) : '') + '</small></em>' + (line ? '<p>Season: ' + esc(line) + '</p>' : '') + '</div></li>';
+  }
+
   var view = null, field = null, tab = null; // the team on screen, that week's leaderboard, and which side of it is picked
   function openLive(l) {
     l = l || mine();
@@ -387,7 +400,8 @@
     view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="qseg wk-mode" role="group" aria-label="Show your team as"><button type="button" data-wkmode="cards">Trading cards</button><button type="button" data-wkmode="list">List and stats</button></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    setMode();
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.theme(null); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
@@ -443,11 +457,11 @@
       // Your players as cards, dealt once. After that only a change in the numbers redraws them.
       var best = drawn.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), body = $('wkBody');
       var html = teams.map(function (t, i) {
-        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><p class="muted">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
+        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><p class="muted wk-tip">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
           return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + cardOf(r, 'deal') +
             '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
-        }).join('') + '</div></section>';
+        }).join('') + '</div><ul class="wk-list">' + t.rows.map(function (r) { return rowOf(r, r === best); }).join('') + '</ul></section>';
       }).join('');
       if (body.drawn !== html) { body.innerHTML = body.drawn ? html.replace(/ mini deal/g, ' mini') : html; body.drawn = html; }
       if (done) { try { localStorage.setItem(SEEN, l.id); } catch (e) {} }
@@ -634,6 +648,8 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
 
   $('weekly').addEventListener('click', function (e) {
+    var m = e.target.closest('[data-wkmode]');
+    if (m) { setMode(m.getAttribute('data-wkmode')); return; }
     var t = e.target.closest('[data-wktab]');
     if (t) { tab = t.getAttribute('data-wktab'); renderBoard(); return; }
     var b = e.target.closest('[data-wk]'); if (!b) return;

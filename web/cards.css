@@ -165,6 +165,13 @@
 .wk-card{min-width:0}.wk-card>b,.wk-card>small{display:block;overflow:hidden;text-overflow:ellipsis}.wk-card>b{margin-top:8px;font:800 15px Archivo,sans-serif}.wk-card>small{font-size:14px;line-height:1.3;color:color-mix(in srgb,var(--ink) 82%,transparent)}
 .wk-card .tc.deal .tc-in{animation-delay:calc(var(--d)*70ms)}.wk-card .tc.deal .tc-in::after{animation-delay:calc(var(--d)*70ms + .4s)}
 .wk-card.best .tc{filter:drop-shadow(0 0 3px #FFD24A) drop-shadow(0 0 14px rgba(255,210,74,.75))}.wk-card.best>b{color:#FFD24A}.wk-card.on>small::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#FF5A5F}
+/* the switch between trading cards and a list */
+.wk-mode{max-width:340px;margin:16px auto 0}.wk-list{display:none;list-style:none;margin:14px 0 0;padding:0}
+#weekly.list :is(#wkOrb,.wk-cards,.wk-tip){display:none}#weekly.list .wk-list{display:block}
+.wk-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:11px 4px;border-top:1px solid var(--line)}
+.wk-row .mug{position:relative;grid-row:1/3;width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--bg)}.wk-row .mug .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 16px Archivo,sans-serif;color:var(--ca)}
+.wk-row b{font:800 18px/1.15 Archivo,sans-serif}.wk-row small{display:block;font-size:14px;line-height:1.35;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.wk-row em{text-align:right;font:italic 900 26px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.wk-row em small{margin-top:4px;font:600 13px/1 Archivo,sans-serif;font-style:normal}.wk-row p{grid-column:2/-1;margin:0;font-size:14px;line-height:1.35}.wk-row.best em{color:#FFD24A}
 #wkBoard{margin-top:22px}
 /* the NBA's 8 are two rows of 4. The NFL's 9 are three rows of 3, in the middle, each card the same size as an NBA one */
 @media(min-width:640px){.wk-cards{max-width:calc(75% - 2.5px);margin-inline:auto}[data-sport=nba] .wk-cards{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}}
