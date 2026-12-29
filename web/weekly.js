@@ -207,7 +207,7 @@
         '<div class="orb" id="orb"><div class="orb-mid">' + button(p, 0) + '<span>Best pick</span></div>' + rest.map(function (x, i) { return '<div class="ox" style="--k:' + (i / rest.length).toFixed(4) + ';--i:' + i + '"><div class="oy">' + button(x.p, i + 1) + '</div></div>'; }).join('') + '</div>' +
         '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? ', ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '. Tap any card to play with it.</p>' +
         '<div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button><button class="ghost" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
-      $('orb').addEventListener('click', function (e) { var c = e.target.closest('[data-card]'); if (c) R.playCard(+c.dataset.card ? rest[c.dataset.card - 1].p : p, c); });
+      $('orb').addEventListener('click', function (e) { var c = e.target.closest('[data-card]'); if (c) R.playCard(Object.assign({}, +c.dataset.card ? rest[c.dataset.card - 1].p : p, { games: 0 }), c); }); // these points are already an average
       climb($('lkSum'), 0, total);
       $('wkFollow').addEventListener('click', function () { if (sample) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
       $('wkBack').addEventListener('click', function () { R.theme(null); R.show('lobby'); R.renderLobby(); });
@@ -370,6 +370,14 @@
     return (g.off ? 'Postponed · ' : g.state === 'post' ? 'Final · ' : g.detail + ' · ') + s;
   }
 
+  // The player behind a spot, with his season average and his points that week, for opening his card.
+  // Someone else's picks come from the leaderboard without a name, so he's found by his photo, or his team for a defense.
+  function infoOf(s, pts, label) {
+    var r = (window.FNG_PLAYERS || []).filter(function (x) { return s[2] === 'DST' ? x[1] === 'DST' && x[2] === s[3] : String(x[5]) === String(s[4]); })[0];
+    if (!r && !s[1]) return null;
+    return { name: r ? r[0] : s[1], position: r ? r[1] : s[2], team: r ? r[2] : s[3], photo: s[4], points: r && r[4] ? Math.round(r[3] / r[4] * 10) / 10 : null, week: [pts, label] };
+  }
+
   var view = null, field = null, tab = null; // the team on screen, that week's leaderboard, and which side of it is picked
   function openLive(l) {
     l = l || mine();
@@ -401,7 +409,7 @@
       if (view !== l) return; // another week was opened meanwhile
       var w = live.week, done = isOver(w);
       var teams = l.teams.map(function (t) {
-        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w) }; });
+        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w), info: infoOf(s, spotPts(s, live), l.label) }; });
         return { name: t.name, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
       teams[0].finish = drawn && drawn.finish; drawn = teams[0]; $('wkShare').disabled = false;
@@ -412,9 +420,9 @@
       // Your players as cards, dealt once. After that only a change in the numbers redraws them.
       var best = drawn.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), body = $('wkBody');
       var html = teams.map(function (t, i) {
-        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><div class="wk-cards">' + t.rows.map(function (r, k) {
+        return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><p class="muted">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
-          return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, 'mini deal', { pts: r.pts != null }) +
+          return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, 'mini deal', { pts: r.pts != null, opens: r.info }) +
             '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
         }).join('') + '</div></section>';
       }).join('');
@@ -555,10 +563,10 @@
     rivalNow = uid;
     (window.FNG_PLAYERS || []).forEach(function (r) { names[r[5]] = r[0]; });
     function side(x, slot) {
-      var s = x.spots.filter(function (y) { return y[0] === slot; })[0], p = s && spotPts(s, live);
-      return '<span><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Not counted') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
+      var s = x.spots.filter(function (y) { return y[0] === slot; })[0], p = s && spotPts(s, live), info = s && infoOf(s, p, view.label);
+      return '<span' + (info ? R.opens(info) : '') + '><b>' + (s ? esc(s[2] === 'DST' ? s[3] + ' D/ST' : s[1] || names[s[4]] || 'Player') : 'Not counted') + '</b><small>' + (s ? esc(s[3]) + ' · ' : '') + (p == null ? '–' : fmt(p)) + '</small></span>';
     }
-    pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' + (lateNote(me) ? '<p class="muted">' + lateNote(me) + '</p>' : '') +
+    pop('You vs ' + name, '<div class="wk-duel"><span>' + faceOf(me) + '<b>' + fmt(me.pts) + '</b></span><i>vs</i><span>' + faceOf(t) + '<b>' + fmt(t.pts) + '</b></span><em>' + esc(gap(me, t, done, name)) + '</em></div>' + (lateNote(me) ? '<p class="muted">' + lateNote(me) + '</p>' : '') + '<p class="muted">Tap a player to see their card.</p>' +
       window.FNG.STARTING_SLOTS.map(function (slot) { return '<div class="wk-duo">' + side(me, slot) + '<i>' + R.sl(slot) + '</i>' + side(t, slot) + '</div>'; }).join('') +
       '<div class="again"><button class="ghost" type="button" data-wk="close">Close</button>' + (!done && pals && pals[uid] && field.teams.some(function (x) { return x.me; }) ? '<button class="btn" type="button" data-dare="' + esc(uid) + '">Challenge ' + esc(name) + '</button>' : '') + '</div>');
   }
