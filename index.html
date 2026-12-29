@@ -1224,10 +1224,12 @@ try{
   $('stealBtn').addEventListener('click',function(ev){
     ev.stopPropagation();var b=$('stealBtn'),e=!busy&&G&&G.canSteal(),cur=G&&G.currentParticipant();
     if(!e||cur.isAi||away(cur))return;
-    if(!b.classList.contains('sure')){b.classList.add('sure');b.innerHTML='<span>Tap again to steal him</span><small>You use your turn, and '+esc(e.participant.name)+' rolls again.</small>';return;}
+    if(!b.classList.contains('sure')){askedAt=performance.now();b.classList.add('sure');b.innerHTML='<span>Tap again to steal him</span><small>You use your turn, and '+esc(e.participant.name)+' rolls again.</small>';return;}
+    if(tooSoon())return;
     var slot=cur.roster.eligibleSlotsFor(e.player)[0];
     G.stealPick(slot);$('turnBox').hidden=true;picked(cur,slot);
   });
+  $('stealBtn').addEventListener('keydown',noRepeat);
   function remoteSteal(slot){var cur=G.currentParticipant();if(!away(cur)||!G.canSteal())return false;G.stealPick(slot);picked(cur,slot);return true;}
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
