@@ -806,7 +806,7 @@
     if (won || sample) { R.confetti(); try { window.FNG_MUSIC.play('win'); } catch (e) {} }
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('cardBox').hidden) closeEnd(); });
-  document.addEventListener('click', function (e) { if (e.target.closest('#tap')) setTimeout(tellWeek, 1500); });
+  document.addEventListener('click', function (e) { if (e.target.closest('#tap, #wkBack')) setTimeout(tellWeek, 1500); });
 
   /* ---------- your players, under the button on the main menu ---------- */
   function renderBar() {
