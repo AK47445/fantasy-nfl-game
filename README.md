@@ -80,7 +80,7 @@ Friend invites and streak reminders, even with the game closed. `web/notify.js` 
 
 In an online draft, the others hear about it when someone leaves, closes the game or loses their connection (`rooms/{code}/here`), and can let the CPU make that person's picks until they're back.
 
-While someone else is picking, a switch goes between **My picks** and that player's screen: their team, their options and which spots each one fits. Online it also follows them when they filter by a spot or show the whole list. That's sent as extra `look` documents in `rooms/{code}/moves`, which nothing drafts from, so it needs no rule change. It shows only what the settings let everyone see (no points in Hard mode, no list when drafting by name). There's no switch for Fast CPUs or when several people share one device.
+While someone else is picking, a switch goes between that player's screen (their team, their options and which spots each one fits) and **If I got this team**: who you could take from the team they rolled, going by your own open spots. Online it also follows them when they filter by a spot or show the whole list. That's sent as extra `look` documents in `rooms/{code}/moves`, which nothing drafts from, so it needs no rule change. It shows only what the settings let everyone see (no points in Hard mode, no list when drafting by name). There's no switch for Fast CPUs or when several people share one device.
 
 ## Friends
 
