@@ -80,6 +80,8 @@ Friend invites and streak reminders, even with the game closed. `web/notify.js` 
 
 In an online draft, the others hear about it when someone leaves, closes the game or loses their connection (`rooms/{code}/here`), and can let the CPU make that person's picks until they're back.
 
+While someone else is picking, a switch goes between **My picks** and that player's screen: their team, their options and which spots each one fits. Online it also follows them when they filter by a spot or show the whole list. That's sent as extra `look` documents in `rooms/{code}/moves`, which nothing drafts from, so it needs no rule change. It shows only what the settings let everyone see (no points in Hard mode, no list when drafting by name). There's no switch for Fast CPUs or when several people share one device.
+
 ## Friends
 
 Sign in with Google, pick a username, and add people by username, by sharing a link (`?add=name`), or from the room you're playing in. Tap Invite next to a friend to open a room and send them an invite, which shows up at the top of their game. Every online draft you both finish counts toward your record against each other and toward who's the king (most wins among you and your friends), and the daily leaderboard has a Friends tab. Players can add a profile picture, shrunk to a small square on their phone and shown only to friends. During an online draft anyone can tap an emoji reaction (`web/reactions.js`). The rest is in `web/friends.js`, with the database rules in `firestore.rules`. **Those rules have to be published in the Firebase console** (Firestore > Rules); until then the game keeps Friends hidden.
