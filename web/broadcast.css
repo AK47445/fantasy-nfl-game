@@ -505,13 +505,40 @@ body.has-home .lobby>.note{font-size:15px;color:color-mix(in srgb,var(--ink) 72%
 .home-sound[aria-pressed="true"] .on{display:inline}.home-sound[aria-pressed="true"] .off{display:none}
 .home-sound:hover{color:var(--ink)}
 .home-sound[hidden]{display:none}
-/* choosing the music (web/songs.js) */
-.songs{border:0;margin:14px 0 0;padding:0;display:grid;gap:6px}
-.songs label{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
-.songs label:has(:checked){border-color:var(--turf);background:color-mix(in srgb,var(--turf) 14%,transparent)}
-.songs label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
-.songs input{grid-row:1/3;width:18px;height:18px;margin:0;accent-color:var(--turf)}
-.songs small{color:var(--mute);font-size:13.5px}
+/* choosing the music (web/songs.js): sound and song share one pill, and every song has a cover */
+.home-top:has(#mSongs) #mSound{width:48px;border-right-width:0;border-radius:26px 0 0 26px;padding-left:4px}
+#mSongs{width:48px;margin-left:-10px;border-radius:0 26px 26px 0;padding-right:4px}
+#mSound[aria-pressed="true"]+#mSongs{border-color:var(--turf);color:var(--turf);border-left-color:color-mix(in srgb,var(--turf) 40%,transparent)}
+#songBox .panel{width:min(620px,100%);max-width:none;max-height:88dvh;padding:0;overscroll-behavior:contain}
+.cover{display:block;width:100%;height:100%;border-radius:5px}
+.song-now{display:flex;align-items:center;gap:14px;margin:2px 20px 18px;padding:12px;border-radius:6px;background:var(--panel2)}
+.song-now>span{flex:none;width:72px;height:72px}
+.song-now p{flex:1;min-width:0;margin:0}
+.song-now small{display:block;margin-bottom:3px;color:var(--turf);font:800 13px Archivo,sans-serif}
+#songBox:not(.playing) .song-now small{color:var(--mute)}
+.song-now b{display:block;font:italic 900 25px/1.05 Archivo,sans-serif;text-transform:uppercase}
+.song-now button{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:800 15px Archivo,sans-serif;cursor:pointer}
+#songBox:not(.playing) .song-now button{background:var(--turf);color:#07130C}
+.songs{border:0;margin:0;padding:0 20px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.song{position:relative;display:block;padding:8px 8px 12px;border-radius:7px;background:var(--panel2);cursor:pointer;touch-action:manipulation;transition:transform .12s}
+.song:hover{background:color-mix(in srgb,var(--ink) 9%,var(--panel2))}.song:active{transform:scale(.98)}
+.song:has(:checked){box-shadow:0 0 0 2.5px var(--turf)}
+.song:has(:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+.song input{position:absolute;opacity:0;pointer-events:none}
+.song .art{position:relative;display:block;aspect-ratio:1}
+.song .nm{display:block;padding:10px 3px 0}
+.song b{display:block;font:italic 900 19px/1.05 Archivo,sans-serif;text-transform:uppercase}
+.song small{display:block;margin-top:4px;color:var(--mute);font-size:14px;line-height:1.3}
+.song.slim{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:8px}.song.slim .art{flex:none;width:52px}.song.slim .nm{padding:0}.song.slim .eq{display:none}
+/* the bars that dance on the cover of the song that is on */
+.eq{position:absolute;right:7px;bottom:7px;display:none;align-items:flex-end;gap:3px;height:32px;padding:7px 8px;border-radius:5px;background:rgba(4,8,10,.82)}
+.song:has(:checked) .eq{display:flex}
+.eq i{width:4px;height:100%;border-radius:1px;background:#fff;transform:scaleY(.2);transform-origin:bottom}
+.playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+.playing .eq i:nth-child(2){animation-duration:.6s;animation-delay:-.4s}.playing .eq i:nth-child(3){animation-duration:.75s;animation-delay:-.2s}.playing .eq i:nth-child(4){animation-duration:.5s;animation-delay:-.3s}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.playing .eq i{animation:none;transform:scaleY(.7)}}
+@media(max-width:560px){#songBox{padding:12px}.songs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 14px}.gm-head:has(#songT){padding-left:14px}.song-now{margin:2px 14px 14px;gap:12px;padding:10px}.song-now>span{width:60px;height:60px}.song-now b{font-size:21px}.song b{font-size:17px}}
 /* the floating sound button: hidden on the home page, a small round button during a draft */
 body:has(#lobby:not([hidden])) .sound{display:none}
 .sound{width:44px!important;height:44px!important;border-radius:50%!important;background:rgba(10,14,16,.72)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 6px 20px rgba(0,0,0,.35)!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;opacity:.85;transition:opacity .2s}
