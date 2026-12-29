@@ -485,7 +485,8 @@
     for (var t in G.playersByTeam) { var hit = G.playersByTeam[t].filter(function (p) { return p.id === id; })[0]; if (hit) return hit; }
     return null;
   }
-  $('optsList').addEventListener('click', function (e) {
+  ['optsList', 'myPicks'].forEach(function (id) { $(id).addEventListener('click', statLine); });
+  function statLine(e) {
     var row = e.target.closest('.pl');
     if (!row || e.target.closest('button') || R.statsHidden()) return;
     var open = row.querySelector('.line');
@@ -495,7 +496,7 @@
     if (!line) return;
     var d = document.createElement('div'); d.className = 'line'; d.textContent = line;
     row.appendChild(d);
-  });
+  }
   // the pick card gets the stat line too
   new MutationObserver(function () {
     var box = $('pickBox'), pts = box && box.querySelector('.pick-pts');
