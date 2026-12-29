@@ -11,13 +11,33 @@
   var KEYS = ['x', 'y', 's', 'rx', 'ry']; // place, size, and the two ways it can turn
   var calm, from, el, shines, now, speed, to, hold = null, face, raf = 0, before = 0, closing = 0, moved = 0;
 
+  // p.points is a season total when p.games says over how many games, and an average when it doesn't. p.week is [points or null, the week].
+  function facts(p) {
+    var f = [];
+    if (p.week && p.week[0] != null) f.push([R.fmt(p.week[0]), p.week[1]]);
+    if (p.games) f.push([R.fmt(p.points), 'points'], [R.fmt(p.points / p.games), 'average']);
+    else if (p.points != null) f.push([R.fmt(p.points), 'average']);
+    return f;
+  }
+  function seasonOf(p) {
+    var now = (window.FNG_DATA || {}).season;
+    return !p.season || p.season === now ? 'This season' : p.season + (window.RND_SPORT === 'nba' ? '-' + String(p.season + 1).slice(2) : '') + ' season';
+  }
   function back(p) {
-    var stats = (R.app.lineFor(p) || '').split(' · ').filter(Boolean), games = stats.filter(function (t) { return /^in /.test(t); })[0], rows = stats.filter(function (t) { return t !== games; }).map(function (t) { var m = t.match(/^([\d.,\/]+) (.+)$/); return '<li>' + (m ? '<b>' + m[1] + '</b> ' + esc(m[2]) : esc(t)) + '</li>'; }).join('');
-    return '<div class="tc-in"><img class="pc-logo" src="' + window.RND_LOGO(p.team) + '" alt=""><h2>' + esc(p.position === 'DST' ? R.teamName(p.team) : p.name) + '</h2><p>' + (rows ? 'This season' + (games ? ', ' + esc(games.slice(3)) : '') : esc(R.teamName(p.team))) + '</p><ul>' + rows + '<li><b>' + R.fmt(p.points) + '</b> average</li></ul></div>';
+    var stats = (R.app.lineFor(p) || '').split(' · ').filter(Boolean), games = stats.filter(function (t) { return /^in /.test(t); })[0];
+    var rows = stats.filter(function (t) { return t !== games; }).map(function (t) { return t.match(/^([\d.,\/]+) (.+)$/) || [t, '', t]; }).map(function (m) { return [m[1], m[2]]; }).concat(p.week ? facts(p).reverse() : facts(p)); // the week under the season
+    games = games ? games.slice(3) : p.games ? p.games + ' game' + (p.games === 1 ? '' : 's') : '';
+    return '<div class="tc-in' + (rows.length > 6 ? ' many' : '') + '"><img class="pc-logo" src="' + window.RND_LOGO(p.team) + '" alt=""><h2>' + esc(p.position === 'DST' ? R.teamName(p.team) : p.name) + '</h2><p>' + seasonOf(p) + (games ? ', ' + esc(games) : '') + '</p><ul>' +
+      rows.map(function (r) { return '<li>' + (r[0] ? '<b>' + esc(r[0]) + '</b> ' : '') + esc(r[1]) + '</li>'; }).join('') + '</ul></div>';
   }
   function home() { // where the small card is, seen from the middle of the big one
+    if (!from.isConnected) { // the live scores redrew it
+      var k = from.getAttribute('data-open');
+      from = [].filter.call(document.querySelectorAll('[data-open]'), function (x) { return k && x.getAttribute('data-open') === k; })[0] || from;
+    }
     var a = from.getBoundingClientRect(), b = el.offsetWidth;
-    return { x: a.left + a.width / 2 - innerWidth / 2, y: a.top + a.height / 2 - (el.offsetTop + el.offsetHeight / 2), s: a.width / b };
+    if (!a.width) return { x: 0, y: 0, s: .2 };
+    return { x: a.left + a.width / 2 - innerWidth / 2, y: a.top + a.height / 2 - (el.offsetTop + el.offsetHeight / 2), s: Math.min(a.width / b, a.height / el.offsetHeight) };
   }
   function draw() {
     el.style.transform = 'translate3d(' + now.x + 'px,' + now.y + 'px,0) scale(' + now.s + ') perspective(1100px) rotateX(' + now.rx + 'deg) rotateY(' + now.ry + 'deg)';
@@ -51,9 +71,9 @@
   R.playCard = function (p, small) {
     if (!box.hidden) return;
     calm = matchMedia('(prefers-reduced-motion: reduce)').matches; from = small; face = 0; hold = null; closing = 0;
-    var line = R.app.lineFor(p), name = p.position === 'DST' ? R.teamName(p.team) : p.name;
-    box.innerHTML = '<button class="x pc-x" type="button" aria-label="Close">×</button><div class="pc" tabindex="0" role="button" aria-label="' + esc(name + ', averages ' + R.fmt(p.points) + (line ? '. This season: ' + line : '') + '. Turn the card over') + '"><div class="pc-f">' +
-      R.card(p, 'big', { big: true, extra: '<div class="pick-team">' + esc(R.teamName(p.team)) + '</div><div class="pick-pts"><b>' + R.fmt(p.points) + '</b>average</div>' }) + '</div><div class="pc-f pc-b"></div></div><p>Drag it around. Tap it to turn it over.</p>';
+    var line = R.app.lineFor(p), top = facts(p)[0], name = p.position === 'DST' ? R.teamName(p.team) : p.name;
+    box.innerHTML = '<button class="x pc-x" type="button" aria-label="Close">×</button><div class="pc" tabindex="0" role="button" aria-label="' + esc(name + facts(p).map(function (f) { return ', ' + f[0] + ' ' + f[1]; }).join('') + (line ? '. This season: ' + line : '') + '. Turn the card over') + '"><div class="pc-f">' +
+      R.card(p, 'big', { big: true, extra: '<div class="pick-team">' + esc(R.teamName(p.team)) + '</div>' + (top ? '<div class="pick-pts"><b>' + top[0] + '</b>' + esc(top[1]) + '</div>' : '') }) + '</div><div class="pc-f pc-b"></div></div><p>Drag it around. Tap it to turn it over.</p>';
     el = box.querySelector('.pc');
     var front = el.querySelector('.tc'), b = document.createElement('div');
     b.className = 'tc big'; b.setAttribute('style', front.getAttribute('style')); b.innerHTML = back(p);
@@ -62,7 +82,7 @@
     box.hidden = false; box.classList.add('on'); document.documentElement.classList.add('card-open');
     var h = home();
     now = calm ? { x: 0, y: 0, s: 1, rx: 0, ry: 0 } : { x: h.x, y: h.y, s: h.s, rx: 0, ry: -180 }; speed = { x: 0, y: 0, s: 0, rx: 0, ry: 0 }; to = {};
-    from.style.visibility = 'hidden';
+    if (from.matches('.tc,[data-card]')) from.style.visibility = 'hidden'; // a row in a list stays where it is
     draw(); rest();
     el.focus({ preventScroll: true });
   };
@@ -70,12 +90,25 @@
     if (box.hidden || closing) return;
     var h = home(); hold = null; face = Math.round(face / 360) * 360;
     to = { x: h.x, y: h.y, s: h.s, rx: 0, ry: face }; box.classList.remove('on');
-    closing = setTimeout(function () {
-      from.style.visibility = ''; document.documentElement.classList.remove('card-open');
-      box.hidden = true; box.innerHTML = ''; closing = 0; // focus.js gives the small card the focus back
-    }, calm ? 0 : 340);
+    closing = setTimeout(R.dropCard, calm ? 0 : 340);
     run();
   }
+  R.dropCard = function () { // at once, for when the page under it changes
+    if (box.hidden) return;
+    clearTimeout(closing); closing = 0; hold = null;
+    from.style.visibility = ''; document.documentElement.classList.remove('card-open');
+    box.hidden = true; box.classList.remove('on'); box.innerHTML = '';
+    if (from.isConnected && from.offsetParent) from.focus({ preventScroll: true });
+  };
+
+  // every player marked with opens(p): tap, Enter or Space
+  function openFrom(e) {
+    var x = e.target.closest('[data-open]'), p = x && R.opened(x.getAttribute('data-open'));
+    if (!p || x.closest('.playing')) return; // while the results play, a tap moves them along
+    e.preventDefault(); R.playCard(p, x);
+  }
+  document.addEventListener('click', openFrom);
+  document.addEventListener('keydown', function (e) { if (box.hidden && !e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open]')) openFrom(e); });
 
   box.addEventListener('pointerdown', function (e) {
     if (closing || hold || e.button || !e.target.closest('.pc')) return;
@@ -108,7 +141,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (box.hidden) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } // only the card, not the box under it
     else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === el) { e.preventDefault(); if (!e.repeat && !closing) flip(1); }
-  });
+  }, true);
 })();

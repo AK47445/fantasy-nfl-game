@@ -465,7 +465,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <link rel="stylesheet" href="web/broadcast.css?v=52">
-<link rel="stylesheet" href="web/cards.css?v=9">
+<link rel="stylesheet" href="web/cards.css?v=10">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -878,7 +878,7 @@ try{
   /* ---------------- draft ---------------- */
   var G=null,view='me',busy=false,lastSlot=null;
   function color(p){return COLORS[G.participants.indexOf(p)%COLORS.length];}
-  function show(id){['lobby','draft','results','anims','weekly'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
+  function show(id){if(window.RND.dropCard)window.RND.dropCard();['lobby','draft','results','anims','weekly'].forEach(function(v){$(v).hidden=v!==id;});window.scrollTo({top:0});}
   function startGame(){
     stopClock();$('rerollBtn').hidden=true;$('turnBox').hidden=true; // an online draft can be rebuilt in the middle of a turn
     F.fillDefaultNames(setup.players);
@@ -1306,7 +1306,7 @@ try{
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
     startGame:startGame,once:once,cantStart:cantStart,changed:changed,statsHidden:function(){return !pts();},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,
-    esc:esc,fmt:fmt,full:full,confetti:confetti,sl:sl,teamName:teamName,mug:mug,card:cardHTML,photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
+    esc:esc,fmt:fmt,full:full,confetti:confetti,sl:sl,teamName:teamName,mug:mug,card:cardHTML,opens:opens,opened:function(k){return byKey[k];},photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
   $('optsList').addEventListener('click',function(e){if(e.target.id==='moreBtn'){renderOptions(currentOptions,null,true);$('optsList').querySelector('[data-slot]').focus({preventScroll:true});return;}
     if(busy||away(G.currentParticipant()))return;
@@ -1335,10 +1335,16 @@ try{
   }
   function mug(p){return picHTML(p,'mug',photoSrc(p,true));}
   // A trading card in the player's team colors: the menu, every pick and the results all deal the same one. extra goes under the name.
+  // Anything that shows a player and isn't part of a draft can open their card: put opens(p) in its tag. cardplay.js does the rest.
+  var byKey={};
+  function opens(p){
+    var k=[p.name,p.team,p.season||'',p.week?p.week[1]:''].join('|');byKey[k]=p;
+    return ' data-open="'+esc(k)+'" role="button" tabindex="0" aria-label="'+esc((p.position==='DST'?teamName(p.team):full(p))+(p.week&&p.week[0]!=null?', '+fmt(p.week[0]):p.games?', '+fmt(p.points):''))+', open the card"';
+  }
   function cardHTML(p,cls,o){
     o=o||{};var c=F.teamTheme(TEAMS[p.team][3],TEAMS[p.team][4]),def=p.position==='DST',cut=p.name.indexOf(' '),yr=p.season?(NBA?p.season+'-'+String(p.season+1).slice(2):p.season)+' ':'',first=yr+(def||cut<0?'':p.name.slice(0,cut)),last=def?TEAMS[p.team][1]:p.name.slice(cut+1);
     var name=(first?'<small>'+esc(first)+'</small> ':'')+esc(last);
-    return '<div class="tc '+cls+(Array.isArray(p.photo)?' framed':'')+(last.length>15?' long xl':last.length>11?' long':'')+'" style="--cb:'+c['--bg']+';--ca:'+c['--turf']+'"><div class="tc-in">'+picHTML(p,'tc-pic',photoSrc(p,!o.big))+'<span class="pos '+p.position+'">'+sl(p.position)+'</span>'+
+    return '<div class="tc '+cls+(Array.isArray(p.photo)?' framed':'')+(last.length>15?' long xl':last.length>11?' long':'')+'"'+(o.opens?opens(o.opens):'')+' style="--cb:'+c['--bg']+';--ca:'+c['--turf']+'"><div class="tc-in">'+picHTML(p,'tc-pic',photoSrc(p,!o.big))+'<span class="pos '+p.position+'">'+sl(p.position)+'</span>'+
       (o.pts?'<b class="tc-pts">'+fmt(p.points)+'</b>':'')+(o.big?'<h2>'+name+'</h2>':'<b class="tc-name">'+name+'</b>')+(o.extra||'')+'</div></div>';
   }
   document.addEventListener('load',function(e){var t=e.target;if(t.classList&&t.classList.contains('photo')&&t.parentNode)t.parentNode.classList.add('has');},true);
@@ -1351,13 +1357,13 @@ try{
   }
   // The whole team as a hand of cards to swipe through.
   function handHTML(who,mine){
-    return '<div class="hand-box"><h3>'+(mine?'Your team':esc(who.name)+'\'s team')+'</h3><div class="hand" tabindex="0" role="group" aria-label="'+(mine?'Your team':esc(who.name)+'\'s team')+'">'+F.STARTING_SLOTS.map(function(s){var p=who.roster.slots[s];return p?cardHTML(p,'mini',{pts:true}):'';}).join('')+'</div></div>';
+    return '<div class="hand-box"><h3>'+(mine?'Your team':esc(who.name)+'\'s team')+'</h3><div class="hand" tabindex="0" role="group" aria-label="'+(mine?'Your team':esc(who.name)+'\'s team')+'">'+F.STARTING_SLOTS.map(function(s){var p=who.roster.slots[s];return p?cardHTML(p,'mini',{pts:true,opens:p}):'';}).join('')+'</div></div>';
   }
   // The winner's top scorer.
   function starHTML(who,p,tie){
-    return '<figure class="star">'+cardHTML(p,'mid foil',{pts:true})+'<figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
+    return '<figure class="star">'+cardHTML(p,'mid foil',{pts:true,opens:p})+'<figcaption><span class="eyebrow">'+(tie?esc(who.name)+' · ':'')+'MVP</span><b>'+esc(full(p))+'</b><small>'+sl(p.position)+' · '+esc(teamName(p.team))+' · '+fmt(p.points)+' points</small></figcaption></figure>';
   }
-  function tile(title,pl,line){return '<div>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
+  function tile(title,pl,line){return '<div'+opens(pl)+'>'+mug(pl)+'<span>'+title+'</span><b>'+esc(full(pl))+'</b><p>'+line+'</p></div>';}
   function reviewHTML(p){
     var r=G.review(p),m=r.missed,w=r.worst.player;
     function pts(pl){return pl.team+' · '+fmt(pl.points)+' points';}
@@ -1454,7 +1460,7 @@ try{
       :'points, won by <b>'+fmt(gap)+'</b> over '+called(st[1].participant);
     $('winner').innerHTML='<div class="stars'+(st.tie?' tie':'')+'">'+top.map(function(r,i){return starHTML(r.participant,mvps[i],st.tie);}).join('')+'</div>'+(tag?'<div class="tag">'+tag+'</div>':'')+'<h1>'+(setup.daily?'Daily challenge':st.tie?'It\'s a tie':called(top[0].participant,true)+(called(top[0].participant)==='you'?' win':' wins'))+'</h1><div class="score">'+fmt(top[0].points)+'</div><p>'+line+'</p>'+handHTML(you||top[0].participant,you)+whatIfHTML(st,you,called);
     $('stand').innerHTML=st.map(function(r,i){var p=r.participant;
-      return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
+      return '<div class="panel st'+(r.place===1?' first':'')+(st.length<2?' open':'')+'"><div class="st-top" role="button" tabindex="0" aria-expanded="'+(st.length<2)+'"><span class="place">'+r.place+'</span>'+(hook('face',p)||'')+'<b>'+esc(p.name)+(p===you&&!/^you$/i.test(p.name.trim())?' <small>You</small>':p.isAi&&!/^cpu/i.test(p.name)?' <small>CPU</small>':'')+'</b><span class="gl'+(G.review(p).grade==='S'?' s':'')+'" aria-label="Grade '+G.review(p).grade+'">'+G.review(p).grade+'</span><span class="tp" style="color:'+color(p)+'">'+fmt(r.points)+'</span><i class="chev" aria-hidden="true"></i></div><div class="st-bar" style="--c:'+color(p)+';--w:'+Math.max(4,r.points/top[0].points*100)+'%"></div>'+reviewHTML(p)+'<div class="roster">'+F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];return '<div class="rs"'+opens(pl)+'><span class="sl">'+sl(s)+'</span><span class="who">'+esc(full(pl))+' <small>'+pl.team+'</small></span><span class="p">'+fmt(pl.points)+'</span></div>';}).join('')+'</div>'+gradeHTML(p)+'</div>';}).join('');
     $('againBtn').innerHTML=setup.beat?'Try again<small>First score counts</small>':setup.daily?'Try again<small>Same '+NSLOT+' rolls</small>':'Rematch<small>Same names and settings</small>';
     $('lobbyBtn').textContent=setup.daily||setup.once?'Main menu':'Change players';
     $('recap').innerHTML=talkHTML(st)+spotsHTML(st);
@@ -1644,10 +1650,10 @@ try{
 <script src="web/app.js?v=23"></script>
 <script src="web/resume.js?v=6"></script>
 <script src="web/online.js?v=18"></script>
-<script src="web/weekly.js?v=20"></script>
+<script src="web/weekly.js?v=21"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>
-<script src="web/home.js?v=16"></script>
+<script src="web/home.js?v=17"></script>
 <script src="web/songs.js?v=1"></script>
 <script src="web/friends.js?v=10"></script>
 <script src="web/live.js?v=3"></script>
@@ -1657,7 +1663,7 @@ try{
 <script src="web/rivals.js?v=1"></script>
 <script src="web/clip.js?v=1"></script>
 <script src="web/reactions.js?v=2"></script>
-<script src="web/cardplay.js?v=1"></script>
+<script src="web/cardplay.js?v=2"></script>
 <script src="web/focus.js?v=1"></script>
 </body>
 </html>
