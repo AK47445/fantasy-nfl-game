@@ -204,6 +204,15 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .pl{transition:background .15s,border-color .15s}
 .pl.look{border-color:var(--turf);background:var(--turf-soft)}
 .pl.taken{outline:3px solid var(--turf);outline-offset:-1px;background:var(--turf-soft)}
+.slotbtns button[aria-pressed="true"]{background:var(--ink)}
+/* asks before a pick counts. The buttons fade in while they ignore taps, so a double tap can't answer. */
+.sure-bar[hidden]{display:none}
+.sure-bar{position:sticky;bottom:8px;z-index:6;flex:none;display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:2px solid var(--turf);border-radius:4px;background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.sure-bar b{flex:1;min-width:0;font:800 17px/1.2 Archivo,Inter,system-ui,sans-serif}
+.sure-bar button{flex:none;min-height:44px;animation:ready .5s}.sure-bar .btn{padding:8px 24px}
+@keyframes ready{0%,80%{opacity:.4}}
+@media(max-width:560px){.sure-bar{flex-wrap:wrap}.sure-bar b{flex-basis:100%}.sure-bar .btn{flex:1}}
+body:has(#sureBar:not([hidden])) .sound{display:none} /* it would sit on the Draft button */
 .find{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:14px;outline:0;color:var(--ink);font:600 17px Inter;padding:13px 16px;scroll-margin-top:64px}
 #findList:has(.sug){gap:0;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
 .sug{flex:none;min-height:46px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600;font-size:16px;touch-action:manipulation}
@@ -614,6 +623,7 @@ try{
         <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><button type="button" id="pauseBtn">Pause</button><i id="clockBar"></i></div>
         </div>
         <div class="opts-list" id="optsList"></div>
+        <div class="sure-bar" id="sureBar" role="group" aria-labelledby="sureT" hidden><b id="sureT"></b><button type="button" class="ghost" id="sureNo">Cancel</button><button type="button" class="btn" id="sureYes" aria-describedby="sureT">Draft</button></div>
       </div>
       <div class="side">
         <div class="panel card">
@@ -984,12 +994,37 @@ try{
         if(s===5){$('pickClock').classList.add('low');$('clockNote').textContent='Almost out of time';}
         if(s<=5&&s)music('play','tick');
       }
-      if(left<=0)draftRandom(true);
+      if(left<=0)(held?held.go:draftRandom)(true); // whoever they had chosen beats a random player
     }
   }
   function pause(on){paused=on;$('pauseBtn').textContent=on?'Resume':'Pause';$('clockNote').textContent=on?'Paused':'Time to pick';}
   $('pauseBtn').addEventListener('click',function(){pause(!paused);});
-  function stopClock(){clearInterval(clockTimer);$('pickClock').hidden=true;}
+  function stopClock(){hold();clearInterval(clockTimer);$('pickClock').hidden=true;}
+  // Choosing a player only holds them: nobody is drafted until the bar's Draft button is tapped. go(late) makes the pick.
+  var held=null,askedAt=0;
+  function hold(text,go,from){
+    var row=$('optsList').querySelector('.pl.look');
+    if(row){row.classList.remove('look');held&&held.from.removeAttribute('aria-pressed');}
+    held=go?{go:go,from:from}:null;$('sureBar').hidden=!go;if(!go)return;
+    askedAt=performance.now();$('sureT').textContent=text;row=from.closest('.pl');
+    if(row){from.setAttribute('aria-pressed','true');row.classList.add('look');row.scrollIntoView({block:'nearest'});}
+    $('sureYes').focus({preventScroll:true}); // also puts the phone keyboard away
+  }
+  function tooSoon(){return performance.now()-askedAt<500;} // the second half of a double tap
+  function noRepeat(e){if(e.repeat&&e.key==='Enter')e.preventDefault();} // nor can holding Enter down
+  function unhold(){var from=held.from;hold();if(!touch()&&from.isConnected)from.focus({preventScroll:true});}
+  $('sureYes').addEventListener('click',function(){if(held&&!busy&&!tooSoon())held.go();});
+  $('sureNo').addEventListener('click',function(){if(held&&!tooSoon())unhold();});
+  $('sureBar').addEventListener('keydown',noRepeat);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&held&&$('how').hidden)unhold();});
+  function askPlayer(p,slot,from){
+    hold('Draft '+full(p)+' at '+sl(slot)+'?',function(late){
+      hold();
+      var cur=G.currentParticipant();
+      try{G.makePick(p,slot);}catch(err){toast(err.message);return;}
+      G.log[G.log.length-1].late=late&&'held';picked(cur,slot);
+    },from);
+  }
   // One of the best few at a position, never a nobody.
   function draftRandom(late){
     stopClock();
@@ -1043,7 +1078,7 @@ try{
     var after=e.participant.roster.totalPoints();
     return '<span class="eyebrow'+(e.stole?' stole':'')+'">'+esc(e.participant.name)+(e.stole?' 🥷 stole from '+esc(e.stole.name):' drafted')+'</span>'+cardHTML(p,'big deal',{big:true,extra:'<div class="pick-team">'+esc(teamName(p.team))+'</div><div class="pick-pts">'+(pts()?'<b>'+fmt(p.points)+'</b>fantasy points':'Points show at the end')+'</div>'})+'<div class="pick-more">'+
       (sums()?'<div class="pick-tot">Team total '+fmt(after-p.points)+' → <b aria-live="off">'+fmt(after)+'</b></div>':'')+(pts()?nextHTML(e,p):'')+(e.participant.isAi?'':peekHTML(e.participant,e.slot))+
-      '<p>'+(e.late?'<b>Time ran out</b>, so this pick was random.<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
+      '<p>'+(e.late?'<b>Time ran out</b>, so '+(e.late==='held'?'you got the player you had chosen.':'this pick was random.')+'<br>':'')+'Round '+e.round+', pick '+e.pick+' · Fills '+sl(e.slot)+'</p>'+
       '<div class="credits">'+creditsHTML([p])+'</div></div>';
   }
   function setReel(team,small,spinning){
@@ -1093,6 +1128,7 @@ try{
     return best;
   }
   function renderOptions(options,cpu,showAll){
+    hold();
     var cur=G.currentParticipant();
     var best=setup.hint&&!setup.hard&&!cpu?bestFor(options,cur):{};
     if(only)options=options.filter(function(p){return fits(p,only);});
@@ -1114,8 +1150,9 @@ try{
     $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="go" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div><button type="button" class="more" id="randomBtn">Can\'t think of anyone? Draft a random player</button>';
     suggest();
   }
-  // Works like the answer box in Football Krillion: up to five names, the first one marked. Enter or a tap enters a name right away.
+  // Works like the answer box in Football Krillion: up to five names, the first one marked. Enter or a tap enters a name.
   function suggest(){
+    hold();
     var q=$('findBox').value,hits=F.suggestNames(pool,q).slice(0,5);
     $('findList').innerHTML=hits.map(function(n,i){return '<button type="button" class="sug'+(i?'':' on')+'" data-name="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
     $('findNote').className='find-note';
@@ -1123,14 +1160,14 @@ try{
   }
   function inYears(){return setup.mode==='all'?'':setup.years.length===1?' in '+setup.years[0]:' in the years you picked';}
   function letters(q){return q.replace(/[^a-z0-9\u00c0-\u024f]/gi,'').length;}
-  // Enter a name. Someone on the team is drafted at once: their best season that's left, in the first open spot they fit, FLEX last.
+  // Enter a name. Someone on the team is held for the Draft button: their best season that's left, in the first open spot they fit, FLEX last.
   function choose(name){
     if(busy)return;
+    hold();
     var cur=G.currentParticipant(),nick=TEAMS[G.rolledTeam][1],can=currentOptions.filter(function(p){return p.name===name;}),on=G.playersByTeam[G.rolledTeam].filter(function(p){return p.name===name;}),left=on.filter(function(p){return !G.draftedIds.has(p.id);});
     if(can.length){
-      var p=can.reduce(function(a,b){return b.points>a.points?b:a;}),slot=cur.roster.eligibleSlotsFor(p)[0];
-      $('findBox').blur(); // puts the phone keyboard away
-      G.makePick(p,slot);picked(cur,slot);return;
+      var p=can.reduce(function(a,b){return b.points>a.points?b:a;});
+      askPlayer(p,cur.roster.eligibleSlotsFor(p)[0],$('findBox'));return;
     }
     if(!on.length)wrong('Wrong player',name+(setup.mode==='now'?' isn\'t on the '+nick+'\' active roster.':' has no '+GAMES[setup.game][3]+'season with the '+nick+inYears()+'. Each season counts for the team they played most games for.'));
     else if(!left.length)wrong('Already drafted',name+' is taken.');
@@ -1318,12 +1355,9 @@ try{
     if(busy||away(G.currentParticipant()))return;
     if(e.target.id==='allBtn'){filterBy(null);return;}
     if(e.target.classList.contains('sug')){choose(e.target.getAttribute('data-name'));return;}
-    var cur=G.currentParticipant(),b=e.target.closest('button[data-slot]'),p,slot;
-    if(e.target.id==='randomBtn'){draftRandom();return;}
-    if(b){p=currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];slot=b.getAttribute('data-slot');}
-    if(!p)return;
-    try{G.makePick(p,slot);}catch(err){toast(err.message);return;}
-    picked(cur,slot);});
+    if(e.target.id==='randomBtn'){hold('Draft a random player?',draftRandom,e.target);return;}
+    var b=e.target.closest('button[data-slot]'),p=b&&currentOptions.filter(function(x){return x.id===b.getAttribute('data-id');})[0];
+    if(p)askPlayer(p,b.getAttribute('data-slot'),b);});
 
   /* ---------------- results ---------------- */
   // A card in the team's colors with the player's initials, and their photo over it once it loads. Defenses get the team logo.
