@@ -97,7 +97,7 @@
   tile.innerHTML = '<button type="button" data-bell="open">' + BELL + '<span id="bellText"></span></button><button type="button" class="x" data-bell="later" aria-label="Hide this">×</button>';
   menu.appendChild(tile);
   var opt = document.createElement('div'); // the same thing in Settings, where it always stays
-  opt.hidden = true;
+  opt.hidden = true; opt.className = 'no-theme';
   opt.innerHTML = '<h3>Notifications</h3><div class="opts"><div class="opt"><div><b id="setBellT"></b><small>Friend invites and streak reminders, even with the game closed.</small></div><button type="button" class="add" data-bell="open" id="setBell"></button></div></div>';
   $('more').appendChild(opt);
   var box = document.createElement('div');
