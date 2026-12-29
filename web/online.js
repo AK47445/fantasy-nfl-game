@@ -482,6 +482,7 @@
     startedRound = room.round;
     if (R.friends) { R.friends.over(code); R.friends.played(room.uids.filter(function (u) { return u !== myUid; })); }
     if (R.reactions) R.reactions.start(F, code, myUid);
+    if (R.closeSheet) R.closeSheet(); // puts the normal settings back if a mode's own were open
     if (!lobbySetup) lobbySetup = R.setup;
     var s = {}; Object.keys(lobbySetup).forEach(function (k) { s[k] = lobbySetup[k]; });
     Object.keys(room.setup || {}).forEach(function (k) { s[k] = room.setup[k]; });

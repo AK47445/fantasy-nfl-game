@@ -75,7 +75,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .add:hover{border-color:var(--mute)}
 .settings h3{margin:26px 0 0;padding-bottom:8px;border-bottom:2px solid var(--turf);font-size:18px}
 .settings .opts .opt:first-child{border-top:0}
-.setup.players .settings,.setup.game .who{display:none}
+.setup.players .settings,.setup.game .who,.setup.theme .no-theme,.setup:not(.theme) .theme-only{display:none}
 .morebtn{display:block;width:100%;margin-top:18px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
 .morebtn b{font-size:14.5px}.morebtn b::after{content:" ›"}.morebtn small{display:block;color:var(--mute);font-size:13.5px}
 #startWhy:empty{display:none}.settings>h3:first-child{margin-top:4px}
@@ -479,7 +479,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;z-index:60}
 </style>
 <link rel="stylesheet" href="web/broadcast.css?v=53">
-<link rel="stylesheet" href="web/cards.css?v=15">
+<link rel="stylesheet" href="web/cards.css?v=16">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -553,8 +553,8 @@ try{
         <button class="morebtn" id="moreBtn" type="button"><b>Game settings</b><small id="moreNow"></small></button>
         </div>
         <div class="settings" id="more">
-        <h3>Who you can draft</h3>
-        <div class="pool" role="group" aria-labelledby="poolT">
+        <h3 class="no-theme">Who you can draft</h3>
+        <div class="pool no-theme" role="group" aria-labelledby="poolT">
           <b id="poolT">Seasons</b>
           <div class="modes" id="modes"></div>
           <div class="yearbox" id="yearbox" hidden></div>
@@ -580,6 +580,7 @@ try{
         </div>
         <h3>Computer players</h3>
         <div class="opts">
+          <div class="opt theme-only"><div><b>How many</b><small>CPUs you play against.</small></div><div class="seg" id="optCpus" role="group" aria-label="How many CPUs"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>
           <div class="opt"><div><b>CPU level</b><small id="cpuHelp" aria-live="polite"></small></div><div class="seg" id="optCpu" role="group" aria-label="CPU level"><button type="button" data-cpu="easy">Easy</button><button type="button" data-cpu="normal">Normal</button><button type="button" data-cpu="hard">Hard</button></div></div>
           <div class="opt"><div><b>Fast CPUs</b><small>Skip their roll and just show who they pick.</small></div><button class="switch" id="optFast" role="switch" aria-checked="false" aria-label="Fast CPUs"></button></div>
         </div>
@@ -798,7 +799,7 @@ try{
     var h=helpNow();
     return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
   }
-  function saveSetup(){try{localStorage.setItem(KEY,JSON.stringify(setup));}catch(e){}}
+  function saveSetup(){try{localStorage.setItem(setup.saveAs||KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
   function decade(y){return Math.floor(y/10)*10;}
   // [1999,2005,2006,2007] -> "1999, 2005–2007"
@@ -872,6 +873,7 @@ try{
     $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
     $('rerollsN').textContent=setup.rerolls;$('optRerolls').firstElementChild.disabled=setup.rerolls<=0;$('optRerolls').lastElementChild.disabled=setup.rerolls>=3;
     $('optCpu').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cpu')===cpu);});
+    $('optCpus').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-n')===setup.players.filter(function(p){return p.ai;}).length);});
     $('resetBtn').disabled=!changed().length&&cpu==='normal';
   }
   $('plist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null&&e.target.tagName==='INPUT'){setup.players[+i].name=e.target.value;saveSetup();}});
@@ -885,6 +887,9 @@ try{
     setup.hard=v==='hard';if(!setup.hard){setup.hint=v==='hint';setup.pts=v!=='none';} // Hard mode leaves the other two alone, so turning it off brings them back
     saveSetup();renderLobby();document.querySelector('[data-help="'+v+'"]').focus();});
   $('optCpu').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.cpu=b.getAttribute('data-cpu');saveSetup();renderLobby();}});
+  $('optCpus').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    setup.players=setup.players.filter(function(p){return !p.ai;});for(var i=1;i<=+b.getAttribute('data-n');i++)setup.players.push({name:'CPU '+i,ai:true});
+    saveSetup();renderLobby();});
   $('resetBtn').addEventListener('click',function(){Object.assign(setup,NORMAL);saveSetup();renderLobby();toast('Back to normal settings');});
   $('optRerolls').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.rerolls=Math.max(0,Math.min(3,setup.rerolls+ +b.getAttribute('data-by')));saveSetup();renderLobby();}});
   $('optTimer').addEventListener('click',function(e){var b=e.target.closest('button');if(b){setup.timer=+b.getAttribute('data-secs');saveSetup();renderLobby();}});
@@ -1738,16 +1743,16 @@ try{
 <script src="web/profile.js?v=2"></script>
 <script src="web/app.js?v=24"></script>
 <script src="web/resume.js?v=7"></script>
-<script src="web/online.js?v=20"></script>
+<script src="web/online.js?v=21"></script>
 <script src="web/weekly.js?v=27"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>
-<script src="web/home.js?v=18"></script>
+<script src="web/home.js?v=19"></script>
 <script src="web/songs.js?v=2"></script>
 <script src="web/friends.js?v=10"></script>
 <script src="web/live.js?v=3"></script>
 <script src="web/notify.js?v=2"></script>
-<script src="web/themes.js?v=1"></script>
+<script src="web/themes.js?v=2"></script>
 <script src="web/beat.js?v=2"></script>
 <script src="web/rivals.js?v=1"></script>
 <script src="web/clip.js?v=1"></script>

@@ -91,6 +91,7 @@
   setInterval(function () { if (!document.hidden && !$('lobby').hidden) { render(); topScore(); } }, 30000);
 
   function render() {
+    if (normal) return; // the sheet has a mode's own settings in it, and the menu shows the normal ones
     var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.setup.cpu || 'normal';
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
@@ -201,15 +202,25 @@
   scrim.className = 'scrim';
   document.body.appendChild(scrim);
   var opener = null; // the button that opened the sheet gets the focus back
-  function openSheet(settings) {
+  var normal = null; // the everyday settings, while the sheet is showing a mode's own ones
+  // own: { setup, title } opens the settings of one mode (themes.js), which are kept apart from the normal ones
+  function openSheet(settings, own) {
+    if (own) { normal = R.setup; R.setup = own.setup; R.renderLobby(); }
+    setupPanel.classList.toggle('theme', !!own);
     if (!document.body.classList.contains('sheet-open')) opener = document.activeElement;
     setTimeout(function () { $('sheetX').focus({ preventScroll: true }); }, 60);
     setupPanel.classList.toggle('game', !!settings); setupPanel.classList.toggle('players', !settings); // one or the other, never both
-    $('setupT').textContent = settings ? 'Settings' : 'Who\'s playing?';
+    $('setupT').textContent = own ? own.title : settings ? 'Settings' : 'Who\'s playing?';
     document.body.classList.add('sheet-open');
     setupPanel.scrollTop = 0;
   }
-  function closeSheet() { document.body.classList.remove('sheet-open'); render(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
+  function closeSheet() {
+    if (!document.body.classList.contains('sheet-open')) return;
+    document.body.classList.remove('sheet-open');
+    if (normal) { R.setup = normal; normal = null; R.renderLobby(); }
+    render(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null;
+  }
+  R.openSheet = openSheet; R.closeSheet = closeSheet;
   $('sheetX').addEventListener('click', closeSheet);
   $('moreBtn').addEventListener('click', function () { openSheet(true); });
   scrim.addEventListener('click', closeSheet);

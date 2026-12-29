@@ -59,7 +59,7 @@
 @media(max-width:560px){.home-hero{margin:0 -12px;padding-inline:12px}} /* the same as the page's own side padding, so it reaches the edge and no further */
 .home-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .home-menu>*{grid-column:1/-1;min-width:0}
-.home-menu>#mDaily,.home-menu>#mTheme{grid-column:auto}
+.home-menu>#mDaily,.home-menu>#thBox{grid-column:auto}
 .home .mtile:not(.main){box-shadow:var(--shadow)}
 .home .fcard .mtile:not(.main){box-shadow:none}
 .mtile.main{min-height:92px}.mtile.main b{font-size:clamp(33px,9.6vw,42px);line-height:.95}
@@ -74,7 +74,11 @@
 #mDaily b,#mTheme b{padding-right:0;font-size:clamp(19px,6.2vw,26px);line-height:.95}
 #mDaily small,#mTheme small{margin-top:6px;font-size:14px;line-height:1.3;color:inherit;opacity:.92}
 #mDaily .d-meta{gap:2px 10px;font-size:14px!important;color:inherit!important}
-#mDaily em,#mTheme em{top:16px;right:12px;background:rgba(0,0,0,.82);color:#fff;box-shadow:none;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:14px}
+/* the theme's own settings, on top of its poster */
+#thBox{position:relative;display:grid}
+#thGear{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;touch-action:manipulation}
+#thGear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#thGear:hover{background:rgba(0,0,0,.25)}
+#mDaily em,#mTheme em{top:16px;right:12px;background:rgba(0,0,0,.82);color:#fff;box-shadow:none;font-style:normal;letter-spacing:.02em;text-transform:none;font-size:14px}#mTheme em{right:54px}
 /* the weekly league: a third poster, the full width, with your players on it in their teams' colors */
 #wkCard{grid-column:1/-1;position:relative;isolation:isolate;background:linear-gradient(165deg,#35EFA6,#0A9A62);color:#00170D;transition:transform .12s}
 #wkCard[hidden]{display:none}#wkCard:active:not(:has([data-open]:active)){transform:scale(.99)}

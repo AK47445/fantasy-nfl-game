@@ -1,10 +1,10 @@
-/* Roll & Draft themed days: a different kind of draft for each day of the week, against the CPUs you picked in Options.
+/* Roll & Draft themed days: a different kind of draft for each day of the week, with its own settings behind the gear on its poster.
    A theme is just its date ('2026-12-26'), so the same day is the same players for everyone, and "Beat my draft" can send one. */
 (function () {
   'use strict';
   var R = window.RND, F = window.FNG, daily = document.getElementById('mDaily');
   if (!R || !R.once || !daily) return;
-  var H = R.hooks, NBA = window.RND_SPORT === 'nba', TEAMS = window.FNG_TEAMS, BEST = RND_KEY('rnd-theme-best');
+  var H = R.hooks, NBA = window.RND_SPORT === 'nba', TEAMS = window.FNG_TEAMS, BEST = RND_KEY('rnd-theme-best'), OWN = 'rnd-theme-setup';
   var $ = function (id) { return document.getElementById(id); };
   var DIVS = NBA ? { 'Atlantic': 'BOS BKN NY PHI TOR', 'Central': 'CHI CLE DET IND MIL', 'Southeast': 'ATL CHA MIA ORL WSH', 'Northwest': 'DEN MIN OKC POR UTAH', 'Pacific': 'GS LAC LAL PHX SAC', 'Southwest': 'DAL HOU MEM NO SA' }
     : { 'AFC East': 'BUF MIA NE NYJ', 'AFC North': 'BAL CIN CLE PIT', 'AFC South': 'HOU IND JAX TEN', 'AFC West': 'DEN KC LAC LV', 'NFC East': 'DAL NYG PHI WAS', 'NFC North': 'CHI DET GB MIN', 'NFC South': 'ATL CAR NO TB', 'NFC West': 'ARI LA SEA SF' };
@@ -50,22 +50,34 @@
 
   function today() { var t = R.today(); return t.day || t; }
   function best() { try { var b = JSON.parse(localStorage.getItem(BEST)); return b && b.day === today() ? b : null; } catch (e) { return null; } }
+  // Its own settings. They start as a copy of the normal ones, and after that neither changes the other.
+  var own = null;
+  try { own = JSON.parse(localStorage.getItem(OWN)); } catch (e) {}
+  if (!own || !own.players) {
+    own = JSON.parse(JSON.stringify(R.setup));
+    var cpus = own.players.filter(function (p) { return p.ai; }).slice(0, 3);
+    Object.assign(own, { players: [{ name: 'You', ai: false }].concat(cpus.length ? cpus : { name: 'CPU 1', ai: true }), mode: 'now', years: [], game: 'classic', search: false, saveAs: OWN });
+    try { localStorage.setItem(OWN, JSON.stringify(own)); } catch (e) {}
+  }
   var tile = document.createElement('button');
   tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mTheme';
   tile.innerHTML = '<i class="emo" id="thE" aria-hidden="true"></i><span><b id="thT"></b><small id="thD"></small></span><em id="thTag"></em>';
-  daily.insertAdjacentElement('afterend', tile);
+  var poster = document.createElement('div'), gear = document.createElement('button');
+  poster.id = 'thBox'; gear.type = 'button'; gear.id = 'thGear'; gear.innerHTML = $('mSettings').querySelector('svg').outerHTML;
+  poster.append(tile, gear); daily.insertAdjacentElement('afterend', poster);
+  gear.addEventListener('click', function () { R.openSheet(true, { setup: own, title: R.themes.name(today()) + ' settings' }); });
   function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
   function render() {
     var day = today(), t = of(day), n = num(day), b = best();
     put('thE', t.e); put('thT', t.t(n)); put('thD', t.d(n) + ' ' + (b ? 'Your best today: ' + R.fmt(b.points) + '.' : 'New theme tomorrow.')); put('thTag', b ? '' : 'Today');
+    gear.setAttribute('aria-label', t.t(n) + ' settings');
   }
   render(); setInterval(function () { if (!document.hidden && !$('lobby').hidden) render(); }, 60000);
   tile.addEventListener('click', function () {
-    var day = today(), ps = [{ name: 'You', ai: false }].concat(R.setup.players.filter(function (p) { return p.ai; }).slice(0, 3)), most = F.mostPlayers(rowsFor(day));
-    if (ps.length < 2) ps.push({ name: 'CPU 1', ai: true });
+    var day = today(), ps = own.players, most = F.mostPlayers(rowsFor(day));
     ps = ps.slice(0, Math.max(2, Math.min(ps.length, most))); // one division has fewer kickers and centers to go around
     R.theme(null);
-    R.once({ theme: day, players: ps, mode: 'all', years: [], game: 'classic', search: false, beat: null });
+    R.once(Object.assign({}, own, { theme: day, players: ps, mode: 'all', beat: null, saveAs: null }));
   });
   var prevFinish = H.finish;
   H.finish = function (st) {
