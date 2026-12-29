@@ -161,7 +161,7 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .listing .roll{height:max(440px,calc(100svh - 190px));min-height:0}
 .listing .opts-list{flex:1;min-height:0;scrollbar-width:thin}
 .listing .opts-list>*{flex:none}
-@media(min-width:961px){.listing .slots{display:none}}
+@media(min-width:961px){.listing:not(.watching) .slots{display:none}} /* the side card has your own team */
 .watch[hidden]{display:none}.watch{margin:0 0 10px}.listing .watch{margin:8px 0 0}.watch button{flex:1;min-width:0;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #myPicks[hidden]{display:none}.mine #optsList,.mine #deck{display:none}.listing #myPicks{flex:1;min-height:0;margin-top:10px;padding-bottom:44px;overflow:auto}#myPicks .rs{flex:none;min-height:44px}
 @media(max-width:560px){.listing .opts-list{gap:6px;padding-bottom:44px}.listing .pl{padding:8px 10px;row-gap:2px}.listing .pick-clock{padding:3px 6px 6px 14px}.slotbtns button{min-height:36px;padding:6px 10px}} /* the padding keeps the last card clear of the sound button */
@@ -181,6 +181,8 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 @media(hover:hover){button.slot:hover:enabled{background:var(--turf-soft)}}
 button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[aria-pressed="true"] *{color:#06120B}
 .slot.none{border-color:var(--line)}.slot.none b{color:var(--mute)}
+.slot.on{outline:2px solid var(--turf);outline-offset:-2px}
+.slotbtns span{min-width:44px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;color:var(--mute);font:800 14px Archivo,Inter,system-ui,sans-serif;text-align:center} /* someone else's buttons */
 .slot.sum{padding:5px 0;border-color:transparent;background:var(--turf-soft)}.slot.sum b{font-size:clamp(11px,3.5vw,14px)} /* fits 3,452.2, the most a team can score */
 .pick-clock{position:sticky;top:8px;z-index:5;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:7px 14px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-weight:600;font-size:14px}
 .pick-clock[hidden]{display:none}
@@ -957,7 +959,7 @@ try{
   function showWatch(me){
     var mine=!!watched&&showMine;
     [].forEach.call($('watch').children,function(b){b.setAttribute('aria-pressed',(b.getAttribute('data-watch')==='mine')===showMine);});
-    $('draft').classList.toggle('mine',mine);$('myPicks').hidden=!mine;$('myPicks').innerHTML=mine?rosterRows(me):'';
+    $('draft').classList.toggle('mine',mine);$('draft').classList.toggle('watching',!!watched);$('myPicks').hidden=!mine;$('myPicks').innerHTML=mine?rosterRows(me):'';
   }
   $('watch').addEventListener('click',function(e){var b=e.target.closest('button');if(b){showMine=b.getAttribute('data-watch')==='mine';showWatch(onlyMe());}});
   // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
@@ -968,12 +970,13 @@ try{
   function anyFit(s){return currentOptions.some(function(o){return fits(o,s);});}
   function filterAttrs(s,fit){return 'data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"';}
   function renderSlots(p){
-    var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length;
-    $('slots').hidden=p.isAi||away(p);$('deck').classList.toggle('loose',!!setup.search);
+    var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length,seen=p===watched&&!setup.search&&G.rolledTeam&&p===G.currentParticipant();
+    $('slots').hidden=p!==watched&&(p.isAi||away(p));$('slots').setAttribute('aria-label',p===watched?p.name+'\'s roster':'Your roster');$('deck').classList.toggle('loose',!!setup.search);
     $('slots').innerHTML=slots.map(function(s){var pl=p.roster.slots[s];
       if(!pl&&pickable(p)){var fit=anyFit(s);
         return '<button type="button" class="slot free'+(fit?'':' none')+'" '+filterAttrs(s,fit)+'><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
-      return '<div class="slot'+(pl?'':' free')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?'Open':pts()?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
+      var no=seen&&!pl&&!anyFit(s);
+      return '<div class="slot'+(pl?'':' free')+(no?' none':'')+(seen&&only===s?' on':'')+'"'+(pl?' title="'+esc(full(pl))+'"':'')+'><small>'+sl(s)+'</small><b>'+(!pl?no?'No fit':'Open':pts()?fmt(pl.points):pl.position==='DST'?pl.team:esc(pl.name.replace(/^\S+ /,'')))+'</b></div>';}).join('')+
       '<div class="slot sum"><small>'+(sums()?'Total':'Filled')+'</small><b>'+(sums()?fmt(p.roster.totalPoints()):slots.length-open+' of '+slots.length)+'</b></div>';
   }
   // A small roster for the turn and roll screens and the pick card. now is the spot that was just filled.
@@ -1133,10 +1136,10 @@ try{
     var n={};
     return options.slice().sort(function(a,b){return b.points-a.points;}).filter(function(p){n[p.position]=(n[p.position]||0)+1;return n[p.position]<=DEPTH[p.position];});
   }
-  function rowHTML(p,i,cls,name,note,pts,slots,best){
+  function rowHTML(p,i,cls,name,note,pts,slots,best,inert){ // inert: someone else's row, so its spots aren't buttons
     slots=slots.filter(function(x,j,all){for(var k=0;k<j;k++)if(sl(all[k])===sl(x))return false;return true;}); // NBA: one G button, not three
     var who='<span class="face">'+mug(p)+'<span class="pos '+p.position+'">'+sl(p.position)+'</span></span><span class="nm"><b>'+esc(name)+'</b><small>'+esc(note)+'</small>'+(best?'<em class="best">Best for '+best.join(', ')+'</em>':'')+'</span>';
-    return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+who+(slots.length?'<div class="slotbtns">'+slots.map(function(s){return '<button type="button" data-slot="'+s+'" data-id="'+p.id+'" aria-label="Draft '+esc(name)+' at '+sl(s)+'">'+sl(s)+'</button>';}).join('')+'</div>':'')+pts+'</div>';
+    return '<div class="pl'+cls+'" style="animation-delay:'+Math.min(i,20)*25+'ms" data-id="'+p.id+'">'+who+(slots.length?'<div class="slotbtns">'+slots.map(function(s){return inert?'<span>'+sl(s)+'</span>':'<button type="button" data-slot="'+s+'" data-id="'+p.id+'" aria-label="Draft '+esc(name)+' at '+sl(s)+'">'+sl(s)+'</button>';}).join('')+'</div>':'')+pts+'</div>';
   }
   // Player id -> the open spots they'd score the most in. RB1 and RB2 are both just RB.
   function bestFor(options,who){
@@ -1151,13 +1154,13 @@ try{
   function renderOptions(options,cpu,showAll){
     hold();
     var cur=G.currentParticipant();
-    var best=setup.hint&&!setup.hard&&!cpu?bestFor(options,cur):{};
+    var best=setup.hint&&!setup.hard&&!cur.isAi?bestFor(options,cur):{};
     if(only)options=options.filter(function(p){return fits(p,only);});
     var list=showAll||setup.hard&&setup.mode==='now'?options.slice():relevant(options); // the short list is the top scorers, which would be a clue
     if(pts())list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5,G:0,F:1,C:2};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
-    $('optsList').innerHTML=(only?'<button type="button" class="more" id="allBtn">Showing players for '+sl(only)+'. Show everyone</button>':'')+list.map(function(p,i){
-      return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games&&!setup.hard?p.games+' games':'',setup.hard?'':'<span class="pts'+(pts()?'':' hid')+'">'+(pts()?fmt(p.points):'?')+'</span>',cpu?[]:cur.roster.eligibleSlotsFor(p),best[p.id]);}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
+    $('optsList').innerHTML=(!only?'':cpu?'<p class="find-note">Showing players for '+sl(only)+'.</p>':'<button type="button" class="more" id="allBtn">Showing players for '+sl(only)+'. Show everyone</button>')+list.map(function(p,i){
+      return rowHTML(p,i,cpu?' ghost-row':'',full(p),p.games&&!setup.hard?p.games+' games':'',setup.hard?'':'<span class="pts'+(pts()?'':' hid')+'">'+(pts()?fmt(p.points):'?')+'</span>',cur.isAi?[]:cur.roster.eligibleSlotsFor(p),best[p.id],cpu);}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
   }
   var currentOptions=[];
   // Draft by name: no list and no points, just a box to type who was on the team.
@@ -1319,9 +1322,10 @@ try{
     var cur=G.currentParticipant();
     var aw=cur.isAi||away(cur);
     $('hint').firstElementChild.textContent=aw?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
-    only=null;if(!aw){renderSlots(cur);renderRoster();}
+    only=null;renderSlots(cur);if(!aw)renderRoster();
     if(!setup.search)renderOptions(currentOptions,aw);
-    else if(!aw)renderSearch(); // a CPU's list would give away names for later
+    else if(!aw)renderSearch();
+    else $('optsList').innerHTML='<p class="find-note">'+esc(cur.name)+' is drafting by name. Their players stay hidden, because you could roll this team later.</p>';
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
     // a plain timer, not the animation's own finish event, so the picks always unlock
     setTimeout(function(){fly.remove();$('helmet').style.visibility='';$('turnBox').hidden=true;done();},ms);
