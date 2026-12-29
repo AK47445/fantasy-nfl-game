@@ -46,13 +46,13 @@ Browsers block sound until the first tap, so the game opens on a "Tap to play" s
 
 ## Making a pick
 
-After a roll, each player's card has a button for every open spot they fit, and tapping one drafts them there. Your roster stays in view with each player's points, above the list on a phone and beside it on a wider screen. Only the list scrolls. Tapping an open spot in your roster lists only the players who fit it. The card after your pick shows your team total before and after, and how the pick compares with the next-best player for that spot. With points hidden, the card leaves both out.
+After a roll, each player's card has a button for every open spot they fit. Tapping one asks first, in a bar under the list with **Draft** and **Cancel**, and nobody is drafted until you tap Draft. Tapping another player changes your mind. The bar ignores taps for its first half second, so a double tap can't confirm. Typed names, the random player button and steals ask too. Your roster stays in view with each player's points, above the list on a phone and beside it on a wider screen. Only the list scrolls. Tapping an open spot in your roster lists only the players who fit it. The card after your pick shows your team total before and after, and how the pick compares with the next-best player for that spot. With points hidden, the card leaves both out.
 
 **Show hints** in the lobby marks the best player for each open spot. It's off by default, because it gives away hidden points.
 
 ## Pick timer
 
-Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts a random one of the team's better players.
+Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts the player you had chosen but not confirmed. If there isn't one, it drafts a random one of the team's better players.
 
 ## Main menu
 
@@ -90,7 +90,7 @@ Hides every stat until the draft is over: points, games played, stat lines, hint
 
 ## Draft by name
 
-A lobby switch that hides the player list. It works like the answer box in Football Krillion. After a roll you type at least 3 letters of a first or last name and up to five matching names appear. Tapping one, or pressing Enter for the marked one, enters it right away. The names come from every team in the chosen years, so you still have to know who played where. A right player is drafted at once, at their best season that's left and in the first open spot they fit, with FLEX last. A wrong one shakes, says why, clears the box and costs nothing but time. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
+A lobby switch that hides the player list. It works like the answer box in Football Krillion. After a roll you type at least 3 letters of a first or last name and up to five matching names appear. Tapping one, or pressing Enter for the marked one, enters it. The names come from every team in the chosen years, so you still have to know who played where. A right player is drafted once you confirm, at their best season that's left and in the first open spot they fit, with FLEX last. A wrong one shakes, says why, clears the box and costs nothing but time. No points show until the pick is made. If you can't think of anyone, a button drafts a random one of the team's better players.
 
 ## Beat my draft, steals, themes, rivalries and clips
 

@@ -570,7 +570,7 @@ try{
         </div>
         <h3>Turns</h3>
         <div class="opts">
-          <div class="opt"><div><b>Pick timer</b><small>If it runs out, you get a random player.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
+          <div class="opt"><div><b>Pick timer</b><small>If it runs out, you get the player you had chosen, or a random one.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
           <div class="opt"><div><b>Re-rolls</b><small>Times each person can swap the team they rolled for a new one.</small></div><div class="seg step" id="optRerolls" role="group" aria-label="Re-rolls"><button type="button" data-by="-1" aria-label="Fewer re-rolls">−</button><output id="rerollsN" aria-live="polite"></output><button type="button" data-by="1" aria-label="More re-rolls">+</button></div></div>
           <div class="opt"><div><b>Snake order</b><small>Whoever picks last in a round picks first in the next.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
         </div>
@@ -668,8 +668,8 @@ try{
   <h2 id="howT">How to play</h2>
   <ol>
     <li>On your turn, <b>roll</b>. You get a random NFL team that has someone for one of your open spots.</li>
-    <li><b>Draft one player</b> from that team: each player's card has a button for every open spot they fit. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
-    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get a random one of the team's better players. You can pause the timer.</li>
+    <li><b>Draft one player</b> from that team: each player's card has a button for every open spot they fit. Tap one, then tap <b>Draft</b> to confirm. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
+    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get the player you had chosen, or a random one of the team's better players if you hadn't. You can pause the timer.</li>
     <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
     <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
   </ol>
@@ -691,7 +691,7 @@ try{
     <li><b>Beat my draft.</b> After any draft against the computer or friends, tap Challenge a friend. Your friend gets the same teams in the same order and tries to beat your score, any time they like.</li>
     <li><b>Themed days.</b> Each day of the week has its own draft, like the worst teams ever or only rookies.</li>
     <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and players are listed by position and name instead of best first. You pick from what you know. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
-    <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter to draft them on the spot, at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
+    <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter, then confirm to draft them at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
     <li><b>Re-rolls.</b> Throw back the team you rolled and get a new one. Everyone gets one a draft, or set it from 0 to 3. The daily challenge always has none and the weekly league always has one.</li>
     <li><b>Hints and points.</b> Choose what you see while drafting: hints that mark the best picks, points, points hidden until the end, or Hard mode.</li>
