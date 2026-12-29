@@ -140,7 +140,6 @@
     if (b && !b.dataset.wk) { b.dataset.wk = 1; b.lastChild && b.lastChild.nodeType === 3 && (b.lastChild.textContent = 'points a game this season'); }
   }).observe($('pickBox'), { childList: true, subtree: true });
 
-  function slotsOf(p, w) { return Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team, w) : []); }); }
   var prevFinish = H.finish;
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
@@ -149,31 +148,69 @@
       sport: window.RND_SPORT, id: R.setup.weekly.id, label: R.setup.weekly.label, made: Date.now(),
       teams: st.map(function (r) {
         var p = r.participant;
-        return { name: p.name, ai: p.isAi, slots: slotsOf(p) };
+        return { name: p.name, ai: p.isAi, slots: Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team) : []); }) };
       })
     };
     saveLeague(league);
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
-    showLocked(league, st[0].participant.roster.slots);
+    showLocked(league, st[0].participant, R.G.review(st[0].participant).steal);
   };
-  // The end of a weekly draft: nobody has scored yet, so there's no total, grade or winner. It says when each of your players plays, first one first.
-  function showLocked(l, picks, w) { // w: only for a sample team, the week it plays in
-    var list = l.teams[0].slots.map(function (s) { return { s: s, g: gameFor(s, w || week), p: picks[s[0]] }; });
-    list.sort(function (a, b) { return (a.g ? Date.parse(a.g.date) : Infinity) - (b.g ? Date.parse(b.g.date) : Infinity) || 0; }); // Infinity - Infinity isn't a number
-    var next = list[0], same = next.g ? list.filter(function (x) { return x.g && x.g.date === next.g.date; }).length - 1 : 0;
+  // The end of a weekly draft: your players one at a time, lowest average first, while their averages add up to a projected total.
+  // Then that total and your best pick. A tap moves to the next player, and Skip goes to the end.
+  // steal, from the engine's review, is the best pick: the player furthest above a typical team's best at his position.
+  function showLocked(l, me, steal, sample) {
+    var slots = me.roster.slots, list = Object.keys(slots).map(function (s) { return { slot: s, p: slots[s] }; }).sort(function (a, b) { return a.p.points - b.p.points; });
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, M = window.FNG_MUSIC, box = $('weekly'), n = 0, sum = 0, next, last = 0;
+    function music(what, a, b) { try { M[what](a, b); } catch (e) { console.warn(e); } }
+    function climb(el, from, to) { // the number runs up to its new value
+      var t0 = performance.now();
+      el.textContent = fmt(calm ? to : from);
+      if (!calm) requestAnimationFrame(function step(now) {
+        var x = Math.min(1, Math.max(0, (now - t0) / 600));
+        el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - x, 3)));
+        if (x < 1 && el.isConnected) requestAnimationFrame(step);
+      });
+    }
     clearInterval(timer); view = null;
-    R.theme(null); R.show('weekly');
-    $('weekly').innerHTML = '<div class="wk-hero"><span class="wk-when">' + esc(l.label) + '</span><h1>Your team is locked in</h1><p>Everyone starts at 0. Your points come from their real games.</p>' +
-      (next.g ? '<div class="wk-first"><small>First to play</small><b>' + esc(kickoff(next.g)) + '</b><span>' + esc(next.p.position === 'DST' ? R.teamName(next.s[3]) : next.s[1]) + (same ? ' and ' + same + ' more' : '') + '</span></div>' : '') +
-      '<div id="wkAsk"></div><div class="again"><button class="wk-b main" type="button" id="wkFollow">Follow live scores</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div>' +
-      '<section class="wk-team"><div class="wk-sec"><h2>When they play</h2></div><div class="wk-cards">' + list.map(function (x, k) {
-        return '<div class="wk-card" style="--d:' + k + '">' + R.card({ name: x.s[1], position: x.s[2], team: x.s[3], photo: x.s[4] }, 'mini deal') + '<b>' + (x.g ? esc(kickoff(x.g)) : 'No game') + '</b><small>' + (x.g ? 'vs ' + x.g.teams.filter(function (t) { return t !== x.s[3]; })[0] + '<br>' : '') + 'Averages ' + fmt(x.p.points) + '</small></div>';
-      }).join('') + '</div></section>';
-    $('wkFollow').addEventListener('click', function () { if (w) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
-    $('wkBack').addEventListener('click', function () { R.show('lobby'); R.renderLobby(); });
-    askNote();
-    if (window.FNG_MUSIC) window.FNG_MUSIC.play('win');
-    R.confetti();
+    R.theme(null); R.show('weekly'); music('song', 'tense');
+    box.innerHTML = '<div class="lk"><div class="lk-bar" aria-hidden="true">' + list.map(function () { return '<i></i>'; }).join('') + '</div><p class="lk-n" id="lkN">Your team for ' + esc(l.label) + '</p><div class="lk-card" id="lkCard" aria-live="polite"></div>' +
+      '<div class="lk-sum"><small>Projected points</small><b id="lkSum">0.0</b></div><div class="lk-tray" id="lkTray" aria-hidden="true">' + list.map(function () { return '<span></span>'; }).join('') + '</div><button class="ghost" type="button" id="lkSkip">Skip</button></div>';
+    var stage = box.firstChild;
+    stage.addEventListener('click', function (e) {
+      if (e.target.id === 'lkSkip') { finale(); return; }
+      if (Date.now() - last > 250) { last = Date.now(); step(); }
+    });
+    $('lkSkip').focus({ preventScroll: true });
+    next = setTimeout(step, 1000);
+    function step() {
+      clearTimeout(next);
+      if (n === list.length) { finale(); return; }
+      var x = list[n], card = { name: x.p.name, position: x.p.position, team: x.p.team, photo: x.p.photo };
+      if (n) $('lkTray').children[n - 1].innerHTML = R.card(list[n - 1].p, 'mini');
+      stage.querySelectorAll('.lk-bar i')[n].className = 'on';
+      R.theme(x.p.team);
+      $('lkN').textContent = R.sl(x.slot) + ' · ' + (n + 1) + ' of ' + list.length;
+      $('lkCard').innerHTML = R.card(card, 'big deal', { big: true, extra: '<div class="pick-team">' + esc(R.teamName(x.p.team)) + '</div><div class="pick-pts"><b>' + fmt(x.p.points) + '</b>average</div>' });
+      climb($('lkSum'), sum, sum += x.p.points);
+      music('play', 'row', n);
+      n++;
+      next = setTimeout(step, n === list.length ? 2200 : 1500);
+    }
+    function finale() {
+      clearTimeout(next);
+      var total = me.roster.totalPoints(), p = steal.player;
+      R.theme(p.team);
+      box.innerHTML = '<div class="wk-hero lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="wk-big"><span>Projected points</span><b id="lkSum"></b></div><p>Your players\' averages added up. The real points come from their games.</p>' +
+        '<h2>Best pick</h2>' + R.card(p, 'mid foil', { pts: true }) + '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? '. That\'s ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '.</p>' +
+        '<div class="again"><button class="wk-b main" type="button" id="wkFollow">Follow live scores</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
+      climb($('lkSum'), 0, total);
+      $('wkFollow').addEventListener('click', function () { if (sample) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
+      $('wkBack').addEventListener('click', function () { R.theme(null); R.show('lobby'); R.renderLobby(); });
+      askNote();
+      window.scrollTo({ top: 0 });
+      music('song', 'main'); music('play', 'win');
+      R.confetti();
+    }
   }
   // index.html?ending (&sport=nba): that page with a made-up team, to look at. Nothing is saved or posted, and your own weekly draft isn't touched.
   function sampleEnding() {
@@ -182,14 +219,14 @@
     return next.then(function (w) {
       var F = window.FNG, me = F.createParticipant('sample', 'You', true), G = new F.GameEngine([me], F.loadPlayersByTeam(rows(w)), {});
       while (!G.isComplete()) G.makeAiPick();
-      showLocked({ label: w.label + ' · Sample', teams: [{ slots: slotsOf(me, w) }] }, me.roster.slots, w);
+      showLocked({ label: w.label + ' (sample)' }, me, G.review(me).steal, true);
     }).catch(function (e) { console.warn(e); R.toast('Couldn\'t load the sample. Check your connection and try again.'); });
   }
   function kickoff(g) { return new Date(g.date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
   // Joining the leaderboard late leaves out the players who have already played, so it's worth saying now.
   function askNote() {
     var el = $('wkAsk'); if (!el) return;
-    var sign = !A.signedIn(), html = sign || !A.name() ? '<p class="wk-late">' + (sign ? 'Sign in' : 'Pick a player name') + ' before your first game, so your whole team counts on the leaderboard.</p><button class="wk-b" type="button" data-wk="' + (sign ? 'sign">Sign in' : 'name">Pick a name') + '</button>' : '';
+    var sign = !A.signedIn(), html = sign || !A.name() ? '<p><button type="button" class="linkish" data-wk="' + (sign ? 'sign">Sign in' : 'name">Pick a player name') + '</button> before your first game to be on the leaderboard.</p>' : '';
     if (el.innerHTML !== html) el.innerHTML = html;
   }
 
@@ -317,8 +354,8 @@
   }
   function gameFor(s, w) { return w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0 && (!NBA || g.id === s[5]); })[0]; }
   // The NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
-  function nextGame(team, w) {
-    var all = (w || week).games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
+  function nextGame(team) {
+    var all = week.games.filter(function (g) { return g.teams.indexOf(team) >= 0; });
     return (all.filter(function (g) { return g.state === 'pre' && Date.parse(g.date) > Date.now(); })[0] || all[all.length - 1] || {}).id || '';
   }
   function when(g) {
