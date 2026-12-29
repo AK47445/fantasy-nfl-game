@@ -162,6 +162,8 @@ h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em}
 .listing .opts-list{flex:1;min-height:0;scrollbar-width:thin}
 .listing .opts-list>*{flex:none}
 @media(min-width:961px){.listing .slots{display:none}}
+.watch[hidden]{display:none}.watch{margin:0 0 10px}.listing .watch{margin:8px 0 0}.watch button{flex:1;min-width:0;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#myPicks[hidden]{display:none}.mine #optsList,.mine #deck{display:none}.listing #myPicks{flex:1;min-height:0;margin-top:10px;padding-bottom:44px;overflow:auto}#myPicks .rs{flex:none;min-height:44px}
 @media(max-width:560px){.listing .opts-list{gap:6px;padding-bottom:44px}.listing .pl{padding:8px 10px;row-gap:2px}.listing .pick-clock{padding:3px 6px 6px 14px}.slotbtns button{min-height:36px;padding:6px 10px}} /* the padding keeps the last card clear of the sound button */
 @media(max-width:960px){.listing .roll{height:max(440px,calc(100svh - 12px));padding:10px 14px}}
 /* the clock and your roster stay on screen while the list scrolls */
@@ -618,11 +620,13 @@ try{
           <button class="btn" id="rollBtn" type="button">Roll</button>
         </div>
         <div class="hint" id="hint"><span>Press <b>R</b> to roll.</span><span></span></div><button type="button" class="reroll" id="rerollBtn" hidden>Re-roll (1 left)</button>
+        <div class="seg watch" id="watch" role="group" aria-label="While you wait" hidden><button type="button" data-watch="mine">My picks</button><button type="button" data-watch="theirs"></button></div>
         <div class="deck" id="deck">
         <div class="slots" id="slots" role="group" aria-label="Your roster" hidden></div>
         <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><button type="button" id="pauseBtn">Pause</button><i id="clockBar"></i></div>
         </div>
         <div class="opts-list" id="optsList"></div>
+        <div class="roster" id="myPicks" aria-label="My picks" hidden></div>
         <div class="sure-bar" id="sureBar" role="group" aria-labelledby="sureT" hidden><b id="sureT"></b><button type="button" class="ghost" id="sureNo">Cancel</button><button type="button" class="btn" id="sureYes" aria-describedby="sureT">Draft</button></div>
       </div>
       <div class="side">
@@ -935,10 +939,27 @@ try{
   function renderRoster(){
     var p=G.participants.filter(function(x){return x.id===view;})[0]||G.participants[0];
     $('rosterTitle').innerHTML=esc(p.name)+(p.isAi?' <small style="color:var(--mute);font:500 13px Inter">CPU</small>':'')+'<span class="tot">'+(sums()?fmt(p.roster.totalPoints()):setup.weekly?NSLOT-p.roster.openSlots().length+' of '+NSLOT:'?')+'</span>';
-    $('roster').innerHTML=F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
+    $('roster').innerHTML=rosterRows(p);
+  }
+  function rosterRows(p){
+    return F.STARTING_SLOTS.map(function(s){var pl=p.roster.slots[s];
       if(!pl&&pickable(p)){var fit=anyFit(s);return '<button type="button" class="rs empty" '+filterAttrs(s,fit)+'><span class="sl">'+sl(s)+'</span><span class="who">'+(fit?'Open':'Nobody fits')+'</span><span class="p">'+(fit?'Show':'')+'</span></button>';}
       return '<div class="rs'+(pl?'':' empty')+(lastSlot&&lastSlot.p===p&&lastSlot.s===s?' new':'')+'"><span class="sl">'+sl(s)+'</span><span class="who">'+(pl?esc(full(pl))+' <small>'+pl.team+'</small>':'Open')+'</span><span class="p">'+(pl&&pts()?fmt(pl.points):'')+'</span></div>';}).join('');
   }
+  // While someone else picks, the person on this phone can switch between their own team and that player's screen.
+  // Only looking: nothing here can roll or pick. With several people on one phone there's no switch, as they see every turn anyway.
+  var watched=null,showMine=false; // showMine stays as it was left for the next turn
+  function onlyMe(){var here=G.participants.filter(function(p){return !p.isAi&&!away(p);});return here.length===1?here[0]:null;}
+  function renderWatch(cur){
+    var me=onlyMe();watched=me&&cur!==me&&!(cur.isAi&&setup.fast)?cur:null;
+    $('watch').hidden=!watched;$('watch').lastElementChild.textContent=cur.name+'\'s screen';showWatch(me);
+  }
+  function showWatch(me){
+    var mine=!!watched&&showMine;
+    [].forEach.call($('watch').children,function(b){b.setAttribute('aria-pressed',(b.getAttribute('data-watch')==='mine')===showMine);});
+    $('draft').classList.toggle('mine',mine);$('myPicks').hidden=!mine;$('myPicks').innerHTML=mine?rosterRows(me):'';
+  }
+  $('watch').addEventListener('click',function(e){var b=e.target.closest('button');if(b){showMine=b.getAttribute('data-watch')==='mine';showWatch(onlyMe());}});
   // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
   // After a roll, tapping an open spot lists only the players who fit it. only is that spot.
   var only=null;
@@ -1191,7 +1212,7 @@ try{
     if(G.isComplete()){hook('over',G);finish();return;}
     renderBar();renderTabs();renderRoster();
     var cur=G.currentParticipant();
-    $('draft').classList.remove('choosing','listing');$('optsList').innerHTML='';renderSlots(cur);
+    $('draft').classList.remove('choosing','listing');$('optsList').innerHTML='';renderWatch(cur);renderSlots(cur);
     if(away(cur)){
       busy=true;$('rollBtn').hidden=true;$('hint').firstElementChild.textContent='Waiting for '+cur.name+' to roll…';$('hint').lastElementChild.textContent='';
       setReel(null,cur.name+'\'s turn',false);$('turnBox').hidden=true;hook('waiting',cur);
