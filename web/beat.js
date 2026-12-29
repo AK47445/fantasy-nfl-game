@@ -158,8 +158,10 @@
   tile.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M5 4l9.500 9.500M19 4l-9.500 9.500M4 15l5 5M20 15l-5 5M6.500 17.500L4 20M17.500 17.500L20 20"/></svg></i><span><b>Your challenges</b><small id="mBeatSub"></small></span><em id="mBeatTag"></em>';
   document.querySelector('.fcard').insertAdjacentElement('afterend', tile);
   function mineHere() { return sent().filter(function (x) { return x.sport === window.RND_SPORT; }); }
+  // A link leaves the menu a day after anyone last played it, or after it was made. It still works, and a new try brings it back.
+  function current() { return mineHere().filter(function (x) { return Date.now() - Math.max(x.at || 0, x.tried || 0) < 24 * 3600000; }); }
   function renderTile() {
-    var list = mineHere(), l = list.filter(function (x) { return (x.n || 0) > (x.seen || 0); })[0] || list[0];
+    var list = current(), l = list.filter(function (x) { return (x.n || 0) > (x.seen || 0); })[0] || list[0];
     if (tile.hidden !== !l) tile.hidden = !l;
     if (!l) return;
     var fresh = list.reduce(function (a, x) { return a + Math.max(0, (x.n || 0) - (x.seen || 0)); }, 0), d = l.top ? l.top.points - l.points : 0;
@@ -173,16 +175,19 @@
     A.fb().then(function (X) {
       return Promise.all(list.map(function (l) {
         return X.db.collection('challenges').doc(l.id).collection('tries').orderBy('points', 'desc').limit(20).get().then(function (q) {
-          var t = q.docs[0] && q.docs[0].data(); l.n = q.docs.length; l.top = t ? { name: P.nice(t.name), points: +t.points || 0 } : null;
+          var t = q.docs[0] && q.docs[0].data(); l.n = q.docs.length;
+          // shortcut: only the 20 best tries count here, ask for the newest one too if links ever get more than that
+          l.tried = q.docs.reduce(function (a, d) { var at = d.data().at; return Math.max(a, at && at.toMillis ? at.toMillis() : 0); }, 0);
+          l.top = t ? { name: P.nice(t.name), points: +t.points || 0 } : null;
         });
       }));
     }).then(function () {
-      var now = sent(); now.forEach(function (x) { var l = list.filter(function (y) { return y.id === x.id; })[0]; if (l) { x.n = l.n; x.top = l.top; } });
+      var now = sent(); now.forEach(function (x) { var l = list.filter(function (y) { return y.id === x.id; })[0]; if (l) { x.n = l.n; x.top = l.top; x.tried = l.tried; } });
       keep(now); renderTile();
     }).catch(function () {});
   }
   tile.addEventListener('click', function () {
-    var list = mineHere(), l = list.filter(function (x) { return (x.n || 0) > (x.seen || 0); })[0] || list[0]; if (!l) return;
+    var list = current(), l = list.filter(function (x) { return (x.n || 0) > (x.seen || 0); })[0] || list[0]; if (!l) return;
     var all = sent(); all.forEach(function (x) { if (x.id === l.id) x.seen = x.n || 0; }); keep(all); renderTile();
     openId(l.id);
   });

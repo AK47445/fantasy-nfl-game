@@ -96,7 +96,7 @@ A lobby switch that hides the player list. It works like the answer box in Footb
 
 ## Beat my draft, steals, themes, rivalries and clips
 
-- **Beat my draft** (`web/beat.js`): `challenges/{id}` keeps one person's rolls, team, settings and who was already taken. A friend plays the same rolls; the other team joins at the end for the showdown. First scores go in `challenges/{id}/tries`.
+- **Beat my draft** (`web/beat.js`): `challenges/{id}` keeps one person's rolls, team, settings and who was already taken. A friend plays the same rolls; the other team joins at the end for the showdown. First scores go in `challenges/{id}/tries`. A link leaves the menu 24 hours after anyone last played it, but keeps working.
 - **What if**: `whatIf` in `web/engine.js` finds the one swap on someone's own rolls that would have gained the most.
 - **Steals**: `canSteal` and `stealPick` in the engine, online drafts only, on unless the host turns them off. A stolen pick stays in the log marked `void`.
 - **Themed days** (`web/themes.js`): one per weekday, worked out from the date. The gear on the poster opens their own settings (`rnd-theme-setup`), kept apart from the normal ones.
