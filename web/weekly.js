@@ -388,7 +388,7 @@
     R.show('weekly');
     var box = $('weekly');
     box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
-    $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.show('lobby'); R.renderLobby(); });
+    $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.theme(null); R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
     clearInterval(timer);
@@ -410,7 +410,7 @@
   function drawOrb(l, rows, w) {
     var box = $('wkOrb'), best = l.best || bestSpot(rows, w);
     var cards = rows.filter(function (r) { return r.slot === best; }).concat(rows.filter(function (r) { return r.slot !== best; })).map(cardOf);
-    if (!box.firstChild) box.innerHTML = orbHTML(cards);
+    if (!box.firstChild) { box.innerHTML = orbHTML(cards); R.theme(rows.filter(function (r) { return r.slot === best; })[0].team); } // the page wears his team's colors, like the end of the draft
     else [].forEach.call(box.querySelectorAll('.ob'), function (el, i) { if (box.drawn[i] !== cards[i]) el.innerHTML = cards[i]; });
     box.drawn = cards;
   }
