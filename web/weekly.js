@@ -144,8 +144,9 @@
   H.finish = function (st) {
     if (prevFinish) prevFinish(st);
     if (!R.setup.weekly) return;
-    var league = {
+    var steal = R.G.review(st[0].participant).steal, league = {
       sport: window.RND_SPORT, id: R.setup.weekly.id, label: R.setup.weekly.label, made: Date.now(),
+      best: Object.keys(st[0].participant.roster.slots).filter(function (s) { return st[0].participant.roster.slots[s] === steal.player; })[0], // the best pick's spot
       teams: st.map(function (r) {
         var p = r.participant;
         return { name: p.name, ai: p.isAi, slots: Object.keys(p.roster.slots).map(function (s) { var x = p.roster.slots[s]; return [s, x.name, x.position, x.team, x.photo || null].concat(NBA ? nextGame(x.team) : []); }) };
@@ -153,8 +154,12 @@
     };
     saveLeague(league);
     if (lobbySetup) { R.setup = lobbySetup; lobbySetup = null; }
-    showLocked(league, st[0].participant, R.G.review(st[0].participant).steal);
+    showLocked(league, st[0].participant, steal);
   };
+  // Cards in a circle: the first one large in the middle, the others moving around it. --k is where on the circle a card starts, from 0 to 1.
+  function orbHTML(cards) {
+    return '<div class="orb"><div class="orb-mid"><div class="ob">' + cards[0] + '</div><span>Best pick</span></div>' + cards.slice(1).map(function (c, i) { return '<div class="ox" style="--k:' + (i / (cards.length - 1)).toFixed(4) + ';--i:' + i + '"><div class="oy"><div class="ob">' + c + '</div></div></div>'; }).join('') + '</div>';
+  }
   // The end of a weekly draft: your players one at a time, lowest average first, while their averages add up to a projected total.
   // Then that total and your best pick. A tap moves to the next player, and Skip goes to the end.
   // steal, from the engine's review, is the best pick: the player furthest above a typical team's best at his position.
@@ -200,14 +205,11 @@
       clearTimeout(next);
       var total = me.roster.totalPoints(), p = steal.player;
       R.theme(p.team);
-      // The best pick in the middle and everyone else circling it. --k is where on the circle a card starts, from 0 to 1.
-      var rest = list.filter(function (x) { return x.p !== p; }).reverse();
-      function button(x, i) { return '<button type="button" data-card="' + i + '" aria-label="' + esc(x.position === 'DST' ? R.teamName(x.team) : x.name) + ', open the card">' + R.card(x, 'mini', { pts: true }) + '</button>'; }
+      var spin = [p].concat(list.filter(function (x) { return x.p !== p; }).reverse().map(function (x) { return x.p; })).map(function (x) { x = Object.assign({}, x, { games: 0 }); return R.card(x, 'mini', { pts: true, opens: x }); }); // no games: these points are already an average
       box.innerHTML = '<div class="lk-end"><span class="wk-when">' + esc(l.label) + '</span><div class="lk-sum"><small>Projected points</small><b id="lkSum"></b></div><p>Averages added up. The real points come from their games.</p>' +
-        '<div class="orb" id="orb"><div class="orb-mid">' + button(p, 0) + '<span>Best pick</span></div>' + rest.map(function (x, i) { return '<div class="ox" style="--k:' + (i / rest.length).toFixed(4) + ';--i:' + i + '"><div class="oy">' + button(x.p, i + 1) + '</div></div>'; }).join('') + '</div>' +
+        orbHTML(spin) +
         '<p><b>' + esc(R.full(p)) + '</b> averages ' + fmt(p.points) + (steal.diff > 0 ? ', ' + fmt(steal.diff) + ' more than a typical team\'s best ' + R.sl(p.position) : '') + '. Tap any card to play with it.</p>' +
         '<div class="again"><button class="btn" type="button" id="wkFollow">Follow live scores</button><button class="ghost" type="button" id="wkBack">Main menu</button></div><div id="wkAsk"></div></div>';
-      $('orb').addEventListener('click', function (e) { var c = e.target.closest('[data-card]'); if (c) R.playCard(Object.assign({}, +c.dataset.card ? rest[c.dataset.card - 1].p : p, { games: 0 }), c); }); // these points are already an average
       climb($('lkSum'), 0, total);
       $('wkFollow').addEventListener('click', function () { if (sample) R.toast('This is a sample team, so it has no live scores.'); else openLive(l); });
       $('wkBack').addEventListener('click', function () { R.theme(null); R.show('lobby'); R.renderLobby(); });
@@ -385,7 +387,7 @@
     view = l; field = drawn = rivalNow = null;
     R.show('weekly');
     var box = $('weekly');
-    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
+    box.innerHTML = '<div class="wk-hero"><span class="wk-when">Weekly league</span><h1 id="wkT">' + esc(l.label) + '</h1><p id="wkNote" aria-live="polite">Loading the box scores…</p><div id="wkFinal"></div><div id="wkOrb"></div><div class="again"><button class="wk-b" type="button" id="wkShare" disabled>Share</button><button class="wk-b" type="button" id="wkRefresh">Refresh</button><button class="wk-b" type="button" id="wkBack">Main menu</button></div></div><div id="wkDuel"></div><div id="wkBody"></div><div id="wkBoard"></div>';
     $('wkBack').addEventListener('click', function () { clearInterval(timer); view = null; R.show('lobby'); R.renderLobby(); });
     $('wkRefresh').addEventListener('click', function () { draw(l); });
     $('wkShare').addEventListener('click', function () { share(l, drawn); });
@@ -393,6 +395,26 @@
     draw(l);
     timer = setInterval(function () { if (!$('weekly').hidden) draw(l); else clearInterval(timer); }, 60000);
   }
+  // The best pick's spot, for a team saved before it was kept: whose average is furthest above the average team's best at his position.
+  function bestSpot(rows, w) {
+    function avg(r) { return r[4] ? r[3] / r[4] : 0; }
+    function edge(x) {
+      var tops = {}, sum = 0, k = 0;
+      (window.FNG_PLAYERS || []).forEach(function (r) { if (r[1] === x.pos && w.games.some(function (g) { return g.teams.indexOf(r[2]) >= 0; })) tops[r[2]] = Math.max(avg(r), tops[r[2]] || 0); });
+      for (var t in tops) { sum += tops[t]; k++; }
+      return (x.info && x.info.points || 0) - (k ? sum / k : 0);
+    }
+    return rows.reduce(function (a, b) { return edge(b) > edge(a) ? b : a; }).slot;
+  }
+  // Your players circling your best pick, like at the end of the draft. New points change only the cards, so the circle keeps turning.
+  function drawOrb(l, rows, w) {
+    var box = $('wkOrb'), best = l.best || bestSpot(rows, w);
+    var cards = rows.filter(function (r) { return r.slot === best; }).concat(rows.filter(function (r) { return r.slot !== best; })).map(cardOf);
+    if (!box.firstChild) box.innerHTML = orbHTML(cards);
+    else [].forEach.call(box.querySelectorAll('.ob'), function (el, i) { if (box.drawn[i] !== cards[i]) el.innerHTML = cards[i]; });
+    box.drawn = cards;
+  }
+  function cardOf(r, cls) { return R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, cls === 'deal' ? 'mini deal' : 'mini', { pts: r.pts != null, opens: r.info }); }
   var drawn = null; // the team on screen, with its points
   function share(l, t) {
     var best = t.rows.reduce(function (a, r) { return (r.pts || 0) > (a ? a.pts : 0) ? r : a; }, null), c = window.FNG_TEAMS[(best || t.rows[0]).team];
@@ -410,6 +432,7 @@
       var w = live.week, done = isOver(w);
       var teams = l.teams.map(function (t) {
         var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w), info: infoOf(s, spotPts(s, live), l.label) }; });
+        if (t === l.teams[0]) drawOrb(l, rows, w);
         return { name: t.name, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
       teams[0].finish = drawn && drawn.finish; drawn = teams[0]; $('wkShare').disabled = false;
@@ -422,7 +445,7 @@
       var html = teams.map(function (t, i) {
         return '<section class="wk-team"><div class="wk-sec"><h2>' + esc(teams.length > 1 ? i + 1 + '. ' + t.name : 'Your team') + '</h2><b>' + fmt(t.total) + '</b></div><p class="muted">Tap a card to pick it up and see their season.</p><div class="wk-cards">' + t.rows.map(function (r, k) {
           var on = r.g && r.g.state === 'in';
-          return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + R.card({ name: r.name, position: r.pos, team: r.team, photo: r.photo, points: r.pts }, 'mini deal', { pts: r.pts != null, opens: r.info }) +
+          return '<div class="wk-card' + (r === best ? ' best' : '') + (on ? ' on' : '') + '" style="--d:' + k + '">' + cardOf(r, 'deal') +
             '<b>' + R.sl(r.slot) + (r === best ? ' · Top scorer' : '') + '</b><small>' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>'; // a score stays on one line
         }).join('') + '</div></section>';
       }).join('');

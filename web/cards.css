@@ -128,14 +128,14 @@
 .orb{--t:44s;container-type:inline-size;position:relative;isolation:isolate;width:min(100%,460px,43svh);aspect-ratio:100/117;margin:10px auto 0}
 .orb::before{content:"";position:absolute;z-index:-1;inset:4% -4%;background:repeating-conic-gradient(color-mix(in srgb,var(--turf) 34%,transparent) 0 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent);mask-image:radial-gradient(closest-side,#000 20%,transparent);animation:orbRays 60s linear infinite}
 .orb::after{content:"";position:absolute;z-index:-1;left:10%;right:10%;top:11.5%;bottom:11.5%;border:2px dashed color-mix(in srgb,var(--turf) 45%,transparent);border-radius:50%}
-.orb button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}.orb button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.orb .tc:focus-visible{outline:3px solid #fff;outline-offset:3px}#wkOrb{--turf:#00170D}
 .orb-mid{position:absolute;z-index:2;left:33cqw;top:50%;width:34cqw;margin-top:-23.8cqw;animation:wkPop .6s cubic-bezier(.2,1.5,.4,1) backwards}.orb-mid .tc{filter:drop-shadow(0 0 3px #FFD24A) drop-shadow(0 0 16px rgba(255,210,74,.7))}
 .orb-mid>span{position:absolute;left:50%;bottom:-23px;transform:translateX(-50%);padding:5px 10px;border-radius:3px;background:#FFD24A;color:#1A1000;font:italic 900 15px/1 Archivo,sans-serif;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 .ox{position:absolute;z-index:1;left:50%;top:50%;width:0;transform:translateX(calc(cos(var(--k)*1turn)*40cqw));animation:orbX calc(var(--t)/2) cubic-bezier(.37,0,.63,1) calc(var(--t)*(0 - var(--k) - 1)) infinite alternate}
 .oy{width:0;transform:translateY(calc(sin(var(--k)*1turn)*45cqw));animation:orbY calc(var(--t)/2) cubic-bezier(.37,0,.63,1) calc(var(--t)*(0 - var(--k) - .75)) infinite alternate}
-.oy button{width:18.5cqw;margin:-13cqw 0 0 -9.25cqw;animation:wkPop .5s calc(.25s + var(--i)*80ms) cubic-bezier(.2,1.5,.4,1) backwards}.oy .tc{filter:none}.oy .tc.long .tc-name{font-size:14cqw}
+.oy .ob{width:18.5cqw;margin:-13cqw 0 0 -9.25cqw;animation:wkPop .5s calc(.25s + var(--i)*80ms) cubic-bezier(.2,1.5,.4,1) backwards}.oy .tc{filter:none}.oy .tc.long .tc-name{font-size:14cqw}
 @keyframes orbX{from{transform:translateX(40cqw)}to{transform:translateX(-40cqw)}}@keyframes orbY{from{transform:translateY(45cqw)}to{transform:translateY(-45cqw)}}@keyframes orbRays{to{transform:rotate(1turn)}}
-.card-open .orb,.card-open .orb *,.card-open .orb::before,.orb:has(button:focus-visible) :is(.ox,.oy){animation-play-state:paused}
+.card-open .orb,.card-open .orb *,.card-open .orb::before,.orb:has(:focus-visible) :is(.ox,.oy){animation-play-state:paused}
 @media(hover:hover){.orb:hover :is(.ox,.oy){animation-play-state:paused}}
 /* a card you can hold (cardplay.js) */
 .pc-box{align-content:center;gap:18px;overflow:hidden;background:none;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
@@ -167,7 +167,7 @@
 #wkBoard{margin-top:22px}
 @media(min-width:640px){.wk-cards{grid-template-columns:repeat(5,minmax(0,1fr))}[data-sport=nba] .wk-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @keyframes wkPop{from{opacity:0;transform:scale(.6)}}@keyframes wkRise{from{opacity:0;transform:translateY(60px)}}
-@media(prefers-reduced-motion:reduce){.wk-big,.wk-pod>div,.lk-tray .tc,.orb::before,.orb-mid,.ox,.oy,.oy button{animation:none}}
+@media(prefers-reduced-motion:reduce){.wk-big,.wk-pod>div,.lk-tray .tc,.orb::before,.orb-mid,.ox,.oy,.oy .ob{animation:none}}
 
 /* ---------- draft board ---------- */
 .reel{position:relative;overflow:hidden;min-height:92px;background:linear-gradient(100deg,color-mix(in srgb,var(--turf) 62%,#000) 0,color-mix(in srgb,var(--turf) 26%,var(--panel2)) 58%,var(--panel2))}
