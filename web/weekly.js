@@ -301,20 +301,23 @@
   function n(x) { return +x || 0; }
   function split(x) { return String(x || '0/0').split(/[\/-]/).map(n); }
   function scoreNba(sum) {
-    var out = { players: {}, dst: {} };
+    var out = { players: {}, dst: {}, did: {} };
     ((sum.boxscore && sum.boxscore.players) || []).forEach(function (side) {
       (side.statistics || []).forEach(function (cat) {
         cat.athletes.forEach(function (a) {
           function v(k) { return n(a.stats[cat.keys.indexOf(k)]); }
           out.players[a.athlete.id] = v('points') + 1.2 * v('rebounds') + 1.5 * v('assists') + 3 * v('steals') + 3 * v('blocks') - v('turnovers');
+          if (a.stats.length) out.did[a.athlete.id] = { game: [v('points') + ' pts', v('rebounds') + ' reb', v('assists') + ' ast', v('steals') + ' stl', v('blocks') + ' blk', v('turnovers') + ' TO'] };
         });
       });
     });
     return out;
   }
-  // athlete id -> points, and team -> D/ST points, from one game's box score
+  // athlete id -> points, and team -> D/ST points, from one game's box score. did: the stats behind them, by kind
   function scoreGame(sum, game) {
-    var out = { players: {}, dst: {} };
+    var out = { players: {}, dst: {}, did: {} };
+    function many(x, one, more) { return n(x) + ' ' + (n(x) === 1 ? one : more); }
+    function some(x, what) { return n(x) ? [n(x) + ' ' + what] : []; }
     var teams = (sum.boxscore && sum.boxscore.players) || [];
     var t = {}; // per-team counts the other team's defense needs
     teams.forEach(function (side) {
@@ -322,24 +325,25 @@
       side.statistics.forEach(function (cat) {
         var k = cat.keys;
         cat.athletes.forEach(function (a) {
-          var id = a.athlete.id, v = {}, pts = 0;
+          var id = a.athlete.id, v = {}, pts = 0, did = null;
           k.forEach(function (key, i) { v[key] = a.stats[i]; });
           switch (cat.name) {
             case 'passing':
-              pts = n(v.passingYards) * 0.04 + n(v.passingTouchdowns) * 4 - n(v.interceptions) * 2;
+              pts = n(v.passingYards) * 0.04 + n(v.passingTouchdowns) * 4 - n(v.interceptions) * 2; did = [n(v.passingYards) + ' pass yds', n(v.passingTouchdowns) + ' pass TD', n(v.interceptions) + ' INT'];
               tt.ints += n(v.interceptions); tt.sacked += split(v['sacks-sackYardsLost'])[0]; break;
-            case 'rushing': pts = n(v.rushingYards) * 0.1 + n(v.rushingTouchdowns) * 6; break;
-            case 'receiving': pts = n(v.receptions) + n(v.receivingYards) * 0.1 + n(v.receivingTouchdowns) * 6; break;
-            case 'fumbles': pts = -2 * n(v.fumblesLost); tt.fumLost += n(v.fumblesLost); break;
+            case 'rushing': pts = n(v.rushingYards) * 0.1 + n(v.rushingTouchdowns) * 6; did = [n(v.rushingYards) + ' rush yds'].concat(some(v.rushingTouchdowns, 'rush TD')); break;
+            case 'receiving': pts = n(v.receptions) + n(v.receivingYards) * 0.1 + n(v.receivingTouchdowns) * 6; did = [many(v.receptions, 'catch', 'catches'), n(v.receivingYards) + ' rec yds'].concat(some(v.receivingTouchdowns, 'rec TD')); break;
+            case 'fumbles': pts = -2 * n(v.fumblesLost); tt.fumLost += n(v.fumblesLost); did = some(v.fumblesLost, 'lost fumble'); break;
             case 'defensive': tt.defTd += n(v.defensiveTouchdowns); break; // ESPN counts interception returns in here too
             case 'kickReturns': tt.defTd += n(v.kickReturnTouchdowns); break;
             case 'puntReturns': tt.defTd += n(v.puntReturnTouchdowns); break;
             case 'kicking': {
               var fg = split(v['fieldGoalsMade/fieldGoalAttempts']), xp = split(v['extraPointsMade/extraPointAttempts']), long = n(v.longFieldGoalMade);
-              pts = fg[0] * 3 + (long >= 50 ? 2 : long >= 40 ? 1 : 0) + xp[0] - (fg[1] - fg[0]) - (xp[1] - xp[0]);
+              pts = fg[0] * 3 + (long >= 50 ? 2 : long >= 40 ? 1 : 0) + xp[0] - (fg[1] - fg[0]) - (xp[1] - xp[0]); did = [fg.join('/') + ' field goals'].concat(some(long, 'yd long'), xp.join('/') + ' extra points');
               break;
             }
           }
+          if (did) (out.did[id] = out.did[id] || {})[cat.name] = did;
           if (pts) out.players[id] = (out.players[id] || 0) + pts;
         });
       });
@@ -348,6 +352,7 @@
       var opp = game.teams.filter(function (x) { return x !== abbr; })[0], o = t[opp] || {}, me = t[abbr] || {}, pa = game.score[opp] || 0;
       var tier = pa === 0 ? 10 : pa <= 6 ? 7 : pa <= 13 ? 4 : pa <= 20 ? 1 : pa <= 27 ? 0 : pa <= 34 ? -1 : -4;
       out.dst[abbr] = n(o.sacked) + 2 * n(o.ints) + 2 * n(o.fumLost) + 6 * n(me.defTd) + (game.state === 'pre' ? 0 : tier);
+      out.did[abbr] = { game: [many(o.sacked, 'sack', 'sacks'), n(o.ints) + ' INT', many(o.fumLost, 'fumble recovery', 'fumble recoveries'), n(me.defTd) + ' TD', pa + ' points allowed'] };
     });
     return out;
   }
@@ -364,6 +369,14 @@
   function spotPts(s, live) {
     var g = gameFor(s, live.week), x = g && live.box[g.id];
     return !g || g.state === 'pre' ? null : !x ? 0 : (s[2] === 'DST' ? x.dst[s[3]] : x.players[String(s[4])]) || 0;
+  }
+  // The same spot's stats in that game, as a line of text. Null before it starts, or when the score sheet couldn't be reached.
+  function spotDid(s, live) {
+    var g = gameFor(s, live.week), x = g && live.box[g.id];
+    if (!x || g.state === 'pre' || g.off) return null;
+    var d = x.did[s[2] === 'DST' ? s[3] : String(s[4])], kinds = ['game', 'passing', 'rushing', 'receiving', 'kicking', 'fumbles'];
+    if (s[2] === 'WR' || s[2] === 'TE') kinds = ['receiving', 'rushing', 'passing', 'fumbles'];
+    return [].concat.apply([], kinds.map(function (k) { return d && d[k] || []; })).join(' · ') || (g.state === 'post' ? 'Didn\'t play' : 'No stats yet');
   }
   function gameFor(s, w) { return w.games.filter(function (g) { return g.teams.indexOf(s[3]) >= 0 && (!NBA || g.id === s[5]); })[0]; }
   // The NBA game a pick made now counts for. If the week's last one tipped off during the draft, it's that one.
@@ -393,10 +406,13 @@
     $('weekly').classList.toggle('list', m === 'list');
     document.querySelectorAll('[data-wkmode]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-wkmode') === 'list') === (m === 'list'))); });
   }
+  // Before his game: his average and his season. From then on: his points and what he did in it.
   function rowOf(r, best) {
-    var x = r.info, line = x && A.lineFor(x);
-    return '<li><div class="wk-row' + (best ? ' best' : '') + '"' + (x ? R.opens(x) : '') + '>' + R.mug({ name: r.name, position: r.pos, team: r.team, photo: r.photo }) +
-      '<div><b>' + esc(r.pos === 'DST' ? R.teamName(r.team) : r.name) + '</b><small>' + R.sl(r.slot) + ' · ' + esc(r.team) + ' · ' + esc(when(r.g)) + '</small></div><em>' + (r.pts == null ? '–' : fmt(r.pts)) + '<small>' + (x && x.points != null ? 'avg ' + fmt(x.points) : '') + '</small></em>' + (line ? '<p>Season: ' + esc(line) + '</p>' : '') + '</div></li>';
+    var x = r.info, wait = r.pts == null, avg = x && x.points, line = wait ? x && A.lineFor(x) : r.did;
+    return '<li><div class="wk-row' + (best ? ' best' : '') + (wait ? ' wait' : '') + '"' + (x ? R.opens(x) : '') + '>' + R.mug({ name: r.name, position: r.pos, team: r.team, photo: r.photo }) +
+      '<div><b>' + esc(r.pos === 'DST' ? R.teamName(r.team) : r.name) + '</b><small>' + R.sl(r.slot) + ' · ' + esc(r.team) + ' · ' + esc(when(r.g)).replace(/([A-Z]) (?=\d)/g, '$1&nbsp;') + '</small></div>' +
+      '<em>' + (!wait ? fmt(r.pts) : avg == null ? '–' : fmt(avg)) + '<small>' + (wait ? 'average' : 'points') + '</small></em>' +
+      (line ? '<p>' + (wait ? '<span>This season</span>' : '') + line.split(' · ').map(function (t) { return '<span>' + esc(t).replace(/-?\d[\d.,\/]*/, '<strong>$&</strong>') + '</span>'; }).join('') + '</p>' : '') + '</div></li>';
   }
 
   var view = null, field = null, tab = null; // the team on screen, that week's leaderboard, and which side of it is picked
@@ -450,7 +466,7 @@
       if (view !== l) return; // another week was opened meanwhile
       var w = live.week, done = isOver(w);
       var teams = l.teams.map(function (t) {
-        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w), info: infoOf(s, spotPts(s, live), l.label) }; });
+        var rows = t.slots.map(function (s) { return { slot: s[0], name: s[1], pos: s[2], team: s[3], photo: s[4], pts: spotPts(s, live), g: gameFor(s, w), info: infoOf(s, spotPts(s, live), l.label), did: spotDid(s, live) }; });
         if (t === l.teams[0]) drawOrb(l, rows, w);
         return { name: t.name, rows: rows, total: rows.reduce(function (a, r) { return a + (r.pts || 0); }, 0) };
       }).sort(function (a, b) { return b.total - a.total; });
@@ -709,7 +725,7 @@
     var html = '<span>' + esc(l.label) + ' results' + (seen === l.id ? '' : ' are in') + '</span><em>' + (seen === l.id ? 'See them' : 'See who won') + '</em>';
     if (b.innerHTML !== html) b.innerHTML = html;
   }
-  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
+  R.weekly = { nbaWeek: nbaWeek, nbaMonday: nbaMonday, standings: standings, nth: nth, spotsOf: spotsOf, scoreGame: scoreGame, peopleOnly: peopleOnly }; // for web/tests/weekly.test.js
   loadWeek().then(function () { renderTile(); takeDare(); if (/[?&]ending\b/.test(location.search)) sampleEnding(); }).catch(function () {});
   setInterval(function () { if (!document.hidden) loadWeek().then(renderTile).catch(function () {}); }, 120000);
 })();
