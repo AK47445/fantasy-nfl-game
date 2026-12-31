@@ -607,8 +607,8 @@
     }
     var me = all.filter(function (t) { return t.me; })[0], everyone = field.teams.filter(function (t) { return t.me; })[0];
     var tabs = pals ? '<div class="qseg board-tabs">' + [['friends', 'Friends'], ['all', 'Everyone']].map(function (t) { return '<button type="button" data-wktab="' + t[0] + '" aria-pressed="' + (t[0] === of) + '">' + t[1] + '</button>'; }).join('') + '</div>' : '';
-    var ask = !A.signedIn() ? '<p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="sign">Sign in</button>'
-      : !A.name() ? '<p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="btn" type="button" data-wk="name">Pick a name</button>' : '';
+    var ask = !A.signedIn() ? '<div class="wk-ask"><p class="muted">Sign in with Google to put your team on the leaderboard.</p><button class="ghost" type="button" data-wk="sign">Sign in</button></div>'
+      : !A.name() ? '<div class="wk-ask"><p class="muted">Pick a player name to put your team on the leaderboard.</p><button class="ghost" type="button" data-wk="name">Pick a name</button></div>' : '';
     if (done && !me) ask = '<p class="muted">Your team wasn\'t on this week\'s leaderboard, so it has no place.' + (ask ? ' Sign in and pick a player name before next week\'s games to get one.' : '') + '</p>'; // too late to join it now
     renderDuel();
     if (done && drawn && everyone && field.teams.length > 1 && !lateNote(everyone)) drawn.finish = nth(everyone.place) + ' of ' + field.teams.length; // the shared picture always says your place among everyone

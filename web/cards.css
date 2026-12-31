@@ -193,6 +193,7 @@
 .wk-games p{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0;font-size:16px;color:var(--ink)}.wk-games strong{font:italic 900 20px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 @media(min-width:640px){.wk-games{margin-left:76px}}
 #wkBoard{margin-top:22px}
+.wk-ask{display:flex;align-items:center;gap:14px;margin:14px 0}.wk-ask p{flex:0 1 auto;margin:0}.wk-ask .ghost{flex:none;min-height:44px}
 /* the NBA's 8 are two rows of 4. The NFL's 9 are three rows of 3, in the middle, each card the same size as an NBA one */
 @media(min-width:640px){.wk-cards{max-width:calc(75% - 2.5px);margin-inline:auto}[data-sport=nba] .wk-cards{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @keyframes wkPop{from{opacity:0;transform:scale(.6)}}@keyframes wkRise{from{opacity:0;transform:translateY(60px)}}
