@@ -23,4 +23,6 @@ assert.equal(P.tag({ icon: 'bear', ring: 'gold', team: 'KC' }), 'bear gold KC');
 assert(/ring-gold/.test(P.tagFace('bear gold KC')) && P.tagFace('bear gold KC').includes(P.ICONS.bear)); assert(!/ring-/.test(P.tagFace('bear - -')));
 for (const t of [undefined, 7, '', '<img onerror=x>', 'constructor gold KC']) assert.equal(P.tagFace(t), '');
 assert(!/<b>|"x/.test(P.tagFace('helmet <b> "x')));
+for (const id in P.ICONS) assert(P.icon(id, 'KC') && !/TEAM|TRIM|EDGE/.test(P.icon(id, 'KC') + P.icon(id)), 'nothing drawn for ' + id);
+assert(P.icon('jersey', 'LV').includes('#DCE5E8') && !P.icon('jersey', 'KC').includes('#DCE5E8')); // black on a dark page needs a light outline
 console.log('profile tests passed');
