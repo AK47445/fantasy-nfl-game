@@ -316,11 +316,20 @@
     var all = stats.games + other('games'), days = Object.assign({}, other('themes'), stats.themes);
     [['first', all], ['win', stats.wins], ['s', (stats.grades || {}).S], ['streak', stats.daily.bestStreak >= 7], ['both', stats.games && other('games')], ['regular', all >= 25], ['hundred', all >= 100], ['dynasty', stats.wins + other('wins') >= 25], ['week', Object.keys(days).length === 7]].forEach(function (x) { if (x[1]) badge(x[0]); });
   }
+  // How far along a badge that counts something is: [have, need]
+  function goal(id) {
+    var all = stats.games + other('games'), x = { regular: [all, 25], hundred: [all, 100], dynasty: [stats.wins + other('wins'), 25], streak: [stats.daily.streak, 7], week: [Object.keys(Object.assign({}, other('themes'), stats.themes)).length, 7], both: [(stats.games ? 1 : 0) + (other('games') ? 1 : 0), 2] }[id];
+    return x && [Math.min(x[0], x[1]), x[1]];
+  }
   function badgeGrid() {
     var got = BADGES.filter(function (b) { return badges[b[0]]; }).length, next = BADGES.filter(function (b) { return !badges[b[0]]; })[0], show = BADGES.filter(function (b) { return b[0] === picked; })[0] || next;
-    return '<h3 class="bd-h">Badges <span>' + got + ' of ' + BADGES.length + '</span></h3><div class="badges">' + BADGES.map(function (b) {
+    var on = show && badges[show[0]], g = show && !on && goal(show[0]);
+    // the one you tapped, or the next to earn, gets the big stand beside the shelves
+    var stand = '<div class="bd-show' + (on || !show ? ' got' : '') + '" aria-live="polite"><i aria-hidden="true">' + (show ? show[1] : '🐐') + '</i><div><small>' + (!show ? 'All ' + BADGES.length : on ? 'Earned' : picked ? 'To earn it' : 'Next up') + '</small><b>' + (show ? show[2] : 'You have them all') + '</b><p>' + (show ? show[3] + '.' : 'Respect.') + '</p>' +
+      (g ? '<span class="bd-bar"><u style="width:' + g[0] / g[1] * 100 + '%"></u></span><em>' + g[0] + ' of ' + g[1] + '</em>' : '') + '</div></div>';
+    return '<div class="case"><h3 class="bd-h">Trophy case <span>' + got + ' of ' + BADGES.length + ' badges</span></h3>' + stand + '<div class="badges">' + BADGES.map(function (b) {
       return '<button type="button" data-badge="' + b[0] + '" class="' + (badges[b[0]] ? 'got' : '') + (show === b ? ' on' : '') + '" aria-label="' + b[2] + (badges[b[0]] ? ', earned' : ', not earned yet') + '"><i aria-hidden="true">' + b[1] + '</i><span>' + b[2] + '</span></button>';
-    }).join('') + '</div>' + (show ? '<p class="bd-how" aria-live="polite"><b>' + (badges[show[0]] ? 'Earned' : picked ? 'To earn it' : 'Next up') + ':</b> ' + show[3] + '.</p>' : '<p class="bd-how"><b>You have them all.</b> Respect.</p>');
+    }).join('') + '</div></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-badge]'); if (!b) return;
@@ -332,7 +341,7 @@
   function renderStats() {
     var box = $('myStats');
     if (!box) return;
-    box.innerHTML = '<h2 id="statsT">' + (stats.games ? 'Your stats' : 'Things to earn') + '</h2>' + (stats.games ? statTiles(stats) : '') + badgeGrid() +
+    box.innerHTML = (stats.games ? '<div class="sboard"><h2 id="statsT">Your stats</h2>' + statTiles(stats) + '</div>' : '<h2 id="statsT" class="vh">Things to earn</h2>') + badgeGrid() +
       (signedIn() ? '' : '<p><button type="button" class="linkish" id="statsSign">Sign in with Google</button> to keep ' + (stats.games ? 'them' : 'your badges and stats') + ' on every device and get on the daily leaderboard.</p>');
   }
   document.addEventListener('click', function (e) { if (e.target.id === 'boardName') { $('boardBox').hidden = true; pickName(); } if (e.target.id === 'statsSign' || e.target.id === 'boardSign') signIn().catch(function () {}); });

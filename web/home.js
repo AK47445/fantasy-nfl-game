@@ -53,7 +53,7 @@
       '<button type="button" id="mApp" hidden>' + ICON.app + '<span>Get the app</span></button>' +
     '</div>';
   lobby.insertBefore(menu, lobby.firstChild);
-  var note = lobby.querySelector(':scope > .note'); if (note) menu.appendChild(note); // Arjit's note right under the menu
+  var note = lobby.querySelector(':scope > .note'); if (note) lobby.appendChild(note); // Arjit's note signs off the page
   menu.querySelector('.sport-switch').addEventListener('click', function (e) {
     var b = e.target.closest('[data-sport]'); if (!b) return;
     var to = b.getAttribute('data-sport'); if (to === window.RND_SPORT) return;
