@@ -1,4 +1,4 @@
-/* Roll & Draft themed days: a different kind of draft for each day of the week, with its own settings behind the gear on its poster.
+/* Roll & Draft themed days: a different kind of draft for each day of the week, with its own settings behind the Settings button on its poster.
    A theme is just its date ('2026-12-26'), so the same day is the same players for everyone, and "Beat my draft" can send one. */
 (function () {
   'use strict';
@@ -65,7 +65,7 @@
   tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mTheme';
   tile.innerHTML = '<i class="emo" id="thE" aria-hidden="true"></i><span><b id="thT"></b><small id="thD"></small></span><em id="thTag"></em>';
   var poster = document.createElement('div'), gear = document.createElement('button');
-  poster.id = 'thBox'; gear.type = 'button'; gear.id = 'thGear'; gear.innerHTML = $('mSettings').querySelector('svg').outerHTML;
+  poster.id = 'thBox'; gear.type = 'button'; gear.id = 'thGear'; gear.innerHTML = $('mSettings').querySelector('svg').outerHTML + 'Settings';
   poster.append(tile, gear); daily.insertAdjacentElement('afterend', poster);
   gear.addEventListener('click', function () { R.openSheet(true, { setup: own, title: R.themes.name(today()) + ' settings' }); });
   function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
