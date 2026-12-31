@@ -129,10 +129,13 @@
   function seatLook() { return signedIn() ? { icon: look.icon || '', team: P.team(look[SPORT]), title: hasTitle(look.title) ? look.title : 'rookie', ring: look.ring || '', style: look.style || '', line: look.line || '', pins: myPins(look.pins).join() } : {}; }
 
   // The card at the top, in the favorite team's colors
+  function shell(ring, style, team, face, inner) {
+    var t = P.team(team), c = t && FNG_TEAMS[t], vars = c ? FNG.teamTheme(c[3], c[4]) : {};
+    return '<div class="pf-card' + P.ring(ring) + P.style(style) + '" style="' + Object.keys(vars).map(function (k) { return k + ':' + vars[k]; }).join(';') + '">' + face + '<div>' + inner + '</div>' + P.logo(t) + '</div>';
+  }
+  function fan(t) { t = P.team(t); return t ? '<small>' + esc(R.teamName(t)) + ' fan</small>' : ''; }
   function card(l) {
-    var t = P.team(l[SPORT]), c = t && FNG_TEAMS[t], vars = c ? FNG.teamTheme(c[3], c[4]) : {};
-    return '<div class="pf-card' + P.ring(l.ring) + P.style(l.style) + '" style="' + Object.keys(vars).map(function (k) { return k + ':' + vars[k]; }).join(';') + '">' + faceOf(l) +
-      '<div><h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + (t ? '<small>' + esc(R.teamName(t)) + ' fan</small>' : '') + (pins(l.pins) ? '<p class="pins">' + pins(l.pins) + '</p>' : '') + '</div>' + P.logo(t) + '</div>';
+    return shell(l.ring, l.style, l[SPORT], faceOf(l), '<h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + fan(l[SPORT]) + (pins(l.pins) ? '<p class="pins">' + pins(l.pins) + '</p>' : ''));
   }
   function bestTeam() {
     var t = vsTop(stats); if (!t) return '<h3>Best team</h3><p class="muted">Only Hard mode drafts against CPUs or in an online room count. Finish one and your team shows here.</p>';
@@ -564,7 +567,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, get lookReady() { return signedIn() && lookFor === user.uid; }, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
+  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, get lookReady() { return signedIn() && lookFor === user.uid; }, pins: pins, shell: shell, fan: fan, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {

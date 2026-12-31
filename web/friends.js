@@ -31,6 +31,7 @@
   function friends() { return list(function (p) { return p.status === 'friends'; }).sort(function (a, b) { return fav(b) - fav(a); }); } // favorites first, each part by name
   function asking() { return list(function (p) { return p.status === 'pending' && p.from !== uid; }); }
   function asked() { return list(function (p) { return p.status === 'pending' && p.from === uid; }); }
+  function isPal(u) { var p = pairs[pairId(uid, u)]; return !!p && p.status === 'friends'; }
   function known(u) { return !!pairs[pairId(uid, u)]; }
   // Your record against a friend, from every online draft you've both finished.
   function record(u) {
@@ -70,7 +71,7 @@
     if (!picOn || !uid) return;
     if (!n) { if (had) { delete pics[u]; keep1(u); shown(u); } return; }
     if (had && had.n === n) return;
-    if (u !== uid && !(pairs[pairId(uid, u)] && pairs[pairId(uid, u)].status === 'friends')) return; // friends only
+    if (u !== uid && !isPal(u)) return; // friends only
     var k = kept()[u];
     if (k && k[0] === n && JPEG.test(k[1])) { pics[u] = { n: n, img: k[1] }; shown(u); return; }
     A.fb().then(function (F) { return F.db.collection('avatars').doc(u).get(); }).then(function (d) {
@@ -214,7 +215,7 @@
     var rows = table();
     if (rows.length < 2) return '';
     return '<h3 class="king">👑 ' + kingLine(rows) + '</h3><ol class="lboard">' + rows.map(function (r) {
-      return '<li' + (r.u === uid ? ' class="me"' : '') + '><span class="rk">' + (rows.top.indexOf(r) >= 0 ? '👑' : r.place) + '</span>' + face(r.u) + '<b>' + at(r.u) + '</b>' + (r.n ? '<small>' + Math.round(r.rate * 100) + '% wins</small>' : '') + '<span class="pt' + (r.n ? '' : ' none') + '">' + r.text + '</span></li>';
+      return '<li' + (r.u === uid ? ' class="me"' : '') + '><span class="rk">' + (rows.top.indexOf(r) >= 0 ? '👑' : r.place) + '</span>' + (r.u === uid ? face(uid) : faceBtn(r.u)) + '<b>' + at(r.u) + '</b>' + (r.n ? '<small>' + Math.round(r.rate * 100) + '% wins</small>' : '') + '<span class="pt' + (r.n ? '' : ' none') + '">' + r.text + '</span></li>';
     }).join('') + '</ol><p class="fr-note">' + (rows.top.length ? 'Most wins in online drafts against friends. Win rate breaks a tie.' : 'Beat a friend in an online draft to take it.') + '</p>';
   }
 
@@ -269,7 +270,7 @@
     sent[u] = 'busy'; refresh();
     var room = O.room(), go = room && room.status === 'lobby' ? Promise.resolve(room.code) : O.create(O.name() || me);
     go.then(function (code) {
-      $('friendsBox').hidden = true;
+      shut();
       return A.fb().then(function (F) {
         return F.db.collection('invites').doc(uid + '_' + u).set({ from: uid, to: u, room: code, sport: window.RND_SPORT, hard: !!R.setup.hard, at: F.FieldValue.serverTimestamp() });
       }).then(function () { sent[u] = code; R.toast('Invited @' + names[u]); refresh(); if (R.pushInvite) R.pushInvite(u); });
@@ -285,7 +286,7 @@
   function joinFrom(from) {
     var v = invites[from + '_' + uid]; if (!v) return;
     delete invites[from + '_' + uid]; clearInvite(from, uid); refresh();
-    $('friendsBox').hidden = true;
+    shut();
     O.join(v.room, O.name() || me, v.sport);
   }
   function share() {
@@ -301,7 +302,8 @@
   document.body.appendChild(box);
   function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li>' + face(u) + '<b>' + star(u) + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
+  function row(u, buttons) { return '<li>' + (isPal(u) ? faceBtn(u) : face(u)) + '<b>' + star(u) + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
+  function faceBtn(u) { return '<button type="button" class="pal-face" data-fr="pal" data-u="' + esc(u) + '" aria-label="@' + esc(names[u] || '') + '\'s profile">' + face(u) + '</button>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
@@ -341,6 +343,31 @@
       group('Played with', met, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
       group('Waiting for them to accept', asked(), function (u) { return btn('drop', u, 'Cancel', 'ghost', 'Cancel request to @' + names[u]); });
     draw($('frLists'), html);
+  }
+
+  /* ---------- a friend's profile: tap their icon anywhere in Friends ---------- */
+  var pal = document.createElement('div'), palOf = null, leaving = false, backTo = null; // leaving: asked to confirm Unfriend. backTo: the list it was opened from
+  pal.className = 'modal'; pal.id = 'palBox'; pal.hidden = true;
+  pal.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="palT"><div id="palIn"></div><div class="again"><button type="button" class="ghost" data-fr="palclose">Close</button></div></div>';
+  document.body.appendChild(pal);
+  function openPal(u, from) { if (!uid || !isPal(u)) return; palOf = u; leaving = false; backTo = from; renderPal(); pal.hidden = false; pal.firstChild.scrollTop = 0; loadCrowns(true); }
+  function closePal() {
+    var icon = palOf && backTo && backTo.querySelector('[data-fr="pal"][data-u="' + palOf + '"]');
+    pal.hidden = true; palOf = null;
+    if (icon && icon.offsetParent) icon.focus({ preventScroll: true }); // the list may have been redrawn, so not the same button any more
+  }
+  function shut() { box.hidden = true; pal.hidden = true; palOf = null; }
+  function renderPal() {
+    var u = palOf; if (!u) return;
+    if (!uid || !isPal(u)) { closePal(); return; } // signed out, or not friends any more
+    var look = String(looks[u] || '').split(' '), c = crowns[u] || {}, n = (c.w || 0) + (c.l || 0) + (c.t || 0), vs = recordText(u);
+    var html = A.shell(look[1], '', look[2], face(u), '<h2 id="palT">' + star(u) + at(u) + '</h2>' + A.fan(look[2]) + (n ? '<small>' + (c.w || 0) + '–' + (c.l || 0) + (c.t ? '–' + c.t : '') + ' against all their friends</small>' : '')) +
+      '<p class="pal-vs">' + (vs ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + vs + ' ›</button>' : 'You two haven\'t finished an online draft together yet.') + '</p>' +
+      (leaving ? '<p class="pal-ask">Unfriend ' + at(u) + '?' + (vs ? ' Your record against each other starts over.' : '') + '</p><div class="pal-do">' + btn('drop', u, 'Unfriend', 'ghost pal-sure') + btn('stay', '', 'Keep') + '</div>'
+        : '<div class="pal-do">' + inviteBtn(u) + btn('fav', u, fav(u) ? '★ Favorite' : '☆ Favorite').replace('>', ' aria-pressed="' + fav(u) + '">') + btn('leave', '', 'Unfriend') + '</div>');
+    var on = pal.contains(document.activeElement) && document.activeElement.getAttribute('data-fr');
+    draw($('palIn'), html);
+    if (on && !pal.contains(document.activeElement)) (pal.querySelector('[data-fr="' + on + '"]') || pal.querySelector('[data-fr="stay"]') || pal.querySelector('[data-fr="leave"]')).focus(); // the button that was pressed got redrawn
   }
 
   /* ---------- inside a room: invite friends, add the people you're playing with ---------- */
@@ -384,13 +411,13 @@
   tile.innerHTML = 'Friends<em id="mPalsTag"></em>';
   if ($('fBtns')) $('fBtns').appendChild(tile);
   var plain = $('mPalsSub') ? $('mPalsSub').textContent : '';
-  // you and your friends in a row, the king wearing the crown. Tapping a friend invites them.
+  // you and your friends in a row, the king wearing the crown. Tapping a friend opens their profile.
   function crewHTML(rows) {
     var king = rows && rows.top.length === 1 ? rows.top[0].u : null;
     function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : star(u) + at(u)) + '</span>'; }
     var ids = friends().sort(function (a, b) { return fav(b) - fav(a) || (b === king) - (a === king); });
     return '<button type="button" data-fr="open" aria-label="You. Open Friends">' + one(uid) + '</button>' + ids.slice(0, 12).map(function (u) {
-      return '<button type="button" data-fr="invite" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="Invite @' + esc(names[u] || '') + ' to play">' + one(u) + '</button>';
+      return '<button type="button" data-fr="pal" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="@' + esc(names[u] || '') + '\'s profile' + (fav(u) ? ', favorite' : '') + '">' + one(u) + '</button>';
     }).join('') + '<button type="button" data-fr="open" aria-label="Add a friend"><span class="ava plus">+</span><span class="cr-n">Add</span></button>';
   }
   function renderTile() {
@@ -400,8 +427,8 @@
     var rows = uid && me && kingOn && n ? table() : null, one = rows && rows.top.length === 1 ? rows.top[0].u : null;
     if (one === uid && one && R.badge) R.badge('king');
     if (uid && me && R.badge && friends().some(function (u) { var r = record(u); return r && r.a >= 5; })) R.badge('rival');
-    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their face to challenge them.')
-      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to invite them to a draft.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
+    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their icon and invite them to take it.')
+      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to see their profile or invite them.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
     var crew = $('crew');
     if (crew) { var show = !!(uid && me); if (show) draw(crew, crewHTML(rows)); if (crew.hidden !== !show) crew.hidden = !show; }
     var tag = a ? a + ' new' : '';
@@ -435,7 +462,7 @@
     draw(el, ended.uids.filter(function (u) { return known(u) && record(u); }).map(function (u) { return '<p><span>You vs ' + at(u) + '</span><button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button></p>'; }).join('') + (kingOn && table().top.length === 1 ? '<p><span>👑 ' + kingLine(table()) + '</span></p>' : ''));
   }
 
-  function refresh() { renderTile(); renderPanel(); renderRoom(); renderBar(); renderRecord(); }
+  function refresh() { renderTile(); renderPanel(); renderPal(); renderRoom(); renderBar(); renderRecord(); }
 
   /* ---------- taps ---------- */
   function submit(b) {
@@ -453,6 +480,7 @@
   }
   document.addEventListener('click', function (e) {
     if (e.target === box) { box.hidden = true; return; }
+    if (e.target === pal) { closePal(); return; }
     var b = e.target.closest('[data-fr]'); if (!b) return;
     var what = b.getAttribute('data-fr'), u = b.getAttribute('data-u');
     if (what === 'open') open();
@@ -468,6 +496,10 @@
     else if (what === 'ask') request(u).then(R.toast).catch(fail);
     else if (what === 'sure') { sure = u; refresh(); setTimeout(function () { if (sure === u) { sure = null; refresh(); } }, 4000); }
     else if (what === 'drop') { sure = null; drop(u).catch(fail); }
+    else if (what === 'pal') openPal(u, b.closest('.modal, #crew'));
+    else if (what === 'palclose') closePal();
+    else if (what === 'leave' || what === 'stay') { leaving = what === 'leave'; renderPal(); }
+    else if (what === 'fav') favorite(u).catch(fail);
     else if (what === 'invite') invite(u);
     else if (what === 'join') joinFrom(u);
     else if (what === 'later') { hiddenBars[u] = 1; renderBar(); }
@@ -475,7 +507,10 @@
   box.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; refresh(); } });
+  document.addEventListener('keydown', function (e) { 
+    if (e.key !== 'Escape' || $('rivalBox') && !$('rivalBox').hidden) return; // one box at a time, the top one first
+    if (!pal.hidden) closePal(); else if (!box.hidden) { box.hidden = true; refresh(); }
+  });
 
   /* ---------- what online.js tells us ---------- */
   // Faces next to the names at the end of a draft: the icon they chose, or else their picture. If nobody has either, nobody gets a circle.
@@ -517,7 +552,7 @@
     has: function (u) { return !!pics[u]; },
     mine: function () { return uid && pics[uid] ? pics[uid].img : ''; },
     // the lobby closed or the draft started: take back invites nobody can use any more
-    over: function (code) { Object.keys(sent).forEach(function (u) { if (sent[u] === code) clearInvite(uid, u); }); sent = {}; },
+    over: function (code) { shut(); Object.keys(sent).forEach(function (u) { if (sent[u] === code) clearInvite(uid, u); }); sent = {}; },
     played: function (uids) {
       var all = uids.filter(function (u) { return !/^cpu/.test(u); }).concat(played()).filter(function (u, i, a) { return a.indexOf(u) === i; }).slice(0, 12);
       try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
