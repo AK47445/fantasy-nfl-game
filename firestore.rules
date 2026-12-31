@@ -44,7 +44,7 @@ service cloud.firestore {
     // ---------- Friends (web/friends.js) ----------
     // Nothing is stored here. Being able to read it tells the game these rules are published, so it can show Friends.
     match /config/{name} {
-      allow get: if name in ['friends', 'king', 'pics', 'push', 'beat', 'icons'];
+      allow get: if name in ['friends', 'king', 'pics', 'push', 'beat', 'icons', 'cards'];
     }
 
     // Usernames: one owner per name, one name per person. A name and its owner's profile always change together.
@@ -80,6 +80,17 @@ service cloud.firestore {
       allow create, update: if google() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['img']) && request.resource.data.img is string
         && request.resource.data.img.size() < 32000 && request.resource.data.img.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$');
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Stats, best team and badges, copied out of users/{uid} so friends can see these and nothing else from it. Only you and your friends can.
+    match /cards/{uid} {
+      function pairFor(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      function text(k, max) { return request.resource.data.get(k, '') is string && request.resource.data.get(k, '').size() <= max; }
+      allow get: if signedIn() && (request.auth.uid == uid
+        || get(/databases/$(database)/documents/friendships/$(pairFor(request.auth.uid, uid))).data.status == 'friends');
+      allow create, update: if google() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nfl', 'nba', 'badges']) && text('nfl', 3000) && text('nba', 3000) && text('badges', 600);
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
