@@ -785,7 +785,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pal-face{flex:none;margin:-5px;padding:5px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.lboard .pal-face{margin:-7px;padding:7px}
 #palBox .panel{width:min(480px,100%)}.pal-vs{margin:12px 0;font-size:16px}.pal-ask{margin:12px 0;color:var(--ink);font-size:16px}
 .pal-do{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#palBox .pal-do button{flex:1;min-height:46px;margin:0;padding:8px 14px;font-size:16px;white-space:nowrap}.pal-do .pal-ok{flex:1;text-align:center}
-.fav{color:var(--gold);font-style:normal}
+/* the star sits on its own dark circle, so it reads on any icon color or ring */
+.fv{position:relative;display:block}.crew .fv{width:54px;margin:0 auto}
+.fav{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#0B1113;box-shadow:0 0 0 1.5px #fff}.fav svg{width:13px;height:13px;fill:#FFC93C}.crew .fav{right:-4px;bottom:-3px;width:22px;height:22px}.crew .fav svg{width:16px;height:16px}
 #roomFriends .pals{max-height:190px;overflow:auto}
 #palBar{position:fixed;z-index:95;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(460px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-radius:8px;background:#10181A;color:#EEF3EF;box-shadow:inset 5px 0 0 var(--turf),0 14px 40px rgba(0,0,0,.6)}
 #palBar[hidden]{display:none}#palBar>div{flex:1;min-width:0}#palBar b{display:block;font:800 17px/1.2 Archivo,sans-serif;overflow-wrap:anywhere}#palBar small{color:#B4BEB8;font-size:14px}#palBar .x{width:40px;height:40px;color:#EEF3EF}

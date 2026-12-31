@@ -41,7 +41,8 @@
   }
   function recordText(u) { var r = record(u); return r ? (r.a > r.b ? 'You lead ' : r.a < r.b ? 'They lead ' : 'Even at ') + (r.a < r.b ? r.b + '–' + r.a + r.score.slice((r.a + '–' + r.b).length) : r.score) : ''; }
   function at(u) { return '@' + esc(names[u] || '…'); }
-  function star(u) { return fav(u) ? '<em class="fav" role="img" aria-label="Favorite">★</em> ' : ''; }
+  // A favorite wears a star on the corner of their icon.
+  function starFace(u) { return fav(u) ? '<span class="fv">' + face(u) + '<em class="fav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.700l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></em></span>' : face(u); }
   function played() { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch (e) { return []; } }
   // Redraw only when it's really different, so a button never disappears from under a finger.
   function draw(el, html) { if (el.drawn !== html) { el.innerHTML = html; el.drawn = html; } }
@@ -318,8 +319,8 @@
   document.body.appendChild(box);
   function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li>' + (isPal(u) ? faceBtn(u) : face(u)) + '<b>' + star(u) + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
-  function faceBtn(u) { return '<button type="button" class="pal-face" data-fr="pal" data-u="' + esc(u) + '" aria-label="@' + esc(names[u] || '') + '\'s profile">' + face(u) + '</button>'; }
+  function row(u, buttons) { return '<li>' + (isPal(u) ? faceBtn(u) : face(u)) + '<b>' + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
+  function faceBtn(u) { return '<button type="button" class="pal-face" data-fr="pal" data-u="' + esc(u) + '" aria-label="@' + esc(names[u] || '') + '\'s profile' + (fav(u) ? ', favorite' : '') + '">' + starFace(u) + '</button>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
@@ -445,7 +446,7 @@
   // you and your friends in a row, the king wearing the crown. Tapping a friend opens their profile.
   function crewHTML(rows) {
     var king = rows && rows.top.length === 1 ? rows.top[0].u : null;
-    function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : star(u) + at(u)) + '</span>'; }
+    function one(u) { return starFace(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : at(u)) + '</span>'; }
     var ids = friends().sort(function (a, b) { return fav(b) - fav(a) || (b === king) - (a === king); });
     return '<button type="button" data-fr="open" aria-label="You. Open Friends">' + one(uid) + '</button>' + ids.slice(0, 12).map(function (u) {
       return '<button type="button" data-fr="pal" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="@' + esc(names[u] || '') + '\'s profile' + (fav(u) ? ', favorite' : '') + '">' + one(u) + '</button>';
