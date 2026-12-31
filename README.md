@@ -52,7 +52,7 @@ After a roll, each player's card has a button for every open spot they fit. Tapp
 
 ## Pick timer
 
-Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It pauses with the Pause button, and while the game is off screen or How to play is open. At zero, the game drafts the player you had chosen but not confirmed. If there isn't one, it drafts a random one of the team's better players.
+Every human pick has 30 seconds, counted from when the roll animation ends. The lobby can change that to 60 seconds or off. It stops while the game is off screen or How to play is open. At zero, the game drafts the player you had chosen but not confirmed. If there isn't one, it drafts a random one of the team's better players.
 
 ## Main menu
 
@@ -116,7 +116,7 @@ Rookie gamble and All stars can run short of a position (some seasons had two ro
 
 ## Daily challenge
 
-A 9-pick game on your own. The date picks a finished season and 9 different teams, so everyone gets the same rolls that day without a server. It always uses Draft by name and a 30-second timer that can't be paused, whatever the lobby settings are. The first finished try is saved in the browser, and there's no playing it again that day. The score lives only on that device, so there's no shared leaderboard.
+A 9-pick game on your own. The date picks a finished season and 9 different teams, so everyone gets the same rolls that day without a server. It always uses Draft by name and a 30-second timer that keeps running off screen, whatever the lobby settings are. The first finished try is saved in the browser, and there's no playing it again that day. The score lives only on that device, so there's no shared leaderboard.
 
 ## Past years
 
