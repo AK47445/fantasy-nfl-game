@@ -41,13 +41,6 @@ body.has-home .lobby>.note{grid-column:1/-1!important;grid-row:4!important;order
 .case .badges button:hover i{transform:translateY(-3px)}
 .case .badges button:focus-visible{outline-offset:-2px}
 
-/* ---------- the scoring guide ---------- */
-body.has-home .nums{padding:18px 16px;border-radius:8px;box-shadow:var(--shadow)}
-.nums h2{font-size:clamp(23px,6.6vw,36px)!important;text-transform:uppercase}.nums h2::before{content:none!important}
-.nx-row,.nx-tr{background:none;border-radius:0;border-bottom:1px solid rgba(255,255,255,.09)}
-.nx-tabs button{font-size:16px!important;letter-spacing:.01em!important;text-transform:none!important}
-.nums summary{letter-spacing:.01em;text-transform:none;font-size:17px}
-
 @media(min-width:701px){
   .sboard{padding:18px 20px 20px}
   .sboard h2{font-size:24px}
@@ -58,21 +51,93 @@ body.has-home .nums{padding:18px 16px;border-radius:8px;box-shadow:var(--shadow)
   .case{padding:24px 0 20px}.mystats .case .bd-h{padding:0 28px;font-size:36px}.case .bd-h span{font-size:18px}
   .bd-show{margin:18px 28px 6px;gap:26px}.bd-show>i{width:128px;height:143px;font-size:62px}.bd-show>div{max-width:30em}.bd-show b{font-size:44px}.mystats .bd-show p{font-size:17px}
   .case .badges span{font-size:14.5px;min-height:2.6em}.case .badges i{width:62px;font-size:29px}
-  body.has-home .nums{padding:26px 28px}
 }
 @media(min-width:901px){
   body.has-home .lobby>.mystats{gap:18px}
   .case .badges{grid-template-columns:repeat(10,minmax(0,1fr));padding:0}
-  /* steps down the left, the step you're on beside them */
-  .nx{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px 36px}
-  .nx-tabs{grid-row:1/3;align-self:start;grid-template-columns:1fr;gap:2px;padding:0;background:none}
-  .nx-tabs button{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;min-height:54px!important;padding:0 14px!important;font-size:19px!important;border-radius:5px}
-  .nx-tabs button:last-child{grid-column:auto}
-  .nx-panes{grid-column:2;min-height:330px}.nx-next{grid-column:2}
-  .nx-eq{grid-template-columns:1fr 1fr;gap:4px 34px}.nx-row{padding-inline:2px}
-  .nums .rules{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 }
 .bd-show>i{color:var(--ink);text-shadow:none} /* big enough to show the real picture */
 @media(min-width:701px){.bd-show{grid-template-columns:auto auto;justify-content:center}}
-@media(max-width:480px){.nx-row{grid-template-rows:auto auto 6px}
-  .nx-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.nx-tabs button:last-child{grid-column:auto}.nx-tabs button{justify-content:flex-start;padding:8px 2px;font-size:14px!important;line-height:1.05}}
+
+/* ---------- the scoring guide, drawn on the coach's board ---------- */
+body.has-home .nums{position:relative;isolation:isolate;overflow:hidden;padding:20px 16px 18px;border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--turf) 9%,#0B1114),#0B1114);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),var(--shadow)}
+/* the floor from above: a half court, or yard lines */
+body.has-home .nums::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.1;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#fff calc(20% - 2px) 20%);-webkit-mask-image:linear-gradient(#000,transparent 24%,transparent 86%,#000);mask-image:linear-gradient(#000,transparent 24%,transparent 86%,#000)}
+[data-sport=nba] body.has-home .nums::before,body.has-home[data-sport=nba] .nums::before{-webkit-mask-image:none;mask-image:none;background:radial-gradient(circle at 100% 50%,transparent 0 338px,#fff 339px 341px,transparent 342px),radial-gradient(circle at calc(100% - 250px) 50%,transparent 0 88px,#fff 89px 91px,transparent 92px),linear-gradient(#fff,#fff) 100% calc(50% - 90px)/250px 2px no-repeat,linear-gradient(#fff,#fff) 100% calc(50% + 90px)/250px 2px no-repeat}
+.nums h2{margin:0;font-size:clamp(23px,6.6vw,38px)!important;text-transform:uppercase}.nums h2::before{content:none!important}
+.nums.open h2{margin-bottom:0}
+.nx{display:block;margin-top:14px}
+.nx-tabs{display:flex;gap:4px;margin:0 -16px;padding:0 16px;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none;box-shadow:inset 0 -2px 0 rgba(255,255,255,.12)}
+.nx-tabs::-webkit-scrollbar{display:none}
+.nx-tabs button{flex:none;flex-direction:row;gap:0;min-height:48px;padding:0 12px;border-radius:0;font:italic 900 19px/1 Archivo,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+.nx-tabs button span{display:none}
+.nx-tabs button[aria-selected="true"],.nx-tabs button[aria-selected="true"]:hover{background:none;color:var(--ink);box-shadow:inset 0 -4px 0 var(--turf)}
+.nx-panes{margin-top:18px}
+.nx-lead{max-width:44em;margin:0 0 16px;font-size:16.5px;line-height:1.4}
+.nx-lead b{display:block;margin-bottom:4px;font:italic 900 clamp(22px,6.2vw,30px)/1.02 Archivo,sans-serif;text-wrap:balance}
+.nx-tip{margin:16px 0 0;padding:0;border:0;background:none;font-size:15.5px;max-width:44em}.nx-foot{margin:12px 0 0;font-size:15px;color:var(--mute)}
+/* the lit scoreboard */
+.nb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 14px;border-radius:6px;overflow:hidden;background:#07090B;box-shadow:inset 0 0 0 3px #22282C,0 14px 30px rgba(0,0,0,.45);text-align:center}
+.nb::after{content:"";position:absolute;inset:3px;pointer-events:none;background:radial-gradient(circle,transparent 0 1px,rgba(0,0,0,.34) 1.5px) 0 0/3.5px 3.5px}
+.nb span{font:800 16px Archivo,sans-serif;color:#C9D1D5}
+.nb b{font:italic 900 clamp(66px,20vw,118px)/.88 Archivo,sans-serif;color:#FFC531;text-shadow:0 0 20px rgba(255,170,20,.55);font-variant-numeric:tabular-nums}
+.nb em{margin-top:6px;font:800 19px Archivo,sans-serif;font-style:normal;color:#fff}
+/* build a game */
+.ng{display:grid;gap:14px}.ng-l{display:flex;flex-direction:column}.ng-l .nb{flex:1}
+.ng-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ng-s{position:relative;min-width:0}
+.ng-add{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;width:100%;height:100%;min-height:124px;padding:12px 14px 12px;border:0;border-radius:7px;background:linear-gradient(160deg,color-mix(in srgb,var(--turf) 84%,#fff),var(--turf) 55%,color-mix(in srgb,var(--turf) 84%,#000));color:#07130C;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);transition:transform .08s}
+.ng-add:active{transform:translateY(3px)}
+.ng-add b{grid-column:1/-1;font:italic 900 46px/.9 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ng-add span{grid-column:1/-1;margin-top:2px;font:800 17px/1.05 Archivo,sans-serif}
+.ng-add small{align-self:end;margin-top:8px;font:700 13.5px Archivo,sans-serif;opacity:.85}
+.ng-add em{align-self:end;font:italic 900 21px/1 Archivo,sans-serif}
+.ng-s.neg .ng-add{background:linear-gradient(160deg,#F2695C,#C5283A 60%,#98182C);color:#fff}
+.ng-s.none .ng-add{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.ng-add:disabled{cursor:default}
+.ng-less{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:6px;background:rgba(0,0,0,.2);color:inherit;font:900 26px/1 Archivo,sans-serif;cursor:pointer;touch-action:manipulation}
+.ng-s:not(.neg):not(.none) .ng-less{color:#07130C}.ng-s.neg .ng-less{color:#fff}.ng-less:disabled{visibility:hidden}
+.ng button:focus-visible,.nx button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.nb b.hit{animation:nbHit .28s ease-out}@keyframes nbHit{35%{transform:scale(1.07);color:#FFF1C2}}}
+/* a season: the card and the sum */
+.ns{display:grid;gap:18px;justify-items:center}.ns>.tc{width:min(56vw,220px)}.ns>div:last-child{width:100%}
+.ns-sum{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,24px);margin:0 0 14px}
+.ns-sum b{display:block;font:italic 900 clamp(32px,10vw,60px)/.95 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.ns-sum span{display:block;margin-top:3px;font:700 clamp(13.5px,3.6vw,16px)/1.15 Archivo,sans-serif;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.ns-sum i{font:800 clamp(22px,6vw,38px)/1 Inter,system-ui,sans-serif;color:var(--turf)}.ns-sum .hi b{color:#FFC531}.ns-sum .hi span{color:var(--ink)}
+/* a team: the whole hand */
+.nt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+/* the CPU's choice */
+.nc{display:grid;gap:10px;margin-bottom:22px}
+.nc-s{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px;padding:12px;border-radius:8px;background:rgba(255,255,255,.06)}
+.nc-s h4{font:italic 900 22px/1 Archivo,sans-serif}.nc-s p{margin:6px 0 8px;font-size:15px;line-height:1.35;color:color-mix(in srgb,var(--ink) 84%,transparent)}
+.nc-s b{display:block;font:italic 900 40px/.95 Archivo,sans-serif;font-variant-numeric:tabular-nums}.nc-s small{font:700 14.5px Archivo,sans-serif}
+.nc-s.pick{background:color-mix(in srgb,var(--turf) 20%,transparent);box-shadow:inset 0 0 0 3px var(--turf)}.nc-s .tc-name{color:inherit}.nc-s.pick>div>b{color:#FFC531}
+.nc-s .tc .tc-pts{color:#fff}.nc-s .tc-pts{font:italic 900 13.5cqw/1 Archivo,sans-serif}.nc-s .tc-name{display:flex;font:italic 900 15.5cqw/.92 Archivo,sans-serif}.nc-s .tc.long .tc-name{font-size:11.5cqw}.nc-s .tc.xl .tc-name{font-size:8.4cqw}.nc-s .tc-name small{font:700 9.5cqw/1.15 Archivo,sans-serif}
+.nx-h4{font-size:24px;text-transform:none}
+/* the grade: six steps up */
+.nl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:4px;height:150px;margin-top:20px}
+.nl>div{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:calc(46% + var(--k)*10.8%);padding:10px 2px 9px;border-radius:5px 5px 0 0;background:rgba(255,255,255,.12);text-align:center}
+.nl b{font:italic 900 clamp(28px,8vw,46px)/.9 Archivo,sans-serif}.nl span{font:700 clamp(12.5px,3.4vw,16px)/1 Archivo,sans-serif}
+.nl .on{background:linear-gradient(180deg,#FFE08A,#F2B632);color:#1A1000}
+.nx-next{margin-top:18px;border:0;border-radius:4px;background:var(--turf);color:#07130C;font:italic 900 18px Archivo,sans-serif;letter-spacing:0;text-transform:none}.nx-next:hover{background:color-mix(in srgb,var(--turf) 85%,#fff)}
+.nums summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:0;text-transform:none;list-style:none}.nums summary::-webkit-details-marker{display:none}
+.nums summary::before{content:"+";font:900 22px/1 Archivo,sans-serif;color:var(--turf)}.nums details[open] summary::before{content:"\2013"}
+@media(max-width:480px){.nx-next{width:100%}}
+@media(min-width:561px){.ng-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.nt{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+@media(min-width:701px){
+  body.has-home .nums{padding:28px 28px 20px}.nx-tabs{margin:0 -28px;padding:0 28px;gap:10px}.nx-tabs button{font-size:23px;min-height:58px;padding:0 16px}
+  .nx-panes{margin-top:26px}.nx-lead{font-size:18px}
+  .ng-add{min-height:150px;padding:16px 18px}.ng-add b{font-size:62px}.ng-add span{font-size:20px}.ng-add small{font-size:15px}.ng-add em{font-size:26px}
+  .ns{grid-template-columns:230px minmax(0,1fr);align-items:center;gap:36px}.ns>.tc{width:100%}.ns-sum{justify-content:flex-start}
+  .nc{grid-template-columns:1fr 1fr;gap:16px}.nc-s{grid-template-columns:132px minmax(0,1fr);padding:16px}.nl{height:200px;gap:6px}
+}
+@media(min-width:901px){
+  .nums .rules{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .ng{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px}.ng-stats{gap:10px}
+  .nx-panes{min-height:360px}.nx-next{float:right;margin-top:22px}.nums details{margin-top:22px}
+}
+.nx-lv{border:0;background:rgba(255,255,255,.08)}.nx-lv span{font-size:15px;letter-spacing:0;text-transform:none}.nx-lv small{font-size:14.5px}
+.nx-lv[aria-pressed="true"]{background:var(--turf);box-shadow:none;color:#07130C}.nx-lv[aria-pressed="true"] :is(span,small){color:#07130C}
+@media(max-width:480px){.nx-tabs{gap:0;margin:0 -16px;padding:0 8px}.nx-tabs button{padding:0 8px;font-size:16.5px!important}.ns-sum{gap:9px}.ns-sum:has(.hi) b{font-size:clamp(26px,8.4vw,34px)}.ns-sum:has(.hi) i{font-size:18px}.ns-sum .hi{flex:none}}
+@media(max-width:350px){.nc-s{grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px}.nc-s b{font-size:33px}.nb b{font-size:54px}.ns-sum{gap:7px}.ns-sum:has(.hi) b{font-size:24px}}

@@ -12,14 +12,15 @@
   var esc = R.esc, fmt = R.fmt, sl = R.sl;
   var COLOR = { QB: '#E5484D', RB: '#13A86E', WR: '#2F80ED', TE: '#E8930C', DST: '#7B5CE6', K: '#6B7A73', G: '#E5484D', F: '#2F80ED', C: '#13A86E' };
 
-  // Step 1: one example game, every stat times what it's worth
+  // Step 1: build a game yourself. Each stat: how many to start with, its name (one, many), points for each, how many a tap adds, the most you can have
   var GAME = NBA
-    ? { who: 'A guard\u2019s big night', lines: [['28', 'points', 1], ['11', 'rebounds', 1.2], ['7', 'assists', 1.5], ['2', 'steals', 3], ['1', 'block', 3], ['3', 'turnovers', -1]] }
-    : { who: 'A running back\u2019s good Sunday', lines: [['112', 'rushing yards', 0.1], ['1', 'rushing TD', 6], ['4', 'catches', 1], ['38', 'receiving yards', 0.1]] };
-  var each = { 0.1: '1 per 10', 1: '1 each', 1.2: '1.2 each', 1.5: '1.5 each', 3: '3 each', 6: '6 each', '-1': '\u22121 each' };
-  var gameLines = GAME.lines.map(function (l) { return { n: l[0], what: l[1], rule: each[l[2]], pts: Math.round(+l[0] * l[2] * 10) / 10 }; });
-  var gameTotal = Math.round(gameLines.reduce(function (s, l) { return s + l.pts; }, 0) * 10) / 10;
-  var most = Math.max.apply(null, gameLines.map(function (l) { return Math.abs(l.pts); }));
+    ? { who: 'a guard', lines: [[28, 'point', 'points', 1, 1, 81], [11, 'rebound', 'rebounds', 1.2, 1, 30], [7, 'assist', 'assists', 1.5, 1, 30], [2, 'steal', 'steals', 3, 1, 11], [1, 'block', 'blocks', 3, 1, 17], [3, 'turnover', 'turnovers', -1, 1, 14]], says: [[70, 'One for the history books'], [55, 'Monster night'], [40, 'Star game'], [25, 'Solid night'], [10, 'Quiet night'], [-99, 'Rough one']] }
+    : { who: 'a running back', lines: [[110, 'rushing yard', 'rushing yards', 0.1, 10, 300], [1, 'rushing TD', 'rushing TDs', 6, 1, 6], [4, 'catch', 'catches', 1, 1, 20], [40, 'receiving yard', 'receiving yards', 0.1, 10, 300], [0, 'receiving TD', 'receiving TDs', 6, 1, 5], [0, 'fumble lost', 'fumbles lost', -2, 1, 4]], says: [[45, 'One for the history books'], [32, 'Monster day'], [22, 'Star game'], [12, 'Solid day'], [5, 'Quiet day'], [-99, 'Rough one']] };
+  var each = { 0.1: '1 pt per 10', 1: '1 pt each', 1.2: '1.2 pts each', 1.5: '1.5 pts each', 3: '3 pts each', 6: '6 pts each', '-1': '\u22121 pt each', '-2': '\u22122 pts each' };
+  var have = GAME.lines.map(function (l) { return l[0]; });
+  function gamePts() { return Math.round(have.reduce(function (t, n, i) { return t + n * GAME.lines[i][3]; }, 0) * 10) / 10; }
+  function signed(n) { return (n < 0 ? '\u2212' : n > 0 ? '+' : '') + fmt(Math.abs(n)); }
+  function verdict(t) { return GAME.says.filter(function (g) { return t >= g[0]; })[0][1]; }
 
   // Step 2: this season's top scorer
   var star = rows.slice().sort(function (a, b) { return b[3] - a[3]; })[0], avg = star[3] / Math.max(1, star[4]);
@@ -31,28 +32,23 @@
     return { slot: s, p: p };
   }).filter(function (x) { return x.p; });
   var teamTotal = team.reduce(function (s, x) { return s + x.p[3]; }, 0);
-  function last(n) { var w = n.replace(/ (Jr|Sr|II|III|IV)\.?$/, '').split(' '); return w.length > 1 ? w[w.length - 1] : n; }
+  
+  // a trading card; Wikipedia photos need their credit beside them, so those show initials here
+  function card(r, cls) { return R.card({ name: r[0], position: r[1], team: r[2], points: r[3], photo: Array.isArray(r[5]) ? null : r[5] }, cls, { pts: true }); }
+  function board(label, n, note) { return '<div class="nb"><span>' + label + '</span><b data-count="' + n + '">' + fmt(n) + '</b>' + (note ? '<em>' + note + '</em>' : '') + '</div>'; }
 
-  var gameHTML = '<div class="nx-pane" data-pane="0"><p class="nx-lead">' + esc(GAME.who) + '. Every stat turns into points:</p>' +
-    '<div class="nx-eq">' + gameLines.map(function (l) {
-      return '<div class="nx-row' + (l.pts < 0 ? ' neg' : '') + '"><span class="nx-stat"><b>' + l.n + '</b>' + esc(l.what) + '</span><span class="nx-rule">' + esc(l.rule) + '</span>' +
-        '<span class="nx-pts">' + (l.pts > 0 ? '+' : '\u2212') + fmt(Math.abs(l.pts)) + '</span><span class="nx-bar"><i style="width:' + Math.max(4, Math.abs(l.pts) / most * 100) + '%"></i></span></div>';
-    }).join('') + '</div>' +
-    '<div class="nx-total"><span>Points that game</span><b data-count="' + gameTotal + '">' + fmt(gameTotal) + '</b></div></div>';
+  var gameHTML = '<div class="nx-pane" data-pane="0"><div class="ng"><div class="ng-l"><p class="nx-lead"><b>Build a game for ' + GAME.who + '.</b> Tap a stat to add more and watch what it\u2019s worth.</p>' +
+    '<div class="nb" id="ngBoard"><span>Fantasy points</span><b id="ngPts" aria-live="polite">' + fmt(gamePts()) + '</b><em id="ngSay">' + verdict(gamePts()) + '</em></div></div>' +
+    '<div class="ng-stats">' + GAME.lines.map(function (l, i) {
+      return '<div class="ng-s' + (l[3] < 0 ? ' neg' : '') + '" data-stat="' + i + '"><button type="button" class="ng-add" data-add="' + l[4] + '"><b></b><span></span><small>' + each[l[3]] + '</small><em></em></button><button type="button" class="ng-less" data-add="' + -l[4] + '" aria-label="Fewer ' + l[2] + '">\u2212</button></div>';
+    }).join('') + '</div></div></div>';
 
-  var sp = { name: star[0], position: star[1], team: star[2], points: star[3], photo: star[5] };
-  var seasonHTML = '<div class="nx-pane" data-pane="1" hidden><p class="nx-lead">Add up every game he played and you get his season. That\u2019s the big number on a player\u2019s card.</p>' +
-    '<div class="nx-card"><span class="face">' + R.mug(sp) + '</span><div><b>' + esc(star[0]) + '</b><small><img src="' + RND_LOGO(star[2]) + '" alt="">' + esc(R.teamName(star[2])) + ' \u00b7 this season\u2019s top scorer</small></div></div>' +
-    '<div class="nx-math"><div><b>' + star[4] + '</b><span>games played</span></div><em>\u00d7</em><div><b>' + fmt(avg) + '</b><span>points a game</span></div><em>=</em><div class="hi"><b data-count="' + star[3] + '">' + fmt(star[3]) + '</b><span>fantasy points</span></div></div>' +
-    '<p class="nx-tip">The small number on a card is games played. A low one usually means he was hurt or new, so his total is smaller than his talent.</p></div>';
+  var seasonHTML = '<div class="nx-pane" data-pane="1" hidden><div class="ns">' + card(star, 'mid') + '<div><p class="nx-lead"><b>Add up every game and you get his season.</b> That\u2019s the big number on a player\u2019s card. ' + esc(star[0]) + ' has the most this season:</p>' +
+    '<div class="ns-sum"><div><b>' + star[4] + '</b><span>games</span></div><i>\u00d7</i><div><b>' + fmt(avg) + '</b><span>points a game</span></div></div>' + board('His season', star[3]) +
+    '<p class="nx-tip">A big star with a low number? Check his games played. He was probably hurt.</p></div></div></div>';
 
-  var maxP = Math.max.apply(null, team.map(function (x) { return x.p[3]; }));
-  var teamHTML = '<div class="nx-pane" data-pane="2" hidden><p class="nx-lead">You fill ' + team.length + ' spots, one player each. Your players\u2019 points add up to your team total, and the highest total wins.</p>' +
-    '<div class="nx-team">' + team.map(function (x) {
-      return '<div class="nx-tr"><span class="nx-slot" style="background:' + COLOR[x.p[1]] + '">' + esc(sl(x.slot)) + '</span><span class="face">' + R.mug({ name: x.p[0], position: x.p[1], team: x.p[2], points: x.p[3], photo: x.p[5] }) + '</span><span class="nx-nm">' + esc(x.p[0]) + '<small>' + esc(R.teamName(x.p[2])) + '</small></span>' +
-        '<span class="nx-tb"><i style="width:' + (x.p[3] / maxP * 100) + '%;background:' + COLOR[x.p[1]] + '"></i></span><b>' + fmt(x.p[3]) + '</b></div>';
-    }).join('') + '</div>' +
-    '<div class="nx-total"><span>Team total<small>the best possible team this season</small></span><b data-count="' + teamTotal + '">' + fmt(teamTotal) + '</b></div></div>';
+  var teamHTML = '<div class="nx-pane" data-pane="2" hidden><p class="nx-lead"><b>Fill ' + team.length + ' spots, one player each, and add them up.</b> The highest total wins. This is the best team anyone could draft this season:</p>' +
+    '<div class="nt" style="--n:' + team.length + '">' + team.map(function (x) { return card(x.p, 'mini'); }).join('') + '</div>' + board('Team total', teamTotal) + '</div>';
 
   /* the CPU tab: what each level does, and a real example of a Hard CPU's first pick */
   var ex = null;
@@ -75,31 +71,28 @@
   var exHTML = '';
   if (ex) {
     var slotOf = function (p) { return ex.roster.eligibleSlotsFor(p).reduce(function (a, x) { return a === null || ex.lat[x] < ex.lat[a] ? x : a; }, null); };
-    exHTML = '<div class="nx-ex"><h4>Watch it think: a Hard CPU\u2019s first pick</h4><p class="nx-ex-roll"><img src="' + RND_LOGO(ex.team) + '" alt="">It rolls the <b>' + esc(R.teamName(ex.team)) + '</b></p>' +
-      '<div class="nx-ex-t"><div class="nx-ex-h"><span>Player</span><span>Points</span><span>A later roll usually gets</span><span>Gain</span></div>' +
-      ex.rows.map(function (p) {
-        var s2 = slotOf(p), later = ex.lat[s2], gain = p.points - later, chosen = p.id === ex.plan.player.id;
-        return '<div class="nx-ex-r' + (chosen ? ' pick' : '') + '"><span class="nx-who"><span class="face">' + R.mug(p) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(sl(p.position)) + '</small></span></span><span>' + fmt(p.points) + '</span><span>' + fmt(later) + ' <small>at ' + esc(sl(s2)) + '</small></span><span class="g">' + (gain >= 0 ? '+' : '\u2212') + fmt(Math.abs(gain)) + (chosen ? '<em>Pick</em>' : '') + '</span></div>';
-      }).join('') + '</div>' +
-      '<p class="nx-tip">' + esc(ex.rows[0].name) + ' scores the most, but good ' + esc(sl(ex.rows[0].position)) + 's come up on most rolls. ' + esc(ex.plan.player.name) + ' is much better than what a later ' + esc(sl(ex.plan.slot).replace(/\d$/, '')) + ' usually gets, so that\u2019s the pick.</p></div>';
+    var side = function (p, pick) {
+      var s2 = slotOf(p), later = ex.lat[s2], gain = p.points - later, spot = esc(sl(s2).replace(/\d$/, ''));
+      return '<div class="nc-s' + (pick ? ' pick' : '') + '">' + R.card({ name: p.name, position: p.position, team: p.team, points: p.points, photo: Array.isArray(p.photo) ? null : p.photo }, 'mini', { pts: true }) +
+        '<div><h4>' + (pick ? 'The CPU takes him' : 'The top scorer') + '</h4><p>Wait, and the best ' + spot + ' on a later roll usually has ' + fmt(later) + '.</p><b>' + signed(Math.round(gain * 10) / 10) + '</b><small>better than waiting</small></div></div>';
+    };
+    exHTML = '<div class="nc">' + side(ex.rows[0], false) + side(ex.plan.player, true) + '</div>';
   }
-  var cpuHTML = '<div class="nx-pane" data-pane="3" hidden><p class="nx-lead">The computer doesn\u2019t just take the best player. On each roll it asks: <b>how much better is this player than what that spot would get later?</b></p>' +
-    '<ol class="nx-steps"><li><b>Look ahead.</b> For every open spot, it checks what the best player there is on each team and averages it. That\u2019s what a later roll usually gets.</li><li><b>Compare.</b> Each player on the rolled team is worth his points minus that number. Rare players for their spot score high; easy-to-find ones score low.</li><li><b>Place him smart.</b> He goes in the spot that\u2019s hardest to fill, so FLEX stays open for anyone.</li></ol>' +
-    exHTML +
-    '<h4 class="nx-h4">Difficulty</h4><div class="nx-levels">' + LEVELS.map(function (l) {
+  var cpuHTML = '<div class="nx-pane" data-pane="3" hidden><p class="nx-lead"><b>It doesn\u2019t just take the highest number.</b> It asks how much better a player is than what it would get at that spot later.' + (ex ? ' Say it rolls the ' + esc(R.teamName(ex.team)) + ':' : '') + '</p>' + exHTML +
+    '<h4 class="nx-h4">Who do you want to play?</h4><div class="nx-levels">' + LEVELS.map(function (l) {
       return '<button type="button" class="nx-lv" data-lv="' + l[0] + '" aria-pressed="' + (R.rules().cpu === l[0]) + '"><b>' + l[1] + '</b><span>' + l[2] + '</span><small>' + l[3] + '</small></button>';
-    }).join('') + '</div><p class="nx-tip">Tap one to use it in your next game. You can also change it under Options.</p>' +
-    '<p class="nx-tip">Every CPU pick card shows its reasoning under \u201cCPU\u2019s thinking\u201d. Turn off \u201cShow points\u201d and it stays hidden.</p></div>';
+    }).join('') + '</div><p class="nx-foot">Tap one to use it in your next game.</p></div>';
 
   /* the grade tab: a made-up team, graded with the engine's own cutoffs */
   var MINE = NBA ? 18000 : 1800, BEST = NBA ? 20000 : 2000, share = MINE / BEST;
   var letter = F.GRADES.filter(function (g) { return share >= g[0]; })[0][1];
-  var gradeHTML = '<div class="nx-pane" data-pane="4" hidden><p class="nx-lead">Your draft grade shows <b>how well you used your rolls</b>. It compares your team total with the best team you could have made from the same ' + F.STARTING_SLOTS.length + ' rolls. For example:</p>' +
-    '<div class="nx-math"><div><b>' + MINE.toLocaleString('en-US') + '</b><span>your team total</span></div><em>\u00f7</em><div><b>' + BEST.toLocaleString('en-US') + '</b><span>best possible</span></div><em>=</em><div class="hi"><b>' + Math.round(share * 100) + '%</b><span>grade: ' + letter + '</span></div></div>' +
-    document.getElementById('howGrades').innerHTML.replace(/^<p.*?<\/p>/, '') +
-    '<p class="nx-tip">The best possible team only counts players nobody had taken yet when you rolled. Winning or losing doesn\u2019t change your grade.</p></div>';
+  var bands = [[0, 'F']].concat(F.GRADES.slice().reverse(), [[F.S_SHARE, 'S']]), pct = function (x) { return Math.round(x * 100); };
+  var gradeHTML = '<div class="nx-pane" data-pane="4" hidden><p class="nx-lead"><b>Your grade is how well you used your rolls.</b> It compares your team with the best one you could have made from the same ' + F.STARTING_SLOTS.length + ' rolls. Winning or losing doesn\u2019t change it.</p>' +
+    '<div class="ns-sum"><div><b>' + MINE.toLocaleString('en-US') + '</b><span>your team</span></div><i>of</i><div><b>' + BEST.toLocaleString('en-US') + '</b><span>the best you could do</span></div><i>=</i><div class="hi"><b>' + pct(share) + '%</b><span>that\u2019s a ' + letter + '</span></div></div>' +
+    '<div class="nl">' + bands.map(function (g, k) { return '<div class="nl-' + g[1] + (g[1] === letter ? ' on' : '') + '" style="--k:' + k + '"><b>' + g[1] + '</b><span>' + (k ? pct(g[0]) + '%' + (k === bands.length - 1 ? '+' : '') : 'under ' + pct(bands[1][0]) + '%') + '</span></div>'; }).join('') + '</div>' +
+    '<p class="nx-tip"><b>For an S you also need no weak picks:</b> each player has to outscore the best one left at his position on at least two thirds of the teams.</p></div>';
 
-  var TABS = ['One game', 'One season', 'Your team', 'The CPU', 'Your grade'], NEXT = ['Next: a whole season', 'Next: your team', 'Next: how the CPU thinks', 'Next: your draft grade', 'Start over'];
+  var TABS = ['One game', 'One season', 'Your team', 'The CPU', 'Your grade'], NEXT = ['Next: a whole season', 'Next: your team', 'Next: how the CPU thinks', 'Next: your grade', 'Back to the start'];
   var tabsHTML = '<div class="nx-tabs" role="tablist">' + TABS.map(function (t, i) { return '<button type="button" role="tab" data-tab="' + i + '" aria-selected="' + (i === 0) + '"><span>' + (i + 1) + '</span>' + t + '</button>'; }).join('') + '</div>';
   var navHTML = '<button type="button" class="nx-next" id="nxNext">' + NEXT[0] + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
 
@@ -155,13 +148,29 @@
     dg.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lv') === R.rules().cpu)); });
     dg.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-tab') === i)); });
     dg.querySelectorAll('.nx-pane').forEach(function (p) { p.hidden = +p.getAttribute('data-pane') !== i; });
+    var tab = dg.querySelector('[data-tab="' + i + '"]'), strip = tab.parentNode; strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2; // on a small phone the tabs scroll sideways
     var n = $n('nxNext'); n.firstChild.textContent = NEXT[i] + ' ';
     var c = dg.querySelector('.nx-pane:not([hidden]) [data-count]'); if (c) countUp(c);
   }
   function $n(id) { return document.getElementById(id); }
+  // the game you're building: every tile, then the scoreboard
+  function drawGame(tapped) {
+    dg.querySelectorAll('[data-stat]').forEach(function (el, i) {
+      var l = GAME.lines[i], n = have[i], pts = Math.round(n * l[3] * 10) / 10, add = el.querySelector('.ng-add'), name = n === 1 ? l[1] : l[2];
+      add.querySelector('b').textContent = n; add.querySelector('span').textContent = name; add.querySelector('em').textContent = signed(pts);
+      add.setAttribute('aria-label', n + ' ' + name + ', ' + signed(pts) + ' points. Add ' + l[4]);
+      add.disabled = n >= l[5]; el.querySelector('.ng-less').disabled = n <= 0; el.classList.toggle('none', !n);
+    });
+    var t = gamePts(), b = $n('ngPts');
+    b.textContent = (t < 0 ? '\u2212' : '') + fmt(Math.abs(t)); $n('ngSay').textContent = verdict(t);
+    if (tapped) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+  }
+  drawGame();
   dg.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) { go(+t.getAttribute('data-tab')); return; }
     if (e.target.closest('#nxNext')) { go((cur + 1) % TABS.length); dg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    var ad = e.target.closest('[data-add]');
+    if (ad) { var k = +ad.parentNode.getAttribute('data-stat'), l = GAME.lines[k]; have[k] = Math.max(0, Math.min(l[5], have[k] + +ad.getAttribute('data-add'))); drawGame(true); return; }
     var lv = e.target.closest('[data-lv]');
     if (lv) {
       if (R.setup.hard) { R.toast('CPUs are always Hard in Hard mode'); return; }
