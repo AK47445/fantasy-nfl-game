@@ -91,7 +91,7 @@
   }
 
   /* ---------- your look: name, icon, favorite team in each sport, and title. On this device and in the account; the newest wins ---------- */
-  var LOOK = 'rnd-look', SPORT = window.RND_SPORT, look = {}, edit = null; // edit: the look being changed, until it's saved
+  var LOOK = 'rnd-look', SPORT = window.RND_SPORT, look = {}, lookFor = null, edit = null; // edit: the look being changed, until it's saved
   function myLook() { try { var l = JSON.parse(localStorage.getItem(LOOK)); return signedIn() && l && l.uid === user.uid ? l : {}; } catch (e) { return {}; } }
   // The name is the player's username, so no two people have the same one. l.name is how they typed it, with its capitals.
   function mine() { return R.friends && R.friends.me(); }
@@ -110,6 +110,7 @@
     look = l;
     try { localStorage.setItem(LOOK, JSON.stringify(l)); } catch (e) {}
     renderAcct();
+    if (lookFor === l.uid && R.friends) R.friends.looked();
     if (up) fb().then(function (F) { return F.db.collection('users').doc(l.uid).set({ look: l }, { merge: true }); }).catch(function (e) { console.warn(e); });
   }
   function syncLook(saved) {
@@ -243,6 +244,7 @@
       if (d.exists && d.data()[SFIELD]) stats = merge(stats, d.data()[SFIELD]);
       saveStats();
       syncLook(d.exists && d.data().look);
+      lookFor = user.uid; if (R.friends) R.friends.looked();
       var had = d.exists && d.data().badges || {}, more = Object.keys(badges).some(function (k) { return !had[k]; });
       Object.keys(had).forEach(function (k) { badges[k] = Math.min(badges[k] || Infinity, had[k]); });
       keepBadges(more); backfill(); fresh = []; renderStats();
@@ -557,7 +559,7 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
+  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, get lookReady() { return signedIn() && lookFor === user.uid; }, pins: pins, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
     streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
     topToday: function () {

@@ -2,7 +2,7 @@
    Needs a Google sign-in, so a username follows its owner between devices and can't be lost with a guest account.
    Database (rules in firestore.rules):
      usernames/{name}      {uid}                      who has a name; made together with the profile, so names are unique
-     profiles/{uid}        {username, pic}            all that other players can see; pic changes whenever the picture does
+     profiles/{uid}        {username, pic, look}      all that other players can see; pic changes whenever the picture does, look is the icon, its ring and team
      avatars/{uid}         {img}                      a small square JPEG as text. Only its owner and their friends can read it
      friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts.
                            {w0, w1, ties, last}       their record: wins for uids[0], for uids[1], ties, and the last game counted
@@ -19,6 +19,7 @@
   var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
   var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '';
   var picOn = false, stamps = {}, pics = {}, PICS = 'rnd-pics', JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/; // stamps: uid -> the profile's pic number. pics: uid -> image
+  var iconOn = false, looks = {}, due = true; // looks: uid -> the icon in their profile. due: mine may need saving there
   // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
 
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
@@ -49,7 +50,7 @@
     if (!need.length) return Promise.resolve();
     return A.fb().then(function (F) {
       return Promise.all(need.map(function (u) {
-        return F.db.collection('profiles').doc(u).get().then(function (d) { names[u] = d.exists ? d.data().username : ''; stamps[u] = d.exists && d.data().pic || 0; loadPic(u); }, function () { if (!names[u]) delete names[u]; });
+        return F.db.collection('profiles').doc(u).get().then(function (d) { names[u] = d.exists ? d.data().username : ''; stamps[u] = d.exists && d.data().pic || 0; looks[u] = d.exists && d.data().look || ''; loadPic(u); }, function () { if (!names[u]) delete names[u]; });
       }));
     }).then(refresh);
   }
@@ -77,7 +78,18 @@
     }).catch(function (e) { console.warn('no picture', e); });
   }
   function shown(u) { if (u === uid && R.renderAcct) R.renderAcct(); refresh(); }
-  function face(u) { return '<span class="ava">' + (pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((names[u] || '?')[0].toUpperCase())) + '</span>'; }
+  // My public profile, whole, because each save replaces it.
+  function profile(name, n, l) { var p = { username: name }; if (n) p.pic = n; if (l) p.look = l; return p; }
+  // Friends see the icon I picked. Saved once a visit and after each change, never because another device saved, or two devices could take turns undoing each other.
+  function looked() { due = true; saveLook(); }
+  function saveLook() {
+    if (!due || !iconOn || !uid || !me || !A.lookReady) return;
+    var id = uid, l = window.RND_PROFILE.tag(A.look()); due = false;
+    if (l === looks[id]) return;
+    A.fb().then(function (F) { return F.db.collection('profiles').doc(id).set(profile(me, stamps[id], l)); }).catch(function (e) { console.warn('friends still see the old icon', e); });
+  }
+  // The icon they chose, or else their picture, or else their first letter: the same order as everywhere else.
+  function face(u) { return window.RND_PROFILE.tagFace(looks[u]) || '<span class="ava">' + (pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((names[u] || '?')[0].toUpperCase())) + '</span>'; }
   // Any photo becomes a 192px square from its middle. Drawing it again also leaves out where it was taken.
   function shrink(file) {
     return new Promise(function (ok, no) {
@@ -100,7 +112,7 @@
     return A.fb().then(function (F) {
       var b = F.db.batch(), ref = F.db.collection('avatars').doc(id);
       if (img) b.set(ref, { img: img }); else b.delete(ref);
-      b.set(F.db.collection('profiles').doc(id), n ? { username: me, pic: n } : { username: me });
+      b.set(F.db.collection('profiles').doc(id), profile(me, n, looks[id]));
       return b.commit();
     }).then(function () {
       if (uid !== id) return;
@@ -115,7 +127,7 @@
     var f = picker.files && picker.files[0]; picker.value = '';
     if (!f || !uid || !me) return;
     say('Saving your picture…');
-    shrink(f).then(savePic).then(function () { say('Looking good. Friends can see your picture now.'); }, function (e) { if (e.code) console.warn(e); say(!e.code && e.message || 'Couldn\'t save your picture. Check your connection and try again.', true); });
+    shrink(f).then(savePic).then(function () { say(looks[uid] ? 'Picture saved. Friends see your icon until you pick your picture in Edit profile.' : 'Looking good. Friends can see your picture now.'); }, function (e) { if (e.code) console.warn(e); say(!e.code && e.message || 'Couldn\'t save your picture. Check your connection and try again.', true); });
   });
 
   /* ---------- start: are the rules in place, and who's signed in ---------- */
@@ -137,6 +149,7 @@
       }
       F.db.collection('config').doc('king').get().then(function () { kingOn = true; crownKey = ''; loadCrowns(); }, function () { /* those rules came later: no king until they're published */ });
       F.db.collection('config').doc('pics').get().then(function () { picOn = true; Object.keys(stamps).forEach(loadPic); refresh(); }, function () { /* those rules came later too */ });
+      F.db.collection('config').doc('icons').get().then(function () { iconOn = true; saveLook(); }, function () { /* and these */ });
       A.onUser(function () { follow(F); });
       follow(F);
       refresh();
@@ -147,7 +160,7 @@
     var id = A.signedIn() ? A.user.uid : null;
     if (id === uid) { refresh(); return; }
     off.forEach(function (fn) { fn(); }); off = [];
-    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {};
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {}; looks = {}; due = true;
     refresh();
     if (!uid) return;
     function keep(into) {
@@ -161,7 +174,7 @@
       };
     }
     function lost(e) { console.warn('friends stopped updating', e); }
-    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; loadPic(id); refresh(); }, lost));
+    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; looks[id] = d.exists && d.data().look || ''; loadPic(id); saveLook(); refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
     off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
   }
@@ -217,7 +230,7 @@
         var b = F.db.batch();
         if (me) b.delete(F.db.collection('usernames').doc(me));
         b.set(ref, { uid: uid });
-        b.set(F.db.collection('profiles').doc(uid), stamps[uid] ? { username: name, pic: stamps[uid] } : { username: name });
+        b.set(F.db.collection('profiles').doc(uid), profile(name, stamps[uid], looks[uid]));
         return b.commit().then(function () { if (uid === id) me = names[id] = name; });
       });
     }).catch(function (e) { throw e.code ? new Error('Couldn\'t save that name. Someone may have just taken it, or you\'re offline.') : e; });
@@ -494,6 +507,7 @@
       return all;
     },
     room: renderRoom,
+    looked: looked,
     face: face,
     has: function (u) { return !!pics[u]; },
     mine: function () { return uid && pics[uid] ? pics[uid].img : ''; },
