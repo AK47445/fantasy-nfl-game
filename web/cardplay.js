@@ -25,7 +25,8 @@
   }
   function back(p) {
     var stats = (R.app.lineFor(p) || '').split(' · ').filter(Boolean), games = stats.filter(function (t) { return /^in /.test(t); })[0];
-    var rows = stats.filter(function (t) { return t !== games; }).map(function (t) { return t.replace(/^long (\d+)$/, '$1 long').match(/^([\d.,\/]+) (.+)$/) || [t, '', t]; }).map(function (m) { return [m[1], m[2]]; }).concat(p.week ? facts(p).reverse() : facts(p)); // the week under the season
+    var rows = stats.filter(function (t) { return t !== games; }).map(function (t) { return t.replace(/^long (\d+)$/, '$1 long').match(/^([\d.,\/]+) (.+)$/) || [t, '', t]; }).map(function (m) { return [m[1], m[2]]; }).concat(p.week ? facts(p).reverse() : facts(p)) // the week under the season
+      .filter(function (r) { return !/^-/.test(r[0] || r[1]); }); // no negative numbers on the card
     games = games ? games.slice(3) : p.games ? p.games + ' game' + (p.games === 1 ? '' : 's') : '';
     return '<div class="tc-in' + (rows.length > 6 ? ' many' : '') + '"><img class="pc-logo" src="' + window.RND_LOGO(p.team) + '" alt=""><h2>' + esc(p.position === 'DST' ? R.teamName(p.team) : p.name) + '</h2><p>' + seasonOf(p) + (games ? ', ' + esc(games) : '') + '</p><ul>' +
       rows.map(function (r) { return '<li>' + (r[0] ? '<b>' + esc(r[0]) + '</b> ' : '') + esc(r[1]) + '</li>'; }).join('') + '</ul></div>';
