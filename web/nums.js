@@ -87,7 +87,7 @@
     '<ol class="nx-steps"><li><b>Look ahead.</b> For every open spot, it checks what the best player there is on each team and averages it. That\u2019s what a later roll usually gets.</li><li><b>Compare.</b> Each player on the rolled team is worth his points minus that number. Rare players for their spot score high; easy-to-find ones score low.</li><li><b>Place him smart.</b> He goes in the spot that\u2019s hardest to fill, so FLEX stays open for anyone.</li></ol>' +
     exHTML +
     '<h4 class="nx-h4">Difficulty</h4><div class="nx-levels">' + LEVELS.map(function (l) {
-      return '<button type="button" class="nx-lv" data-lv="' + l[0] + '" aria-pressed="' + (R.cpuLevel() === l[0]) + '"><b>' + l[1] + '</b><span>' + l[2] + '</span><small>' + l[3] + '</small></button>';
+      return '<button type="button" class="nx-lv" data-lv="' + l[0] + '" aria-pressed="' + (R.rules().cpu === l[0]) + '"><b>' + l[1] + '</b><span>' + l[2] + '</span><small>' + l[3] + '</small></button>';
     }).join('') + '</div><p class="nx-tip">Tap one to use it in your next game. You can also change it under Options.</p>' +
     '<p class="nx-tip">Every CPU pick card shows its reasoning under \u201cCPU\u2019s thinking\u201d. Turn off \u201cShow points\u201d and it stays hidden.</p></div>';
 
@@ -152,7 +152,7 @@
   }
   function go(i) {
     cur = i;
-    dg.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lv') === R.cpuLevel())); });
+    dg.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lv') === R.rules().cpu)); });
     dg.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-tab') === i)); });
     dg.querySelectorAll('.nx-pane').forEach(function (p) { p.hidden = +p.getAttribute('data-pane') !== i; });
     var n = $n('nxNext'); n.firstChild.textContent = NEXT[i] + ' ';

@@ -37,8 +37,8 @@
     return mulberry(seed);
   };
 
-  // CPUs have to play at the level they started on, or the replay goes differently. Saves from before December 31, 2026 only have the setting.
-  H.cpu = function () { return resuming && (resuming.cpu || resuming.setup.cpu); };
+  // The CPU level, order and re-rolls have to be what the draft started with, or the replay goes differently. Older saves only have the settings, and maybe the CPU level.
+  H.rules = function () { return resuming && (resuming.rules || Object.assign({}, resuming.setup, { cpu: resuming.cpu || resuming.setup.cpu })); };
 
   var prevStart = H.start;
   H.start = function (G) {
@@ -46,7 +46,7 @@
     live = local() && seed != null;
     if (!live) { game = null; return; }
     if (!resuming) {
-      game = { sport: window.RND_SPORT, seed: seed, setup: copy(R.setup), cpu: G.cpu, moves: [], at: Date.now() };
+      game = { sport: window.RND_SPORT, seed: seed, setup: copy(R.setup), rules: R.play, moves: [], at: Date.now() };
       save(); seed = null;
       return;
     }

@@ -65,7 +65,7 @@
   function playSub() {
     var ps = R.setup.players || [], cpus = ps.filter(function (p) { return p.ai; }).length, people = ps.length - cpus;
     var who = people <= 1 ? 'You vs ' + (cpus === 1 ? 'the computer' : cpus + ' computers') : people + ' people on this phone' + (cpus ? ' + ' + cpus + ' CPU' + (cpus > 1 ? 's' : '') : '');
-    var skill = { easy: 'easy', hard: 'hard' }[R.cpuLevel()];
+    var skill = { easy: 'easy', hard: 'hard' }[R.rules().cpu];
     return who + (cpus && skill ? ' (' + skill + ')' : '') + ' · ' + R.slots + ' rounds';
   }
   function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
@@ -92,7 +92,7 @@
 
   function render() {
     if (normal) return; // the sheet has a mode's own settings in it, and the menu shows the normal ones
-    var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.cpuLevel();
+    var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.rules().cpu;
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); if (b.disabled !== !!R.setup.hard) b.disabled = !!R.setup.hard; });
     var qc = $('qCpu').parentNode; if (qc.hidden !== !cpuN) qc.hidden = !cpuN; // setting it again, even to the same value, sets off the observer below forever

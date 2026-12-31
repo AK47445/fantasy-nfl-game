@@ -366,8 +366,8 @@
     if (G.participants.length > 1 && row.place === 1 && !st.tie) stats.wins++;
     stats.best = Math.max(stats.best, row.points);
     var cpus = G.participants.filter(function (p) { return p.isAi; }).length, others = G.participants.length - 1 - cpus;
-    // Best team: Hard mode, against Hard CPUs on your own or anyone in an online room
-    if (R.setup.hard && (!cpus || G.cpu === 'hard') && (R.isOnline && R.isOnline() ? cpus + others : cpus && !others) && (!vsTop(stats) || row.points > stats.hardTop.points)) stats.hardTop = { points: row.points, vs: { people: others, cpus: cpus }, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
+    // Best team: Hard mode with all its fixed settings, against CPUs on your own or anyone in an online room
+    if (R.hardPlay && (R.isOnline && R.isOnline() ? cpus + others : cpus && !others) && (!vsTop(stats) || row.points > stats.hardTop.points)) stats.hardTop = { points: row.points, vs: { people: others, cpus: cpus }, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
     stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
     stats.bestGrade = better(stats.bestGrade, rev.grade);
     if (firstDaily) {

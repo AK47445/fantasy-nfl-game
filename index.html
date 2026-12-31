@@ -577,9 +577,9 @@ try{
         </div>
         <h3>Turns</h3>
         <div class="opts">
-          <div class="opt"><div><b>Pick timer</b><small>If it runs out, you get the player you had chosen, or a random one.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
-          <div class="opt"><div><b>Re-rolls</b><small>Times each person can swap the team they rolled for a new one.</small></div><div class="seg step" id="optRerolls" role="group" aria-label="Re-rolls"><button type="button" data-by="-1" aria-label="Fewer re-rolls">−</button><output id="rerollsN" aria-live="polite"></output><button type="button" data-by="1" aria-label="More re-rolls">+</button></div></div>
-          <div class="opt"><div><b>Snake order</b><small>Whoever picks last in a round picks first in the next.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
+          <div class="opt"><div><b>Pick timer</b><small id="timerHelp">If it runs out, you get the player you had chosen, or a random one.</small></div><div class="seg" id="optTimer" role="group" aria-label="Pick timer"><button type="button" data-secs="0">Off</button><button type="button" data-secs="30">30s</button><button type="button" data-secs="60">60s</button></div></div>
+          <div class="opt"><div><b>Re-rolls</b><small id="rerollHelp">Times each person can swap the team they rolled for a new one.</small></div><div class="seg step" id="optRerolls" role="group" aria-label="Re-rolls"><button type="button" data-by="-1" aria-label="Fewer re-rolls">−</button><output id="rerollsN" aria-live="polite"></output><button type="button" data-by="1" aria-label="More re-rolls">+</button></div></div>
+          <div class="opt"><div><b>Snake order</b><small id="snakeHelp">Whoever picks last in a round picks first in the next.</small></div><button class="switch" id="optSnake" role="switch" aria-checked="true" aria-label="Snake order"></button></div>
         </div>
         <h3>Computer players</h3>
         <div class="opts">
@@ -700,7 +700,7 @@ try{
     <li><b>Steals.</b> In an online draft, once each, you can take the player who was just picked instead of rolling. Whoever lost him goes next and rolls again. A stolen player can't be stolen back. The host can turn it off in the room.</li>
     <li><b>Beat my draft.</b> After any draft against the computer or friends, tap Challenge a friend. Your friend gets the same teams in the same order and tries to beat your score, any time they like.</li>
     <li><b>Themed days.</b> Each day of the week has its own draft, like the worst teams ever or only rookies.</li>
-    <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and no list of players: you always draft by name, so you pick from what you know. CPUs always play at the Hard level. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
+    <li><b>Hard mode.</b> No points, games played, stat lines or hints until the draft is over, and no list of players: you always draft by name, so you pick from what you know. CPUs always play at the Hard level, with 30 seconds a pick, one re-roll and snake order. Turn it on in Options on the main menu, or in the room when you play with friends.</li>
     <li><b>Draft by name.</b> The player list is hidden, so you type at least 3 letters of a first or last name. Tap a name or press Enter, then confirm to draft them at their best season left and in the first open spot they fit. The names come from every team, so a wrong one just means you try again.</li>
     <li><b>Pick timer.</b> Set it to 30 seconds, 60 seconds or off.</li>
     <li><b>Re-rolls.</b> Throw back the team you rolled and get a new one. Everyone gets one a draft, or set it from 0 to 3. The daily challenge always has none and the weekly league always has one.</li>
@@ -789,20 +789,22 @@ try{
   // Hard mode: no stats of any kind until the draft is over (points, games played, stat lines, hints, what the CPU was thinking).
   function pts(){return setup.pts&&!setup.hard;}
   function byName(){return setup.search||setup.hard;} // Hard mode always drafts by name. It leaves setup.search alone, so turning it off brings that choice back
-  function cpuLevel(){return setup.hard?'hard':setup.cpu||'normal';} // the same for the CPUs: always Hard, and setup.cpu keeps your own choice
+  // Settings Hard mode fixes. Like above, setup keeps your own choices. play is what the draft on screen started with.
+  var HARD={cpu:'hard',timer:30,rerolls:1,snake:true},play=null;
+  function rules(){var o={};Object.keys(HARD).forEach(function(k){o[k]=setup.hard?HARD[k]:setup[k];});o.cpu=o.cpu||'normal';return o;}
   function sums(){return pts()&&!setup.weekly;} // weekly numbers are averages a game, so they aren't added up
   // How much you see while drafting, easiest first: name, what's under it, what it does.
   var HELP={
     hint:['Hints','Best picks marked','You see points, and the best player for each open spot is marked.'],
     pts:['Points','The normal game','You see how many points each player scored.'],
     none:['Points hidden','Until the end','You see names and games played. Points show at the end.'],
-    hard:['Hard mode','No stats, no list','No player list: type the names you know. No points, stats or hints until the draft is over. CPUs play at Hard.']
+    hard:['Hard mode','No stats, no list','No player list: type the names you know. No points, stats or hints until the draft is over. CPUs play at Hard, with 30 seconds a pick, one re-roll and snake order.']
   };
   function helpNow(){return setup.hard?'hard':setup.hint?'hint':setup.pts?'pts':'none';}
   // Every setting that isn't the normal one, in words
   function changed(){
     var h=helpNow();
-    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&!setup.hard&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
+    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&!setup.hard&&'Draft by name',!setup.hard&&setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),!setup.hard&&setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.hard&&!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
   }
   function saveSetup(){try{localStorage.setItem(setup.saveAs||KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
@@ -871,15 +873,18 @@ try{
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>':'')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
     [['optSnake','snake'],['optSearch','search'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
-    if(setup.hard)$('optSearch').setAttribute('aria-checked','true');
+    if(setup.hard)['optSearch','optSnake'].forEach(function(id){$(id).setAttribute('aria-checked','true');});
     $('optSearch').disabled=!!setup.hard;$('searchHelp').textContent=setup.hard?'Always on in Hard mode.':'Type a player\'s name instead of picking from a list.';
-    var h=helpNow(),cpu=cpuLevel();
+    var h=helpNow(),now=rules(),cpu=now.cpu,hard=!!setup.hard;
     $('helpModes').innerHTML=Object.keys(HELP).map(function(k){return '<button type="button" data-help="'+k+'" aria-pressed="'+(k===h)+'">'+HELP[k][0]+'<small>'+HELP[k][1]+'</small></button>';}).join('');
     $('helpHelp').textContent=h==='hint'&&setup.search?'You see points. Hints don\'t show with Draft by name on.':HELP[h][2];
     $('cpuHelp').textContent=setup.hard?'Always Hard in Hard mode.':{easy:'Grabs big names.',normal:'Plans ahead, but sometimes goes with its gut.',hard:'Plans every pick.'}[cpu];
-    $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===setup.timer);});
-    $('rerollsN').textContent=setup.rerolls;$('optRerolls').firstElementChild.disabled=setup.rerolls<=0;$('optRerolls').lastElementChild.disabled=setup.rerolls>=3;
-    $('optCpu').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cpu')===cpu);b.disabled=!!setup.hard;});
+    $('optTimer').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-secs')===now.timer);b.disabled=hard;});
+    $('timerHelp').textContent=hard?'Always 30 seconds in Hard mode.':'If it runs out, you get the player you had chosen, or a random one.';
+    $('rerollHelp').textContent=hard?'Always one each in Hard mode.':'Times each person can swap the team they rolled for a new one.';
+    $('snakeHelp').textContent=(hard?'Always on in Hard mode. ':'')+'Whoever picks last in a round picks first in the next.';$('optSnake').disabled=hard;
+    $('rerollsN').textContent=now.rerolls;$('optRerolls').firstElementChild.disabled=hard||setup.rerolls<=0;$('optRerolls').lastElementChild.disabled=hard||setup.rerolls>=3;
+    $('optCpu').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cpu')===cpu);b.disabled=hard;});
     $('optCpus').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-n')===setup.players.filter(function(p){return p.ai;}).length);});
     $('resetBtn').disabled=!changed().length&&cpu==='normal';
   }
@@ -918,7 +923,8 @@ try{
     F.fillDefaultNames(setup.players);
     var ps=setup.players.map(function(p,i){return F.createParticipant('p'+i,p.name.trim(),p.ai);});
     unleave();
-    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:setup.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:hook('cpu')||cpuLevel(),rerolls:setup.daily||setup.beat?0:setup.weekly?1:setup.rerolls});
+    play=hook('rules')||rules(); // a saved draft or an online room says what it started with
+    G=new F.GameEngine(ps,F.loadPlayersByTeam(poolRows()),{snake:play.snake,oneTeam:setup.game==='teams',rolls:(setup.daily||setup.beat||{}).rolls,gone:(setup.beat||{}).gone,steals:setup.steal,rng:hook('rng')||undefined,cpu:play.cpu||'normal',rerolls:setup.daily||setup.beat?0:setup.weekly?1:play.rerolls});
     var firstHuman=ps.filter(function(p){return !p.isAi&&!away(p);})[0];
     view=firstHuman?firstHuman.id:ps[0].id;
     $('log').innerHTML='<div><span></span>No picks yet.</div>';hook('start',G);
@@ -1017,13 +1023,13 @@ try{
     d.innerHTML='<span>#'+entry.pick+'</span><i></i><div><b>'+esc(entry.participant.name)+'</b> '+(entry.stole?'stole':'took')+' '+esc(full(entry.player))+(entry.stole?' from '+esc(entry.stole.name):'')+' ('+entry.team+') at '+sl(entry.slot)+(pts()?' · '+fmt(entry.player.points):'')+'</div>';
     l.prepend(d);
   }
-  // Everyone but a CPU gets setup.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
+  // Everyone but a CPU gets play.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
   // The time only runs while the game is on screen: a locked phone, another tab or How to play stops it.
   // The daily challenge never stops, or people could stop to look names up.
   var clockTimer;
   function startClock(){
-    if(!setup.timer)return;
-    var all=setup.timer*1000,left=all,last=performance.now(),shown;
+    if(!play.timer)return;
+    var all=play.timer*1000,left=all,last=performance.now(),shown;
     $('clockNote').textContent='Time to pick';
     $('pickClock').hidden=false;$('pickClock').classList.remove('low');
     clearInterval(clockTimer);clockTimer=setInterval(tick,250);tick();
@@ -1407,7 +1413,7 @@ try{
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
   window.RND={hooks:(window.RND&&window.RND.hooks)||{},
     get G(){return G;},get setup(){return setup;},set setup(v){setup=v;},get busy(){return busy;},
-    startGame:startGame,once:once,cantStart:cantStart,changed:changed,statsHidden:function(){return !pts();},cpuLevel:cpuLevel,show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
+    startGame:startGame,once:once,cantStart:cantStart,changed:changed,statsHidden:function(){return !pts();},rules:rules,get play(){return play;},get hardPlay(){return !!setup.hard&&Object.keys(HARD).every(function(k){return play[k]===HARD[k];});},show:show,addLog:addLog,turn:turn,renderLobby:renderLobby,saveSetup:saveSetup,reroll:reroll,
     remoteRoll:remoteRoll,remoteReroll:remoteReroll,remotePick:remotePick,remoteSteal:remoteSteal,remoteLook:remoteLook,
     esc:esc,fmt:fmt,full:full,confetti:confetti,sl:sl,teamName:teamName,mug:mug,card:cardHTML,opens:opens,opened:function(k){return byKey[k];},photoSrc:photoSrc,showPic:showPic,logos:LOGOS,toast:toast,color:color,theme:theme,showTeam:showTeam,today:today,dayText:dayText,dailyDone:dailyDone,slots:NSLOT,sport:window.RND_SPORT};
   $('rerollBtn').addEventListener('click',function(){reroll(false);});
@@ -1748,13 +1754,13 @@ try{
 </script>
 <script>RND_LOAD('lines',true);</script>
 <script src="web/profile.js?v=4"></script>
-<script src="web/app.js?v=28"></script>
-<script src="web/resume.js?v=8"></script>
-<script src="web/online.js?v=24"></script>
+<script src="web/app.js?v=29"></script>
+<script src="web/resume.js?v=9"></script>
+<script src="web/online.js?v=25"></script>
 <script src="web/weekly.js?v=27"></script>
 <script src="web/nba/nba.js?v=4"></script>
-<script src="web/nums.js?v=8"></script>
-<script src="web/home.js?v=21"></script>
+<script src="web/nums.js?v=9"></script>
+<script src="web/home.js?v=22"></script>
 <script src="web/songs.js?v=2"></script>
 <script src="web/friends.js?v=12"></script>
 <script src="web/live.js?v=4"></script>

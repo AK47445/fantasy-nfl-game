@@ -35,9 +35,9 @@
   /* ---------- hooks into the game ---------- */
   var prevRng = H.rng;
   H.rng = function () { return online && room && room.seed != null ? mulberry(room.seed + room.round * 7919) : prevRng && prevRng(); };
-  // The room says how good the CPUs are, so every phone gets the same picks.
-  var prevCpu = H.cpu;
-  H.cpu = function () { return online ? R.setup.cpu || 'normal' : prevCpu && prevCpu(); };
+  // The room says how good the CPUs are, the order and the re-rolls, so every phone gets the same draft.
+  var prevRules = H.rules;
+  H.rules = function () { return online ? R.setup : prevRules && prevRules(); };
   // Every turn (and every re-roll) gets its own random numbers, so one phone using an extra one can't change later rolls.
   function turnRng(G) {
     var at = null, next = null, seed = room.seed + room.round * 7919;
@@ -461,8 +461,8 @@
           (p.ai ? '<small>CPU</small>' : p.uid === room.host ? '<small>Host</small>' : '') + (p.uid === myUid && !p.ai ? '<small>You</small>' : '') +
           (host && (p.ai || p.uid !== myUid) ? '<button class="x" type="button" data-room="kick" data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button>' : '') + '</li>';
       }).join('') + '</ul><div id="roomFriends"></div>' +
-      (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>Everyone types names instead of picking from a list, with no stats until the draft is over. CPUs play at Hard.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div><div class="opt room-hard"><div><b>Steals</b><small>Once a draft, each person can take the player who was just picked.</small></div><button class="switch" type="button" role="switch" data-room="steal" aria-checked="' + (room.steal !== false) + '" aria-label="Steals"></button></div>'
-        : (room.steal !== false ? '<p class="room-hard on"><b>Steals are on.</b> Once a draft, you can take the player who was just picked.</p>' : '') + (room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> You type names instead of picking from a list, with no stats until the draft is over. CPUs play at Hard.</p>' : '')) +
+      (host ? '<div class="opt room-hard"><div><b>Hard mode</b><small>Everyone types names instead of picking from a list, with no stats until the draft is over. CPUs play at Hard, with 30 seconds a pick, one re-roll and snake order.</small></div><button class="switch" type="button" role="switch" data-room="hard" aria-checked="' + !!room.hard + '" aria-label="Hard mode"></button></div><div class="opt room-hard"><div><b>Steals</b><small>Once a draft, each person can take the player who was just picked.</small></div><button class="switch" type="button" role="switch" data-room="steal" aria-checked="' + (room.steal !== false) + '" aria-label="Steals"></button></div>'
+        : (room.steal !== false ? '<p class="room-hard on"><b>Steals are on.</b> Once a draft, you can take the player who was just picked.</p>' : '') + (room.hard ? '<p class="room-hard on"><b>Hard mode is on.</b> You type names instead of picking from a list, with no stats until the draft is over. CPUs play at Hard, with 30 seconds a pick, one re-roll and snake order.</p>' : '')) +
       (host ? '<button class="add" type="button" data-room="cpu"' + (ps.length >= 12 ? ' disabled' : '') + '>Add a CPU</button><p class="muted">The draft uses your game settings. Start when everyone\'s in.</p>' : '<p class="muted">Waiting for the host to start the draft…</p>') +
       '<div class="again"><button class="ghost" type="button" data-room="leave">Leave</button>' + (host ? '<button class="btn" type="button" data-room="go"' + (ps.length < 2 ? ' disabled' : '') + '>Start draft</button>' : '') + '</div>');
     if (R.friends) R.friends.room();
@@ -473,7 +473,7 @@
     var s = R.setup, keep = {}, why = R.cantStart(room.players.length);
     if (why) { R.toast(why); return; } // these settings would freeze the draft on every phone
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu', 'rerolls'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
-    keep.cpu = R.cpuLevel();
+    Object.assign(keep, R.rules());
     keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; keep.search = true; } // search: for a phone still on the version where Hard mode had a list
     keep.steal = room.steal !== false;
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone

@@ -88,7 +88,7 @@ Sign in with Google, pick a username, and add people by username, by sharing a l
 
 ## Hard mode
 
-Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. There's no player list either: it always drafts by name (`byName` in `index.html`), whatever the Draft by name switch says, and that choice comes back when Hard mode is off. Suggested names go by the alphabet, since career points order would be a hint. CPUs play at the Hard level (`cpuLevel`), and your own CPU level comes back the same way. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.
+Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. There's no player list either: it always drafts by name (`byName` in `index.html`), whatever the Draft by name switch says, and that choice comes back when Hard mode is off. Suggested names go by the alphabet, since career points order would be a hint. It also fixes the CPUs at Hard, the timer at 30 seconds, re-rolls at one and the order at snake (`HARD` and `rules` in `index.html`), and your own choices come back the same way. Beat my draft links still have no re-rolls. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.
 
 ## Draft by name
 
