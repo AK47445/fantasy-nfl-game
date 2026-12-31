@@ -1189,11 +1189,11 @@ try{
   // Draft by name: no list and no points, just a box to type who was on the team.
   // Suggestions come from every team, so they help with spelling without saying who played where.
   var pool=[],fame={};
-  SEASONS.forEach(function(p){p[1].forEach(function(s){fame[p[0]]=(fame[p[0]]||0)+s[3];});}); // career points, not this draft's, so the order hints at nothing
+  SEASONS.forEach(function(p){p[1].forEach(function(s){fame[p[0]]=(fame[p[0]]||0)+s[3];});}); // career points, not this draft's, so the order hints at nothing. Hard mode goes by the alphabet
   function renderSearch(){
     var names={},mine=G.rolledTeam;
     Object.keys(G.playersByTeam).forEach(function(t){G.playersByTeam[t].forEach(function(p){if(p.position!=='DST'||t===mine)names[p.name]=1;});}); // typing defense shows only this team's
-    pool=Object.keys(names).sort(function(a,b){return (fame[b]||0)-(fame[a]||0)||a.localeCompare(b);});
+    pool=Object.keys(names).sort(function(a,b){return !setup.hard&&(fame[b]||0)-(fame[a]||0)||a.localeCompare(b);});
     $('optsList').innerHTML='<input class="find" id="findBox" type="search" enterkeyhint="go" maxlength="40" placeholder="Type a player\'s name" aria-label="Player name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"><p class="find-note" id="findNote" aria-live="polite"></p><div class="opts-list" id="findList"></div><button type="button" class="more" id="randomBtn">Can\'t think of anyone? Draft a random player</button>';
     suggest();
   }
