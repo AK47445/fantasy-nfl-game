@@ -782,6 +782,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pals b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px Archivo,sans-serif;color:var(--ink)}
 .pals .ava{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--turf);color:#07130C;font:900 16px Archivo,sans-serif}
 .pals .x{width:40px;height:40px}.pal-ok{font:800 14px Archivo,sans-serif;color:var(--turf);padding:0 8px}.pal-sure{color:#FF8F86;border-color:currentColor}
+.fav{color:var(--gold);font-style:normal}
 #roomFriends .pals{max-height:190px;overflow:auto}
 #palBar{position:fixed;z-index:95;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(460px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-radius:8px;background:#10181A;color:#EEF3EF;box-shadow:inset 5px 0 0 var(--turf),0 14px 40px rgba(0,0,0,.6)}
 #palBar[hidden]{display:none}#palBar>div{flex:1;min-width:0}#palBar b{display:block;font:800 17px/1.2 Archivo,sans-serif;overflow-wrap:anywhere}#palBar small{color:#B4BEB8;font-size:14px}#palBar .x{width:40px;height:40px;color:#EEF3EF}

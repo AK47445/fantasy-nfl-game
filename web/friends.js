@@ -17,7 +17,7 @@
   var A = R.app, O = R.online, esc = R.esc;
   var $ = function (id) { return document.getElementById(id); };
   var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
-  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '';
+  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '', favs = [];
   var picOn = false, stamps = {}, pics = {}, PICS = 'rnd-pics', JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/; // stamps: uid -> the profile's pic number. pics: uid -> image
   var iconOn = false, looks = {}, due = true; // looks: uid -> the icon in their profile. due: mine may need saving there
   // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
@@ -27,7 +27,8 @@
   function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
   function other(p) { return p.uids[0] === uid ? p.uids[1] : p.uids[0]; }
   function list(fn) { return Object.keys(pairs).map(function (k) { return pairs[k]; }).filter(fn).map(other).sort(function (a, b) { return (names[a] || '').localeCompare(names[b] || ''); }); }
-  function friends() { return list(function (p) { return p.status === 'friends'; }); }
+  function fav(u) { return favs.indexOf(u) >= 0; }
+  function friends() { return list(function (p) { return p.status === 'friends'; }).sort(function (a, b) { return fav(b) - fav(a); }); } // favorites first, each part by name
   function asking() { return list(function (p) { return p.status === 'pending' && p.from !== uid; }); }
   function asked() { return list(function (p) { return p.status === 'pending' && p.from === uid; }); }
   function known(u) { return !!pairs[pairId(uid, u)]; }
@@ -38,6 +39,7 @@
   }
   function recordText(u) { var r = record(u); return r ? (r.a > r.b ? 'You lead ' : r.a < r.b ? 'They lead ' : 'Even at ') + (r.a < r.b ? r.b + '–' + r.a + r.score.slice((r.a + '–' + r.b).length) : r.score) : ''; }
   function at(u) { return '@' + esc(names[u] || '…'); }
+  function star(u) { return fav(u) ? '<em class="fav" role="img" aria-label="Favorite">★</em> ' : ''; }
   function played() { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch (e) { return []; } }
   // Redraw only when it's really different, so a button never disappears from under a finger.
   function draw(el, html) { if (el.drawn !== html) { el.innerHTML = html; el.drawn = html; } }
@@ -160,7 +162,7 @@
     var id = A.signedIn() ? A.user.uid : null;
     if (id === uid) { refresh(); return; }
     off.forEach(function (fn) { fn(); }); off = [];
-    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {}; looks = {}; due = true;
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {}; looks = {}; due = true; favs = [];
     refresh();
     if (!uid) return;
     function keep(into) {
@@ -176,6 +178,8 @@
     function lost(e) { console.warn('friends stopped updating', e); }
     off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; looks[id] = d.exists && d.data().look || ''; loadPic(id); saveLook(); refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
+    // Favorites are kept in the player's own record, which nobody else can read.
+    off.push(F.db.collection('users').doc(id).onSnapshot(function (d) { if (uid !== id) return; var f = d.exists && d.data().favs; favs = Array.isArray(f) ? f : []; refresh(); }, lost));
     off.push(F.db.collection('invites').where('to', '==', id).onSnapshot(keep(invites), lost));
   }
 
@@ -256,6 +260,7 @@
   }
   function accept(u) { return A.fb().then(function (F) { return F.db.collection('friendships').doc(pairId(uid, u)).update({ status: 'friends', at: F.FieldValue.serverTimestamp() }); }); }
   function drop(u) { return A.fb().then(function (F) { return F.db.collection('friendships').doc(pairId(uid, u)).delete(); }); }
+  function favorite(u) { return A.fb().then(function (F) { return F.db.collection('users').doc(uid).set({ favs: F.FieldValue[fav(u) ? 'arrayRemove' : 'arrayUnion'](u) }, { merge: true }); }); }
   function clearInvite(from, to) { return A.fb().then(function (F) { return F.db.collection('invites').doc(from + '_' + to).delete(); }).catch(function () {}); }
 
   // Invite: into the room you're in, or a new one if you aren't in any.
@@ -296,7 +301,7 @@
   document.body.appendChild(box);
   function open() { view = ''; sure = null; box.hidden = false; if (uid) { learn(played()); learn(Object.keys(pairs).map(function (k) { return other(pairs[k]); }), true); loadCrowns(true); } refresh(); }
   function btn(what, u, label, cls, aria) { return '<button type="button" class="' + (cls || 'ghost') + '" data-fr="' + what + '"' + (u ? ' data-u="' + esc(u) + '"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + '>' + label + '</button>'; }
-  function row(u, buttons) { return '<li>' + face(u) + '<b>' + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
+  function row(u, buttons) { return '<li>' + face(u) + '<b>' + star(u) + at(u) + (recordText(u) ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + recordText(u) + ' ›</button>' : '') + '</b>' + buttons + '</li>'; }
   function group(title, uids, buttons) { return uids.length ? '<h3>' + title + '</h3><ul class="pals">' + uids.map(function (u) { return row(u, buttons(u)); }).join('') + '</ul>' : ''; }
   function inviteBtn(u) { return sent[u] ? '<span class="pal-ok">' + (sent[u] === 'busy' ? 'Inviting…' : 'Invited ✓') + '</span>' : btn('invite', u, 'Invite', 'btn', 'Invite @' + names[u] + ' to play'); }
   function say(t, bad) { var e = $('frMsg'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } }
@@ -382,8 +387,8 @@
   // you and your friends in a row, the king wearing the crown. Tapping a friend invites them.
   function crewHTML(rows) {
     var king = rows && rows.top.length === 1 ? rows.top[0].u : null;
-    function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : at(u)) + '</span>'; }
-    var ids = friends().sort(function (a, b) { return (b === king) - (a === king); });
+    function one(u) { return face(u) + (u === king ? '<i class="cr-king" aria-hidden="true">👑</i>' : '') + '<span class="cr-n">' + (u === uid ? 'You' : star(u) + at(u)) + '</span>'; }
+    var ids = friends().sort(function (a, b) { return fav(b) - fav(a) || (b === king) - (a === king); });
     return '<button type="button" data-fr="open" aria-label="You. Open Friends">' + one(uid) + '</button>' + ids.slice(0, 12).map(function (u) {
       return '<button type="button" data-fr="invite" data-u="' + esc(u) + '" class="' + (sent[u] ? 'sent' : '') + '" aria-label="Invite @' + esc(names[u] || '') + ' to play">' + one(u) + '</button>';
     }).join('') + '<button type="button" data-fr="open" aria-label="Add a friend"><span class="ava plus">+</span><span class="cr-n">Add</span></button>';
