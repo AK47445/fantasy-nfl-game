@@ -788,6 +788,7 @@ try{
   if(!GAMES[setup.game])setup.game='classic';
   // Hard mode: no stats of any kind until the draft is over (points, games played, stat lines, hints, what the CPU was thinking).
   function pts(){return setup.pts&&!setup.hard;}
+  function byName(){return setup.search||setup.hard;} // Hard mode always drafts by name. It leaves setup.search alone, so turning it off brings that choice back
   function sums(){return pts()&&!setup.weekly;} // weekly numbers are averages a game, so they aren't added up
   // How much you see while drafting, easiest first: name, what's under it, what it does.
   var HELP={
@@ -962,10 +963,10 @@ try{
     mine=null;$('watch').hidden=!watched;$('watch').lastElementChild.textContent=cur.name+'\'s screen';showWatch();
   }
   function mineHTML(){
-    var me=onlyMe(),best=mine&&setup.hint&&!setup.hard?bestFor(mine,me):{},nick=mine&&TEAMS[mineTeam][1];
+    var me=onlyMe(),best=mine&&setup.hint?bestFor(mine,me):{},nick=mine&&TEAMS[mineTeam][1];
     function note(t){return '<p class="find-note">'+t+'</p>';}
     if(!mine)return note('Once '+esc(watched.name)+' rolls, you\'ll see who you could take from the same team.');
-    if(setup.search)return note('Everyone is drafting by name, so the players stay hidden. You could roll this team later.');
+    if(byName())return note('Everyone is drafting by name, so the players stay hidden. You could roll this team later.');
     if(!mine.length)return note(me.roster.openSlots().length?'You couldn\'t get the '+nick+' now. '+(setup.game==='teams'?'You have one of their players, or nobody left fits your open spots.':'Nobody left on the team fits your open spots.'):'Your team is full.');
     return note('Who you could take if you had rolled the '+nick+'.')+shortList(mine).map(function(p,i){return optionRow(p,i,me,best[p.id],true);}).join('');
   }
@@ -978,16 +979,16 @@ try{
   // The roster of whoever is picking, small enough to keep in view above the list. With points hidden it shows names.
   // After a roll, tapping an open spot lists only the players who fit it. only is that spot.
   var only=null;
-  function pickable(p){return !setup.search&&!p.isAi&&!away(p)&&G.rolledTeam&&p===G.currentParticipant();}
+  function pickable(p){return !byName()&&!p.isAi&&!away(p)&&G.rolledTeam&&p===G.currentParticipant();}
   function away(p){return !!hook('away',p);}
   function anyFit(s){return currentOptions.some(function(o){return fits(o,s);});}
   function filterAttrs(s,fit){return 'data-only="'+s+'" aria-pressed="'+(only===s)+'"'+(fit?'':' disabled')+' aria-label="'+sl(s)+(fit?', open. Show only players who fit':', open. Nobody on this team fits')+'"';}
   function renderSlots(p){
     var own=p===watched&&showMine; // my own team, in the view of who I could take
-    var seen=p===watched&&!setup.search&&(own?mine:G.rolledTeam&&p===G.currentParticipant()&&currentOptions);
+    var seen=p===watched&&!byName()&&(own?mine:G.rolledTeam&&p===G.currentParticipant()&&currentOptions);
     if(own)p=onlyMe();
     var slots=F.STARTING_SLOTS,open=p.roster.openSlots().length;
-    $('slots').hidden=!own&&p!==watched&&(p.isAi||away(p));$('slots').setAttribute('aria-label',p===watched?p.name+'\'s roster':'Your roster');$('deck').classList.toggle('loose',!!setup.search);
+    $('slots').hidden=!own&&p!==watched&&(p.isAi||away(p));$('slots').setAttribute('aria-label',p===watched?p.name+'\'s roster':'Your roster');$('deck').classList.toggle('loose',!!byName());
     $('slots').innerHTML=slots.map(function(s){var pl=p.roster.slots[s];
       if(!pl&&pickable(p)){var fit=anyFit(s);
         return '<button type="button" class="slot free'+(fit?'':' none')+'" '+filterAttrs(s,fit)+'><small>'+sl(s)+'</small><b>'+(fit?'Open':'No fit')+'</b></button>';}
@@ -1106,7 +1107,7 @@ try{
   function fastHTML(e,p){return '<span class="eyebrow">'+esc(e.participant.name)+' drafted</span><img class="big" src="'+RND_LOGO(p.team)+'" alt=""><h2>'+esc(full(p))+'</h2><div>'+esc(teamName(p.team))+'</div>'+(e.why&&pts()?'<p class="why"><span>CPU&rsquo;s thinking</span>'+esc(e.why)+'</p>':'');}
   // Drafting by name leaves the other player's name out: this team can come up again.
   function nextHTML(e,p){
-    var n=e.next,d=n?p.points-n.points:0,slot=sl(e.slot),name=n&&!setup.search?esc(full(n)):'';
+    var n=e.next,d=n?p.points-n.points:0,slot=sl(e.slot),name=n&&!byName()?esc(full(n)):'';
     if(e.stole)return '<p><b>'+esc(e.stole.name)+'</b> has to roll again.</p>';
     if(e.participant.isAi)return e.why?'<p class="why"><span>CPU&rsquo;s thinking</span>'+esc(e.why)+'</p>':'';
     return '<p>'+(!n?'Nobody else on this team fit '+slot+'.':
@@ -1168,18 +1169,18 @@ try{
     return best;
   }
   function shortList(options,showAll){
-    var list=showAll||setup.hard&&setup.mode==='now'?options.slice():relevant(options); // the short list is the top scorers, which would be a clue
+    var list=showAll?options.slice():relevant(options);
     if(pts())list.sort(function(a,b){return b.points-a.points;});
     else{var order={QB:0,RB:1,WR:2,TE:3,DST:4,K:5,G:0,F:1,C:2};list.sort(function(a,b){return order[a.position]-order[b.position]||a.name.localeCompare(b.name)||a.season-b.season;});}
     return list;
   }
   function optionRow(p,i,who,best,inert){
-    return rowHTML(p,i,inert?' ghost-row':'',full(p),p.games&&!setup.hard?p.games+' games':'',setup.hard?'':'<span class="pts'+(pts()?'':' hid')+'">'+(pts()?fmt(p.points):'?')+'</span>',who.isAi?[]:who.roster.eligibleSlotsFor(p),best,inert);
+    return rowHTML(p,i,inert?' ghost-row':'',full(p),p.games?p.games+' games':'','<span class="pts'+(pts()?'':' hid')+'">'+(pts()?fmt(p.points):'?')+'</span>',who.isAi?[]:who.roster.eligibleSlotsFor(p),best,inert);
   }
   function renderOptions(options,cpu,showAll){
     hold();
     var cur=G.currentParticipant();
-    var best=setup.hint&&!setup.hard&&!cur.isAi?bestFor(options,cur):{};
+    var best=setup.hint&&!cur.isAi?bestFor(options,cur):{};
     if(only)options=options.filter(function(p){return fits(p,only);});
     var list=shortList(options,showAll);
     $('optsList').innerHTML=(!only?'':cpu?'<p class="find-note">Showing players for '+sl(only)+'.</p>':'<button type="button" class="more" id="allBtn">Showing players for '+sl(only)+'. Show everyone</button>')+list.map(function(p,i){return optionRow(p,i,cur,best[p.id],cpu);}).join('')+(!cpu&&list.length<options.length?'<button type="button" class="more" id="moreBtn">Show all '+options.length+' picks ('+(options.length-list.length)+' more)</button>':'');
@@ -1280,7 +1281,7 @@ try{
   function closeTurn(){if(busy||$('turnBox').hidden)return;$('turnBox').hidden=true;$('rollBtn').focus();}
   function humanRoll(){
     if(busy||!G||G.isComplete()||G.currentParticipant().isAi||G.rolledTeam)return;
-    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();showReroll();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});hook('roll',G.rolledTeam,G.currentParticipant());
+    $('rollBtn').disabled=true;roll(function(){busy=false;startClock();showReroll();if(byName()&&!touch())$('findBox').focus({preventScroll:true});});hook('roll',G.rolledTeam,G.currentParticipant());
   }
   // A CPU's eye moves over a few players and stops on its pick.
   function cpuLooks(cur){
@@ -1337,15 +1338,15 @@ try{
   function calm(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
   // The logo flies from the turn screen to its spot on the board while the blur clears.
   function landRoll(team,done){
-    $('draft').classList.add('choosing');$('draft').classList.toggle('listing',!setup.search);
-    if(!setup.search&&innerWidth<=960)$('reel').parentNode.scrollIntoView(); // still behind the roll, so the jump doesn't show
+    $('draft').classList.add('choosing');$('draft').classList.toggle('listing',!byName());
+    if(!byName()&&innerWidth<=960)$('reel').parentNode.scrollIntoView(); // still behind the roll, so the jump doesn't show
     var ms=calm()?0:550,from=$('turnLogo').getBoundingClientRect(),to=$('helmet').getBoundingClientRect(),fly=LOGOS[team].cloneNode();
     setReel(team,'Round '+G.round()+' · Pick '+(G.pickNumber+1)+' of '+G.pickOrder.length,false);$('rollBtn').hidden=true;
     var cur=G.currentParticipant();
     var aw=cur.isAi||away(cur);
-    $('hint').firstElementChild.textContent=aw?cur.name+' is choosing a player…':setup.search?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
+    $('hint').firstElementChild.textContent=aw?cur.name+' is choosing a player…':byName()?'Who '+(setup.mode==='now'?'plays':'played')+' for the '+(setup.mode==='years'&&setup.years.length===1?setup.years[0]+' ':'')+TEAMS[team][1]+'?':'Tap a spot to draft. Tap your open spots to filter.';
     only=null;looked='';if(watched){mineTeam=team;mine=G.optionsFor(team,onlyMe());showWatch();}else renderSlots(cur);if(!aw)renderRoster();
-    if(!setup.search)renderOptions(currentOptions,aw);
+    if(!byName())renderOptions(currentOptions,aw);
     else if(!aw)renderSearch();
     else $('optsList').innerHTML='<p class="find-note">'+esc(cur.name)+' is drafting by name. Their players stay hidden, because you could roll this team later.</p>';
     $('turnBox').classList.add('leaving');$('helmet').style.visibility='hidden';
@@ -1383,7 +1384,7 @@ try{
     if(busy||!G.rolledTeam||cur.isAi||(!remote&&away(cur))||G.rerollsLeft(cur)<1)return;
     stopClock();$('rerollBtn').hidden=true;G.reroll();
     if(!remote)hook('reroll',cur);
-    roll(function(){if(remote){return;}busy=false;startClock();showReroll();if(setup.search&&!touch())$('findBox').focus({preventScroll:true});});
+    roll(function(){if(remote){return;}busy=false;startClock();showReroll();if(byName()&&!touch())$('findBox').focus({preventScroll:true});});
   }
   // Moves made on someone else's phone, replayed here in the same order.
   function remoteRoll(done){var cur=G.currentParticipant();if(!away(cur)||G.rolledTeam)return false;roll(function(){if(done)done();});return true;}
@@ -1397,7 +1398,7 @@ try{
   var looked='';
   function remoteLook(slot,all){
     var cur=G.currentParticipant(),k=G.pickNumber+G.rolledTeam+slot+all;
-    if(!away(cur)||!G.rolledTeam||setup.search||looked===k||slot&&F.STARTING_SLOTS.indexOf(slot)<0)return;
+    if(!away(cur)||!G.rolledTeam||byName()||looked===k||slot&&F.STARTING_SLOTS.indexOf(slot)<0)return;
     looked=k;only=slot;renderSlots(cur);renderOptions(currentOptions,true,all);$('optsList').scrollTop=0;
   }
   function hook(n){var h=window.RND&&window.RND.hooks&&window.RND.hooks[n];if(!h)return;try{return h.apply(null,[].slice.call(arguments,1));}catch(e){console.error(e);}}
@@ -1746,7 +1747,7 @@ try{
 <script src="web/profile.js?v=3"></script>
 <script src="web/app.js?v=26"></script>
 <script src="web/resume.js?v=7"></script>
-<script src="web/online.js?v=21"></script>
+<script src="web/online.js?v=22"></script>
 <script src="web/weekly.js?v=27"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=7"></script>

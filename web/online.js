@@ -471,7 +471,7 @@
     if (why) { R.toast(why); return; } // these settings would freeze the draft on every phone
     ['snake', 'search', 'pts', 'hint', 'fast', 'timer', 'mode', 'years', 'game', 'cpu', 'rerolls'].forEach(function (k) { if (s[k] !== undefined) keep[k] = s[k]; });
     if (!keep.cpu) keep.cpu = 'normal';
-    keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; }
+    keep.hard = !!s.hard; if (keep.hard) { keep.pts = false; keep.hint = false; keep.search = true; } // search: for a phone still on the version where Hard mode had a list
     keep.steal = room.steal !== false;
     keep.fast = true; // nobody wants to sit through CPU animations on someone else's phone
     update({ status: 'playing', seed: Math.floor(Math.random() * 2147483647), setup: keep, pool: JSON.stringify(window.FNG_PLAYERS || []), live: (window.FNG_DATA || {}).season || 0, round: (room.round || 0) + (room.status === 'lobby' ? 0 : 1) }).catch(function (e) { console.error(e); R.toast('Couldn\'t start. Try again.'); });
