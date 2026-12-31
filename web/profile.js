@@ -56,11 +56,14 @@
   /* ---------- the leaderboard ---------- */
   // A score has room for a name and a photo link. The icon and team ride in the photo as "icon:bear#KC", or "<photo link>#KC".
   function pack(id, t, photo) { return (has(ICONS, id) ? 'icon:' + id : photo || '') + '#' + team(t); }
+  // The icon, ring and team in a player's public profile, for the Friends screen: "bear gold KC".
+  function tag(l) { return l && has(ICONS, l.icon) ? [l.icon, has(RINGS, l.ring) ? l.ring : '-', team(l.team) || '-'].join(' ') : ''; }
+  function tagFace(t) { var p = String(t || '').split(' '); return face(p[0], p[2], p[1]); }
   function short(name) { var w = String(name || '').trim().split(/\s+/); return (w[0] || 'Player') + (w[1] ? ' ' + w[1][0] + '.' : ''); }
   function row(x) {
     var p = String(x.photo || ''), i = p.indexOf('#'), src = i < 0 ? p : p.slice(0, i), m = /^icon:(\w+)$/.exec(src);
     return { name: i < 0 ? short(nice(x.name)) : nice(x.name), icon: m && has(ICONS, m[1]) ? m[1] : '', team: i < 0 ? '' : team(p.slice(i + 1)), photo: /^https:\/\//.test(src) ? src : '' }; // no #: a Google name from before profiles
   }
-  return { ICONS: ICONS, TITLES: TITLES, RINGS: RINGS, STYLES: STYLES, LINES: LINES, EARN: EARN, ring: ring, style: style, line: line, lock: lock, earned: earned, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, short: short, row: row };
+  return { ICONS: ICONS, TITLES: TITLES, RINGS: RINGS, STYLES: STYLES, LINES: LINES, EARN: EARN, ring: ring, style: style, line: line, lock: lock, earned: earned, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, tag: tag, tagFace: tagFace, short: short, row: row };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.RND_PROFILE;

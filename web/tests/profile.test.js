@@ -18,4 +18,9 @@ assert.equal(P.lock('icon', 'ninja'), 'steal'); assert.equal(P.lock('icon', 'bea
 // badges from one draft
 assert.deepEqual(P.earned({ won: true, gap: 0.005, teams: 8, beat: true, theme: true, stole: true }), ['steal', 'beat', 'theme', 'clutch', 'crowd']);
 assert.deepEqual(P.earned({ won: true, gap: 0.21, teams: 2 }), ['blowout']); assert.deepEqual(P.earned({ won: false, gap: 0.3, teams: 12, beat: true, theme: true }), []);
+// the icon friends see
+assert.equal(P.tag({ icon: 'bear', ring: 'gold', team: 'KC' }), 'bear gold KC'); assert.equal(P.tag({ icon: 'bear' }), 'bear - -'); assert.equal(P.tag({ team: 'KC' }), ''); assert.equal(P.tag({}), '');
+assert(/ring-gold/.test(P.tagFace('bear gold KC')) && P.tagFace('bear gold KC').includes(P.ICONS.bear)); assert(!/ring-/.test(P.tagFace('bear - -')));
+for (const t of [undefined, 7, '', '<img onerror=x>', 'constructor gold KC']) assert.equal(P.tagFace(t), '');
+assert(!/<b>|"x/.test(P.tagFace('helmet <b> "x')));
 console.log('profile tests passed');
