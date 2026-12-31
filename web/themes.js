@@ -28,17 +28,17 @@
     });
     return rows.filter(function (r) { return pick[r[2]] && pick[r[2]].y === r[6]; });
   }
-  // drawn like the menu's calendar and trophy: a bin with its lid popping off
-  var BIN = '<svg viewBox="0 0 24 24"><path d="M5.5 10.5h13l-1.2 10.5H6.7zM3.8 7.8 19.2 4.2M9 6.5l-.5-2.2 4.9-1.2.5 2.2M10 14l.3 3.5M14 14l-.3 3.5"/></svg>';
+  // drawn like the menu's calendar and trophy
+  function draw(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   // Sunday first
   var THEMES = [
-    { e: '🏆', t: function () { return 'Best teams ever'; }, d: function () { return 'Every team brings its best season since ' + years[0] + '.'; }, rows: function () { return extremes(false); } },
-    { e: '⏪', t: function (n) { return 'Throwback: ' + season(year(n)); }, d: function (n) { return 'Only players from the ' + season(year(n)) + ' season.'; }, rows: function (n) { return all([year(n)]); } },
-    { e: '📼', t: function () { return 'Old school'; }, d: function () { return 'Only players from ' + years[0] + ' to ' + years[5] + '.'; }, rows: function () { return all(range(years[0], years[5])); } },
-    { e: '🗑️', svg: BIN, t: function () { return 'Worst teams ever'; }, d: function () { return 'Every team brings its worst season since ' + years[0] + '. Good luck.'; }, rows: function () { return extremes(true); } },
-    { e: '🔥', t: function () { return 'The 2010s'; }, d: function () { return 'Only players from 2010 to 2019.'; }, rows: function () { return all(range(2010, 2019)); } },
-    { e: '🍼', t: function () { return 'Rookie Friday'; }, d: function () { return 'Every rookie season since ' + years[0] + ', and nobody else.'; }, rows: function () { return F.rowsForMode(all(years), 'rookies'); } },
-    { e: '⚔️', t: function (n) { return 'Just the ' + div(n); }, d: function (n) { return 'Only the ' + DIVS[div(n)].split(' ').length + ' teams in the ' + div(n) + (NBA ? ' division' : '') + ', this season.'; }, rows: function (n) { var on = DIVS[div(n)].split(' '); return window.FNG_PLAYERS.filter(function (r) { return on.indexOf(r[2]) >= 0; }); } }
+    { i: draw('M4 17 2.8 7.5l5 3.7L12 4.5l4.2 6.7 5-3.7L20 17zM4.5 20.5h15'), t: function () { return 'Best teams ever'; }, d: function () { return 'Every team brings its best season since ' + years[0] + '.'; }, rows: function () { return extremes(false); } },
+    { i: draw('M3.5 5v5h5M3.9 10a8.7 8.7 0 1 1-.4 4.5M12 7.5V12l3.2 2'), t: function (n) { return 'Throwback: ' + season(year(n)); }, d: function (n) { return 'Only players from the ' + season(year(n)) + ' season.'; }, rows: function (n) { return all([year(n)]); } },
+    { i: draw('M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5zM8 9a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 8 9zM16 9a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 16 9zM10.2 11.2h3.6M7 18.5l1.2-2.5h7.6l1.2 2.5'), t: function () { return 'Old school'; }, d: function () { return 'Only players from ' + years[0] + ' to ' + years[5] + '.'; }, rows: function () { return all(range(years[0], years[5])); } },
+    { i: draw('M5.5 10.5h13L17.3 21H6.7zM3.8 7.8 19.2 4.2M9 6.5l-.5-2.2 4.9-1.2.5 2.2M10 14l.3 3.5M14 14l-.3 3.5'), t: function () { return 'Worst teams ever'; }, d: function () { return 'Every team brings its worst season since ' + years[0] + '. Good luck.'; }, rows: function () { return extremes(true); } },
+    { i: draw('M12.5 2.5c.6 3.8 6.5 6 6.5 11.7a7 7 0 0 1-14 0c0-2.7 1.4-4.5 2.9-6 .2 1.7.9 2.7 2 3.1-.3-3.3.6-6.5 2.6-8.8zM12 21c-1.9 0-3-1.3-3-2.9 0-1.7 1.5-2.5 3-4.4 1.5 1.9 3 2.7 3 4.4 0 1.6-1.1 2.9-3 2.9z'), t: function () { return 'The 2010s'; }, d: function () { return 'Only players from 2010 to 2019.'; }, rows: function () { return all(range(2010, 2019)); } },
+    { i: draw('M10.5 5.5V4a1.5 1.5 0 0 1 3 0v1.5M7.5 5.5h9v3h-9zM8 8.5c-1 1-1.5 2-1.5 3.5v7a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-7c0-1.5-.5-2.5-1.5-3.5M6.5 12.5h4M6.5 16h4'), t: function () { return 'Rookie Friday'; }, d: function () { return 'Every rookie season since ' + years[0] + ', and nobody else.'; }, rows: function () { return F.rowsForMode(all(years), 'rookies'); } },
+    { i: draw('M3.5 3.5H7l9.5 9.5-3.5 3.5L3.5 7zM13 16.5l5-5M15.5 15.5l4.5 4.5M17 3.5l-5 5M17 3.5h3.5V7l-5 5M8.5 12l-1 1 3.5 3.5 1-1M11 16.5l-5-5M8.5 15.5 4 20'), t: function (n) { return 'Just the ' + div(n); }, d: function (n) { return 'Only the ' + DIVS[div(n)].split(' ').length + ' teams in the ' + div(n) + (NBA ? ' division' : '') + ', this season.'; }, rows: function (n) { var on = DIVS[div(n)].split(' '); return window.FNG_PLAYERS.filter(function (r) { return on.indexOf(r[2]) >= 0; }); } }
   ];
   function year(n) { return years[(n * 7919) % years.length]; }
   function div(n) { var k = Object.keys(DIVS); return k[Math.floor(n / 7) % k.length]; }
@@ -63,7 +63,7 @@
   }
   var tile = document.createElement('button');
   tile.type = 'button'; tile.className = 'mtile'; tile.id = 'mTheme';
-  tile.innerHTML = '<i class="emo" id="thE" aria-hidden="true"></i><span><b id="thT"></b><small id="thD"></small></span><em id="thTag"></em>';
+  tile.innerHTML = '<i id="thE" aria-hidden="true"></i><span><b id="thT"></b><small id="thD"></small></span><em id="thTag"></em>';
   var poster = document.createElement('div'), gear = document.createElement('button');
   poster.id = 'thBox'; gear.type = 'button'; gear.id = 'thGear'; gear.innerHTML = $('mSettings').querySelector('svg').outerHTML + 'Settings';
   poster.append(tile, gear); daily.insertAdjacentElement('afterend', poster);
@@ -71,7 +71,7 @@
   function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
   function render() {
     var day = today(), t = of(day), n = num(day), b = best();
-    if ($('thE').drawn !== t) { $('thE').drawn = t; $('thE').innerHTML = t.svg || t.e; }
+    if ($('thE').drawn !== t) { $('thE').drawn = t; $('thE').innerHTML = t.i; }
     put('thT', t.t(n)); put('thD', t.d(n) + ' ' + (b ? 'Your best today: ' + R.fmt(b.points) + '.' : 'New theme tomorrow.')); put('thTag', b ? '' : 'Today');
     gear.setAttribute('aria-label', t.t(n) + ' settings');
   }
@@ -88,7 +88,7 @@
     var day = R.setup.theme, who = day && !R.setup.beat && H.only && H.only(); if (!who) return;
     var pts = who.roster.totalPoints(), b = best(), h = $('winner').querySelector('h1');
     if (day === today() && (!b || pts > b.points)) try { localStorage.setItem(BEST, JSON.stringify({ day: day, points: pts })); } catch (e) {}
-    var tag = document.createElement('p'); tag.className = 'th-line'; tag.textContent = of(day).e + ' ' + R.themes.name(day); h.insertAdjacentElement('beforebegin', tag);
+    var tag = document.createElement('p'); tag.className = 'th-line'; tag.innerHTML = of(day).i + R.themes.name(day); h.insertAdjacentElement('beforebegin', tag);
     render();
   };
 })();

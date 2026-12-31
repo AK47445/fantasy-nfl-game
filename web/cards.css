@@ -69,7 +69,7 @@
 #mDaily{background:linear-gradient(165deg,#F2B632,#C47A08);color:#1A1000}
 #mTheme{background:linear-gradient(165deg,#7D5BFF,#3E1FA8);color:#fff}
 #mDaily i,#mTheme i{width:44px;height:44px;background:none;color:inherit}
-#mDaily i svg,#mTheme i svg{width:42px;height:42px}#mTheme i.emo{font-size:38px;line-height:1}
+#mDaily i svg,#mTheme i svg{width:42px;height:42px}
 #mDaily>span,#mTheme>span{flex:none;width:100%}
 #mDaily b,#mTheme b{padding-right:0;font-size:clamp(19px,6.2vw,26px);line-height:.95}
 #mDaily small,#mTheme small{margin-top:6px;font-size:14px;line-height:1.3;color:inherit;opacity:.92}
