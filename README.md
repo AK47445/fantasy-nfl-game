@@ -80,7 +80,7 @@ Friend invites and streak reminders, even with the game closed. `web/notify.js` 
 
 In an online draft, the others hear about it when someone leaves, closes the game or loses their connection (`rooms/{code}/here`), and can let the CPU make that person's picks until they're back.
 
-While someone else is picking, a switch goes between that player's screen (their team, their options and which spots each one fits) and **If I got this team**: who you could take from the team they rolled, going by your own open spots. Online it also follows them when they filter by a spot or show the whole list. That's sent as extra `look` documents in `rooms/{code}/moves`, which nothing drafts from, so it needs no rule change. It shows only what the settings let everyone see (no points in Hard mode, no list when drafting by name). There's no switch for Fast CPUs or when several people share one device.
+While someone else is picking, a switch goes between that player's screen (their team, their options and which spots each one fits) and **If I got this team**: who you could take from the team they rolled, going by your own open spots. Online it also follows them when they filter by a spot or show the whole list. That's sent as extra `look` documents in `rooms/{code}/moves`, which nothing drafts from, so it needs no rule change. It shows only what the settings let everyone see (no points in Hard mode, no list when drafting by name or in Hard mode). There's no switch for Fast CPUs or when several people share one device.
 
 ## Friends
 
@@ -88,7 +88,7 @@ Sign in with Google, pick a username, and add people by username, by sharing a l
 
 ## Hard mode
 
-Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. Players are listed by position and name, since best-first order would give it away. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.
+Hides every stat until the draft is over: points, games played, stat lines, hints and what the CPU was thinking. There's no player list either: it always drafts by name (`byName` in `index.html`), whatever the Draft by name switch says, and that choice comes back when Hard mode is off. Suggested names go by the alphabet, since career points order would be a hint. It's one switch on the main menu (`setup.hard`), works in both sports and with every other setting, and in an online room the host sets it for everyone. The daily challenge and the weekly league never use it.
 
 ## Draft by name
 
