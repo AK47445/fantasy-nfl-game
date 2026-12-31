@@ -188,7 +188,6 @@ button.slot[aria-pressed="true"]{background:var(--turf)!important}button.slot[ar
 .pick-clock[hidden]{display:none}
 .pick-clock b{margin-left:auto;font:900 22px/1 Archivo,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pick-clock i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--mute);transform-origin:0 0;transition:transform .25s linear}
-.pick-clock button{margin-left:12px;border:1px solid currentColor;border-radius:999px;background:none;padding:4px 12px;font-size:13px;font-weight:600}
 .pick-clock.low{background:var(--red);border-color:var(--red);color:#06120B}.pick-clock.low i{background:#06120B}
 .opts-list{display:flex;flex-direction:column;gap:8px;overflow:auto}
 .pl{display:flex;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);animation:up .25s ease both}
@@ -630,7 +629,7 @@ try{
         <div class="seg watch" id="watch" role="group" aria-label="While you wait" hidden><button type="button" data-watch="mine">If I got this team</button><button type="button" data-watch="theirs"></button></div>
         <div class="deck" id="deck">
         <div class="slots" id="slots" role="group" aria-label="Your roster" hidden></div>
-        <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><button type="button" id="pauseBtn">Pause</button><i id="clockBar"></i></div>
+        <div class="pick-clock" id="pickClock" hidden><span id="clockNote" aria-live="polite"></span><b id="clockLeft" role="timer"></b><i id="clockBar"></i></div>
         </div>
         <div class="opts-list" id="optsList"></div>
         <div class="opts-list" id="myPicks" role="group" aria-label="Players you could take" hidden></div>
@@ -680,7 +679,7 @@ try{
   <ol>
     <li>On your turn, <b>roll</b>. You get a random NFL team that has someone for one of your open spots.</li>
     <li><b>Draft one player</b> from that team: each player's card has a button for every open spot they fit. Tap one, then tap the <b>Draft</b> button that takes its place. RBs, WRs and TEs can also go in <b>FLEX</b>.</li>
-    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get the player you had chosen, or a random one of the team's better players if you hadn't. You can pause the timer.</li>
+    <li>You have <b>30 seconds</b> to pick once the roll lands. If time runs out, you get the player you had chosen, or a random one of the team's better players if you hadn't.</li>
     <li>Everyone fills 9 spots: QB, two RBs, two WRs, TE, FLEX, D/ST and K. Nobody can be drafted twice.</li>
     <li>When every roster is full, the <b>most fantasy points</b> wins. Equal totals are a tie.</li>
   </ol>
@@ -1015,19 +1014,19 @@ try{
     l.prepend(d);
   }
   // Everyone but a CPU gets setup.timer seconds to pick, from when the board shows, or as long as they like if it's off. At zero they get a random player.
-  // The time only runs while the game is on screen: a locked phone, another tab, How to play or the Pause button pauses it.
-  // The daily challenge never pauses, or people could stop to look names up.
-  var clockTimer,paused;
+  // The time only runs while the game is on screen: a locked phone, another tab or How to play stops it.
+  // The daily challenge never stops, or people could stop to look names up.
+  var clockTimer;
   function startClock(){
     if(!setup.timer)return;
     var all=setup.timer*1000,left=all,last=performance.now(),shown;
-    pause(false);$('pauseBtn').hidden=!!setup.daily;
+    $('clockNote').textContent='Time to pick';
     $('pickClock').hidden=false;$('pickClock').classList.remove('low');
     clearInterval(clockTimer);clockTimer=setInterval(tick,250);tick();
     function tick(){
       var now=performance.now(),s;
       if(setup.daily)left-=now-last;
-      else if(!paused&&!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
+      else if(!document.hidden&&$('how').hidden)left-=Math.min(now-last,1000); // capped, or waking the phone would use up the time it was asleep
       last=now;s=Math.max(0,Math.ceil(left/1000));
       $('clockBar').style.transform='scaleX('+Math.max(0,left/all)+')';
       if(s!==shown){
@@ -1038,8 +1037,6 @@ try{
       if(left<=0)(held?held.go:draftRandom)(true); // whoever they had chosen beats a random player
     }
   }
-  function pause(on){paused=on;$('pauseBtn').textContent=on?'Resume':'Pause';$('clockNote').textContent=on?'Paused':'Time to pick';}
-  $('pauseBtn').addEventListener('click',function(){pause(!paused);});
   function stopClock(){hold();clearInterval(clockTimer);$('pickClock').hidden=true;}
   // Choosing a player only holds them: nobody is drafted until Draft is tapped. go(late) makes the pick.
   // A player in the list gets the Draft button on their own row. A typed name or a random player gets it in a bar under the list.

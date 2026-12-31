@@ -99,7 +99,6 @@ header{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px
 .hint{font-size:14px}
 .pick-clock{border-radius:4px;font:800 15px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .pick-clock b{font:italic 900 30px/1 Archivo,sans-serif;letter-spacing:.02em}
-.pick-clock button{border-radius:3px;font:800 13px Archivo,sans-serif;letter-spacing:.08em}
 .pick-clock i{height:5px}
 /* player rows: a stripe in the position's color, numbers like a stat line */
 .pl{border-radius:4px;border-left-width:5px;padding:10px 14px 10px 12px}
