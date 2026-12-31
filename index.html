@@ -573,7 +573,7 @@ try{
           <small id="helpHelp" aria-live="polite"></small>
         </div>
         <div class="opts">
-          <div class="opt"><div><b>Draft by name</b><small>Type a player's name instead of picking from a list.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
+          <div class="opt"><div><b>Draft by name</b><small id="searchHelp">Type a player's name instead of picking from a list.</small></div><button class="switch" id="optSearch" role="switch" aria-checked="false" aria-label="Draft by name"></button></div>
         </div>
         <h3>Turns</h3>
         <div class="opts">
@@ -801,7 +801,7 @@ try{
   // Every setting that isn't the normal one, in words
   function changed(){
     var h=helpNow();
-    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
+    return [setup.mode==='all'?'All time':setup.mode==='years'&&(yearText(setup.years)||'No years picked'),setup.game!=='classic'&&GAMES[setup.game][0],h!=='pts'&&HELP[h][0],setup.search&&!setup.hard&&'Draft by name',setup.timer!==30&&(setup.timer?setup.timer+' second timer':'No timer'),setup.rerolls!==1&&(setup.rerolls?setup.rerolls+' re-rolls':'No re-rolls'),!setup.snake&&'Same order every round',setup.fast&&'Fast CPUs'].filter(Boolean);
   }
   function saveSetup(){try{localStorage.setItem(setup.saveAs||KEY,JSON.stringify(setup));}catch(e){}}
   function poolRows(){var own=hook('pool');if(own)return own;return F.rowsForMode(setup.mode==='now'?window.FNG_PLAYERS:F.rowsForYears(SEASONS,setup.mode==='all'?ALL:setup.years),setup.game);}
@@ -870,6 +870,8 @@ try{
       return '<div class="prow"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span><input value="'+esc(p.name)+'" maxlength="18" placeholder="Type a name" data-i="'+i+'" aria-label="Player '+(i+1)+' name"><div class="seg"><button type="button" data-ai="0" data-i="'+i+'" aria-pressed="'+(!p.ai)+'">Human</button><button type="button" data-ai="1" data-i="'+i+'" aria-pressed="'+p.ai+'">CPU</button></div>'+(setup.players.length>2?'<button class="x" type="button" data-rm="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>':'')+'</div>';}).join('');
     $('addP').hidden=setup.players.length>=12;
     [['optSnake','snake'],['optSearch','search'],['optFast','fast']].forEach(function(o){$(o[0]).setAttribute('aria-checked',setup[o[1]]?'true':'false');});
+    if(setup.hard)$('optSearch').setAttribute('aria-checked','true');
+    $('optSearch').disabled=!!setup.hard;$('searchHelp').textContent=setup.hard?'Always on in Hard mode.':'Type a player\'s name instead of picking from a list.';
     var h=helpNow(),cpu=setup.cpu||'normal';
     $('helpModes').innerHTML=Object.keys(HELP).map(function(k){return '<button type="button" data-help="'+k+'" aria-pressed="'+(k===h)+'">'+HELP[k][0]+'<small>'+HELP[k][1]+'</small></button>';}).join('');
     $('helpHelp').textContent=h==='hint'&&setup.search?'You see points. Hints don\'t show with Draft by name on.':HELP[h][2];
@@ -1757,7 +1759,7 @@ try{
 <script src="web/live.js?v=3"></script>
 <script src="web/notify.js?v=3"></script>
 <script src="web/themes.js?v=4"></script>
-<script src="web/beat.js?v=3"></script>
+<script src="web/beat.js?v=4"></script>
 <script src="web/rivals.js?v=1"></script>
 <script src="web/clip.js?v=1"></script>
 <script src="web/reactions.js?v=2"></script>

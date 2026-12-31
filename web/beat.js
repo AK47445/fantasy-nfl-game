@@ -94,7 +94,7 @@
   }
   function openBeat(c) {
     var me = A.user && A.user.uid, own = c.uid === me, mine = c.tries.filter(function (t) { return t.uid === me; })[0], s = c.info.setup;
-    var what = [s.theme && R.themes && R.themes.name(s.theme), s.hard && 'Hard mode', s.search && 'Draft by name'].filter(Boolean).join(' · ');
+    var what = [s.theme && R.themes && R.themes.name(s.theme), s.hard && 'Hard mode', s.search && !s.hard && 'Draft by name'].filter(Boolean).join(' · ');
     show(own ? 'Your challenge' : esc(c.name) === c.name ? 'Beat ' + c.name + '\'s draft' : 'Beat this draft',
       (own ? '<p>' + (c.tries.length ? 'Here\'s how everyone did against your rolls.' : 'Nobody has tried it yet. Send the link again to remind them.') + '</p>'
         : '<div class="beat-goal"><small>Score to beat</small><b>' + fmt(c.points) + '</b><small>' + c.info.rolls.length + ' rounds · ' + (NBA ? 'NBA' : 'NFL') + (what ? ' · ' + esc(what) : '') + '</small></div><p>You get the same teams, in the same order. ' + (mine ? 'You scored <b>' + fmt(mine.points) + '</b> on your first try, and that\'s the one that counts.' : 'Your first score is the one that counts.') + '</p>') +
