@@ -1,0 +1,164 @@
+/* The menu's stage: the player cards stand on a lit field (NFL) or court (NBA), with the Draft button right under them.
+   Then the posters, the badges and the smaller things. Loaded after cards.css. Looks only. */
+
+/* ---------- the page ---------- */
+body.has-home:has(#lobby:not([hidden])){overflow-x:clip;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.55)),var(--bg);background-attachment:fixed}
+body.has-home:has(#lobby:not([hidden])) header{position:relative;z-index:2;border-bottom-color:transparent;margin-bottom:0;padding-bottom:12px}
+.home{position:relative;gap:14px}
+.home-top{position:relative;z-index:2;order:0}
+.home .home-hero{order:1}.home .livebar{order:2}.home .home-menu{order:3}.home .home-row{order:4}.home>.note{order:5}
+
+/* ---------- the scene ---------- */
+.home .home-hero{z-index:1;margin:0;padding:6px 0 0;overflow:visible;background:none;box-shadow:none}
+.stage-bg{--reach:12px;position:absolute;z-index:-2;top:-190px;bottom:64px;left:calc(-1*var(--reach));right:calc(-1*var(--reach));overflow:hidden;pointer-events:none;
+  background:radial-gradient(70% 46% at 50% 62%,color-mix(in srgb,var(--turf) 34%,transparent),transparent),linear-gradient(180deg,#04070A,var(--bg) 58%);
+  -webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.stage-bg i{position:absolute;display:block}
+/* the stands: rows of people, a few with their phones up */
+.sg-crowd{left:0;right:0;top:34%;height:34%;opacity:.55;background:
+  radial-gradient(circle,#fff 0 1.1px,transparent 1.8px) 3px 5px/67px 41px,
+  radial-gradient(circle,color-mix(in srgb,var(--turf) 80%,#fff) 0 1.4px,transparent 2.2px) 29px 17px/53px 37px,
+  radial-gradient(circle,rgba(255,255,255,.32) 0 2px,transparent 3px) 0 0/13px 11px,
+  radial-gradient(circle,rgba(255,255,255,.2) 0 2px,transparent 3px) 6px 5px/13px 11px;
+  -webkit-mask-image:linear-gradient(transparent,#000 45%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 45%,#000 75%,transparent)}
+/* two banks of floodlights and what they light up */
+.sg-beam{inset:0;background:
+  conic-gradient(from 118deg at 4% 13%,transparent,rgba(255,255,255,.2) 14deg,rgba(255,255,255,.05) 30deg,transparent 46deg),
+  conic-gradient(from 196deg at 96% 13%,transparent,rgba(255,255,255,.05) 16deg,rgba(255,255,255,.2) 32deg,transparent 46deg)}
+.sg-lamps{top:11%;width:84px;height:44px;border-radius:4px;background:radial-gradient(circle,#fff 0 3.6px,rgba(255,255,255,.35) 5px,transparent 7px) 0 0/14px 14.6px;filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 26px color-mix(in srgb,var(--turf) 60%,#fff))}
+.sg-lamps.l{left:-16px;transform:rotate(7deg)}.sg-lamps.r{right:-16px;transform:rotate(-7deg)}
+/* the floor, seen from low down */
+.sg-floor{left:0;right:0;bottom:0;height:35%;perspective:300px;perspective-origin:50% 0;overflow:hidden}
+.sg-floor b{position:absolute;left:-60%;right:-60%;top:0;height:230%;transform-origin:50% 0;transform:rotateX(64deg);background:
+  repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),rgba(255,255,255,.62) calc(10% - 3px) 10%),
+  repeating-linear-gradient(90deg,transparent 0 calc(2% - 1.5px),rgba(255,255,255,.5) calc(2% - 1.5px) 2%) 0 34%/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,transparent 0 calc(2% - 1.5px),rgba(255,255,255,.5) calc(2% - 1.5px) 2%) 0 62%/100% 12px no-repeat,
+  repeating-linear-gradient(90deg,#1E6B37 0 10%,#17582C 10% 20%)}
+[data-sport=nba] .sg-floor b{background:
+  radial-gradient(circle at 50% 46%,transparent 0 118px,rgba(255,255,255,.75) 119px 123px,transparent 124px),
+  radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--turf) 72%,#000) 0 118px,transparent 119px),
+  linear-gradient(90deg,transparent calc(50% - 2px),rgba(255,255,255,.75) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+  repeating-linear-gradient(90deg,rgba(70,30,5,.55) 0 1.5px,transparent 1.5px 26px),
+  repeating-linear-gradient(90deg,#C98A4B 0 26px,#BE7E40 26px 52px,#D2955A 52px 78px)}
+.sg-floor::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62),transparent 34%),radial-gradient(75% 100% at 50% 40%,transparent 35%,rgba(0,0,0,.66))}
+
+/* ---------- words, cards, button ---------- */
+.home .hr-bg{z-index:-1;left:50%;right:auto;top:64px;width:min(86vw,360px);height:min(86vw,360px);margin-left:calc(min(86vw,360px)/-2);opacity:.34;transform:none;filter:drop-shadow(0 0 26px rgba(0,0,0,.5))}
+.home .home-hero h1{font-size:clamp(40px,13vw,70px)!important;line-height:.84!important;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 30px rgba(0,0,0,.65)}
+.home .home-hero #hrHow{margin:10px auto 0;max-width:23em;font-size:15.5px;line-height:1.35;text-align:center;text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.home .hr-list{position:relative;margin:10px 0 0;padding:4px 0 6px}
+.home .hr-list .tc:nth-child(1){width:min(38%,200px)}.home .hr-list .tc{width:min(30%,160px)}
+/* what they stand on */
+.home .hr-list::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-12px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
+.home .hr-foot{margin:10px 0 12px}
+.home .home-hero .hr-team{font-size:14.5px!important;text-shadow:0 1px 8px #000}.home .home-hero .hr-team b{font-size:clamp(20px,6vw,26px)}
+.hr-roll{background:rgba(5,9,11,.78)}
+.hr-go{display:grid;gap:10px;min-width:0}
+.hr-go .mtile.main{min-height:80px;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 14px 40px color-mix(in srgb,var(--turf) 42%,transparent),inset 0 -5px 0 rgba(0,0,0,.2)}
+.hr-go .mtile.main b{font-size:clamp(32px,9.6vw,44px)}
+.hr-go .play-card{position:relative;border-radius:6px}
+/* with a draft to go back to, that's the bright button and a new one steps back */
+.hr-go .resume{clip-path:none;border-radius:6px}.hr-go .resume i{background:none!important}
+.hr-go .resume:not([hidden])~.play-card .mtile.main{min-height:64px;background:var(--panel);color:var(--ink);box-shadow:none}.hr-go .resume:not([hidden])~.play-card .mtile.main :is(b,small,i){color:inherit}.hr-go .resume:not([hidden])~.play-card .mtile.main b{font-size:26px}
+
+/* ---------- today's real games ---------- */
+.lv-games button:only-child{flex:1;flex-direction:row;justify-content:center;gap:18px}.lv-games:has(>:only-child){flex:1}
+.lv-games button:only-child small{margin:0;font-size:17px}
+
+/* ---------- posters ---------- */
+.home .home-menu{gap:10px}
+.home .fcard,.home #mDaily,.home #mTheme,.home #wkCard{border-radius:8px}
+/* one big picture in the corner of each, instead of a small icon on top */
+#mFriends,#mDaily,#mTheme{position:relative;isolation:isolate;overflow:hidden}
+#mDaily i,#mTheme i,#mFriends i{position:absolute!important;z-index:-1;right:-20px;bottom:-22px;width:136px!important;height:136px!important;margin:0;opacity:.17;transform:rotate(-9deg);background:none!important}
+#mDaily i svg,#mTheme i svg,#mFriends i svg{width:100%!important;height:100%!important;stroke-width:1.7}
+#mDaily,#mTheme{justify-content:flex-start;min-height:190px;padding:52px 14px 14px}
+#mDaily em,#mTheme em{left:14px;right:auto;top:14px}
+#mDaily b,#mTheme b{font-size:clamp(23px,7.4vw,32px)!important;line-height:.9!important}
+#mTheme{padding-bottom:52px}
+#mDaily .d-meta{margin-top:10px}
+.home .fcard:not(#wkCard){position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(165deg,#F2553D,#A5142F);color:#fff;box-shadow:var(--shadow)}
+.home .fcard:not(#wkCard) #mFriends{min-height:104px;padding:16px 14px;background:none!important;color:#fff;box-shadow:none}
+#mFriends b{font-size:clamp(28px,8.6vw,38px)!important;line-height:.92!important}
+#mFriends small{max-width:19em;margin-top:6px;font-size:15px;line-height:1.3;color:#fff!important}
+.home .fcard:not(#wkCard) .crew{background:none}
+.home .fcard .fbtns{gap:8px;padding:0 12px 12px;border:0;background:none}
+.home .fcard .fbtns button{min-height:46px;border:0!important;border-radius:5px;background:rgba(40,0,8,.5);color:#fff}.home .fcard .fbtns button:hover{background:rgba(40,0,8,.7)}
+/* a hand of cards face down, until you've drafted this week */
+@media(max-width:560px){#mWeekly i{display:none}#mWeekly em{position:absolute;right:12px;top:14px}#mWeekly small{max-width:21em}}
+.wk-bar.empty{display:flex;flex-wrap:wrap;justify-content:center;gap:0;padding:14px 14px 14px;overflow:hidden}
+.wk-back{--n:0;flex:none;width:min(14.5%,76px);aspect-ratio:5/7;margin:0 max(-4.5%,-14px) 0 0;padding:4px;transform:rotate(calc(var(--n)*4deg)) translateY(calc(var(--n)*var(--n)*1.6px));transform-origin:50% 130%;background:#F4F6F5;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);box-shadow:none;filter:drop-shadow(-3px 0 4px rgba(0,23,13,.6))}
+.wk-back b{display:flex;align-items:flex-start;height:100%;padding:5px 0 0 4px;background:repeating-linear-gradient(115deg,transparent 0 6px,rgba(255,255,255,.08) 6px 12px),#00170D;color:#35EFA6;font:italic 900 clamp(11.5px,3.5vw,16px)/1 Archivo,sans-serif;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.wk-back:nth-child(1){--n:-4}.wk-back:nth-child(2){--n:-3}.wk-back:nth-child(3){--n:-2}.wk-back:nth-child(4){--n:-1}.wk-back:nth-child(6){--n:1}.wk-back:nth-child(7){--n:2}.wk-back:nth-child(8){--n:3}.wk-back:nth-child(9){--n:4}
+.wk-back:nth-last-child(2){margin-right:0}
+.wk-bar.empty .wk-go{flex:1 0 100%;position:relative;margin-top:14px}
+
+/* ---------- badges: medals, not boxes ---------- */
+.home~.mystats,.home~.nums{border-radius:8px}
+.badges{gap:12px 6px}
+.badges button{gap:7px;padding:0;background:none;box-shadow:none!important}
+.badges i{display:grid;place-items:center;width:56px;height:62px;font-size:26px;filter:none;opacity:1;background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 20%,var(--panel2)),var(--panel2));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);color:transparent;text-shadow:0 0 0 color-mix(in srgb,var(--ink) 46%,transparent)}
+.badges .got i{color:var(--ink);text-shadow:none;background:linear-gradient(155deg,#FFE9A3,#F2B632 45%,#B87A08)}
+.badges span{font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent)}.badges .got span{color:var(--ink)}
+.badges .on{background:none}.badges .on i{background:linear-gradient(160deg,color-mix(in srgb,var(--turf) 75%,#fff),var(--turf));text-shadow:0 0 0 #07130C}.badges .on.got i{background:linear-gradient(155deg,#FFF3C9,#FFC93C);text-shadow:none}
+.badges button:focus-visible{outline:2px solid var(--turf);outline-offset:4px;border-radius:4px}
+
+@media(min-width:561px){.stage-bg{--reach:20px}
+  .home .home-menu{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .home-menu>.fcard:not(#wkCard),.home-menu>#mDaily,.home-menu>#thBox{grid-column:span 2!important}
+  .home .fcard:not(#wkCard){display:flex;flex-direction:column}.home .fcard:not(#wkCard) #mFriends{flex:1;align-items:flex-start}
+  #mDaily b,#mTheme b,#mFriends b{font-size:clamp(25px,3.1vw,36px)!important}}
+@media(min-width:561px) and (max-width:900px){.home .home-hero h1{font-size:76px!important}.hr-go{width:min(100%,560px);margin:0 auto}.home .hr-foot{max-width:560px;margin-inline:auto}}
+
+/* a computer: words and the button on the left, the cards big on the right, the scene from edge to edge */
+@media(min-width:901px){
+  body.has-home .lobby>.home{grid-column:1/-1;grid-row:1}
+  body.has-home .lobby{gap:26px}
+  body.has-home .lobby>.mystats{grid-column:1;grid-row:2;margin-top:0}body.has-home .lobby>.nums{grid-column:2;grid-row:2}
+  .home{gap:18px}
+  .home-top .sport-switch{flex:none;width:340px}
+  .stage-bg{--reach:calc((100vw - 100%)/2);bottom:-30px}
+  .home .home-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);grid-template-rows:minmax(20px,1fr) auto auto auto auto;column-gap:40px;padding:0 0 22px;min-height:min(600px,calc(100vh - 210px))}
+  .home .home-hero h1{grid-column:1;grid-row:2;align-self:end;font-size:clamp(56px,6.5vw,94px)!important;line-height:.82!important;text-align:left}
+  .home .home-hero #hrHow{grid-column:1;grid-row:3;margin:18px 0 0;font-size:19px;text-align:left;max-width:22em}
+  .hr-go{grid-column:1;grid-row:4;align-self:start;width:min(100%,470px);margin-top:26px}
+  .home .hr-list{grid-column:2;grid-row:1/5;align-self:end;padding-top:20px}
+  .home .hr-list .tc:nth-child(1){width:min(40%,268px)}.home .hr-list .tc{width:min(30%,205px)}
+  .hr-go .quick{position:absolute;z-index:5;left:0;right:0;top:100%;box-shadow:0 24px 50px rgba(0,0,0,.6)} /* opens over the scene, so the cards stay where they are */
+  .home .hr-foot{grid-column:2;grid-row:5;justify-content:center;gap:26px;margin:20px 0 0}
+  .home .home-hero .hr-team b{font-size:28px}
+  .home .hr-bg{left:auto;right:0;top:-60px;width:min(560px,46vw);height:min(560px,46vw);margin:0;opacity:.42}
+  .home .livebar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:22px;align-items:center}.livebar .lv-line+.lv-line{border:0;margin:0}
+  .home-row{justify-content:center;gap:34px}.home-row button{flex:0 1 auto}
+  .home>.note{text-align:center;max-width:none;border:0;padding-top:0}
+  /* games on their own go up beside the sport switch; with the big performances too, they get a row */
+  .home .livebar:not(:has(.lv-line+.lv-line)){position:absolute;z-index:2;right:0;top:-12px;display:block;width:max-content;max-width:calc(100% - 500px);background:color-mix(in srgb,var(--panel) 80%,transparent)}
+  .livebar .lv-games button:only-child{padding-inline:26px}
+}
+@media(max-width:900px){.stage-bg .sg-lamps{display:none}.sg-beam{transform:translateY(-12%)}body.has-home .lobby>.mystats,body.has-home .lobby>.nums{max-width:none}} /* on a phone the lamps would sit on the header, so only their light shows */
+@media(max-width:350px){.hr-go .mtile.main b{font-size:28px}.hr-go .mtile.main{gap:8px;padding-inline:10px}.home .fcard .fbtns button{padding-inline:4px;font-size:13px;letter-spacing:0}#mDaily small,#mTheme small{font-size:13.5px}.badges i{width:48px;height:53px}}
+/* lights come up when a team lands */
+.hr-bg.landed{animation:none}
+@media(prefers-reduced-motion:no-preference){.stage-bg:has(~.hr-bg.landed) .sg-beam{animation:sgOn .9s ease-out}@keyframes sgOn{0%{opacity:.2}18%{opacity:1.6}30%{opacity:.4}55%{opacity:1}}}
+
+/* ---------- the score reveal, in the same place under the same lights ---------- */
+body:has(.playing:not(.finale)){overflow-x:clip}body:has(.playing:not(.finale)) header{position:relative;z-index:2;border-color:transparent}
+.playing:not(.finale){overflow-x:visible}
+.duel{position:relative;isolation:isolate}
+.duel:not([hidden]){display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 190px)}
+.duel .stage-bg{position:fixed;z-index:-1;inset:0;-webkit-mask-image:none;mask-image:none}
+.duel .dl-head{text-shadow:0 3px 18px rgba(0,0,0,.7)}.dl-head>span.hot{text-shadow:none}
+.duel ol{width:100%}
+.dl-in{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.duel.cards li{padding-bottom:12px}
+.duel.cards .dl-in{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;gap:0 16px;padding:10px 18px 10px 14px;border-radius:8px}
+.dl-card{grid-row:1/-1;width:calc((var(--h) - 32px)*5/7)}.dl-card .tc{width:100%}
+.duel.cards .dl-top{grid-row:2;grid-column:2;flex-wrap:wrap;gap:2px 10px}.duel.cards .dl-sum{flex:1 0 100%;font-size:clamp(38px,12vw,58px);line-height:.95}
+.duel.cards .dl-bar{grid-row:3;grid-column:2;height:10px;margin:8px 0 6px}
+.duel.cards .dl-pick{grid-row:4;grid-column:2;min-height:26px}.duel.cards .dl-pick em{font-size:24px}
+.duel.cards li.lead .dl-in{box-shadow:inset 5px 0 0 var(--c),0 0 0 2px var(--gold),0 0 40px color-mix(in srgb,var(--gold) 35%,transparent)}
+/* three or four teams: the total goes next to the name */
+.duel.tight .dl-in{padding-block:6px}.duel.tight .dl-card{width:calc((var(--h) - 24px)*5/7)}.duel.tight .dl-top{flex-wrap:nowrap}.duel.tight .dl-sum{flex:none;font-size:clamp(26px,7.5vw,38px)}.duel.tight .dl-bar{margin:6px 0 2px}
+@media(max-width:360px){.duel.cards .dl-pick span{display:none}} /* the card already says the name */
+.stage-bg{contain:strict;transform:translateZ(0)} /* painted once and kept, so nothing on top of it makes a phone draw it again */
+.home-top .sport-switch{min-width:0}@media(max-width:350px){.home-top{gap:6px}.home-top .sport-switch button{min-width:0;padding-inline:6px;gap:5px;font-size:17px}}

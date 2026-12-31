@@ -483,6 +483,7 @@ footer a{color:inherit}footer a:hover{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="web/broadcast.css?v=58">
 <link rel="stylesheet" href="web/cards.css?v=19">
+<link rel="stylesheet" href="web/stage.css?v=1">
 <script>
 /* Safety net: if the game hasn't started 8 seconds after the page loads, say so instead of sitting on the title screen,
    show what went wrong, and offer a fresh reload that clears this phone's saved copy of the game. */
@@ -1611,11 +1612,11 @@ try{
       if(Date.now()-last<250)return;last=Date.now();next();
     };
     // Last spot first, so the biggest scorers come at the end and it stays open for as long as it can.
-    var order=F.STARTING_SLOTS.slice().reverse(),small=st.length>4,room=innerHeight-(window.RND.isOnline&&window.RND.isOnline()?345:290),h=small?Math.max(38,Math.min(62,Math.floor(room/st.length))):Math.max(104,Math.min(150,Math.floor(room/st.length))),max=st[0].points;
+    var order=F.STARTING_SLOTS.slice().reverse(),small=st.length>4,room=innerHeight-(window.RND.isOnline&&window.RND.isOnline()?345:290),h=small?Math.max(38,Math.min(62,Math.floor(room/st.length))):Math.max(104,Math.min(st.length<3?206:178,Math.floor(room/st.length))),cards=!small&&h>=132,max=st[0].points; // room for whole trading cards, or just faces
     var rows=G.participants.map(function(p){return {p:p,sum:0};}),lead=null;
-    duel.className='duel'+(small?' small':'');duel.style.setProperty('--h',h+'px');
-    duel.innerHTML='<div class="dl-head"><span id="dlNote" aria-live="polite">'+(st.length>1?'The showdown':'Your team')+'</span><b id="dlSlot">Ready?</b><div class="dl-dots">'+order.map(function(){return '<i></i>';}).join('')+'</div></div>'
-      +'<ol style="height:'+h*rows.length+'px">'+rows.map(function(r,i){return '<li style="--c:'+color(r.p)+';--y:'+i*h+'px"><div class="dl-in"><div class="dl-top">'+(hook('face',r.p)||'')+'<b>'+esc(r.p.name)+(r.p===you&&!/^you$/i.test(r.p.name.trim())?' <small>You</small>':'')+'</b><span class="dl-sum">0</span></div><div class="dl-bar"><i></i></div><div class="dl-pick"></div></div></li>';}).join('')+'</ol>';
+    duel.className='duel'+(small?' small':cards?' cards'+(h<172?' tight':''):'');duel.style.setProperty('--h',h+'px');
+    duel.innerHTML=((document.querySelector('.home .stage-bg')||{}).outerHTML||'')+'<div class="dl-head"><span id="dlNote" aria-live="polite">'+(st.length>1?'The showdown':'Your team')+'</span><b id="dlSlot">Ready?</b><div class="dl-dots">'+order.map(function(){return '<i></i>';}).join('')+'</div></div>'
+      +'<ol style="height:'+h*rows.length+'px">'+rows.map(function(r,i){return '<li style="--c:'+color(r.p)+';--y:'+i*h+'px"><div class="dl-in">'+(cards?'<div class="dl-card"><div class="tc mini back"><div class="tc-in"><i>?</i></div></div></div>':'')+'<div class="dl-top">'+(hook('face',r.p)||'')+'<b>'+esc(r.p.name)+(r.p===you&&!/^you$/i.test(r.p.name.trim())?' <small>You</small>':'')+'</b><span class="dl-sum">0</span></div><div class="dl-bar"><i></i></div><div class="dl-pick"></div></div></li>';}).join('')+'</ol>';
     rows.forEach(function(r,i){r.el=duel.querySelectorAll('li')[i];});
     step(1100,function(){music('play','place');});
     order.forEach(function(s,n){step(n===order.length-1?1900:small?1000:1400,function(){
@@ -1624,7 +1625,7 @@ try{
       rows.forEach(function(r){
         var pl=r.p.roster.slots[s];r.sum+=pl.points;
         r.el.querySelector('.dl-sum').textContent=fmt(r.sum);r.el.querySelector('.dl-bar i').style.width=Math.max(0,r.sum/max*100)+'%';
-        var k=r.el.querySelector('.dl-pick');k.innerHTML=(small?'':mug(pl))+'<span>'+esc(small?brief(pl):full(pl))+'</span><em>+'+fmt(pl.points)+'</em>';k.classList.toggle('best',rows.length>1&&pl.points===best);restart(k,'pop');
+        var k=r.el.querySelector('.dl-pick');if(cards)r.el.querySelector('.dl-card').innerHTML=cardHTML(pl,'mini deal');k.innerHTML=(small||cards?'':mug(pl))+'<span>'+esc(small?brief(pl):full(pl))+'</span><em>+'+fmt(pl.points)+'</em>';k.classList.toggle('best',rows.length>1&&pl.points===best);restart(k,'pop');
       });
       var ranked=rows.slice().sort(function(a,b){return b.sum-a.sum;});
       ranked.forEach(function(r,i){r.el.style.setProperty('--y',i*h+'px');r.el.classList.toggle('lead',i===0&&rows.length>1);});
@@ -1762,10 +1763,10 @@ try{
 <script src="web/app.js?v=29"></script>
 <script src="web/resume.js?v=9"></script>
 <script src="web/online.js?v=25"></script>
-<script src="web/weekly.js?v=28"></script>
+<script src="web/weekly.js?v=29"></script>
 <script src="web/nba/nba.js?v=4"></script>
 <script src="web/nums.js?v=9"></script>
-<script src="web/home.js?v=22"></script>
+<script src="web/home.js?v=23"></script>
 <script src="web/songs.js?v=2"></script>
 <script src="web/friends.js?v=13"></script>
 <script src="web/live.js?v=4"></script>

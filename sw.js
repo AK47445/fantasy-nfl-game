@@ -1,8 +1,8 @@
 /* Roll & Draft service worker: lets the game install as an app and open without a connection.
    Always tries the network first, so a new version or today's players show up right away,
    and falls back to the last copy it saw when you're offline. */
-var CACHE = 'rnd-v9';
-var CORE = ['./', 'index.html', 'web/broadcast.css', 'web/cards.css', 'web/engine.js', 'web/teams.js', 'web/players.js', 'web/data/statlines.js', 'web/profile.js', 'web/app.js', 'web/online.js', 'web/weekly.js', 'web/home.js', 'web/friends.js', 'web/live.js', 'web/notify.js', 'web/themes.js', 'web/beat.js', 'web/rivals.js', 'web/clip.js', 'web/reactions.js', 'web/focus.js', 'web/cardplay.js', 'web/scenes.js', 'web/music.js', 'web/songs.js', 'web/nums.js', 'web/share.js', 'web/resume.js', 'web/sport.js', 'web/icons/icon-192.png', 'favicon.ico'];
+var CACHE = 'rnd-v10';
+var CORE = ['./', 'index.html', 'web/broadcast.css', 'web/cards.css', 'web/stage.css', 'web/engine.js', 'web/teams.js', 'web/players.js', 'web/data/statlines.js', 'web/profile.js', 'web/app.js', 'web/online.js', 'web/weekly.js', 'web/home.js', 'web/friends.js', 'web/live.js', 'web/notify.js', 'web/themes.js', 'web/beat.js', 'web/rivals.js', 'web/clip.js', 'web/reactions.js', 'web/focus.js', 'web/cardplay.js', 'web/scenes.js', 'web/music.js', 'web/songs.js', 'web/nums.js', 'web/share.js', 'web/resume.js', 'web/sport.js', 'web/icons/icon-192.png', 'favicon.ico'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
