@@ -90,7 +90,7 @@
     if (!o || typeof o !== 'object' || !(num(o.games) > 0)) return null;
     var t = o.top, v = t && t.vs || {}, ok = t && Array.isArray(t.picks) && t.picks.length;
     return { games: num(o.games), wins: num(o.wins), best: num(o.best), bestGrade: grade(o.bestGrade), daily: { streak: num(o.streak), last: String(o.last || '') },
-      hardTop: ok ? { points: num(t.points), grade: grade(t.grade), vs: { people: num(v.people), cpus: num(v.cpus) }, picks: t.picks.slice(0, 12).map(function (p) { return { s: String(p && p.s || '').slice(0, 6), n: String(p && p.n || '').slice(0, 40) }; }) } : null };
+      hardTop: ok ? { points: num(t.points), grade: grade(t.grade), vs: { people: num(v.people), cpus: num(v.cpus) }, era: String(t.era || '').slice(0, 60), picks: t.picks.slice(0, 12).map(function (p) { return { s: String(p && p.s || '').slice(0, 6), n: String(p && p.n || '').slice(0, 40) }; }) } : null };
   }
   function num(n) { return typeof n === 'number' && isFinite(n) && n > 0 ? n : 0; }
   function grade(g) { return /^[SABCDF]$/.test(g) ? g : ''; }

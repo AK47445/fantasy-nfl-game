@@ -140,7 +140,7 @@
   function bestTeam(t) {
     if (!t) return '<h3>Best team</h3><p class="muted">Only Hard mode drafts against CPUs or in an online room count. Finish one and your team shows here.</p>';
     var vs = [[t.vs.people, 'player'], [t.vs.cpus, 'CPU']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + '\u00a0' + x[1] + (x[0] > 1 ? 's' : ''); }).join(', ');
-    return '<h3>Best team <span>Hard mode · ' + fmt(t.points) + ' pts · vs\u00a0' + esc(vs) + ' · ' + esc(t.grade) + ' grade</span></h3><ul class="pf-team">' + t.picks.map(function (p) { return '<li><small>' + esc(p.s) + '</small><b>' + esc(p.n) + '</b></li>'; }).join('') + '</ul>';
+    return '<h3>Best team <span>Hard mode · ' + fmt(t.points) + ' pts · vs\u00a0' + esc(vs) + (t.era ? ' · ' + esc(t.era) : '') + ' · ' + esc(t.grade) + ' grade</span></h3><ul class="pf-team">' + t.picks.map(function (p) { return '<li><small>' + esc(p.s) + '</small><b>' + esc(p.n) + '</b></li>'; }).join('') + '</ul>';
   }
   function badgeRow(got) { return '<h3>Badges <span>' + got.length + ' of ' + BADGES.length + '</span></h3><p class="pf-badges">' + (got.map(function (b) { return '<span role="img" title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</span>'; }).join('') || '<small>Finish a draft to earn your first.</small>') + '</p>'; }
   // Stats, best team and badges for friends (friends.js saves and reads them, as cards/{uid}). Your Google name and the rest of your account stay private.
@@ -367,7 +367,7 @@
     stats.best = Math.max(stats.best, row.points);
     var cpus = G.participants.filter(function (p) { return p.isAi; }).length, others = G.participants.length - 1 - cpus;
     // Best team: Hard mode with all its fixed settings, against CPUs on your own or anyone in an online room
-    if (R.hardPlay && (R.isOnline && R.isOnline() ? cpus + others : cpus && !others) && (!vsTop(stats) || row.points > stats.hardTop.points)) stats.hardTop = { points: row.points, vs: { people: others, cpus: cpus }, grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
+    if (R.hardPlay && (R.isOnline && R.isOnline() ? cpus + others : cpus && !others) && (!vsTop(stats) || row.points > stats.hardTop.points)) stats.hardTop = { points: row.points, vs: { people: others, cpus: cpus }, era: R.era(), grade: rev.grade, picks: Object.keys(who.roster.slots).filter(function (s) { return who.roster.slots[s]; }).map(function (s) { return { s: R.sl(s), n: R.full(who.roster.slots[s]) }; }) };
     stats.grades[rev.grade] = (stats.grades[rev.grade] || 0) + 1;
     stats.bestGrade = better(stats.bestGrade, rev.grade);
     if (firstDaily) {

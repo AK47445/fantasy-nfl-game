@@ -26,7 +26,7 @@ assert(!/<b>|"x/.test(P.tagFace('helmet <b> "x')));
 for (const id in P.ICONS) assert(P.icon(id, 'KC') && !/TEAM|TRIM|EDGE/.test(P.icon(id, 'KC') + P.icon(id)), 'nothing drawn for ' + id);
 assert(P.icon('jersey', 'LV').includes('#DCE5E8') && !P.icon('jersey', 'KC').includes('#DCE5E8')); // black on a dark page needs a light outline
 // the stats friends see: what goes in comes back, and anything odd from another player is dropped
-const top = { points: 210.5, vs: { people: 1, cpus: 0 }, grade: 'A', picks: [{ s: 'QB', n: 'Josh Allen' }] };
+const top = { points: 210.5, vs: { people: 1, cpus: 0 }, era: '2015', grade: 'A', picks: [{ s: 'QB', n: 'Josh Allen' }] };
 assert.deepEqual(P.readCard(P.packCard({ games: 4, wins: 2, best: 210.5, bestGrade: 'A', daily: { streak: 3, last: '2026-12-30' } }, top)), { games: 4, wins: 2, best: 210.5, bestGrade: 'A', daily: { streak: 3, last: '2026-12-30' }, hardTop: top });
 assert.equal(P.readCard(P.packCard({ games: 1, wins: 0, best: 9, bestGrade: 'F', daily: { streak: 0, last: '' } })).hardTop, null);
 for (const t of [undefined, '', 'x', 'null', '[]', '{"games":0}', '{"games":"<b>"}']) assert.equal(P.readCard(t), null);
