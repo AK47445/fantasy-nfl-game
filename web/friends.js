@@ -96,10 +96,10 @@
   function carded() { clearTimeout(cardT); cardT = setTimeout(saveCard, 500); } // a finished draft changes several at once
   function saveCard() {
     if (!cardOn || !uid || !me || !A.lookReady) return;
-    var c = A.card(), text = uid + JSON.stringify(c), was = saved;
+    var id = uid, c = A.card(), text = id + JSON.stringify(c), was = saved;
     if (text === saved) return;
     saved = text;
-    A.fb().then(function (F) { return F.db.collection('cards').doc(uid).set(c, { merge: true }); }).catch(function (e) { if (saved === text) saved = was; console.warn('friends still see the old stats', e); });
+    A.fb().then(function (F) { return F.db.collection('cards').doc(id).set(c, { merge: true }); }).catch(function (e) { if (saved === text) saved = was; console.warn('friends still see the old stats', e); });
   }
   function loadCard(u) {
     if (!cardOn) return;
@@ -363,12 +363,12 @@
   }
 
   // One tap opens their profile, two invite them. The profile waits a moment for the second tap. If that one is slower,
-  // it lands on the profile that just opened, and still counts. A third tap does nothing, so nobody gets two invites.
+  // it lands on the profile that just opened, in the same spot, and still counts. A third tap does nothing, so nobody gets two invites.
   var last = { u: null, at: 0, done: true }, WAIT = 300, DOUBLE = 600;
-  function tapFace(u, from, keys) {
-    var now = Date.now(), again = !keys && last.u === u && now - last.at < DOUBLE, done = last.done;
+  function tapFace(u, from, e) {
+    var now = Date.now(), keys = !e.detail, again = !keys && last.u === u && now - last.at < DOUBLE, done = last.done;
     clearTimeout(last.wait);
-    last = { u: u, at: now, done: again || keys, from: from };
+    last = { u: u, at: now, done: again || keys, from: from, x: e.clientX, y: e.clientY }; // a click from the keyboard has no detail
     if (again && done) return;
     if (keys || again && sent[u]) openPal(u, from); // already invited: the profile says so
     else if (again) invite(u);
@@ -376,7 +376,7 @@
   }
 
   /* ---------- a friend's profile: tap their icon anywhere in Friends ---------- */
-  var pal = document.createElement('div'), palOf = null, leaving = false, backTo = null; // leaving: asked to confirm Unfriend. backTo: the list it was opened from
+  var pal = document.createElement('div'), palOf = null, leaving = false, backTo = null; // leaving: when Unfriend was tapped, while it waits for a yes. backTo: the list it was opened from
   pal.className = 'modal'; pal.id = 'palBox'; pal.hidden = true;
   pal.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="palT"><div id="palIn"></div><div class="again"><button type="button" class="ghost" data-fr="palclose">Close</button></div></div>';
   document.body.appendChild(pal);
@@ -391,7 +391,7 @@
     var u = palOf; if (!u) return;
     if (!uid || !isPal(u)) { closePal(); return; } // signed out, or not friends any more
     var look = String(looks[u] || '').split(' '), c = crowns[u] || {}, n = (c.w || 0) + (c.l || 0) + (c.t || 0), vs = recordText(u);
-    var html = A.shell(look[1], '', look[2], face(u), '<h2 id="palT">' + star(u) + at(u) + '</h2>' + A.fan(look[2]) + (n ? '<small>' + (c.w || 0) + '–' + (c.l || 0) + (c.t ? '–' + c.t : '') + ' against all their friends</small>' : '')) +
+    var html = A.shell(look[1], '', look[2], face(u), '<h2 id="palT">' + at(u) + '</h2>' + A.fan(look[2]) + (n ? '<small>' + (c.w || 0) + '–' + (c.l || 0) + (c.t ? '–' + c.t : '') + ' against all their friends</small>' : '')) +
       '<p class="pal-vs">' + (vs ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + vs + ' ›</button>' : 'You two haven\'t finished an online draft together yet.') + '</p>' +
       (leaving ? '<p class="pal-ask">Unfriend ' + at(u) + '?' + (vs ? ' Your record against each other starts over.' : '') + '</p><div class="pal-do">' + btn('drop', u, 'Unfriend', 'ghost pal-sure') + btn('stay', '', 'Keep') + '</div>'
         : '<div class="pal-do">' + inviteBtn(u) + btn('fav', u, fav(u) ? '★ Favorite' : '☆ Favorite').replace('>', ' aria-pressed="' + fav(u) + '">') + btn('leave', '', 'Unfriend') + '</div>') +
@@ -429,7 +429,7 @@
       var inv = Object.keys(invites).map(function (k) { return invites[k]; }).filter(function (v) { return Date.now() - when(v) < FRESH && names[v.from] && !hiddenBars[v.from + v.room]; }).sort(function (a, b) { return when(b) - when(a); })[0];
       var ask = asking().filter(function (u) { return names[u] && !hiddenBars[u]; })[0];
       if (inv) html = '<div><b>' + at(inv.from) + ' invited you to play</b><small>' + (inv.sport === 'nba' ? 'NBA' : 'NFL') + ' draft' + (inv.hard ? ' · Hard mode' : '') + '</small></div>' + btn('join', inv.from, 'Join', 'btn') + btn('later', inv.from + inv.room, '×', 'x', 'Not now');
-      else if (ask && box.hidden) html = '<div><b>' + at(ask) + ' wants to be friends</b></div>' + btn('accept', ask, 'Accept', 'btn') + btn('later', ask, '×', 'x', 'Not now');
+      else if (ask && box.hidden && pal.hidden) html = '<div><b>' + at(ask) + ' wants to be friends</b></div>' + btn('accept', ask, 'Accept', 'btn') + btn('later', ask, '×', 'x', 'Not now');
     }
     draw(bar, html && html.replace('<div>', face(inv ? inv.from : ask) + '<div>'));
     if (bar.hidden !== !html) bar.hidden = !html;
@@ -510,7 +510,7 @@
     }).then(function () { if (b) b.disabled = false; });
   }
   document.addEventListener('click', function (e) {
-    if (!last.done && pal.contains(e.target) && Date.now() - last.at < DOUBLE) { e.stopImmediatePropagation(); tapFace(last.u, last.from); return; }
+    if (!last.done && pal.contains(e.target) && Date.now() - last.at < DOUBLE && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 25) { e.stopImmediatePropagation(); tapFace(last.u, last.from, e); return; }
     if (e.target === box) { box.hidden = true; return; }
     if (e.target === pal) { closePal(); return; }
     var b = e.target.closest('[data-fr]'); if (!b) return;
@@ -527,10 +527,11 @@
     else if (what === 'accept') accept(u).then(function () { R.toast('You\'re now friends with @' + names[u]); }).catch(fail);
     else if (what === 'ask') request(u).then(R.toast).catch(fail);
     else if (what === 'sure') { sure = u; refresh(); setTimeout(function () { if (sure === u) { sure = null; refresh(); } }, 4000); }
-    else if (what === 'drop') { sure = null; drop(u).catch(fail); }
-    else if (what === 'pal') tapFace(u, b.closest('.modal, #crew'), !e.detail); // a click from the keyboard has no detail
+    else if (what === 'drop') { if (palOf && Date.now() - leaving < 500) return; sure = null; // a double click on Unfriend isn't a yes
+      drop(u).catch(fail); }
+    else if (what === 'pal') tapFace(u, b.closest('.modal, #crew'), e);
     else if (what === 'palclose') closePal();
-    else if (what === 'leave' || what === 'stay') { leaving = what === 'leave'; renderPal(); }
+    else if (what === 'leave' || what === 'stay') { leaving = what === 'leave' && Date.now(); renderPal(); }
     else if (what === 'fav') favorite(u).catch(fail);
     else if (what === 'invite') invite(u);
     else if (what === 'join') joinFrom(u);
