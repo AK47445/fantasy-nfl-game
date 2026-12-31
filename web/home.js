@@ -38,7 +38,7 @@
       '<button type="button" class="opts-btn" id="mOpts" aria-expanded="false" aria-controls="mQuick"><b>Options</b><span id="mOptsSub"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<div class="quick" id="mQuick" hidden><div><span>Opponents</span><div class="qseg" id="qOpp">' + [1, 2, 3].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + ' CPU' + (n > 1 ? 's' : '') + '</button>'; }).join('') + '</div></div>' +
       '<div><span>CPU level</span><div class="qseg" id="qCpu">' + ['easy', 'normal', 'hard'].map(function (k) { return '<button type="button" data-cpu="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats, no list. Type the names you know.</small></span><i class="qh-s" aria-hidden="true"></i></button><button type="button" class="linkish" id="mMore">All settings</button></div></div>' +
+      '<button type="button" class="qhard" id="qHard" role="switch" aria-checked="false"><span class="qh-t"><b>Hard mode</b><small>No stats, no list, Hard CPUs. Type the names you know.</small></span><i class="qh-s" aria-hidden="true"></i></button><button type="button" class="linkish" id="mMore">All settings</button></div></div>' +
       // friends.js adds the faces and the Friends button
       '<div class="fcard"><button type="button" class="mtile" id="mFriends"><i>' + ICON.friends + '</i><span><b>Play with friends</b><small id="mPalsSub">Send a link. Everyone drafts live on their own phone.</small></span></button>' +
         '<div class="crew" id="crew" hidden></div><div class="fbtns" id="fBtns"><button type="button" id="mJoin">Join with a code</button></div></div>' +
@@ -65,7 +65,7 @@
   function playSub() {
     var ps = R.setup.players || [], cpus = ps.filter(function (p) { return p.ai; }).length, people = ps.length - cpus;
     var who = people <= 1 ? 'You vs ' + (cpus === 1 ? 'the computer' : cpus + ' computers') : people + ' people on this phone' + (cpus ? ' + ' + cpus + ' CPU' + (cpus > 1 ? 's' : '') : '');
-    var skill = { easy: 'easy', hard: 'hard' }[R.setup.cpu];
+    var skill = { easy: 'easy', hard: 'hard' }[R.cpuLevel()];
     return who + (cpus && skill ? ' (' + skill + ')' : '') + ' · ' + R.slots + ' rounds';
   }
   function todayDay() { var t = R.today(); return typeof t === 'string' ? t : t.day; }
@@ -92,9 +92,9 @@
 
   function render() {
     if (normal) return; // the sheet has a mode's own settings in it, and the menu shows the normal ones
-    var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.setup.cpu || 'normal';
+    var ps = R.setup.players || [], cpuN = ps.filter(function (p) { return p.ai; }).length, cpu = R.cpuLevel();
     [].forEach.call($('qOpp').children, function (b) { var on = String(+b.getAttribute('data-n') === cpuN); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
-    [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+    [].forEach.call($('qCpu').children, function (b) { var on = String(b.getAttribute('data-cpu') === cpu); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); if (b.disabled !== !!R.setup.hard) b.disabled = !!R.setup.hard; });
     var qc = $('qCpu').parentNode; if (qc.hidden !== !cpuN) qc.hidden = !cpuN; // setting it again, even to the same value, sets off the observer below forever
     var hard = String(!!R.setup.hard); if ($('qHard').getAttribute('aria-checked') !== hard) $('qHard').setAttribute('aria-checked', hard);
     var sv = R.resume && R.resume.saved();

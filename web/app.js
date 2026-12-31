@@ -365,7 +365,7 @@
     var won = G.participants.length > 1 && row.place === 1 && !st.tie, humans = G.participants.filter(function (p) { return !p.isAi; }).length;
     fresh = []; badge('first'); backfill();
     if (rev.grade === 'S') badge('s');
-    if (won && R.setup.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
+    if (won && G.cpu === 'hard' && G.participants.some(function (p) { return p.isAi; })) badge('hardcpu');
     if (won && R.setup.hard) badge('hardmode');
     if (won && (R.setup.beat || R.isOnline && R.isOnline()) && humans > 1) badge('friend');
     P.earned({ won: won, gap: won ? (row.points - st[1].points) / row.points : 0, teams: G.participants.length, theme: !!R.setup.theme,

@@ -37,13 +37,16 @@
     return mulberry(seed);
   };
 
+  // CPUs have to play at the level they started on, or the replay goes differently. Saves from before December 31, 2026 only have the setting.
+  H.cpu = function () { return resuming && (resuming.cpu || resuming.setup.cpu); };
+
   var prevStart = H.start;
   H.start = function (G) {
     if (prevStart) prevStart(G);
     live = local() && seed != null;
     if (!live) { game = null; return; }
     if (!resuming) {
-      game = { sport: window.RND_SPORT, seed: seed, setup: copy(R.setup), moves: [], at: Date.now() };
+      game = { sport: window.RND_SPORT, seed: seed, setup: copy(R.setup), cpu: G.cpu, moves: [], at: Date.now() };
       save(); seed = null;
       return;
     }
