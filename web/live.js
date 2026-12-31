@@ -14,7 +14,7 @@
   menu.insertAdjacentElement('beforebegin', box);
 
   // "24/33, 327 YDS, 3 TD, 1 INT" or "27 PTS, 9 REB" -> fantasy points, only to decide who goes first
-  function num(line, unit) { var m = new RegExp('([\\d.]+) ' + unit + '\\b').exec(line); return m ? +m[1] : 0; }
+  function num(line, unit) { var m = new RegExp('(-?[\\d.]+) ' + unit + '\\b').exec(line); return m ? +m[1] : 0; }
   function worth(kind, l) {
     if (NBA) return num(l, 'PTS') + 1.2 * num(l, 'REB') + 1.5 * num(l, 'AST') + 3 * num(l, 'STL') + 3 * num(l, 'BLK');
     var y = num(l, 'YDS'), td = num(l, 'TD');
