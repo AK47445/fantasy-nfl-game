@@ -200,7 +200,7 @@
       edit[b.getAttribute('data-pf')] = b.getAttribute('data-v');
       [].forEach.call($('acctIn').querySelectorAll('[data-pf="' + b.getAttribute('data-pf') + '"]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       $('pfCard').innerHTML = card(edit);
-      var h = $('acctIn').querySelector('[data-v="helmet"]'); if (h) h.innerHTML = P.icon('helmet', edit[SPORT]); // in the new team's colors
+      [].forEach.call($('acctIn').querySelectorAll('[data-pf="icon"] > svg'), function (x) { var b = x.parentNode; b.innerHTML = P.icon(b.getAttribute('data-v'), edit[SPORT]); }); // in the new team's colors
     }
   });
   $('acctIn').addEventListener('input', function (e) { if (e.target.id !== 'pfName') return; edit.name = e.target.value.trim(); $('pfErr').textContent = ''; $('pfCard').innerHTML = card(edit); });
