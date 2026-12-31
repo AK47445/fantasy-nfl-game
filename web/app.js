@@ -137,16 +137,23 @@
   function card(l) {
     return shell(l.ring, l.style, l[SPORT], faceOf(l), '<h2 id="acctT">' + esc(nameOf(l)) + '</h2><b class="pf-title">' + titleOf(l) + '</b>' + fan(l[SPORT]) + (pins(l.pins) ? '<p class="pins">' + pins(l.pins) + '</p>' : ''));
   }
-  function bestTeam() {
-    var t = vsTop(stats); if (!t) return '<h3>Best team</h3><p class="muted">Only Hard mode drafts against CPUs or in an online room count. Finish one and your team shows here.</p>';
+  function bestTeam(t) {
+    if (!t) return '<h3>Best team</h3><p class="muted">Only Hard mode drafts against CPUs or in an online room count. Finish one and your team shows here.</p>';
     var vs = [[t.vs.people, 'player'], [t.vs.cpus, 'CPU']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + '\u00a0' + x[1] + (x[0] > 1 ? 's' : ''); }).join(', ');
     return '<h3>Best team <span>Hard mode · ' + fmt(t.points) + ' pts · vs\u00a0' + esc(vs) + ' · ' + esc(t.grade) + ' grade</span></h3><ul class="pf-team">' + t.picks.map(function (p) { return '<li><small>' + esc(p.s) + '</small><b>' + esc(p.n) + '</b></li>'; }).join('') + '</ul>';
+  }
+  function badgeRow(got) { return '<h3>Badges <span>' + got.length + ' of ' + BADGES.length + '</span></h3><p class="pf-badges">' + (got.map(function (b) { return '<span role="img" title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</span>'; }).join('') || '<small>Finish a draft to earn your first.</small>') + '</p>'; }
+  // Stats, best team and badges for friends (friends.js saves and reads them, as cards/{uid}). Your Google name and the rest of your account stay private.
+  function myCard() { var c = { badges: BADGES.map(function (b) { return b[0]; }).filter(function (k) { return badges[k]; }).join() }; c[SPORT] = P.packCard(stats, vsTop(stats)); return c; }
+  function cardHTML(c) {
+    var s = P.readCard(c[SPORT]), ids = String(c.badges || '').split(','), got = BADGES.filter(function (b) { return ids.indexOf(b[0]) >= 0; });
+    if (s) s.daily.streak = streakOf(s.daily);
+    return (s ? '<h3>' + SPORT.toUpperCase() + ' stats</h3>' + statTiles(s) + (s.hardTop ? bestTeam(s.hardTop) : '') : '') + (got.length ? badgeRow(got) : '');
   }
   function openProfile() {
     var got = BADGES.filter(function (b) { return badges[b[0]]; });
     edit = null;
-    $('acctIn').innerHTML = card(look) + '<button type="button" class="ghost pf-edit" id="pfEdit">Edit profile</button>' + statTiles(stats) + bestTeam() +
-      '<h3>Badges <span>' + got.length + ' of ' + BADGES.length + '</span></h3><p class="pf-badges">' + (got.map(function (b) { return '<span role="img" title="' + b[2] + '" aria-label="' + b[2] + '">' + b[1] + '</span>'; }).join('') || '<small>Finish a draft to earn your first.</small>') + '</p>' +
+    $('acctIn').innerHTML = card(look) + '<button type="button" class="ghost pf-edit" id="pfEdit">Edit profile</button>' + statTiles(stats) + bestTeam(vsTop(stats)) + badgeRow(got) +
       '<small class="pf-note">Your stats and daily scores are saved to this account. <a href="privacy.html">What\'s saved</a></small>' +
       '<button type="button" class="linkish" id="acctBell" data-bell="open" hidden>🔔 Notifications</button>' + '<div class="again"><button class="ghost" type="button" id="signOutBtn">Sign out</button><button class="btn" type="button" data-close>Done</button></div>';
     $('acctBox').hidden = false;
@@ -241,6 +248,7 @@
   function saveStats() {
     try { localStorage.setItem(SKEY, JSON.stringify(stats)); } catch (e) {}
     renderStats();
+    if (R.friends) R.friends.carded();
     if (signedIn()) fb().then(function (F) {
       F.db.collection('users').doc(user.uid).set({ name: user.displayName || '', photo: user.photoURL || '', [SFIELD]: stats, updated: F.FieldValue.serverTimestamp() }, { merge: true }).then(function () { if (R.dailySaved) R.dailySaved(); }).catch(function (e) { console.warn(e); });
     });
@@ -258,6 +266,7 @@
   }
   function dayBefore(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); // in UTC throughout, or places far ahead of it (New Zealand) land two days back
     return d.toISOString().slice(0, 10); }
+  function streakOf(d) { var t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; } // over once a day is missed
   function statTiles(s) {
     var tiles = [[s.games, 'Drafts'], [s.wins, 'Wins'], [s.best ? fmt(s.best) : '–', 'Best score'], [s.bestGrade || '–', 'Best grade'], [s.daily.streak, 'Daily streak']];
     return '<div class="stat-tiles">' + tiles.map(function (t) { return '<div><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
@@ -295,7 +304,7 @@
   // Earn one. Returns whether it's new.
   function badge(id) {
     if (badges[id]) return false;
-    badges[id] = Date.now(); fresh.push(id); keepBadges(true); renderStats();
+    badges[id] = Date.now(); fresh.push(id); keepBadges(true); renderStats(); if (R.friends) R.friends.carded();
     return true;
   }
   // What else a badge opens up: ", new ring, new card style"
@@ -567,9 +576,9 @@
   renderInstall();
 
   // for online.js and weekly.js
-  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, get lookReady() { return signedIn() && lookFor === user.uid; }, pins: pins, shell: shell, fan: fan, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
+  R.app = { lineFor: lineFor, fb: fb, ensureUser: ensureUser, signIn: signIn, onUser: onUser, get user() { return user; }, signedIn: signedIn, firstName: firstName, name: myName, look: seatLook, get lookReady() { return signedIn() && lookFor === user.uid; }, pins: pins, shell: shell, fan: fan, card: myCard, cardHTML: cardHTML, named: named, gotName: gotName, typedName: typedName, askName: askName, pickName: pickName, extra: extra, openBoard: openBoard,
     games: function () { return stats.games; },
-    streak: function () { var d = stats.daily, t = todayDay(); return d.last === t || d.last === dayBefore(t) ? d.streak : 0; }, // over once a day is missed
+    streak: function () { return streakOf(stats.daily); },
     topToday: function () {
       var day = todayDay();
       return fb().then(function (F) { return F.db.collection('daily').doc(boardDay(day)).collection('scores').orderBy('points', 'desc').limit(1).get(); }).then(function (q) {

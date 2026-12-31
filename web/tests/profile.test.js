@@ -25,4 +25,11 @@ for (const t of [undefined, 7, '', '<img onerror=x>', 'constructor gold KC']) as
 assert(!/<b>|"x/.test(P.tagFace('helmet <b> "x')));
 for (const id in P.ICONS) assert(P.icon(id, 'KC') && !/TEAM|TRIM|EDGE/.test(P.icon(id, 'KC') + P.icon(id)), 'nothing drawn for ' + id);
 assert(P.icon('jersey', 'LV').includes('#DCE5E8') && !P.icon('jersey', 'KC').includes('#DCE5E8')); // black on a dark page needs a light outline
+// the stats friends see: what goes in comes back, and anything odd from another player is dropped
+const top = { points: 210.5, vs: { people: 1, cpus: 0 }, grade: 'A', picks: [{ s: 'QB', n: 'Josh Allen' }] };
+assert.deepEqual(P.readCard(P.packCard({ games: 4, wins: 2, best: 210.5, bestGrade: 'A', daily: { streak: 3, last: '2026-12-30' } }, top)), { games: 4, wins: 2, best: 210.5, bestGrade: 'A', daily: { streak: 3, last: '2026-12-30' }, hardTop: top });
+assert.equal(P.readCard(P.packCard({ games: 1, wins: 0, best: 9, bestGrade: 'F', daily: { streak: 0, last: '' } })).hardTop, null);
+for (const t of [undefined, '', 'x', 'null', '[]', '{"games":0}', '{"games":"<b>"}']) assert.equal(P.readCard(t), null);
+const odd = P.readCard('{"games":2,"wins":"<img>","best":null,"bestGrade":"<b>","top":{"picks":[null,{"n":7}],"points":"x","grade":["S","x"]}}');
+assert.deepEqual([odd.wins, odd.best, odd.bestGrade, odd.hardTop.points, odd.hardTop.grade, odd.hardTop.picks], [0, 0, '', 0, '', [{ s: '', n: '' }, { s: '', n: '7' }]]);
 console.log('profile tests passed');

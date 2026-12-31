@@ -82,11 +82,23 @@
   // The icon, ring and team in a player's public profile, for the Friends screen: "bear gold KC".
   function tag(l) { return l && has(ICONS, l.icon) ? [l.icon, has(RINGS, l.ring) ? l.ring : '-', team(l.team) || '-'].join(' ') : ''; }
   function tagFace(t) { var p = String(t || '').split(' '); return face(p[0], p[2], p[1]); }
+  // What friends can see of someone's stats and badges (cards/{uid}): each sport as text, and badges as 'win,s'.
+  function packCard(s, top) { return JSON.stringify({ games: s.games, wins: s.wins, best: s.best, bestGrade: s.bestGrade, streak: s.daily.streak, last: s.daily.last, top: top || null }); }
+  // Back into the shape the profile screen draws, with nothing in it but numbers, grades and short text. null when there's nothing usable.
+  function readCard(text) {
+    var o; try { o = JSON.parse(text); } catch (e) {}
+    if (!o || typeof o !== 'object' || !(num(o.games) > 0)) return null;
+    var t = o.top, v = t && t.vs || {}, ok = t && Array.isArray(t.picks) && t.picks.length;
+    return { games: num(o.games), wins: num(o.wins), best: num(o.best), bestGrade: grade(o.bestGrade), daily: { streak: num(o.streak), last: String(o.last || '') },
+      hardTop: ok ? { points: num(t.points), grade: grade(t.grade), vs: { people: num(v.people), cpus: num(v.cpus) }, picks: t.picks.slice(0, 12).map(function (p) { return { s: String(p && p.s || '').slice(0, 6), n: String(p && p.n || '').slice(0, 40) }; }) } : null };
+  }
+  function num(n) { return typeof n === 'number' && isFinite(n) && n > 0 ? n : 0; }
+  function grade(g) { return /^[SABCDF]$/.test(g) ? g : ''; }
   function short(name) { var w = String(name || '').trim().split(/\s+/); return (w[0] || 'Player') + (w[1] ? ' ' + w[1][0] + '.' : ''); }
   function row(x) {
     var p = String(x.photo || ''), i = p.indexOf('#'), src = i < 0 ? p : p.slice(0, i), m = /^icon:(\w+)$/.exec(src);
     return { name: i < 0 ? short(nice(x.name)) : nice(x.name), icon: m && has(ICONS, m[1]) ? m[1] : '', team: i < 0 ? '' : team(p.slice(i + 1)), photo: /^https:\/\//.test(src) ? src : '' }; // no #: a Google name from before profiles
   }
-  return { ICONS: ICONS, TITLES: TITLES, RINGS: RINGS, STYLES: STYLES, LINES: LINES, EARN: EARN, ring: ring, style: style, line: line, lock: lock, earned: earned, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, tag: tag, tagFace: tagFace, short: short, row: row };
+  return { ICONS: ICONS, TITLES: TITLES, RINGS: RINGS, STYLES: STYLES, LINES: LINES, EARN: EARN, ring: ring, style: style, line: line, lock: lock, earned: earned, bad: bad, nice: nice, team: team, icon: icon, face: face, logo: logo, title: title, pack: pack, tag: tag, tagFace: tagFace, packCard: packCard, readCard: readCard, short: short, row: row };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.RND_PROFILE;

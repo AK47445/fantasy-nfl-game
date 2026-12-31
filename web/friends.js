@@ -7,6 +7,7 @@
      friendships/{a_b}     {uids, from, status}       one per pair, ids in order; pending until the other person accepts.
                            {w0, w1, ties, last}       their record: wins for uids[0], for uids[1], ties, and the last game counted
        /games/{game}       {winner, sport, hard}      one per online draft they both played, so no draft counts twice
+     cards/{uid}           {nfl, nba, badges}         stats, best team and badges. Only their owner and friends can read them
      standings/{uid}       {w, l, t, pair, last}      everyone's wins, losses and ties against all their friends, for who's the king
      invites/{from_to}     {from, to, room, sport}    one per pair, so inviting again replaces the last one
    Until those rules are published the reads are refused, and everything here stays hidden. */
@@ -17,7 +18,7 @@
   var A = R.app, O = R.online, esc = R.esc;
   var $ = function (id) { return document.getElementById(id); };
   var NAME = /^[a-z0-9_]{3,16}$/, FRESH = 30 * 60000, PKEY = 'rnd-played', AKEY = 'rnd-add';
-  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '', favs = [];
+  var on = false, uid = null, me = undefined, pairs = {}, invites = {}, names = {}, off = [], sent = {}, hiddenBars = {}, view = '', sure = null, kingOn = false, crowns = {}, crownKey = '', favs = [], cardOn = false, cards = {}, saved = '', cardT;
   var picOn = false, stamps = {}, pics = {}, PICS = 'rnd-pics', JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/; // stamps: uid -> the profile's pic number. pics: uid -> image
   var iconOn = false, looks = {}, due = true; // looks: uid -> the icon in their profile. due: mine may need saving there
   // me: undefined while loading, null with no username yet. names: uid -> username ('' for none).
@@ -84,12 +85,26 @@
   // My public profile, whole, because each save replaces it.
   function profile(name, n, l) { var p = { username: name }; if (n) p.pic = n; if (l) p.look = l; return p; }
   // Friends see the icon I picked. Saved once a visit and after each change, never because another device saved, or two devices could take turns undoing each other.
-  function looked() { due = true; saveLook(); }
+  function looked() { due = true; saveLook(); saveCard(); }
   function saveLook() {
     if (!due || !iconOn || !uid || !me || !A.lookReady) return;
     var id = uid, l = window.RND_PROFILE.tag(A.look()); due = false;
     if (l === looks[id]) return;
     A.fb().then(function (F) { return F.db.collection('profiles').doc(id).set(profile(me, stamps[id], l)); }).catch(function (e) { console.warn('friends still see the old icon', e); });
+  }
+  // Stats, best team and badges for the friends' view of my profile: after a draft, a new badge, and once a visit.
+  function carded() { clearTimeout(cardT); cardT = setTimeout(saveCard, 500); } // a finished draft changes several at once
+  function saveCard() {
+    if (!cardOn || !uid || !me || !A.lookReady) return;
+    var c = A.card(), text = uid + JSON.stringify(c), was = saved;
+    if (text === saved) return;
+    saved = text;
+    A.fb().then(function (F) { return F.db.collection('cards').doc(uid).set(c, { merge: true }); }).catch(function (e) { if (saved === text) saved = was; console.warn('friends still see the old stats', e); });
+  }
+  function loadCard(u) {
+    if (!cardOn) return;
+    var id = uid;
+    A.fb().then(function (F) { return F.db.collection('cards').doc(u).get(); }).then(function (d) { if (uid === id) { cards[u] = d.exists ? d.data() : {}; renderPal(); } }).catch(function (e) { console.warn('no stats', e); });
   }
   // The icon they chose, or else their picture, or else their first letter: the same order as everywhere else.
   function face(u) { return window.RND_PROFILE.tagFace(looks[u]) || '<span class="ava">' + (pics[u] ? '<img src="' + pics[u].img + '" alt="">' : esc((names[u] || '?')[0].toUpperCase())) + '</span>'; }
@@ -153,6 +168,7 @@
       F.db.collection('config').doc('king').get().then(function () { kingOn = true; crownKey = ''; loadCrowns(); }, function () { /* those rules came later: no king until they're published */ });
       F.db.collection('config').doc('pics').get().then(function () { picOn = true; Object.keys(stamps).forEach(loadPic); refresh(); }, function () { /* those rules came later too */ });
       F.db.collection('config').doc('icons').get().then(function () { iconOn = true; saveLook(); }, function () { /* and these */ });
+      F.db.collection('config').doc('cards').get().then(function () { cardOn = true; saveCard(); }, function () { /* and these: profiles leave out stats, badges and best team */ });
       A.onUser(function () { follow(F); });
       follow(F);
       refresh();
@@ -163,7 +179,7 @@
     var id = A.signedIn() ? A.user.uid : null;
     if (id === uid) { refresh(); return; }
     off.forEach(function (fn) { fn(); }); off = [];
-    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {}; looks = {}; due = true; favs = [];
+    uid = id; me = undefined; pairs = {}; invites = {}; sent = {}; names = {}; crowns = {}; crownKey = ''; stamps = {}; pics = {}; looks = {}; due = true; favs = []; cards = {}; saved = '';
     refresh();
     if (!uid) return;
     function keep(into) {
@@ -177,7 +193,7 @@
       };
     }
     function lost(e) { console.warn('friends stopped updating', e); }
-    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; looks[id] = d.exists && d.data().look || ''; loadPic(id); saveLook(); refresh(); }, lost));
+    off.push(F.db.collection('profiles').doc(id).onSnapshot(function (d) { if (uid !== id) return; me = d.exists ? d.data().username : null; names[id] = me || ''; if (R.renderAcct) R.renderAcct(); if (me) A.gotName(); stamps[id] = d.exists && d.data().pic || 0; looks[id] = d.exists && d.data().look || ''; loadPic(id); saveLook(); saveCard(); refresh(); }, lost));
     off.push(F.db.collection('friendships').where('uids', 'array-contains', id).onSnapshot(keep(pairs), lost));
     // Favorites are kept in the player's own record, which nobody else can read.
     off.push(F.db.collection('users').doc(id).onSnapshot(function (d) { if (uid !== id) return; var f = d.exists && d.data().favs; favs = Array.isArray(f) ? f : []; refresh(); }, lost));
@@ -364,7 +380,7 @@
   pal.className = 'modal'; pal.id = 'palBox'; pal.hidden = true;
   pal.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-labelledby="palT"><div id="palIn"></div><div class="again"><button type="button" class="ghost" data-fr="palclose">Close</button></div></div>';
   document.body.appendChild(pal);
-  function openPal(u, from) { if (!uid || !isPal(u)) return; palOf = u; leaving = false; backTo = from; renderPal(); pal.hidden = false; pal.firstChild.scrollTop = 0; loadCrowns(true); }
+  function openPal(u, from) { if (!uid || !isPal(u)) return; palOf = u; leaving = false; backTo = from; renderPal(); pal.hidden = false; pal.firstChild.scrollTop = 0; loadCrowns(true); loadCard(u); }
   function closePal() {
     var icon = palOf && backTo && backTo.querySelector('[data-fr="pal"][data-u="' + palOf + '"]');
     pal.hidden = true; palOf = null;
@@ -378,7 +394,8 @@
     var html = A.shell(look[1], '', look[2], face(u), '<h2 id="palT">' + star(u) + at(u) + '</h2>' + A.fan(look[2]) + (n ? '<small>' + (c.w || 0) + '–' + (c.l || 0) + (c.t ? '–' + c.t : '') + ' against all their friends</small>' : '')) +
       '<p class="pal-vs">' + (vs ? '<button type="button" class="linkish" data-rival="' + esc(u) + '">' + vs + ' ›</button>' : 'You two haven\'t finished an online draft together yet.') + '</p>' +
       (leaving ? '<p class="pal-ask">Unfriend ' + at(u) + '?' + (vs ? ' Your record against each other starts over.' : '') + '</p><div class="pal-do">' + btn('drop', u, 'Unfriend', 'ghost pal-sure') + btn('stay', '', 'Keep') + '</div>'
-        : '<div class="pal-do">' + inviteBtn(u) + btn('fav', u, fav(u) ? '★ Favorite' : '☆ Favorite').replace('>', ' aria-pressed="' + fav(u) + '">') + btn('leave', '', 'Unfriend') + '</div>');
+        : '<div class="pal-do">' + inviteBtn(u) + btn('fav', u, fav(u) ? '★ Favorite' : '☆ Favorite').replace('>', ' aria-pressed="' + fav(u) + '">') + btn('leave', '', 'Unfriend') + '</div>') +
+      (cards[u] ? A.cardHTML(cards[u]) || '<p class="fr-note">Their stats and badges show here once they\'ve played.</p>' : '');
     var on = pal.contains(document.activeElement) && document.activeElement.getAttribute('data-fr');
     draw($('palIn'), html);
     if (on && !pal.contains(document.activeElement)) (pal.querySelector('[data-fr="' + on + '"]') || pal.querySelector('[data-fr="stay"]') || pal.querySelector('[data-fr="leave"]')).focus(); // the button that was pressed got redrawn
@@ -563,6 +580,7 @@
     },
     room: renderRoom,
     looked: looked,
+    carded: carded,
     face: face,
     has: function (u) { return !!pics[u]; },
     mine: function () { return uid && pics[uid] ? pics[uid].img : ''; },
