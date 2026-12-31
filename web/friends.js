@@ -338,11 +338,25 @@
     var pals = friends(), met = played().filter(function (u) { return u !== uid && names[u] && !known(u); });
     var html = group('Wants to be friends', asking(), function (u) { return btn('accept', u, 'Accept', 'btn', 'Accept @' + names[u]) + btn('drop', u, '×', 'x', 'Decline @' + names[u]); }) +
       kingHTML() +
+      (pals.length ? '<p class="fr-note">Tap a friend\'s icon for their profile. Double-tap it to invite them.</p>' : '') +
       group('Your friends', pals, function (u) { return sure === u ? btn('drop', u, 'Remove?', 'ghost pal-sure') : inviteBtn(u) + btn('sure', u, '×', 'x', 'Remove @' + names[u]); }) +
       (pals.length ? '' : '<p class="fr-empty">No friends yet. Type a username above, or tap <b>Share my link</b> and send it to someone.</p>') +
       group('Played with', met, function (u) { return btn('ask', u, 'Add', 'ghost', 'Add @' + names[u]); }) +
       group('Waiting for them to accept', asked(), function (u) { return btn('drop', u, 'Cancel', 'ghost', 'Cancel request to @' + names[u]); });
     draw($('frLists'), html);
+  }
+
+  // One tap opens their profile, two invite them. The profile waits a moment for the second tap. If that one is slower,
+  // it lands on the profile that just opened, and still counts. A third tap does nothing, so nobody gets two invites.
+  var last = { u: null, at: 0, done: true }, WAIT = 300, DOUBLE = 600;
+  function tapFace(u, from, keys) {
+    var now = Date.now(), again = !keys && last.u === u && now - last.at < DOUBLE, done = last.done;
+    clearTimeout(last.wait);
+    last = { u: u, at: now, done: again || keys, from: from };
+    if (again && done) return;
+    if (keys || again && sent[u]) openPal(u, from); // already invited: the profile says so
+    else if (again) invite(u);
+    else last.wait = setTimeout(function () { openPal(u, from); }, WAIT);
   }
 
   /* ---------- a friend's profile: tap their icon anywhere in Friends ---------- */
@@ -427,8 +441,8 @@
     var rows = uid && me && kingOn && n ? table() : null, one = rows && rows.top.length === 1 ? rows.top[0].u : null;
     if (one === uid && one && R.badge) R.badge('king');
     if (uid && me && R.badge && friends().some(function (u) { var r = record(u); return r && r.a >= 5; })) R.badge('rival');
-    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Tap their icon and invite them to take it.')
-      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one to see their profile or invite them.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
+    var sub = !uid || !me ? plain : one ? (one === uid ? '👑 You\'re the king. Invite a friend to try and take it.' : '👑 @' + names[one] + ' is the king. Double-tap their icon to challenge them.')
+      : n ? n + (n === 1 ? ' friend' : ' friends') + '. Tap one for their profile, double-tap to invite.' : 'You\'re @' + me + '. Add a friend and invite them in one tap.';
     var crew = $('crew');
     if (crew) { var show = !!(uid && me); if (show) draw(crew, crewHTML(rows)); if (crew.hidden !== !show) crew.hidden = !show; }
     var tag = a ? a + ' new' : '';
@@ -479,6 +493,7 @@
     }).then(function () { if (b) b.disabled = false; });
   }
   document.addEventListener('click', function (e) {
+    if (!last.done && pal.contains(e.target) && Date.now() - last.at < DOUBLE) { e.stopImmediatePropagation(); tapFace(last.u, last.from); return; }
     if (e.target === box) { box.hidden = true; return; }
     if (e.target === pal) { closePal(); return; }
     var b = e.target.closest('[data-fr]'); if (!b) return;
@@ -496,7 +511,7 @@
     else if (what === 'ask') request(u).then(R.toast).catch(fail);
     else if (what === 'sure') { sure = u; refresh(); setTimeout(function () { if (sure === u) { sure = null; refresh(); } }, 4000); }
     else if (what === 'drop') { sure = null; drop(u).catch(fail); }
-    else if (what === 'pal') openPal(u, b.closest('.modal, #crew'));
+    else if (what === 'pal') tapFace(u, b.closest('.modal, #crew'), !e.detail); // a click from the keyboard has no detail
     else if (what === 'palclose') closePal();
     else if (what === 'leave' || what === 'stay') { leaving = what === 'leave'; renderPal(); }
     else if (what === 'fav') favorite(u).catch(fail);
