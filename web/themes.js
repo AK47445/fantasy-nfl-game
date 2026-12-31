@@ -28,12 +28,14 @@
     });
     return rows.filter(function (r) { return pick[r[2]] && pick[r[2]].y === r[6]; });
   }
+  // drawn like the menu's calendar and trophy: a bin with its lid popping off
+  var BIN = '<svg viewBox="0 0 24 24"><path d="M5.5 10.5h13l-1.2 10.5H6.7zM3.8 7.8 19.2 4.2M9 6.5l-.5-2.2 4.9-1.2.5 2.2M10 14l.3 3.5M14 14l-.3 3.5"/></svg>';
   // Sunday first
   var THEMES = [
     { e: '🏆', t: function () { return 'Best teams ever'; }, d: function () { return 'Every team brings its best season since ' + years[0] + '.'; }, rows: function () { return extremes(false); } },
     { e: '⏪', t: function (n) { return 'Throwback: ' + season(year(n)); }, d: function (n) { return 'Only players from the ' + season(year(n)) + ' season.'; }, rows: function (n) { return all([year(n)]); } },
     { e: '📼', t: function () { return 'Old school'; }, d: function () { return 'Only players from ' + years[0] + ' to ' + years[5] + '.'; }, rows: function () { return all(range(years[0], years[5])); } },
-    { e: '🗑️', t: function () { return 'Worst teams ever'; }, d: function () { return 'Every team brings its worst season since ' + years[0] + '. Good luck.'; }, rows: function () { return extremes(true); } },
+    { e: '🗑️', svg: BIN, t: function () { return 'Worst teams ever'; }, d: function () { return 'Every team brings its worst season since ' + years[0] + '. Good luck.'; }, rows: function () { return extremes(true); } },
     { e: '🔥', t: function () { return 'The 2010s'; }, d: function () { return 'Only players from 2010 to 2019.'; }, rows: function () { return all(range(2010, 2019)); } },
     { e: '🍼', t: function () { return 'Rookie Friday'; }, d: function () { return 'Every rookie season since ' + years[0] + ', and nobody else.'; }, rows: function () { return F.rowsForMode(all(years), 'rookies'); } },
     { e: '⚔️', t: function (n) { return 'Just the ' + div(n); }, d: function (n) { return 'Only the ' + DIVS[div(n)].split(' ').length + ' teams in the ' + div(n) + (NBA ? ' division' : '') + ', this season.'; }, rows: function (n) { var on = DIVS[div(n)].split(' '); return window.FNG_PLAYERS.filter(function (r) { return on.indexOf(r[2]) >= 0; }); } }
@@ -69,7 +71,8 @@
   function put(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
   function render() {
     var day = today(), t = of(day), n = num(day), b = best();
-    put('thE', t.e); put('thT', t.t(n)); put('thD', t.d(n) + ' ' + (b ? 'Your best today: ' + R.fmt(b.points) + '.' : 'New theme tomorrow.')); put('thTag', b ? '' : 'Today');
+    if ($('thE').drawn !== t) { $('thE').drawn = t; $('thE').innerHTML = t.svg || t.e; }
+    put('thT', t.t(n)); put('thD', t.d(n) + ' ' + (b ? 'Your best today: ' + R.fmt(b.points) + '.' : 'New theme tomorrow.')); put('thTag', b ? '' : 'Today');
     gear.setAttribute('aria-label', t.t(n) + ' settings');
   }
   render(); setInterval(function () { if (!document.hidden && !$('lobby').hidden) render(); }, 60000);
